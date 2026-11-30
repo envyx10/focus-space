@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
@@ -36,13 +36,14 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
   const activeTask = tasks.tasks.find((k) => k.active)
   // Closing the card unmounts the embed, which stops it; the link itself stays saved.
   const [podcastOpen, setPodcastOpen] = useState(false)
+  // Closing in focus mode removes the card, so keyboard focus moves to the exit button instead of the page.
+  const exitRef = useRef<HTMLButtonElement>(null)
 
   return (
     <div
       className="app"
       style={{ ...app.themeStyle, '--zoom': ZOOM[prefs.textScale] } as CSSProperties}
       data-immersive={immersive.immersive || undefined}
-      data-podcast={podcastOpen || undefined}
       data-muted={prefs.muted || undefined}
     >
       <header className="region-header" data-region="header">
@@ -157,25 +158,32 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           )}
         </FocusPanel>
         {immersive.immersive && (
-          <button className="exit-immersive" onClick={immersive.exit}>
+          <button ref={exitRef} className="exit-immersive" onClick={immersive.exit}>
             {t('immersive.exit')}
           </button>
         )}
       </main>
 
-      {/* One rail for the focus-mode list and the podcast card: CSS docks it under the tasks or beside the clock,
-          and the card stays the same node across modes so the podcast keeps playing. */}
+      {/* One rail for the focus-mode list and the link card: CSS docks it under the tasks or beside the clock,
+          and the card stays the same node across modes so the player keeps playing. Closed, the card is just its
+          header bar, so the button sits where the player opens. Focus mode only keeps an open card. */}
       <div className="side-rail">
         {immersive.immersive && <FocusTasks tasks={tasks.tasks} />}
-        {podcastOpen && (
+        {(podcastOpen || !immersive.immersive) && (
           <section className="pod-card" aria-label={t('podcast.label')}>
-            <div className="pod-card-head lbl">
+            <button
+              className="pod-card-head lbl"
+              aria-expanded={podcastOpen}
+              aria-label={podcastOpen ? t('podcast.close') : t('podcast.open')}
+              onClick={() => {
+                if (podcastOpen && immersive.immersive) exitRef.current?.focus()
+                setPodcastOpen((o) => !o)
+              }}
+            >
               <span>{t('podcast.label')}</span>
-              <button onClick={() => setPodcastOpen(false)} aria-label={t('podcast.close')}>
-                <Icon name="close" />
-              </button>
-            </div>
-            <PodcastPlayer url={prefs.podcastUrl} onUrl={ambient.setPodcastUrl} />
+              <Icon name={podcastOpen ? 'close' : 'plus'} />
+            </button>
+            {podcastOpen && <PodcastPlayer url={prefs.podcastUrl} onUrl={ambient.setPodcastUrl} />}
           </section>
         )}
       </div>
@@ -193,8 +201,6 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           onVolume={ambient.setLofiVolume}
           station={lofi.station}
           onStation={app.selectStation}
-          podcastOpen={podcastOpen}
-          onPodcast={() => setPodcastOpen((o) => !o)}
         />
       </section>
 
