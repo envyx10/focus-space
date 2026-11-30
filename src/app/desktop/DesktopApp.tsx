@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
@@ -36,6 +36,8 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
   const activeTask = tasks.tasks.find((k) => k.active)
   // Closing the card unmounts the embed, which stops it; the link itself stays saved.
   const [podcastOpen, setPodcastOpen] = useState(false)
+  // Closing in focus mode removes the card, so keyboard focus moves to the exit button instead of the page.
+  const exitRef = useRef<HTMLButtonElement>(null)
 
   return (
     <div
@@ -156,7 +158,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           )}
         </FocusPanel>
         {immersive.immersive && (
-          <button className="exit-immersive" onClick={immersive.exit}>
+          <button ref={exitRef} className="exit-immersive" onClick={immersive.exit}>
             {t('immersive.exit')}
           </button>
         )}
@@ -173,7 +175,10 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               className="pod-card-head lbl"
               aria-expanded={podcastOpen}
               aria-label={podcastOpen ? t('podcast.close') : t('podcast.open')}
-              onClick={() => setPodcastOpen((o) => !o)}
+              onClick={() => {
+                if (podcastOpen && immersive.immersive) exitRef.current?.focus()
+                setPodcastOpen((o) => !o)
+              }}
             >
               <span>{t('podcast.label')}</span>
               <Icon name={podcastOpen ? 'close' : 'plus'} />
@@ -195,7 +200,8 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           onToggle={lofi.toggle}
           onVolume={ambient.setLofiVolume}
           station={lofi.station}
-          onStation={app.selectStation}        />
+          onStation={app.selectStation}
+        />
       </section>
 
       {!prefs.calm && <Grain />}
