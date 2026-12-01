@@ -120,7 +120,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           phase={timer.state.phase}
           freeMinutes={timer.freeMinutes}
           activeTaskText={activeTask?.text ?? null}
-          topSlot={!immersive.immersive && <SurveyEntry />}
+          topSlot={!immersive.immersive && <SurveyEntry away={timer.running && !timer.inBreak} />}
           taskSlot={
             // undefined, not false, when off: the panel falls back to the task line only on null/undefined
             prefs.breakGame ? (

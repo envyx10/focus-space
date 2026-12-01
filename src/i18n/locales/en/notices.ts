@@ -12,6 +12,8 @@ export const notices = {
   'notice.privacy': "It's anonymous: we only keep what you write.",
   'notice.entryTitle': 'What would you like to see in Focus/Space?',
   'notice.entryShort': 'Ideas',
+  'notice.entryHide': 'Hide',
+  'notice.entryAgain': 'Another idea',
   'notice.surveyOpen': 'Share my ideas',
   'notice.usesLabel': 'What do you use most?',
   'notice.useTimer': 'Timer',

@@ -172,7 +172,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
             <p className="m-hint">
               <RhythmHint timer={timer} showTime={clock} />
             </p>
-            {!immersive && <SurveyEntry className="sv-entry-m" />}
+            {!immersive && <SurveyEntry className="sv-entry-m" away={timer.running && !timer.inBreak} />}
           </div>
 
           <div className="m-clock">
