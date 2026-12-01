@@ -19,6 +19,9 @@ export const STATIONS: Station[] = [
   { id: 'wqayWHJciTk', name: 'kno Music', title: 'disney piano /\nbedtime' },
   // Added 2026-11-05: live and embeddable when checked (isLiveNow, playableInEmbed). Older city pop streams on YouTube are offline or block embedding.
   { id: 'vZ-Q7lM5Sv8', name: 'Citypop Radio', title: '80s japanese /\ncity pop disco' },
+  // Added 2026-12-01: live and embeddable when checked (isLiveNow, playableInEmbed).
+  { id: 'SBnxFo7CjGU', name: 'Smooth Mood', title: 'chill r&b /\nsmooth soul mix' },
+  { id: '_NQRxGe90Gc', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
 ]
 const READY_TIMEOUT_MS = 8000
 const RETRY_MS = 60_000
