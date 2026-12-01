@@ -5,6 +5,7 @@ import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
 import SurveyEntry from '@/features/notices/SurveyEntry'
+import SurveyHost from '@/features/notices/SurveyHost'
 import UpdateBadge from '@/features/notices/UpdateBadge'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import SettingsMenu from '@/features/settings/SettingsMenu'
@@ -209,6 +210,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       </section>
 
       {!prefs.calm && <Grain />}
+      <SurveyHost />
     </div>
   )
 }
