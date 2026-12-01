@@ -34,14 +34,18 @@ export function exportJson(tasks: Task[]): void {
 
 /** A Word copy of the tasks: titles, state, priority and full descriptions. The writer only loads when asked for. */
 export async function exportWord(tasks: Task[], t: T, lang: string): Promise<void> {
-  const { tasksToDocx } = await import('./docx')
-  download(tasksToDocx(tasks, labels(t, lang)), `focus-space-tareas-${today()}.docx`)
+  const [{ tasksToDocx }, { imagesAsText }] = await Promise.all([import('./docx'), import('@/features/tasks/editor/imageStore')])
+  // Word gets plain paragraphs: a pasted image becomes "[Imagen: name]", not an address only this browser can open.
+  const ready = tasks.map((k) => (k.description ? { ...k, description: imagesAsText(k.description, t('editor.image')) } : k))
+  download(tasksToDocx(ready, labels(t, lang)), `focus-space-tareas-${today()}.docx`)
 }
 
 /** The same as a web page, for computers without Word: any browser opens it, prints it or saves it as PDF. */
 export async function exportHtml(tasks: Task[], t: T, lang: string): Promise<void> {
-  const { tasksToHtml } = await import('./html')
-  download(tasksToHtml(tasks, labels(t, lang)), `focus-space-tareas-${today()}.html`)
+  const [{ tasksToHtml }, { inlineImages }] = await Promise.all([import('./html'), import('@/features/tasks/editor/imageStore')])
+  // The page carries pasted images inside it (data: URLs), so it shows them on any computer.
+  const ready = await Promise.all(tasks.map(async (k) => (k.description ? { ...k, description: await inlineImages(k.description, t('editor.image')) } : k)))
+  download(tasksToHtml(ready, labels(t, lang)), `focus-space-tareas-${today()}.html`)
 }
 
 /** The tasks JSON a page from exportHtml carries (see DATA_ID in html.tsx), or null for any other page. */

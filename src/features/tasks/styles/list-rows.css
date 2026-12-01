@@ -64,6 +64,49 @@
   overflow-wrap: anywhere;
 }
 
+/* The task's name opens it (and its description) in the full-screen view. */
+.tk-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tk-open:hover {
+    color: var(--fg);
+  }
+
+  .tk-open:hover .tk-open-text {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+  }
+}
+
+.tk-open-text {
+  min-width: 0;
+}
+
+/* Puts the task on the clock: a clock icon, not an arrow that read as "open". The active task says "Ahora". */
+.tk.on .tk-arrow {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .tk.dn .tk-text {
   opacity: 0.3;
   text-decoration: line-through;
@@ -169,7 +212,6 @@
 
 .tk.on .tk-arrow {
   opacity: 1;
-  color: var(--accent);
 }
 
 @media (hover: hover) {

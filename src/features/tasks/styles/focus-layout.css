@@ -40,6 +40,29 @@
   font-weight: 700;
 }
 
+.tf-head-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Fold the list away / let the description take the whole width. */
+.tf-layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-layout .ico {
+  width: 12px;
+  height: 12px;
+}
+
+.tf-layout[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--accent);
+}
+
 .tf-close {
   opacity: 0.55;
   text-transform: uppercase;
@@ -141,13 +164,6 @@
   outline-offset: -1px;
 }
 
-.tf-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
 .tf-new input {
   width: 100%;
   background: none;
@@ -162,20 +178,26 @@
   opacity: 0.35;
 }
 
-/* Right: the task as a page. */
+/* Right: the task as a page. With the list folded away, the whole width. */
 .tf-main {
   grid-column: 5 / 13;
   min-height: 0;
   overflow-y: auto;
 }
 
+.tf[data-list='closed'] > .tf-main {
+  grid-column: 1 / -1;
+}
+
 .tf-detail {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  max-width: 820px;
+  /* The task takes the whole width of its column (all of the screen with the list folded away). */
+  width: 100%;
   padding: 28px clamp(24px, 4vw, 64px) 24px;
 }
+
 
 .tf-meta {
   display: flex;

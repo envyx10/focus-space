@@ -1,0 +1,54 @@
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { Editor } from '@tiptap/react'
+import { describe, expect, it, vi } from 'vitest'
+import RichEditor from './RichEditor'
+
+const setup = (value: string) => {
+  const onChange = vi.fn()
+  render(<RichEditor value={value} onChange={onChange} label="Descripción" placeholder="Escribe" />)
+  const box = screen.getByRole('textbox', { name: 'Descripción' }) as HTMLElement & { editor: Editor }
+  return { editor: box.editor, box, onChange }
+}
+
+describe('RichEditor', () => {
+  it('shows Markdown formatted and gives back the same Markdown', () => {
+    const md = '## Pasos\n\n- [x] Reproducir\n- [ ] Desplegar\n\n**Ojo:** columna a `null`.\n\n> nota\n\n![captura](fs-img:abc)'
+    const { editor } = setup(md)
+    expect(screen.getByRole('heading', { name: 'Pasos' }).tagName).toBe('H2')
+    expect(screen.getByText('Ojo:').tagName).toBe('STRONG')
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+    const out = editor.getMarkdown()
+    for (const piece of ['## Pasos', '- [x] Reproducir', '- [ ] Desplegar', '**Ojo:**', '`null`', '> nota', '![captura](fs-img:abc)']) expect(out).toContain(piece)
+  })
+
+  it('reports every change as Markdown', () => {
+    const { editor, onChange } = setup('hola')
+    act(() => void editor.chain().focus('end').toggleBold().insertContent(' mundo').run())
+    expect(onChange).toHaveBeenLastCalledWith('hola **mundo**')
+  })
+
+  it('"/" on an empty line opens the block menu, filters it, and Enter turns the line into the block', async () => {
+    const { editor, box } = setup('')
+    act(() => void editor.chain().focus().insertContent('/tít').run())
+    // TipTap moves the focus a frame later; the keys must reach the editor, not <body>.
+    act(() => box.focus())
+    const menu = screen.getByRole('listbox', { name: 'Bloques' })
+    expect(menu).toHaveTextContent('Título 1')
+    expect(menu).not.toHaveTextContent('Cita')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(editor.isActive('heading', { level: 2 })).toBe(true)
+    // The "/tít" typed to pick it is gone.
+    expect(editor.getText().trim()).toBe('')
+  })
+
+  it('Escape closes the block menu and leaves the text', async () => {
+    const { editor, box } = setup('')
+    act(() => void editor.chain().focus().insertContent('/x').run())
+    act(() => box.focus())
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(editor.getText()).toBe('/x')
+  })
+})

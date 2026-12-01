@@ -5,8 +5,8 @@ Focus/Space's own code is under [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
-These 87 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 84 are MIT, one is ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
-*Estos 87 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 84 son MIT, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
+These 133 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 130 are MIT, one is ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
+*Estos 133 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 130 son MIT, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
 
 ### App and sync · App y sincronización
 
@@ -31,8 +31,8 @@ The Supabase client and its dependencies are only bundled when `VITE_SUPABASE_UR
 
 ### Markdown in task descriptions · Markdown en las descripciones de tareas
 
-react-markdown, remark-gfm and rehype-highlight, plus what they depend on. They live in a separate chunk that is only downloaded when a description is shown.
-*react-markdown, remark-gfm y rehype-highlight, más aquello de lo que dependen. Van en un archivo aparte que solo se descarga al mostrar una descripción.*
+react-markdown, remark-gfm and rehype-highlight, plus what they depend on. They live in a separate chunk that is only downloaded when tasks are exported as a web page (HTML).
+*react-markdown, remark-gfm y rehype-highlight, más aquello de lo que dependen. Van en un archivo aparte que solo se descarga al exportar las tareas como página web (HTML).*
 
 | Package | Version | License |
 |---|---|---|
@@ -116,6 +116,60 @@ The built app serves the full text of every one of these licenses, plus ours, at
 
 Versions are the ones in `bun.lock` when this file was written; check it for the current ones.
 *Las versiones son las de `bun.lock` al escribir este archivo; consúltalo para las actuales.*
+
+### Task description editor · Editor de las descripciones de tareas
+
+TipTap and the ProseMirror packages it is built on, plus Floating UI for its menus and marked for reading Markdown. They live in a separate chunk that is only downloaded when a task is opened. Code blocks are coloured with lowlight and highlight.js, listed above.
+*TipTap y los paquetes de ProseMirror sobre los que está hecho, más Floating UI para sus menús y marked para leer Markdown. Van en un archivo aparte que solo se descarga al abrir una tarea. Los bloques de código se colorean con lowlight y highlight.js, que ya están en la lista de arriba.*
+
+| Package | Version | License |
+|---|---|---|
+| [@floating-ui/core](https://github.com/floating-ui/floating-ui) | 1.8.0 | MIT |
+| [@floating-ui/dom](https://github.com/floating-ui/floating-ui) | 1.8.0 | MIT |
+| [@floating-ui/utils](https://github.com/floating-ui/floating-ui) | 0.2.12 | MIT |
+| [@tiptap/core](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-blockquote](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-bold](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-bubble-menu](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-code](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-code-block](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-code-block-lowlight](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-document](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-floating-menu](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-hard-break](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-heading](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-horizontal-rule](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-image](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-italic](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-link](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-list](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-paragraph](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-strike](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-text](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extension-underline](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/extensions](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/markdown](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/pm](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/react](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap) | 3.33.1 | MIT |
+| [fast-equals](https://github.com/planttheidea/fast-equals) | 5.4.6 | MIT |
+| [linkifyjs](https://github.com/nfrasser/linkifyjs) | 4.4.0 | MIT |
+| [marked](https://github.com/markedjs/marked) | 17.0.6 | MIT |
+| [orderedmap](https://github.com/marijnh/orderedmap) | 2.1.1 | MIT |
+| [prosemirror-commands](https://code.haverbeke.berlin/prosemirror/prosemirror-commands) | 1.7.2 | MIT |
+| [prosemirror-dropcursor](https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor) | 1.8.4 | MIT |
+| [prosemirror-gapcursor](https://github.com/prosemirror/prosemirror-gapcursor) | 1.4.1 | MIT |
+| [prosemirror-history](https://code.haverbeke.berlin/prosemirror/prosemirror-history) | 1.5.2 | MIT |
+| [prosemirror-keymap](https://github.com/prosemirror/prosemirror-keymap) | 1.2.3 | MIT |
+| [prosemirror-model](https://code.haverbeke.berlin/prosemirror/prosemirror-model) | 1.25.13 | MIT |
+| [prosemirror-schema-list](https://code.haverbeke.berlin/prosemirror/prosemirror-schema-list) | 1.6.1 | MIT |
+| [prosemirror-state](https://github.com/prosemirror/prosemirror-state) | 1.4.4 | MIT |
+| [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables) | 1.8.5 | MIT |
+| [prosemirror-transform](https://code.haverbeke.berlin/prosemirror/prosemirror-transform) | 1.12.7 | MIT |
+| [prosemirror-view](https://code.haverbeke.berlin/prosemirror/prosemirror-view) | 1.44.0 | MIT |
+| [rope-sequence](https://github.com/marijnh/rope-sequence) | 1.3.4 | MIT |
+| [use-sync-external-store](https://github.com/react/react) | 1.7.0 | MIT |
+| [w3c-keyname](https://github.com/marijnh/w3c-keyname) | 2.2.8 | MIT |
 
 ## Landing page (`landing/`) · Página del producto
 

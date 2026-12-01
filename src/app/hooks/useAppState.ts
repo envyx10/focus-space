@@ -8,6 +8,7 @@ import { onAccent } from '@/features/prefs/accent'
 import { addFocus, loadStats, saveStats } from '@/features/stats/stats'
 import { useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
+import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
 import { todayKey } from '@/features/timer/timerStore'
 import { useTimer } from '@/features/timer/useTimer'
 import { useTypeface } from '@/features/visual/useTypeface'
@@ -38,6 +39,8 @@ export function useAppState() {
   const session = useSession(supabase)
   const { repo, synced } = useTaskRepo(supabase, session.user)
   const tasks = useTasks(repo)
+  // Pasted images whose description was deleted or edited away are cleared once the list is in.
+  usePruneImages(tasks.tasks, tasks.loaded)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.
