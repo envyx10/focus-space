@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
+import FeedbackCard from './FeedbackCard'
 import SurveyEntry from './SurveyEntry'
 import SurveyHost from './SurveyHost'
 import { openSurvey, SURVEY_KEY, takeFirstVisit } from './survey'
@@ -156,3 +157,28 @@ describe('Survey', () => {
     expect(idea()).toHaveValue('idea')
   })
 })
+
+describe('FeedbackCard (Settings)', () => {
+  afterEach(() => localStorage.clear())
+
+  it('invites, and its button closes the panel and opens the form', async () => {
+    const onOpen = vi.fn()
+    render(
+      <>
+        <FeedbackCard onOpen={onOpen} />
+        <SurveyHost />
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /enviar ideas/i }))
+    expect(onOpen).toHaveBeenCalled()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('thanks once an idea was sent, and offers to send another', () => {
+    localStorage.setItem(SURVEY_KEY, JSON.stringify({ seen: true, sent: true }))
+    render(<FeedbackCard />)
+    expect(screen.getByText('Gracias por tu idea')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /enviar otra idea/i })).toBeInTheDocument()
+  })
+})
+

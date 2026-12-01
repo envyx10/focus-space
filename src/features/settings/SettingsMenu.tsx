@@ -6,7 +6,7 @@ import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/st
 import { chime, CHIMES, notificationsSupported, type Chime } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
-import { openSurvey } from '@/features/notices/survey'
+import FeedbackCard from '@/features/notices/FeedbackCard'
 import { LANGS, useI18n } from '@/i18n'
 import { useDismiss } from '@/shared/hooks/useDismiss'
 import Icon from '@/shared/ui/Icon'
@@ -242,17 +242,7 @@ export default function SettingsMenu(p: Props) {
           </Group>
 
           <Group title={t('notice.feedbackGroup')}>
-            <p className="set-note">{t('notice.sendIdeasNote')}</p>
-            <button
-              className="set-act"
-              aria-haspopup="dialog"
-              onClick={() => {
-                onOpenChange(false)
-                openSurvey()
-              }}
-            >
-              {t('notice.sendIdeas')}
-            </button>
+            <FeedbackCard onOpen={() => onOpenChange(false)} />
           </Group>
 
           <Group title={t('settings.about')}>
