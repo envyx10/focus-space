@@ -2,9 +2,9 @@
 export const notices = {
   'notice.region': 'Notices',
   'notice.updateTitle': 'A new version is available',
-  'notice.updateText': 'Reload to get the latest. Your tasks and settings stay as they are.',
-  'notice.updateReload': 'Reload',
-  'notice.later': 'Later',
+  'notice.updateShort': 'New version',
+  'notice.updateText': 'Press to load the latest version. Your tasks and settings stay as they are.',
+  'notice.updateReload': 'Update',
   'notice.surveyTitle': 'Help us improve Focus/Space?',
   'notice.surveyText': "Share your ideas in a minute. It's optional and we only ask this once.",
   'notice.surveyOpen': 'Share my ideas',

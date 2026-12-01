@@ -4,6 +4,7 @@ import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
+import UpdateBadge from '@/features/notices/UpdateBadge'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import SettingsMenu from '@/features/settings/SettingsMenu'
 import FocusTasks from '@/features/tasks/components/FocusTasks'
@@ -84,6 +85,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
             />
           }
           accountSlot={<AccountMenu session={app.session} />}
+          updateSlot={<UpdateBadge />}
         />
       </header>
 

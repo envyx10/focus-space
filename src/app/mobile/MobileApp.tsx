@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
+import UpdateBadge from '@/features/notices/UpdateBadge'
 import { useT } from '@/i18n'
 import MiniTimer from './components/MiniTimer'
 import TabBar from './components/TabBar'
@@ -112,6 +113,8 @@ export default function MobileApp({ app, tab, onTab }: Props) {
       </div>
 
       {showMini && <MiniTimer timer={timer} onOpen={() => go('focus')} />}
+
+      <UpdateBadge variant="bar" />
 
       <TabBar
         tab={tab}

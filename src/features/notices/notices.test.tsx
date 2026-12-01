@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Notices from './Notices'
+import UpdateBadge from './UpdateBadge'
 import { SURVEY_KEY, takeSurveyTurn } from './survey'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -41,12 +42,30 @@ describe('useUpdateAvailable', () => {
   })
 })
 
+describe('UpdateBadge', () => {
+  it('is hidden until a newer version is out', () => {
+    const { container } = render(<UpdateBadge available={false} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('reloads in one press, with no way to put it off', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...location, reload })
+    render(<UpdateBadge available />)
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.queryByText(/más tarde/i)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /versión nueva/i }))
+    expect(reload).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('Notices', () => {
   // No provider: the UI falls back to Spanish, the source language, whatever jsdom's navigator says.
   const ui = (props: Parameters<typeof Notices>[0]) => render(<Notices {...props} />)
 
   it('renders nothing when there is nothing to say', () => {
-    const { container } = ui({ updateAvailable: false, survey: false })
+    const { container } = ui({ survey: false })
     expect(container).toBeEmptyDOMElement()
   })
 
@@ -54,18 +73,10 @@ describe('Notices', () => {
 
   const idea = () => screen.getByRole('textbox', { name: /qué te gustaría/i })
 
-  it('offers a reload, and the survey after "later"', async () => {
-    ui({ updateAvailable: true, survey: true })
-    expect(screen.getByRole('status')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: /más tarde/i }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-  })
-
   it('closes the survey when declined, without sending anything', async () => {
     const send = vi.fn()
     vi.stubGlobal('fetch', send)
-    ui({ updateAvailable: false, survey: true })
+    ui({ survey: true })
     await userEvent.click(screen.getByRole('button', { name: /no, gracias/i }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(send).not.toHaveBeenCalled()
@@ -74,7 +85,7 @@ describe('Notices', () => {
   it('sends the idea and the ticked features, then thanks', async () => {
     const send = vi.fn(async () => new Response('{"ok":true}'))
     vi.stubGlobal('fetch', send)
-    ui({ updateAvailable: false, survey: true })
+    ui({ survey: true })
     await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
     expect(screen.getByRole('button', { name: /^enviar$/i })).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: 'Radio' }))
@@ -89,7 +100,7 @@ describe('Notices', () => {
 
   it('keeps the text and says so when sending fails', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500 })))
-    ui({ updateAvailable: false, survey: true })
+    ui({ survey: true })
     await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
     await userEvent.type(idea(), 'idea')
     await userEvent.click(screen.getByRole('button', { name: /^enviar$/i }))
