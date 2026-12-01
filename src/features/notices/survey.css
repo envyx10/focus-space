@@ -57,17 +57,6 @@
   transform: translateX(2px);
 }
 
-.sv-primary {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.sv-primary:disabled {
-  background: var(--line-strong);
-  color: var(--muted);
-  cursor: default;
-}
-
 .sv-ghost {
   border-color: var(--line-strong);
   background: transparent;
@@ -80,8 +69,7 @@
 
 .sv-btn:focus-visible,
 .sv-close:focus-visible,
-.sv-chip:focus-visible,
-.sv-idea:focus-visible {
+.sv-use:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -271,24 +259,30 @@
 .sv-backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.6);
-  backdrop-filter: blur(3px);
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(4px);
   animation: sv-fade 0.2s ease-out;
 }
 
 .sv-dialog {
   position: relative;
   display: grid;
-  gap: 20px;
-  width: min(480px, 100%);
+  gap: 24px;
+  width: min(520px, 100%);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  padding: 24px;
+  overscroll-behavior: contain;
+  padding: 28px;
   border: 1px solid var(--line-strong);
-  border-radius: 20px;
-  background: var(--bg);
+  border-radius: 22px;
+  /* a faint accent glow from the top edge, so the dialog reads as Focus/Space and not a system sheet */
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--bg);
   color: var(--fg);
-  box-shadow: 0 32px 80px rgb(0 0 0 / 0.6);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 40px 100px rgb(0 0 0 / 0.65);
   animation: sv-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -299,39 +293,51 @@
   gap: 16px;
 }
 
+.sv-head .sv-eyebrow {
+  margin-bottom: 10px;
+}
+
 .sv-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.sv-lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .sv-close {
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: -4px -6px 0 0;
-  border: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.2s;
 }
 
 .sv-close:hover {
-  background: var(--line);
+  border-color: var(--fg);
   color: var(--fg);
+  transform: rotate(90deg);
 }
 
 .sv-close .ico {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .sv-field {
@@ -342,77 +348,134 @@
   border: 0;
 }
 
+/* Section labels in the app's own voice: an accent number, then small caps (like "02 HORA LOCAL"). */
 .sv-label {
-  display: block;
-  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 12px;
   padding: 0;
   color: var(--fg);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.sv-num {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .sv-optional {
-  margin-left: 4px;
-  color: var(--muted);
-  font-weight: 400;
+  margin-left: auto;
+  color: var(--faint);
 }
 
-.sv-chips {
+/* What they use: tiles with the feature's icon, ticked in the corner. */
+.sv-uses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sv-use {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.sv-chip {
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 14px 0 10px;
+  gap: 10px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+  color: var(--muted);
   font: inherit;
   font-size: 13px;
+  text-align: left;
   cursor: pointer;
   transition:
     border-color 0.15s,
-    background-color 0.15s;
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
 }
 
-.sv-chip:hover {
-  border-color: var(--muted);
+.sv-use > span:not(.sv-use-tick) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sv-chip-box {
-  display: grid;
-  place-items: center;
+.sv-use > .ico {
+  flex: none;
   width: 16px;
   height: 16px;
-  border: 1px solid var(--line-strong);
+}
+
+.sv-use:hover {
+  border-color: var(--muted);
+  color: var(--fg);
+}
+
+.sv-use:active {
+  transform: scale(0.98);
+}
+
+.sv-use[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--fg);
+}
+
+.sv-use[aria-pressed='true'] > .ico {
+  color: var(--accent);
+}
+
+.sv-use-tick {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  color: transparent;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.sv-chip-box .ico {
-  width: 10px;
-  height: 10px;
-}
-
-.sv-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
-.sv-chip[aria-pressed='true'] .sv-chip-box {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.15s,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sv-use-tick .ico {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
+}
+
+.sv-use[aria-pressed='true'] .sv-use-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The idea: one bordered box holding the textarea and its foot (shortcut hint, count). */
+.sv-idea-box {
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.sv-idea-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .sv-idea {
@@ -420,35 +483,34 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 120px;
-  padding: 12px 14px 28px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  padding: 14px 16px 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
   color: var(--fg);
   font: inherit;
   /* 16px: below this iOS zooms the page when the field is focused. */
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.5;
   resize: vertical;
-  transition: border-color 0.15s;
 }
 
 .sv-idea::placeholder {
   color: var(--faint);
 }
 
-.sv-idea:focus {
-  border-color: var(--accent);
+.sv-idea-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 10px;
+  color: var(--faint);
+  font-size: 11px;
 }
 
 .sv-count {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  color: var(--faint);
-  font-size: 11px;
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 
 .sv-count[data-low] {
@@ -474,15 +536,46 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 16px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
 .sv-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
+}
+
+.sv-privacy-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3ecf8e;
+  box-shadow: 0 0 0 3px rgb(62 207 142 / 0.18);
+}
+
+/* Send: accent when there is something to send; an outline (not a dead grey slab) until then. */
+.sv-send {
+  height: 42px;
+  padding: 0 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sv-send:disabled {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--faint);
+  cursor: default;
+}
+
+.sv-send:disabled .ico {
+  transform: none;
 }
 
 /* Thank-you */
@@ -561,7 +654,19 @@
   }
 
   .sv-foot .sv-btn {
-    height: 46px;
+    height: 48px;
+  }
+
+  .sv-dialog {
+    gap: 20px;
+  }
+
+  .sv-title {
+    font-size: 21px;
+  }
+
+  .sv-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @keyframes sv-sheet {
@@ -571,7 +676,19 @@
   }
 }
 
+/* Touch screens have no Ctrl/⌘ + Enter to hint at. */
+@media (hover: none) {
+  .sv-hint {
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sv-use-tick,
+  .sv-close {
+    transition: none;
+  }
+
   .sv-entry,
   .sv-backdrop,
   .sv-dialog,

@@ -81,6 +81,15 @@ describe('SurveyEntry', () => {
     expect(screen.getByRole('button', { name: /qué te gustaría ver/i })).toBeInTheDocument()
   })
 
+  it('sends with Ctrl + Enter from the idea field', async () => {
+    const send = vi.fn(async () => new Response('{"ok":true}'))
+    vi.stubGlobal('fetch', send)
+    await openForm()
+    await userEvent.type(idea(), 'atajo{Control>}{Enter}{/Control}')
+    await waitFor(() => expect(screen.getByText('¡Gracias!')).toBeInTheDocument())
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
   it('closes from the X, but Escape never throws away a typed idea', async () => {
     await openForm()
     await userEvent.type(idea(), 'algo')

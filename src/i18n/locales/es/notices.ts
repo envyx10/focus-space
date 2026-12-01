@@ -5,6 +5,8 @@ export const notices = {
   'notice.updateText': 'Pulsa para cargar la última versión. Tus tareas y ajustes se quedan como están.',
   'notice.updateReload': 'Actualizar',
   'notice.surveyTitle': '¿Nos ayudas a mejorar Focus/Space?',
+  'notice.surveyLead': 'Tu opinión decide qué construimos después.',
+  'notice.sendHint': '{mod} + Enter para enviar',
   'notice.optional': 'Opcional',
   'notice.surveyEyebrow': 'Encuesta · 1 minuto',
   'notice.privacy': 'Es anónima: solo guardamos lo que escribas.',
