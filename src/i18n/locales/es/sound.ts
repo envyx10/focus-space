@@ -24,7 +24,7 @@ export const sound = {
   'podcast.label': 'Tu enlace',
   'podcast.open': 'Abrir tu enlace',
   'podcast.close': 'Cerrar tu enlace',
-  'podcast.hint': 'Pon tu música o un podcast: YouTube, Spotify o Apple Podcasts',
+  'podcast.hint': 'Pon tu música, un podcast, un vídeo o un gameplay: YouTube, Spotify o Apple Podcasts',
   'podcast.placeholder': 'Pega un enlace de YouTube, Spotify o Apple Podcasts',
   'podcast.load': 'Cargar',
   'podcast.invalid': 'Enlace no válido. Pega un enlace https a un vídeo o lista de YouTube, o a un episodio o programa de Spotify o Apple Podcasts.',
