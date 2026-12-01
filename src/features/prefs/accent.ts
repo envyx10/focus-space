@@ -1,7 +1,8 @@
-export const DEFAULT_ACCENT = '#ff4b1f'
+/** Violet. The orange the app started with stays as the second pick. */
+export const DEFAULT_ACCENT = '#a78bfa'
 
 /** Quick picks in Settings; the colour input covers everything else. */
-export const ACCENTS = [DEFAULT_ACCENT, '#ffb000', '#a3e635', '#22d3a6', '#38bdf8', '#a78bfa', '#f472b6'] as const
+export const ACCENTS = [DEFAULT_ACCENT, '#ff4b1f', '#ffb000', '#a3e635', '#22d3a6', '#38bdf8', '#f472b6'] as const
 
 export const isHex = (x: unknown): x is string => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)
 

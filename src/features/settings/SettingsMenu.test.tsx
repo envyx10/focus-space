@@ -71,7 +71,7 @@ describe('SettingsMenu', () => {
 
   it('the accent colour comes from a swatch or the colour input', async () => {
     const f = setup()
-    expect(screen.getByRole('button', { name: '#ff4b1f' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '#a78bfa' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: '#38bdf8' }))
     expect(f.onAccent).toHaveBeenCalledWith('#38bdf8')
     fireEvent.change(screen.getByLabelText('Elegir otro color'), { target: { value: '#123ABC' } })

@@ -7,9 +7,9 @@ export const sound = {
   'tabs.lofi': 'Radio',
 
   // lofi
-  'lofi.play': 'Reproducir lofi',
-  'lofi.pauseLabel': 'Pausar lofi',
-  'lofi.radio': 'Radio lofi — en directo',
+  'lofi.play': 'Reproducir la radio',
+  'lofi.pauseLabel': 'Pausar la radio',
+  'lofi.radio': 'Radio — en directo',
   'lofi.unavailable': 'No disponible',
   'lofi.loading': 'Cargando…',
   'lofi.playing': 'Sonando',
@@ -17,7 +17,7 @@ export const sound = {
   'lofi.station': 'Cambiar de emisora. Ahora: {name}',
   'lofi.stationHint': 'Emisora: {name} · clic para cambiar',
   'lofi.next': 'Emisora {n}/{total} · siguiente',
-  'lofi.volume': 'Volumen lofi',
+  'lofi.volume': 'Volumen de la radio',
   'lofi.vol': 'Vol {n}',
 
   // your own link: a YouTube video or playlist (music too), or a Spotify / Apple podcast
