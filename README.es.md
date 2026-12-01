@@ -6,7 +6,7 @@
 
 ### Una sala tranquila para concentrarte, en una pestaña del navegador.
 
-Tareas, temporizador Pomodoro, un mezclador de sonidos ambientales, radio lofi y una esfera de partículas que se mueve con lo que escuchas.<br />
+Tareas con notas enriquecidas, temporizador Pomodoro, un mezclador de sonidos ambientales, una radio y una esfera de partículas que se mueve con lo que escuchas.<br />
 Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 <br />
@@ -44,7 +44,7 @@ Abres la pestaña, eliges en qué vas a trabajar, arrancas el reloj y subes un p
     </td>
     <td width="33%" valign="top">
       <b>Sin registrarte</b><br />
-      <sub>Funciona al momento y guarda en tu navegador. La cuenta es opcional y solo añade sincronización.</sub>
+      <sub>Funciona al momento y guarda en tu navegador. Sin cuenta, sin correo, sin contraseña.</sub>
     </td>
     <td width="33%" valign="top">
       <b>Hecha para quedarse abierta</b><br />
@@ -93,11 +93,12 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
     <td valign="top">
       <p>Apunta lo que vas a hacer y marca una tarea como <b>activa</b>. Te acompaña bajo el reloj, para que sepas siempre para qué es esta sesión.</p>
       <ul>
-        <li>Añade, edita (<kbd>✎</kbd> o doble clic), completa y borra.</li>
+        <li>Añade, renombra (<kbd>✎</kbd>), completa y borra. Ponles <b>prioridad</b> (alta, media, baja) y ordénalas por ella.</li>
+        <li><b>Pulsa una tarea para abrirla</b> a pantalla completa, con su <b>descripción</b>: un pequeño documento que escribes sobre la marcha, al estilo Notion. Selecciona texto para darle formato, escribe <kbd>/</kbd> para títulos, listas de tareas, citas, código o un separador, y pega o arrastra <b>imágenes</b>. Pliega la lista para que ocupe toda la pantalla.</li>
         <li><b>Deshaz</b> un borrado con el botón o con <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
         <li><kbd>Retroceso</kbd> en la caja vacía de nueva tarea borra la última.</li>
-        <li>Limpia las completadas, <b>exporta</b> a JSON e <b>importa</b> JSON o una lista de texto (una por línea; sirven los <code>- [x]</code>).</li>
-        <li>Primero local. Inicia sesión (opcional) para sincronizar entre dispositivos.</li>
+        <li>Limpia las completadas, <b>exporta</b> a Word, página web o JSON, e <b>importa</b> esos formatos o una lista de texto (una por línea; sirven los <code>- [x]</code>).</li>
+        <li>Todo, también las imágenes pegadas, se queda en tu navegador.</li>
       </ul>
     </td>
   </tr>
@@ -109,7 +110,7 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 
 ## Tu propio fondo, mezclado a mano
 
-Cinco canales ambientales que puedes superponer, cada uno con grabaciones reales para elegir. A su lado, una radio lofi con volumen propio.
+Cinco canales ambientales que puedes superponer, cada uno con grabaciones reales para elegir. A su lado, una radio con volumen propio.
 
 <div align="center">
 <img src="docs/media/mixer-es.webp" alt="El mezclador: lluvia en ventana a 45, fuego en chimenea a 20, café y viento apagados, teclado Cherry azul a 30, y la radio lofi en la emisora 3 de 10" width="100%" />
@@ -130,9 +131,9 @@ Cinco canales ambientales que puedes superponer, cada uno con grabaciones reales
       </ul>
     </td>
     <td width="50%" valign="top">
-      <b>Radio lofi</b>
+      <b>Radio</b>
       <ul>
-        <li><b>Diez emisoras</b>: beats para estudiar de madrugada, lofi jazz de cafetería, café con lluvia, lofi gamer, piano Disney y más.</li>
+        <li><b>Trece emisoras en directo</b>: beats para estudiar de madrugada, lofi jazz de cafetería, café con lluvia, lofi gamer, piano Disney, city pop de los 80, R&amp;B tranquilo y synthwave.</li>
         <li>Volumen propio, independiente de la mezcla ambiental.</li>
         <li>Si un directo se cae, la radio salta sola a la siguiente emisora.</li>
       </ul>
@@ -213,6 +214,10 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 ## Los detalles
 
 **Español e inglés.** Elige el idioma en Ajustes. Empieza con el de tu navegador y se recuerda.
+
+**Siempre la última versión.** La app se queda abierta días, así que comprueba de vez en cuando si hay un despliegue nuevo. Si lo hay, aparece un aviso **Nueva versión** en la cabecera (una franja sobre las pestañas en el móvil): una pulsación recarga, y tus tareas y ajustes se quedan.
+
+**Dinos qué construir.** La versión autoalojada pregunta una vez, en tu primera visita, qué te gustaría ver; después el formulario está en Ajustes. Las respuestas son anónimas: solo se guarda lo que escribes.
 
 **Accesible desde el diseño.** Cada control tiene rol y etiqueta reales, los deslizadores funcionan con teclado y el temporizador es legible por lectores de pantalla.
 
@@ -295,9 +300,10 @@ src/
 │   └── mobile/     La app de móvil: pestañas, vistas, hojas y componentes táctiles
 ├── features/       Una carpeta por dominio, cada una con sus componentes, hooks y lógica
 │   ├── timer/      Pomodoro y temporizador libre: máquina de estados pura, persistencia, avisos
-│   ├── tasks/      Lista de tareas: repos local y de Supabase, orden, importar y exportar
+│   ├── tasks/      Lista de tareas: repos local y de Supabase, orden, importar y exportar, el editor de descripciones
+│   ├── notices/    Aviso de versión nueva y la encuesta de ideas
 │   ├── audio/      Motor Web Audio, mezclador, canales y análisis de niveles
-│   ├── lofi/       Reproductor de lofi de YouTube con cambio de emisora
+│   ├── lofi/       Reproductor de radio de YouTube con cambio de emisora
 │   ├── visual/     Esfera de partículas Three.js, shaders GLSL, tipografías, grano
 │   ├── break/      Invitación y juego de respiración para los descansos
 │   ├── settings/   Panel de ajustes, sus opciones y controles
@@ -308,23 +314,25 @@ src/
 ├── shared/         Código sin dominio: primitivas de UI, hooks y utilidades de formato
 ├── i18n/           Diccionarios (es, en) divididos por áreas, proveedor y detección de idioma
 └── styles/         Tokens de diseño y la hoja de estilos global
+server/             El servidor autoalojado (Bun + SQLite): sirve la app y guarda las respuestas de la encuesta
 ```
 
 Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la misma carpeta usan rutas relativas.
 
 - **El temporizador** guarda la hora de fin en lugar de contar ticks, así que es exacto en pestañas en segundo plano, y todo su estado se guarda para sobrevivir a una recarga.
-- **La esfera** lee niveles de un `AnalyserNode` de Web Audio en cada canal ambiental. El iframe de YouTube no se puede analizar directamente, así que mientras suena el lofi sigue un ritmo sintético.
-- **Three.js se carga en diferido** tras el primer pintado, para que el reloj y las tareas aparezcan al instante.
+- **La esfera** lee niveles de un `AnalyserNode` de Web Audio en cada canal ambiental. El iframe de YouTube no se puede analizar directamente, así que mientras suena la radio sigue un ritmo sintético.
+- **Three.js se carga en diferido** tras el primer pintado, para que el reloj y las tareas aparezcan al instante. Lo mismo el editor de descripciones, al abrir una tarea.
+- **Las descripciones son Markdown** bajo un editor [TipTap](https://tiptap.dev), así que la sincronización, la importación y la exportación las leen como antes. Las imágenes pegadas se reducen y se guardan en el IndexedDB del navegador; la descripción solo guarda una referencia.
 - **Las tareas son primero locales.** En tu primer inicio de sesión las tareas del navegador se fusionan con tu cuenta (gana la copia remota en conflictos y se descartan duplicados).
 - **Las traducciones son objetos simples.** `src/i18n/locales/es/` es la fuente; `locales/en/` debe tener todas las claves (lo exigen el compilador y una prueba).
 
 ## Tecnologías
 
-[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [Supabase](https://supabase.com) (Auth + Postgres con RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) · [Netlify](https://netlify.com)
+[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Supabase](https://supabase.com) (Auth + Postgres con RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite en el servidor) · Docker en [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
 
 ## Privacidad
 
-No hay analíticas ni seguimiento. Todo se queda en tu navegador salvo que configures Supabase e inicies sesión. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio lofi es un embed oficial de **YouTube**.
+No hay analíticas ni seguimiento. Todo se queda en tu navegador, también las imágenes pegadas, salvo que configures Supabase e inicies sesión. La encuesta de ideas, si la respondes, envía solo lo que escribes al servidor de la propia app: sin cuenta y sin IP. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio es un embed oficial de **YouTube**.
 
 ## Contribuir
 
