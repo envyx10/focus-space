@@ -131,13 +131,15 @@
 }
 
 /* long commands wrap instead of being cut */
-.m-sheet .tf-rendered pre,
-.m-sheet .tf-rendered pre code {
+.m-sheet .rx pre,
+.m-sheet .rx pre code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.m-sheet .tf-desc {
+.m-sheet .tf-desc,
+.m-sheet .rx-box,
+.m-sheet .rx {
   min-height: 160px;
 }
 

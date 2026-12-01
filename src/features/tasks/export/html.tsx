@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Task } from '@/features/tasks/types'
 import { serializeTasks } from './transfer'
@@ -15,11 +15,20 @@ export type HtmlLabels = { lang: string; title: string; exported: string; done: 
 /** Where the page keeps the tasks for importing: a JSON block browsers never run. files.ts reads it back by this id. */
 const DATA_ID = 'focus-space-tasks'
 
+/** react-markdown's own URL check, except that embedded images (data:image/…, from pasted images) are kept. */
+const keepImageData = (url: string, key: string) => (key === 'src' && /^data:image\/(png|jpeg|gif|webp);base64,/.test(url) ? url : defaultUrlTransform(url))
+
 /** A description's Markdown as HTML, drawn with the React the app already runs (no server renderer to download). */
 function markdownHtml(text: string): string {
   const box = document.createElement('div')
   const root = createRoot(box)
-  flushSync(() => root.render(<ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>))
+  flushSync(() =>
+    root.render(
+      <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={keepImageData}>
+        {text}
+      </ReactMarkdown>,
+    ),
+  )
   const html = box.innerHTML
   root.unmount()
   return html

@@ -1,9 +1,11 @@
-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import TasksPanel from '@/features/tasks/components/TasksPanel'
 import { localRepo, RESCUE_PREFIX, TASKS_KEY } from '@/features/tasks/data/localRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
+import type { Editor } from '@tiptap/react'
+import '@/features/tasks/editor/RichEditor'
 import type { Task } from './types'
 
 // Without an account the browser is the only copy: none of these may lose a word.
@@ -69,7 +71,9 @@ describe('local data never lost', () => {
     const noop = async () => {}
     render(<TasksPanel tasks={[task('1')]} synced describe={describe} add={noop} toggle={noop} edit={noop} remove={noop} setActive={noop} />)
     await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
-    fireEvent.change(screen.getByLabelText('Descripción de la tarea'), { target: { value: 'última línea' } })
+    // The description is a TipTap editor: jsdom can't type into it, so the text goes in through its API.
+    const box = (await screen.findByLabelText('Descripción de la tarea')) as HTMLElement & { editor: Editor }
+    act(() => void box.editor.commands.insertContent('última línea'))
     expect(describe).not.toHaveBeenCalled()
     dispatchEvent(new Event('pagehide'))
     expect(describe).toHaveBeenCalledWith('1', 'última línea')

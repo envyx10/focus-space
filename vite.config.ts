@@ -24,8 +24,9 @@ export default defineConfig(({ command }) => ({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // three.js (~540 kB) is its own lazy chunk, loaded after the first paint: big on purpose, not a missed split.
-    chunkSizeWarningLimit: 600,
+    // Two lazy chunks are big on purpose, not missed splits: three.js (~540 kB), loaded after the first paint, and the
+    // description editor (TipTap/ProseMirror, ~620 kB, ~195 kB gzip), loaded when a task is opened.
+    chunkSizeWarningLimit: 650,
   },
   test: {
     environment: 'jsdom',

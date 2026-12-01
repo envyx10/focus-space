@@ -1,15 +1,15 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { MAX_DESC, MAX_TEXT } from '@/features/tasks/constants'
 import { useAutosave } from '@/features/tasks/hooks/useAutosave'
 import type { Priority, Task } from '@/features/tasks/types'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
+import { openFilePicker } from '@/shared/lib/filePicker'
 import Icon from '@/shared/ui/Icon'
 import PriorityPicker from './PriorityPicker'
 
-// The Markdown renderer only loads once a formatted description is shown.
-const Markdown = lazy(() => import('./Markdown'))
+// The editor (TipTap) is its own chunk: it loads when a task is opened, not with the app.
+const RichEditor = lazy(() => import('@/features/tasks/editor/RichEditor'))
 
 const SAVE_MS = 600
 const NOTES_FILE = /\.(md|markdown|txt)$/i
@@ -29,22 +29,17 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
   const t = useT()
   const [title, setTitle] = useState(task.text)
   const [desc, setDesc] = useState(task.description ?? '')
-  // A task with notes opens formatted; Edit shows the raw text. An empty one is always the editor.
-  const [editing, setEditing] = useState(!task.description?.trim())
+  // Bumped when a file is imported: the editor starts again from the new text.
+  const [version, setVersion] = useState(0)
   const [importError, setImportError] = useState<'' | 'type' | 'size'>('')
-  const area = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const { flush, saving } = useAutosave(desc, (text) => describe(task.id, text), SAVE_MS)
+  const tooLong = desc.length > MAX_DESC
+  // Past the limit nothing is saved (the last saved text stays) until it is short enough again.
+  const { flush, saving } = useAutosave(desc, (text) => (text.length > MAX_DESC ? Promise.resolve() : describe(task.id, text)), SAVE_MS)
 
   const commitTitle = () => {
     if (title.trim() && title !== task.text) edit(task.id, title)
     else setTitle(task.text)
-  }
-
-  const showEditor = editing || !desc.trim()
-  const startEditing = () => {
-    flushSync(() => setEditing(true))
-    area.current?.focus()
   }
 
   // A .md file (picked or dropped) is added after what is already written, never over it.
@@ -55,12 +50,14 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
     if (next.length > MAX_DESC) return setImportError('size')
     setImportError('')
     setDesc(next)
-    setEditing(false)
+    setVersion((v) => v + 1)
   }
 
   const status = task.done ? t('tasks.focus.statusDone') : task.active ? t('tasks.focus.statusNow') : t('tasks.focus.statusPending')
   const footNote = importError
     ? t(importError === 'type' ? 'tasks.focus.importType' : 'tasks.focus.importSize', { n: MAX_DESC })
+    : tooLong
+      ? t('tasks.focus.tooLong', { n: MAX_DESC })
     : saving
       ? t('tasks.focus.saving')
       : desc
@@ -73,7 +70,8 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
       onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
       onDrop={(e) => {
         const file = e.dataTransfer.files[0]
-        if (!file) return
+        // A drop the editor already took (an image) is not a notes file to import.
+        if (!file || e.defaultPrevented) return
         e.preventDefault()
         importFile(file)
       }}
@@ -82,7 +80,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
         <span className="num">{pad2(index + 1)}</span>
         <span className={`lbl${task.active && !task.done ? ' acc' : ''}`}>{status}</span>
         <span className="tf-tools">
-          <button className="tf-mode" onClick={() => picker.current?.click()}>
+          <button className="tf-mode" onClick={() => openFilePicker(picker.current)}>
             {t('tasks.focus.import')}
           </button>
           <input
@@ -96,11 +94,6 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
               if (file) importFile(file)
             }}
           />
-          {desc.trim() && (
-            <button className="tf-mode" onClick={showEditor ? () => setEditing(false) : startEditing}>
-              {showEditor ? t('tasks.focus.view') : t('tasks.edit')}
-            </button>
-          )}
         </span>
       </div>
       {prioritize && <PriorityPicker value={task.priority ?? null} onChange={(p) => prioritize(task.id, p)} />}
@@ -119,24 +112,16 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
           }
         }}
       />
-      {showEditor ? (
-        <textarea
-          ref={area}
-          className="tf-desc"
-          aria-label={t('tasks.focus.descLabel')}
-          placeholder={t('tasks.focus.descPlaceholder')}
-          maxLength={MAX_DESC}
+      <Suspense fallback={<div className="tf-desc" />}>
+        <RichEditor
+          key={version}
           value={desc}
-          onChange={(e) => setDesc(e.target.value)}
+          onChange={setDesc}
           onBlur={flush}
+          label={t('tasks.focus.descLabel')}
+          placeholder={t('tasks.focus.descPlaceholder')}
         />
-      ) : (
-        <div className="tf-desc tf-rendered" onDoubleClick={startEditing}>
-          <Suspense fallback={<p>{desc}</p>}>
-            <Markdown text={desc} />
-          </Suspense>
-        </div>
-      )}
+      </Suspense>
       <footer className="tf-foot">
         <span className="lbl" role="status">
           {footNote}
