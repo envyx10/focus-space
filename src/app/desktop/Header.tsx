@@ -6,13 +6,16 @@ import type { Now } from '@/features/weather/api'
 import './header.css'
 import { formatDay, pad2 } from '@/shared/lib/format'
 
-type Props = { sessionNumber: number; now: Date; weather?: Now | null; status?: TimerStatus; muteSlot?: ReactNode; settingsSlot?: ReactNode; accountSlot: ReactNode }
+type Props = { sessionNumber: number; now: Date; weather?: Now | null; status?: TimerStatus; muteSlot?: ReactNode; settingsSlot?: ReactNode; accountSlot: ReactNode; updateSlot?: ReactNode }
 
-export default function Header({ sessionNumber, now, weather = null, status = 'idle', muteSlot, settingsSlot, accountSlot }: Props) {
+export default function Header({ sessionNumber, now, weather = null, status = 'idle', muteSlot, settingsSlot, accountSlot, updateSlot }: Props) {
   const { t, lang } = useI18n()
   return (
     <div className="hd">
-      <span className="hd-brand">Focus/Space</span>
+      <span className="hd-brand">
+        Focus/Space
+        {updateSlot}
+      </span>
       <span className="hd-session">
         {t('header.session', { n: pad2(sessionNumber) })} — <span className={status === 'running' ? 'acc' : 'hd-idle'}>{t(`status.${status}`)}</span>
       </span>
