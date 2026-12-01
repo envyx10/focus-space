@@ -34,7 +34,7 @@ export const mobile = {
   'm.newTask': 'Nueva tarea',
   'm.addTask': 'Añadir tarea',
   'm.muteAll': 'Silenciar',
-  'm.soundSub': 'Radio lofi y ambientes para mezclar',
+  'm.soundSub': 'Radio y ambientes para mezclar',
   'm.prevStation': 'Emisora anterior',
   'm.ambient': 'Ambiente',
   'm.moreSounds': 'Más sonidos / {n}',
