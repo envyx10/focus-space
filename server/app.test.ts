@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BODY_MAX, createApp, type Files, rateLimiter } from './app'
+import type { Feedback } from './feedback'
+
+const ORIGIN = 'https://focus.example'
+let saved: Feedback[]
+let app: ReturnType<typeof createApp>
+
+const built: Record<string, string> = { '/index.html': '<!doctype html>app', '/assets/app-1a2b.js': 'js', '/sw.js': 'sw' }
+const files: Files = async (path) => (path in built ? new Response(built[path]) : null)
+
+beforeEach(() => {
+  saved = []
+  app = createApp({ store: { save: (fb) => void saved.push(fb), ping() {} }, files })
+})
+
+const post = (body: unknown, headers: Record<string, string> = {}) =>
+  app(
+    new Request('http://focus.example/api/feedback', {
+      method: 'POST',
+      // Behind Traefik: plain http inside the container, https for the browser.
+      headers: { 'content-type': 'application/json', origin: ORIGIN, 'x-forwarded-proto': 'https', ...headers },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+    '1.2.3.4',
+  )
+
+describe('POST /api/feedback', () => {
+  it('stores a valid answer', async () => {
+    const res = await post({ idea: ' más radios ', uses: ['radio'], lang: 'es', website: '' })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+    expect(saved).toEqual([{ idea: 'más radios', uses: ['radio'], lang: 'es' }])
+  })
+
+  it('rejects another origin', async () => {
+    const res = await post({ idea: 'x' }, { origin: 'https://evil.example' })
+    expect(res.status).toBe(403)
+    expect(saved).toEqual([])
+  })
+
+  it('refuses a request without Origin: browsers always send it, so it is not the app (curl, scripts)', async () => {
+    const res = await post({ idea: 'x' }, { origin: '' })
+    expect(res.status).toBe(403)
+    expect(saved).toEqual([])
+  })
+
+  it('answers 400 to an empty idea or broken JSON', async () => {
+    expect((await post({ idea: '   ' })).status).toBe(400)
+    expect((await post('{nope')).status).toBe(400)
+    expect(saved).toEqual([])
+  })
+
+  it('answers OK to the honeypot without storing it', async () => {
+    const res = await post({ idea: 'buy now', website: 'http://spam.example' })
+    expect(res.status).toBe(200)
+    expect(saved).toEqual([])
+  })
+
+  it('refuses bodies over the limit, by header or by size', async () => {
+    expect((await post({ idea: 'x' }, { 'content-length': String(BODY_MAX + 1) })).status).toBe(413)
+    expect((await post({ idea: 'x', pad: 'y'.repeat(BODY_MAX) })).status).toBe(413)
+  })
+
+  it('stops reading a body past the limit even with no Content-Length (a stream)', async () => {
+    const big = new TextEncoder().encode(JSON.stringify({ idea: 'x'.repeat(BODY_MAX + 1) }))
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(big)
+        c.close()
+      },
+    })
+    const req = new Request('http://focus.example/api/feedback', {
+      method: 'POST',
+      headers: { origin: ORIGIN, 'x-forwarded-proto': 'https' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit)
+    expect(req.headers.get('content-length')).toBeNull()
+    expect((await app(req, '1.2.3.4')).status).toBe(413)
+    expect(saved).toEqual([])
+  })
+
+  it('only takes POST', async () => {
+    const res = await app(new Request('http://focus.example/api/feedback'))
+    expect(res.status).toBe(405)
+  })
+
+  it('rate-limits one IP', async () => {
+    app = createApp({ store: { save() {}, ping() {} }, files, limiter: rateLimiter(2) })
+    expect((await post({ idea: 'a' })).status).toBe(200)
+    expect((await post({ idea: 'b' })).status).toBe(200)
+    expect((await post({ idea: 'c' })).status).toBe(429)
+  })
+})
+
+describe('rateLimiter', () => {
+  it('opens a new window when the old one ends', () => {
+    const limit = rateLimiter(1, 1000)
+    expect(limit.take('ip', 0)).toBe(true)
+    expect(limit.take('ip', 500)).toBe(false)
+    expect(limit.take('other', 500)).toBe(true)
+    expect(limit.take('ip', 1000)).toBe(true)
+  })
+})
+
+describe('static files', () => {
+  const get = (path: string, method = 'GET') => app(new Request(`http://focus.example${path}`, { method }))
+
+  it('serves built files, hashed assets cached for good', async () => {
+    const res = await get('/assets/app-1a2b.js')
+    expect(await res.text()).toBe('js')
+    expect(res.headers.get('cache-control')).toContain('immutable')
+    expect((await get('/sw.js')).headers.get('cache-control')).toBe('no-cache')
+  })
+
+  it('falls back to index.html for any other path', async () => {
+    for (const path of ['/', '/tasks/42', '/%E0%A4%A']) {
+      const res = await get(path)
+      expect(res.status).toBe(200)
+      expect(await res.text()).toBe('<!doctype html>app')
+    }
+  })
+
+  it('sends the security headers on pages and API answers', async () => {
+    for (const res of [await get('/'), await post({ idea: 'x' })]) {
+      expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+    }
+  })
+
+  it('answers the health check and unknown API paths', async () => {
+    expect((await get('/api/health')).status).toBe(200)
+    expect((await get('/api/nope')).status).toBe(404)
+    expect((await get('/', 'DELETE')).status).toBe(405)
+  })
+
+  it('reports an unhealthy database', async () => {
+    const down = createApp({
+      store: {
+        save() {},
+        ping() {
+          throw new Error('disk')
+        },
+      },
+      files,
+    })
+    expect((await down(new Request('http://focus.example/api/health'))).status).toBe(503)
+  })
+})

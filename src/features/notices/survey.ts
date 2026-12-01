@@ -1,6 +1,6 @@
 import type { Lang } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
-import { IDEA_MAX, USES } from '../../../worker/feedback'
+import { IDEA_MAX, USES } from '../../../server/feedback'
 
 export { IDEA_MAX, USES }
 export type Use = (typeof USES)[number]
@@ -19,8 +19,8 @@ export function takeFirstVisit(): boolean {
 }
 
 /**
- * Whether the survey's backend exists where this build runs: only the Cloudflare build (`--mode worker`, see
- * .env.worker) has /api/feedback, plus dev. Elsewhere (Netlify) the ways into the survey stay hidden.
+ * Whether the survey's backend exists where this build runs: only the self-hosted build (`--mode server`, see
+ * .env.server, used by the Dockerfile) has /api/feedback, plus dev. Elsewhere (Netlify) the survey stays hidden.
  */
 export const FEEDBACK_ON = import.meta.env.DEV || import.meta.env.VITE_FEEDBACK === '1'
 
@@ -67,8 +67,8 @@ export function onSurvey(type: 'open' | 'sent', fn: () => void): () => void {
 }
 
 /**
- * Posts an answer to the Worker (worker/index.ts). True when it was stored: the Worker's own `{ ok: true }`,
- * not just a 200, which a host without the Worker answers with the SPA's index.html.
+ * Posts an answer to the app's server (server/app.ts). True when it was stored: the server's own `{ ok: true }`,
+ * not just a 200, which a host without it (Netlify) answers with the SPA's index.html.
  */
 export async function sendFeedback(answer: { idea: string; uses: Use[]; lang: Lang; website: string }): Promise<boolean> {
   try {

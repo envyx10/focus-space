@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "licenses-plugin.ts", "licenses-plugin.test.ts", "headers-plugin.ts", "headers-plugin.test.ts"]
+  "include": ["vite.config.ts", "licenses-plugin.ts", "licenses-plugin.test.ts"]
 }
