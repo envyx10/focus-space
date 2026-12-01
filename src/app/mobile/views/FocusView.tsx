@@ -5,6 +5,7 @@ import TaskPickerSheet from '@/app/mobile/components/TaskPickerSheet'
 import { phaseName as nameOf } from '@/app/mobile/labels'
 import { haptic } from '@/app/mobile/platform'
 import BreakCorner from '@/features/break/BreakCorner'
+import SurveyEntry from '@/features/notices/SurveyEntry'
 import type { Task } from '@/features/tasks/types'
 import ClockDigits from '@/features/timer/ClockDigits'
 import FreeMinutesStepper from '@/features/timer/FreeMinutesStepper'
@@ -171,6 +172,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
             <p className="m-hint">
               <RhythmHint timer={timer} showTime={clock} />
             </p>
+            {!immersive && <SurveyEntry className="sv-entry-m" />}
           </div>
 
           <div className="m-clock">

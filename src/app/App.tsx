@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState } from 'react'
-import Notices from '@/features/notices/Notices'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
 import { useI18n } from '@/i18n'
@@ -41,16 +40,12 @@ export default function App() {
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
   })
 
-  return (
-    <>
-      {mobile ? (
-        <Suspense fallback={null}>
-          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
-        </Suspense>
-      ) : (
-        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
-      )}
-      <Notices />
-    </>
-  )
+  if (mobile) {
+    return (
+      <Suspense fallback={null}>
+        <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
+      </Suspense>
+    )
+  }
+  return <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
 }

@@ -4,6 +4,7 @@ import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
+import SurveyEntry from '@/features/notices/SurveyEntry'
 import UpdateBadge from '@/features/notices/UpdateBadge'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import SettingsMenu from '@/features/settings/SettingsMenu'
@@ -119,6 +120,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           phase={timer.state.phase}
           freeMinutes={timer.freeMinutes}
           activeTaskText={activeTask?.text ?? null}
+          topSlot={!immersive.immersive && <SurveyEntry />}
           taskSlot={
             // undefined, not false, when off: the panel falls back to the task line only on null/undefined
             prefs.breakGame ? (
