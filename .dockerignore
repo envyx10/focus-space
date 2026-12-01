@@ -1,0 +1,20 @@
+# Lo que no entra en el contexto del build de Docker (ni secretos ni lo que no hace falta para compilar la app).
+.git
+.github
+node_modules
+dist
+dist-landing
+data
+.env
+.env.*
+!.env.example
+# Turns the ideas survey on in the image (vite build --mode server); no secrets in it.
+!.env.server
+*.local
+.claude
+.superpowers
+docs
+landing
+dev
+supabase
+coverage

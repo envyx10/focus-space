@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
+import UpdateBadge from '@/features/notices/UpdateBadge'
+import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useT } from '@/i18n'
 import MiniTimer from './components/MiniTimer'
 import TabBar from './components/TabBar'
@@ -12,8 +14,6 @@ import TasksView from './views/TasksView'
 import './styles/index.css'
 
 const Scene3D = lazy(() => import('@/features/visual/Scene3D'))
-
-const TEXT_SCALE = { m: 1, l: 1.12, xl: 1.25 }
 
 type Props = {
   app: AppState
@@ -64,7 +64,7 @@ export default function MobileApp({ app, tab, onTab }: Props) {
     <div
       ref={shell}
       className="m-app"
-      style={{ ...app.themeStyle, '--m-ts': TEXT_SCALE[prefs.textScale] } as CSSProperties}
+      style={{ ...app.themeStyle, '--m-ts': TEXT_ZOOM.mobile[prefs.textScale] } as CSSProperties}
       data-kb={keyboard || undefined}
       data-immersive={immersive.immersive || undefined}
       data-mini={showMini || undefined}
@@ -112,6 +112,8 @@ export default function MobileApp({ app, tab, onTab }: Props) {
       </div>
 
       {showMini && <MiniTimer timer={timer} onOpen={() => go('focus')} />}
+
+      <UpdateBadge variant="bar" />
 
       <TabBar
         tab={tab}

@@ -27,20 +27,33 @@
 .tasks-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 6px 22px;
   margin-top: auto;
-  padding-top: 18px;
+  /* 22px of room on the left, then clipped (clip-path): when the row wraps, the "·" a line would start with
+     falls in it and is hidden; the ones between two actions stay. */
+  margin-left: -22px;
+  padding: 18px 0 0 22px;
+  clip-path: inset(-10px -10px -10px 13px);
 }
 
+/* Dimmed by colour, not opacity, so the separator below keeps its own tone when a button lights up. */
 .tasks-tools button {
-  color: var(--fg);
-  opacity: 0.45;
+  position: relative;
+  color: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+
+/* A "·" between the actions, so the row reads as separate links and not as one sentence. */
+.tasks-tools > button + button::before {
+  content: '·';
+  position: absolute;
+  left: -14px;
+  color: color-mix(in srgb, var(--fg) 30%, transparent);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
   .tasks-tools button:hover {
     color: var(--accent);
-    opacity: 1;
   }
 }
 
@@ -97,8 +110,12 @@
 /* Priority: a small framed word before the title ("ALTA"), so it reads without relying on colour. */
 .pri {
   display: inline-block;
+  box-sizing: border-box;
+  /* Every tag the same width (the widest word, MEDIA / MEDIUM, fits), the word centred in it. */
+  min-width: 52px;
   margin-right: 8px;
   padding: 1px 5px;
+  text-align: center;
   border: 1px solid currentColor;
   font-size: 9px;
   font-weight: 700;
@@ -107,6 +124,40 @@
   text-transform: uppercase;
   vertical-align: 2px;
   text-decoration: none;
+}
+
+/* "Guardado solo en este navegador", after the pending count: "PENDIENTES / 8 · GUARDADO SOLO…". */
+/* The label is dimmed by colour here, not opacity, so the note beside it can show the accent at full strength. */
+.lbl:has(> .tasks-where) {
+  opacity: 1;
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+
+.tasks-where {
+  color: var(--accent);
+}
+
+.tasks-where::before {
+  content: ' · ';
+  white-space: pre;
+}
+
+/* A fixed-width box for the tag (its width plus the gap after it), so titles start at the same place in a list. */
+.pri-slot {
+  flex: none;
+  width: 60px;
+}
+
+.pri-slot .pri {
+  margin-right: 0;
+}
+
+/* The name beside the slot: lines that wrap stay under the title, not under the tag. */
+.tk-open-text:has(> .pri-slot),
+.tk-text:has(> .pri-slot),
+.tf-item-text:has(> .pri-slot) {
+  display: flex;
+  align-items: baseline;
 }
 
 .pri-high {
@@ -122,9 +173,12 @@
 }
 
 /* Exportar opened: it stays lit and its formats (Word, Web, JSON) take the accent, so they read as its choices. */
-.tasks-tools button[aria-expanded='true'],
+.tasks-tools button[aria-expanded='true'] {
+  color: var(--fg);
+}
+
 .tasks-tools .export-format {
-  opacity: 1;
+  color: var(--accent);
 }
 
 .export-format {

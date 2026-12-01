@@ -18,6 +18,22 @@ function Host({ h }: { h: ShortcutHandlers }) {
 }
 
 describe('useShortcuts', () => {
+  it('stays off while a modal that owns the keyboard is open (data-block-shortcuts)', async () => {
+    const h = fns()
+    const { getByText } = render(
+      <>
+        <Host h={h} />
+        <div data-block-shortcuts />
+      </>,
+    )
+    await userEvent.click(getByText('botón'))
+    await userEvent.keyboard('mf?{Escape}')
+    expect(h.mute).not.toHaveBeenCalled()
+    expect(h.immersive).not.toHaveBeenCalled()
+    expect(h.settings).not.toHaveBeenCalled()
+    expect(h.escape).not.toHaveBeenCalled()
+  })
+
   it('fires on the page, but never while typing', async () => {
     const h = fns()
     const { getByLabelText } = render(<Host h={h} />)

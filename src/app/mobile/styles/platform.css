@@ -59,7 +59,8 @@ html[data-shell='mobile'] body {
 .m-app input,
 .m-app textarea,
 .m-app select,
-.m-app .tf-desc {
+.m-app .tf-desc,
+.m-app .rx {
   font-size: max(16px, var(--fs-l));
 }
 

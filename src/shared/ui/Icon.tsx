@@ -60,6 +60,22 @@ const PATHS = {
       <circle cx="8" cy="8" r="5.5" strokeDasharray="1.6 1.8" />
     </>
   ),
+  // Blocks of the description editor's "/" menu.
+  text: <path d="M3 3.5h10M8 3.5v9" />,
+  h1: <path d="M2 3.5v9M7 3.5v9M2 8h5M11 5.5l2-1.5v8.5" />,
+  h2: <path d="M2 3.5v9M7 3.5v9M2 8h5M10 6a1.8 1.8 0 0 1 3.6.4c0 1.8-3.6 3.4-3.6 6.1h3.8" />,
+  h3: <path d="M2 3.5v9M7 3.5v9M2 8h5M10 4h3.6l-2 2.8a2 2 0 1 1-1.8 3.4" />,
+  todo: <path d="M2.5 2.5h11v11h-11zM5 8l2 2 4-4" />,
+  ordered: <path d="M2.5 3l1-.6v3.6M6.5 4h7M6.5 8h7M6.5 12h7M2 9h2l-2 2.5h2" />,
+  quote: <path d="M3 3v10M6.5 4.5h7M6.5 8h7M6.5 11.5h4.5" />,
+  code: <path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4" />,
+  divider: <path d="M2 8h12M5.5 4.5h5M5.5 11.5h5" />,
+  image: (
+    <>
+      <path d="M2.5 3.5h11v9h-11zM2.5 10.5l3.5-3.5 3 3 2-2 2.5 2.5" />
+      <circle cx="10.5" cy="6" r="0.9" />
+    </>
+  ),
 }
 
 export type IconName = keyof typeof PATHS
