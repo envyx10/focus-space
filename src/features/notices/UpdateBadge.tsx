@@ -1,7 +1,7 @@
 import { useI18n } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { useUpdateAvailable } from './useUpdateAvailable'
-import './notices.css'
+import './update.css'
 
 type Props = { available?: boolean; variant?: 'pill' | 'bar' }
 
