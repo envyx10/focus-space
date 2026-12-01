@@ -17,6 +17,10 @@
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
+    "db:migrate:local": "wrangler d1 migrations apply focus-space-feedback --local",
+    "dev:worker": "vite build && wrangler d1 migrations apply focus-space-feedback --local && wrangler dev --port 8787",
+    "feedback:local": "wrangler d1 execute focus-space-feedback --local --command \"SELECT * FROM feedback ORDER BY id DESC\"",
+    "feedback": "wrangler d1 execute focus-space-feedback --remote --command \"SELECT * FROM feedback ORDER BY id DESC\"",
     "dev:landing": "vite --config landing/vite.config.ts",
     "build:landing": "tsc -p landing/tsconfig.json && vite build --config landing/vite.config.ts",
     "preview:landing": "vite preview --config landing/vite.config.ts"
@@ -44,6 +48,7 @@
     "oxlint": "^1.89.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wrangler": "^4.169.1"
   }
 }

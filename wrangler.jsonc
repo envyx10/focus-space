@@ -1,0 +1,26 @@
+// Cloudflare Workers deploy of the app (the landing is not deployed here yet).
+// Build first (`bun run build`), then `npx wrangler deploy`. Headers come from public/_headers.
+// The Worker only answers /api/*; every other path goes straight to the static assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "focus-space",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // SPA: unknown paths serve index.html, like the Netlify /* -> /index.html rewrite.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Survey answers. Locally this is a SQLite file under .wrangler/; before the first deploy create the real
+  // database (`npx wrangler d1 create focus-space-feedback`) and paste its id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "focus-space-feedback",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
