@@ -31,4 +31,13 @@ describe('accent', () => {
     localStorage.clear()
     expect(loadPrefs().accent).toBe(DEFAULT_ACCENT)
   })
+
+  it('moves prefs saved before 1.0 off the old orange default, but keeps orange chosen since', () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, accent: '#FF4B1F' }))
+    expect(loadPrefs().accent).toBe(DEFAULT_ACCENT)
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, accent: '#38bdf8' }))
+    expect(loadPrefs().accent).toBe('#38bdf8')
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2, accent: '#ff4b1f' }))
+    expect(loadPrefs().accent).toBe('#ff4b1f')
+  })
 })

@@ -217,7 +217,7 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 
 **Always the latest version.** The app stays open for days, so it checks for a new deploy now and then. When there is one, a small **New version** pill appears in the header (a strip above the tab bar on phones): one press reloads, and your tasks and settings stay.
 
-**Tell us what to build.** The self-hosted build asks once, on your first visit, what you would like to see next; later the form lives in Settings. Answers are anonymous: only what you type is stored.
+**Tell us what to build.** The self-hosted build asks once what you would like to see next (right after the update if you already used the app, after a day of use if you are new); later the form lives in Settings. Answers are anonymous: only what you type is stored.
 
 **Accessible by design.** Every control has a real role and label, sliders work with the keyboard, and the timer is readable by screen readers.
 

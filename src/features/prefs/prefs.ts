@@ -3,7 +3,7 @@ import { CHIMES, type Chime } from '@/features/timer/alerts'
 import { TYPEFACES } from '@/features/visual/typefaces'
 import { parsePodcastUrl } from '@/features/podcast/podcastUrl'
 import { isRecord, readJSON, writeJSON } from '@/shared/lib/storage'
-import { DEFAULT_ACCENT, isHex } from './accent'
+import { DEFAULT_ACCENT, isHex, OLD_DEFAULT_ACCENT } from './accent'
 
 export const PREFS_KEY = 'focus-space:prefs'
 
@@ -41,7 +41,8 @@ export function moveSlot(slots: ChannelId[], from: number, to: number): ChannelI
 }
 
 export type Prefs = {
-  v: 1
+  /** 2 since violet became the default accent: see loadPrefs. */
+  v: 2
   volumes: Record<ChannelId, number>
   variants: Record<ChannelId, string>
   lofiVolume: number
@@ -69,7 +70,7 @@ export type Prefs = {
 }
 
 export const DEFAULT_PREFS: Prefs = {
-  v: 1,
+  v: 2,
   volumes: Object.fromEntries(CHANNEL_IDS.map((id) => [id, 0])) as Record<ChannelId, number>,
   variants: { ...(Object.fromEntries(CHANNELS.map((c) => [c.id, c.variants[0].id])) as Record<ChannelId, string>), keys: 'marron' },
   lofiVolume: 0.6,
@@ -121,11 +122,21 @@ function parseScenes(raw: unknown): Scene[] {
   return out
 }
 
+/**
+ * Every save writes the whole object, so anyone who opened the app before 1.0 has the old default (orange) stored
+ * as if they had chosen it. Prefs older than v2 holding exactly that colour get the new default instead.
+ */
+function parseAccent(accent: unknown, v: unknown): string {
+  if (!isHex(accent)) return DEFAULT_ACCENT
+  const hex = accent.toLowerCase()
+  return v !== 2 && hex === OLD_DEFAULT_ACCENT ? DEFAULT_ACCENT : hex
+}
+
 export function loadPrefs(): Prefs {
   const raw = readJSON(PREFS_KEY)
   const r = isRecord(raw) ? raw : {}
   return {
-    v: 1,
+    v: 2,
     ...parseMix(r.volumes, r.variants),
     lofiVolume: isVolume(r.lofiVolume) ? r.lofiVolume : DEFAULT_PREFS.lofiVolume,
     font: TYPEFACES.some((t) => t.id === r.font) ? (r.font as string) : DEFAULT_PREFS.font,
@@ -136,7 +147,7 @@ export function loadPrefs(): Prefs {
     calm: r.calm === true,
     muted: r.muted === true,
     textScale: TEXT_SCALES.includes(r.textScale as TextScale) ? (r.textScale as TextScale) : DEFAULT_PREFS.textScale,
-    accent: isHex(r.accent) ? r.accent.toLowerCase() : DEFAULT_ACCENT,
+    accent: parseAccent(r.accent, r.v),
     lofiStation: Number.isInteger(r.lofiStation) && (r.lofiStation as number) >= 0 ? (r.lofiStation as number) : 0,
     podcastUrl: typeof r.podcastUrl === 'string' && parsePodcastUrl(r.podcastUrl) ? r.podcastUrl : '',
     scenes: parseScenes(r.scenes),

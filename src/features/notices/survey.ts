@@ -7,13 +7,45 @@ export type Use = (typeof USES)[number]
 
 export const SURVEY_KEY = 'focus-space:survey'
 
+/** How long someone new uses the app before being asked: a first-time visitor has nothing to say yet. */
+export const SURVEY_WAIT = 24 * 60 * 60 * 1000
+
 /**
- * True on the first visit only, and it marks the visit as seen: the card above the clock is a one-time
- * invitation, never something that greets people every time (that reads as spam). Anything already stored
- * (an older stage, a later visit) means it has been seen.
+ * Whether this browser used Focus/Space before this version: it has something of ours stored besides the survey's
+ * own key. Read once, when the module loads, before the app writes its first prefs or tasks.
  */
-export function takeFirstVisit(): boolean {
-  if (readJSON(SURVEY_KEY) !== null) return false
+function usedBefore(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key?.startsWith('focus-space:') && key !== SURVEY_KEY) return true
+    }
+  } catch {
+    // Storage blocked: treat as new, so nobody is asked on a visit we can't remember.
+  }
+  return false
+}
+const returning = usedBefore()
+
+/**
+ * Whether to show the invitation above the clock on this visit, and if so marks it as shown: it appears once,
+ * never on every visit (that reads as spam).
+ * - Someone who used the app before this version sees it on their first visit after the update.
+ * - Someone new sees it on their first visit after a day of using it, not when they have only just arrived.
+ * Anything already stored that isn't a pending start date (an older `{ seen }`, a send) means it was shown.
+ */
+export function takeInvite(now = Date.now(), usedEarlier = returning): boolean {
+  const v = readJSON(SURVEY_KEY)
+  if (v === null) {
+    if (usedEarlier) {
+      writeJSON(SURVEY_KEY, { seen: true })
+      return true
+    }
+    writeJSON(SURVEY_KEY, { since: now })
+    return false
+  }
+  if (typeof v !== 'object' || 'seen' in v || 'sent' in v || !('since' in v) || typeof v.since !== 'number') return false
+  if (now - v.since < SURVEY_WAIT) return false
   writeJSON(SURVEY_KEY, { seen: true })
   return true
 }
@@ -25,8 +57,8 @@ export function takeFirstVisit(): boolean {
 export const FEEDBACK_ON = import.meta.env.DEV || import.meta.env.VITE_FEEDBACK === '1'
 
 let first: boolean | undefined
-/** takeFirstVisit, once per page load (StrictMode and remounts must not count as a second visit). */
-export const isFirstVisit = (): boolean => (first ??= takeFirstVisit())
+/** takeInvite, once per page load (StrictMode and remounts must not count as a second visit). */
+export const isFirstVisit = (): boolean => (first ??= takeInvite())
 /** The invitation was closed or answered: it stays gone for the rest of the visit, even after remounts. */
 export const dismissEntry = (): void => void (first = false)
 
