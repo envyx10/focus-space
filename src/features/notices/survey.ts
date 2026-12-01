@@ -1,5 +1,5 @@
 import type { Lang } from '@/i18n'
-import { isRecord, readJSON, writeJSON } from '@/shared/lib/storage'
+import { readJSON, writeJSON } from '@/shared/lib/storage'
 import { IDEA_MAX, USES } from '../../../worker/feedback'
 
 export { IDEA_MAX, USES }
@@ -8,20 +8,31 @@ export type Use = (typeof USES)[number]
 export const SURVEY_KEY = 'focus-space:survey'
 
 /**
- * How loud the entry is. 'card' until the person closes it or sends an idea; then a small pill for good
- * ('sent' says thanks on it). It never disappears: there is always a way back to the form.
+ * True on the first visit only, and it marks the visit as seen: the card above the clock is a one-time
+ * invitation, never something that greets people every time (that reads as spam). Anything already stored
+ * (an older stage, a later visit) means it has been seen.
  */
-export type EntryStage = 'card' | 'pill' | 'sent'
-
-export function readStage(): EntryStage {
-  const v = readJSON(SURVEY_KEY)
-  return isRecord(v) && (v.stage === 'pill' || v.stage === 'sent') ? v.stage : 'card'
+export function takeFirstVisit(): boolean {
+  if (readJSON(SURVEY_KEY) !== null) return false
+  writeJSON(SURVEY_KEY, { seen: true })
+  return true
 }
 
-export const writeStage = (stage: EntryStage): void => writeJSON(SURVEY_KEY, { stage })
+let first: boolean | undefined
+/** takeFirstVisit, once per page load (StrictMode and remounts must not count as a second visit). */
+export const isFirstVisit = (): boolean => (first ??= takeFirstVisit())
 
 /** `?survey` in the address opens the form on load: a link to share, and how to look at it while developing. */
 export const openedFromLink = (): boolean => new URLSearchParams(location.search).has('survey')
+
+// The card, Settings and the ?survey link all open the one dialog SurveyHost keeps; it says when an idea is sent.
+const bus = new EventTarget()
+export const openSurvey = (): void => void bus.dispatchEvent(new Event('open'))
+export const surveySent = (): void => void bus.dispatchEvent(new Event('sent'))
+export function onSurvey(type: 'open' | 'sent', fn: () => void): () => void {
+  bus.addEventListener(type, fn)
+  return () => bus.removeEventListener(type, fn)
+}
 
 /** Posts an answer to the Worker (worker/index.ts). True when it was stored. */
 export async function sendFeedback(answer: { idea: string; uses: Use[]; lang: Lang; website: string }): Promise<boolean> {

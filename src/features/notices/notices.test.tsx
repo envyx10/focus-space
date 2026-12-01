@@ -1,8 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act } from 'react'
 import SurveyEntry from './SurveyEntry'
-import { SURVEY_KEY } from './survey'
+import SurveyHost from './SurveyHost'
+import { openSurvey, SURVEY_KEY, takeFirstVisit } from './survey'
 import UpdateBadge from './UpdateBadge'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -47,43 +49,63 @@ describe('UpdateBadge', () => {
   })
 })
 
-describe('SurveyEntry', () => {
+describe('takeFirstVisit', () => {
+  it('is true once, then never again', () => {
+    expect([takeFirstVisit(), takeFirstVisit(), takeFirstVisit()]).toEqual([true, false, false])
+    expect(JSON.parse(localStorage.getItem(SURVEY_KEY)!)).toEqual({ seen: true })
+  })
+
+  it('treats anything stored before (an older version) as already seen', () => {
+    localStorage.setItem(SURVEY_KEY, JSON.stringify({ stage: 'pill' }))
+    expect(takeFirstVisit()).toBe(false)
+  })
+})
+
+describe('Survey', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   // No provider: the UI falls back to Spanish, the source language, whatever jsdom's navigator says.
+  const ui = (props: { first?: boolean; away?: boolean } = {}) =>
+    render(
+      <>
+        <SurveyEntry first={props.first ?? true} away={props.away} />
+        <SurveyHost />
+      </>,
+    )
   const openForm = async () => {
-    render(<SurveyEntry />)
+    ui()
     expect(screen.queryByRole('dialog')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
   }
   const idea = () => screen.getByRole('textbox', { name: /qué te gustaría/i })
 
-  it('is always there, and opens the form', async () => {
-    await openForm()
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  it('shows the invitation on the first visit only', () => {
+    const { container } = render(<SurveyEntry first={false} />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('steps out of the way while a focus session runs, keeping its place', () => {
-    const { container, rerender } = render(<SurveyEntry away />)
+    const { container, rerender } = render(<SurveyEntry first away />)
     const card = container.querySelector('.sv-entry')!
     expect(card).toHaveAttribute('data-away')
     expect(card).toHaveAttribute('inert')
-    rerender(<SurveyEntry away={false} />)
+    rerender(<SurveyEntry first away={false} />)
     expect(card).not.toHaveAttribute('data-away')
   })
 
-  it('closing the card leaves a pill for good, which still opens the form', async () => {
-    const { unmount } = render(<SurveyEntry />)
+  it('closing the invitation removes it', async () => {
+    ui()
     await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
     expect(screen.queryByText(/qué te gustaría ver en/i)).toBeNull()
-    unmount()
-    render(<SurveyEntry />)
-    expect(screen.queryByRole('button', { name: 'Ocultar' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: /^ideas$/i }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('sends the idea and the ticked features, then thanks', async () => {
+  it('opens from anywhere else (Settings) with no invitation on screen', async () => {
+    render(<SurveyHost />)
+    act(() => openSurvey())
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('sends the idea and the ticked features, thanks, and the invitation goes', async () => {
     const send = vi.fn(async () => new Response('{"ok":true}'))
     vi.stubGlobal('fetch', send)
     await openForm()
@@ -96,11 +118,9 @@ describe('SurveyEntry', () => {
     expect(path).toBe('/api/feedback')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual({ idea: 'Más radios de R&B', uses: ['radio'], lang: 'es', website: '' })
-    // Closing leaves a small pill in place, ready for another idea, and it stays a pill.
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: /otra idea/i })).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem(SURVEY_KEY)!)).toEqual({ stage: 'sent' })
+    expect(screen.queryByRole('button', { name: /dar mis ideas/i })).toBeNull()
   })
 
   it('sends with Ctrl + Enter from the idea field', async () => {

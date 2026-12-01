@@ -34,6 +34,11 @@
   grid-area: 1 / 2;
 }
 
+/* The slot's content may render nothing (the survey invitation after the first visit): no empty row. */
+.focus-mid:empty {
+  display: none;
+}
+
 .focus-right {
   grid-area: 1 / 3;
 }

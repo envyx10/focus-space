@@ -4,6 +4,7 @@ import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import type { Ambient } from '@/features/audio/useAmbient'
 import type { AuthSession } from '@/features/auth/useSession'
+import { openSurvey } from '@/features/notices/survey'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES } from '@/features/prefs/prefs'
 import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from '@/features/settings/options'
@@ -156,6 +157,13 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
               <dd>{t(days === 1 ? 'settings.day' : 'settings.days', { n: days })}</dd>
             </div>
           </dl>
+        </Group>
+
+        <Group title={t('notice.feedbackGroup')}>
+          <button className="m-rowset m-link" aria-haspopup="dialog" onClick={openSurvey}>
+            {t('notice.sendIdeas')}
+            <Icon name="right" />
+          </button>
         </Group>
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
