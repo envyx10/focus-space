@@ -98,6 +98,23 @@ describe('Notices', () => {
     expect(JSON.parse(init.body as string)).toEqual({ idea: 'Más radios de R&B', uses: ['radio'], lang: 'es', website: '' })
   })
 
+  it('closes from the X, but Escape never throws away a typed idea', async () => {
+    ui({ survey: true })
+    await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
+    await userEvent.type(idea(), 'algo')
+    await userEvent.keyboard('{Escape}')
+    expect(idea()).toHaveValue('algo')
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('closes on Escape while the idea is empty', async () => {
+    ui({ survey: true })
+    await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('keeps the text and says so when sending fails', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500 })))
     ui({ survey: true })

@@ -1,0 +1,460 @@
+/* Ideas survey (SurveyCard): a corner invitation, then a dialog (a bottom sheet on phones). */
+
+.sv-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sv-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Buttons */
+.sv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.sv-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sv-btn .ico {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.2s;
+}
+
+.sv-btn:hover .ico {
+  transform: translateX(2px);
+}
+
+.sv-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sv-primary:disabled {
+  background: var(--line-strong);
+  color: var(--muted);
+  cursor: default;
+}
+
+.sv-ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--fg);
+}
+
+.sv-ghost:hover {
+  border-color: var(--fg);
+}
+
+.sv-btn:focus-visible,
+.sv-close:focus-visible,
+.sv-chip:focus-visible,
+.sv-idea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Invitation: a corner card over the foot of the task list, clear of the clock and the mixer. */
+.sv-invite {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  bottom: 156px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 20px 48px rgb(0 0 0 / 0.55);
+  animation: sv-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sv-invite-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sv-invite-text {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Dialog */
+.sv-layer {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.sv-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(3px);
+  animation: sv-fade 0.2s ease-out;
+}
+
+.sv-dialog {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 32px 80px rgb(0 0 0 / 0.6);
+  animation: sv-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sv-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.sv-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.sv-close:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+
+.sv-close .ico {
+  width: 14px;
+  height: 14px;
+}
+
+.sv-field {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sv-label {
+  display: block;
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sv-optional {
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.sv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.sv-chip:hover {
+  border-color: var(--muted);
+}
+
+.sv-chip-box {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.sv-chip-box .ico {
+  width: 10px;
+  height: 10px;
+}
+
+.sv-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.sv-chip[aria-pressed='true'] .sv-chip-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sv-idea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  color: var(--fg);
+  font: inherit;
+  /* 16px: below this iOS zooms the page when the field is focused. */
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+  transition: border-color 0.15s;
+}
+
+.sv-idea::placeholder {
+  color: var(--faint);
+}
+
+.sv-idea:focus {
+  border-color: var(--accent);
+}
+
+.sv-count {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: var(--faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sv-count[data-low] {
+  color: var(--accent);
+}
+
+.sv-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.sv-error {
+  margin: -8px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.sv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sv-privacy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Thank-you */
+.sv-done {
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 24px 24px;
+  text-align: center;
+}
+
+.sv-check {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  animation: sv-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sv-check .ico {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.sv-sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@keyframes sv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes sv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes sv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phone shell: the invitation and the form are bottom sheets. */
+@media (max-width: 1023px) {
+  .sv-invite {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .sv-invite .sv-btn {
+    flex: 1;
+    height: 44px;
+  }
+
+  .sv-layer {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .sv-dialog {
+    width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    animation-name: sv-sheet;
+    animation-duration: 0.32s;
+  }
+
+  .sv-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sv-foot .sv-btn {
+    height: 46px;
+  }
+
+  @keyframes sv-sheet {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-invite,
+  .sv-backdrop,
+  .sv-dialog,
+  .sv-check {
+    animation: none;
+  }
+}
