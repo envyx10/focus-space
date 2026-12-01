@@ -270,17 +270,20 @@ Para sincronizar tareas entre dispositivos necesitas un proyecto gratuito de [Su
 
 3. Reinicia `bun run dev`. El menú **Cuenta** ya te dejará iniciar sesión.
 
-Sin estas variables la app funciona en *modo solo local*. La guía completa (email, Google, GitHub y despliegue en Netlify) está en [docs/SETUP.md](docs/SETUP.md).
+Sin estas variables la app funciona en *modo solo local*. La guía completa (email, Google, GitHub y despliegue en Netlify) está en [docs/SETUP.md](docs/SETUP.md). Autoalojada con Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Scripts
 
 | Comando | Qué hace |
 |---|---|
 | `bun run dev` | Servidor de desarrollo con recarga en caliente |
-| `bun run build` | Comprueba tipos y compila a `dist/` |
+| `bun run build` | Comprueba tipos y compila a `dist/` (sin encuesta: el build de Netlify) |
+| `bun run build:server` | Igual, con la encuesta de ideas: el build autoalojado (`Dockerfile`) |
 | `bun run preview` | Sirve la compilación de producción en local |
-| `bun run test` | Ejecuta las pruebas (Vitest + Testing Library) |
+| `bun run test` | Ejecuta las pruebas (Vitest + Testing Library, y `bun test` para el almacén SQLite) |
 | `bun run lint` | Analiza con oxlint |
+| `bun run dev:server` | Compila y sirve la app con su servidor (`server/`) en :8080, encuesta incluida |
+| `bun run feedback:local` / `feedback` | Muestra las respuestas de la encuesta de ideas, en local o de producción |
 
 ## Cómo funciona
 

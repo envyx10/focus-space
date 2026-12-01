@@ -270,17 +270,20 @@ To sync tasks between devices you need a free [Supabase](https://supabase.com) p
 
 3. Restart `bun run dev`. The **Account** menu now lets you sign in.
 
-Without these variables the app runs in *local-only mode*. The full guide (email, Google, GitHub and deploying to Netlify) is in [docs/SETUP.md](docs/SETUP.md).
+Without these variables the app runs in *local-only mode*. The full guide (email, Google, GitHub and deploying to Netlify) is in [docs/SETUP.md](docs/SETUP.md). Self-hosting with Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `bun run dev` | Dev server with hot reload |
-| `bun run build` | Type-check and build to `dist/` |
+| `bun run build` | Type-check and build to `dist/` (survey hidden: the Netlify build) |
+| `bun run build:server` | Same, with the ideas survey on: the self-hosted build (`Dockerfile`) |
 | `bun run preview` | Serve the production build locally |
-| `bun run test` | Run the test suite (Vitest + Testing Library) |
+| `bun run test` | Run the test suite (Vitest + Testing Library, plus `bun test` for the SQLite store) |
 | `bun run lint` | Lint with oxlint |
+| `bun run dev:server` | Build and serve the app with its server (`server/`) on :8080, survey included |
+| `bun run feedback:local` / `feedback` | Print the ideas survey answers, local or from production |
 
 ## How it works
 
