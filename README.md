@@ -6,7 +6,7 @@
 
 ### A quiet room for deep work, in a browser tab.
 
-Tasks, a Pomodoro timer, an ambient sound mixer, lofi radio and a particle sphere that moves with what you hear.<br />
+Tasks with rich notes, a Pomodoro timer, an ambient sound mixer, a radio and a particle sphere that moves with what you hear.<br />
 All on one screen. No account, no setup.
 
 <br />
@@ -44,7 +44,7 @@ You open the tab, pick what you're working on, start the clock and turn up some 
     </td>
     <td width="33%" valign="top">
       <b>Nothing to sign up for</b><br />
-      <sub>Works straight away and saves to your browser. An account is optional and only adds sync.</sub>
+      <sub>Works straight away and saves to your browser. No account, no email, no password.</sub>
     </td>
     <td width="33%" valign="top">
       <b>Built to stay open</b><br />
@@ -93,11 +93,12 @@ A large clock is the centre of the screen. Switch it between three modes with on
     <td valign="top">
       <p>Write down what you're about to do, then mark one task as <b>active</b>. It follows you under the clock, so you always know what this session is for.</p>
       <ul>
-        <li>Add, edit (<kbd>✎</kbd> or double click), complete and delete.</li>
+        <li>Add, rename (<kbd>✎</kbd>), complete and delete. Give tasks a <b>priority</b> (high, medium, low) and sort by it.</li>
+        <li><b>Click a task to open it</b> full screen, with its <b>description</b>: a small document you write in place, Notion-style. Select text to format it, type <kbd>/</kbd> for headings, checklists, quotes, code or a divider, and paste or drop <b>images</b>. Fold the list away to give it the whole screen.</li>
         <li><b>Undo</b> a deletion with the button or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
         <li><kbd>Backspace</kbd> in the empty new-task box removes the last task.</li>
-        <li>Clear completed tasks, <b>export</b> them as JSON and <b>import</b> JSON or a plain list (one per line; <code>- [x]</code> checkboxes work too).</li>
-        <li>Local-first. Sign in (optional) to sync between devices.</li>
+        <li>Clear completed tasks, <b>export</b> them as Word, a web page or JSON, and <b>import</b> those or a plain list (one per line; <code>- [x]</code> checkboxes work too).</li>
+        <li>Everything, pasted images included, stays in your browser.</li>
       </ul>
     </td>
   </tr>
@@ -109,7 +110,7 @@ A large clock is the centre of the screen. Switch it between three modes with on
 
 ## Your own background, mixed by hand
 
-Five ambient channels you can layer, each with real recordings to choose from. Next to them, a lofi radio with its own volume.
+Five ambient channels you can layer, each with real recordings to choose from. Next to them, a radio with its own volume.
 
 <div align="center">
 <img src="docs/media/mixer-en.webp" alt="The mixer: rain on window at 45, fire on fireplace at 20, café and wind off, keyboard on Cherry Blue at 30, and the lofi radio on station 3 of 10" width="100%" />
@@ -130,9 +131,9 @@ Five ambient channels you can layer, each with real recordings to choose from. N
       </ul>
     </td>
     <td width="50%" valign="top">
-      <b>Lofi radio</b>
+      <b>Radio</b>
       <ul>
-        <li><b>Ten stations</b>: late-night study beats, jazzy coffee-shop lofi, rainy café, gaming lofi, Disney piano and more.</li>
+        <li><b>Thirteen live stations</b>: late-night study beats, jazzy coffee-shop lofi, rainy café, gaming lofi, Disney piano, 80s city pop, chill R&amp;B and synthwave.</li>
         <li>Its own volume, separate from the ambient mix.</li>
         <li>If a stream goes down, the radio skips to the next station by itself.</li>
       </ul>
@@ -213,6 +214,10 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 ## The details
 
 **English and Spanish.** Choose the language in Settings. It starts in your browser's language and is remembered.
+
+**Always the latest version.** The app stays open for days, so it checks for a new deploy now and then. When there is one, a small **New version** pill appears in the header (a strip above the tab bar on phones): one press reloads, and your tasks and settings stay.
+
+**Tell us what to build.** The self-hosted build asks once, on your first visit, what you would like to see next; later the form lives in Settings. Answers are anonymous: only what you type is stored.
 
 **Accessible by design.** Every control has a real role and label, sliders work with the keyboard, and the timer is readable by screen readers.
 
@@ -295,9 +300,10 @@ src/
 │   └── mobile/     The phone shell: tabs, views, sheets and touch components
 ├── features/       One folder per domain, each with its components, hooks and logic
 │   ├── timer/      Pomodoro and free timer: pure state machine, persistence, alerts
-│   ├── tasks/      Task list: local and Supabase repos, ordering, import and export
+│   ├── tasks/      Task list: local and Supabase repos, ordering, import and export, the description editor
+│   ├── notices/    New version notice and the ideas survey
 │   ├── audio/      Web Audio engine, mixer, channels and level analysis
-│   ├── lofi/       YouTube lofi player with station fallback
+│   ├── lofi/       YouTube radio player with station fallback
 │   ├── visual/     Three.js particle sphere, GLSL shaders, typefaces, film grain
 │   ├── break/      Breathing invite and game for the breaks
 │   ├── settings/   Settings panel, its options and controls
@@ -308,23 +314,25 @@ src/
 ├── shared/         Code with no domain: UI primitives, hooks and formatting helpers
 ├── i18n/           Dictionaries (es, en) split by area, provider and language detection
 └── styles/         Design tokens and the global stylesheet
+server/             The self-hosted server (Bun + SQLite): serves the app and stores survey answers
 ```
 
 Imports go through the `@/` alias (`@/features/tasks/...`); only files in the same folder use relative paths.
 
 - **The timer** keeps the wall-clock end time instead of counting ticks, so it stays exact in background tabs, and the whole state is saved so it survives a reload.
-- **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed directly, so while lofi plays it follows a synthetic groove.
-- **Three.js is lazy-loaded** after the first paint, so the clock and tasks show up instantly.
+- **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed directly, so while the radio plays it follows a synthetic groove.
+- **Three.js is lazy-loaded** after the first paint, so the clock and tasks show up instantly. So is the description editor, when a task is opened.
+- **Descriptions are Markdown** under a [TipTap](https://tiptap.dev) editor, so sync, import and export read them as before. Pasted images are shrunk and kept in the browser's IndexedDB; the description only holds a reference to them.
 - **Tasks are local-first.** On your first sign-in your browser tasks are merged into your account (the remote copy wins conflicts and duplicates are dropped).
 - **Translations are plain objects.** `src/i18n/locales/es/` is the source; `locales/en/` must have every key (the compiler and a test enforce it).
 
 ## Tech stack
 
-[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [Supabase](https://supabase.com) (Auth + Postgres with RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) · [Netlify](https://netlify.com)
+[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Supabase](https://supabase.com) (Auth + Postgres with RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite on the server) · Docker on [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
 
 ## Privacy
 
-There is no analytics and no tracking. Everything stays in your browser unless you configure Supabase and sign in. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the lofi radio is an official **YouTube** embed.
+There is no analytics and no tracking. Everything stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, sends only what you type to the app's own server: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed.
 
 ## Contributing
 
