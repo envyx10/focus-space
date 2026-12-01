@@ -14,11 +14,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:worker": "tsc -b && vite build --mode worker",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
     "db:migrate:local": "wrangler d1 migrations apply focus-space-feedback --local",
-    "dev:worker": "vite build && wrangler d1 migrations apply focus-space-feedback --local && wrangler dev --port 8787",
+    "dev:worker": "vite build --mode worker && wrangler d1 migrations apply focus-space-feedback --local && wrangler dev --port 8787",
     "feedback:local": "wrangler d1 execute focus-space-feedback --local --command \"SELECT * FROM feedback ORDER BY id DESC\"",
     "feedback": "wrangler d1 execute focus-space-feedback --remote --command \"SELECT * FROM feedback ORDER BY id DESC\"",
     "dev:landing": "vite --config landing/vite.config.ts",

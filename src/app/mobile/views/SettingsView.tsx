@@ -5,6 +5,7 @@ import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import type { Ambient } from '@/features/audio/useAmbient'
 import type { AuthSession } from '@/features/auth/useSession'
 import FeedbackCard from '@/features/notices/FeedbackCard'
+import { FEEDBACK_ON } from '@/features/notices/survey'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES } from '@/features/prefs/prefs'
 import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from '@/features/settings/options'
@@ -159,9 +160,11 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
           </dl>
         </Group>
 
-        <Group title={t('notice.feedbackGroup')} className="m-group-card">
-          <FeedbackCard className="sv-card-m" />
-        </Group>
+        {FEEDBACK_ON && (
+          <Group title={t('notice.feedbackGroup')} className="m-group-card">
+            <FeedbackCard className="sv-card-m" />
+          </Group>
+        )}
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
           <ShortcutList className="m-keys" />

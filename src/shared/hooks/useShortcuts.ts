@@ -36,6 +36,8 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
       // e.repeat: a held key would toggle the timer, fullscreen or mute dozens of times a second.
       if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (isTypingTarget(e.target)) return
+      // A modal that owns the keyboard (the ideas survey) is open: its keys must not act on the app behind it.
+      if (document.querySelector('[data-block-shortcuts]')) return
       const h = ref.current
       if (e.key === 'Escape') return h.escape()
       if (e.key === ' ') {

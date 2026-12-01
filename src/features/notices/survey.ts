@@ -18,17 +18,40 @@ export function takeFirstVisit(): boolean {
   return true
 }
 
+/**
+ * Whether the survey's backend exists where this build runs: only the Cloudflare build (`--mode worker`, see
+ * .env.worker) has /api/feedback, plus dev. Elsewhere (Netlify) the ways into the survey stay hidden.
+ */
+export const FEEDBACK_ON = import.meta.env.DEV || import.meta.env.VITE_FEEDBACK === '1'
+
 let first: boolean | undefined
 /** takeFirstVisit, once per page load (StrictMode and remounts must not count as a second visit). */
 export const isFirstVisit = (): boolean => (first ??= takeFirstVisit())
+/** The invitation was closed or answered: it stays gone for the rest of the visit, even after remounts. */
+export const dismissEntry = (): void => void (first = false)
 
-/** `?survey` in the address opens the form on load: a link to share, and how to look at it while developing. */
-export const openedFromLink = (): boolean => new URLSearchParams(location.search).has('survey')
+let fromLink: boolean | undefined
+/**
+ * `?survey` in the address opens the form on load: a link to share, and how to look at it while developing.
+ * Read once per page load and then taken out of the address, so a reload or a remount doesn't open it again.
+ */
+export function openedFromLink(): boolean {
+  if (fromLink !== undefined) return false
+  const params = new URLSearchParams(location.search)
+  fromLink = params.has('survey')
+  if (fromLink) {
+    params.delete('survey')
+    const query = params.toString()
+    history.replaceState(history.state, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`)
+  }
+  return fromLink
+}
 
 // The card, Settings and the ?survey link all open the one dialog SurveyHost keeps; it says when an idea is sent.
 const bus = new EventTarget()
 export const openSurvey = (): void => void bus.dispatchEvent(new Event('open'))
 export function surveySent(): void {
+  dismissEntry()
   writeJSON(SURVEY_KEY, { seen: true, sent: true })
   bus.dispatchEvent(new Event('sent'))
 }
@@ -43,7 +66,10 @@ export function onSurvey(type: 'open' | 'sent', fn: () => void): () => void {
   return () => bus.removeEventListener(type, fn)
 }
 
-/** Posts an answer to the Worker (worker/index.ts). True when it was stored. */
+/**
+ * Posts an answer to the Worker (worker/index.ts). True when it was stored: the Worker's own `{ ok: true }`,
+ * not just a 200, which a host without the Worker answers with the SPA's index.html.
+ */
 export async function sendFeedback(answer: { idea: string; uses: Use[]; lang: Lang; website: string }): Promise<boolean> {
   try {
     const res = await fetch('/api/feedback', {
@@ -51,7 +77,9 @@ export async function sendFeedback(answer: { idea: string; uses: Use[]; lang: La
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(answer),
     })
-    return res.ok
+    if (!res.ok) return false
+    const body: unknown = await res.json()
+    return typeof body === 'object' && body !== null && 'ok' in body && body.ok === true
   } catch {
     return false
   }

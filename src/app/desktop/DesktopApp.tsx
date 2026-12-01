@@ -4,10 +4,11 @@ import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
+import { FEEDBACK_ON } from '@/features/notices/survey'
 import SurveyEntry from '@/features/notices/SurveyEntry'
-import SurveyHost from '@/features/notices/SurveyHost'
 import UpdateBadge from '@/features/notices/UpdateBadge'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
+import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import SettingsMenu from '@/features/settings/SettingsMenu'
 import FocusTasks from '@/features/tasks/components/FocusTasks'
 import TasksPanel from '@/features/tasks/components/TasksPanel'
@@ -23,8 +24,6 @@ import Header from './Header'
 
 // three.js is ~150 kB gzip: load it after the first paint so the clock and tasks appear instantly.
 const Scene3D = lazy(() => import('@/features/visual/Scene3D'))
-
-const ZOOM = { m: 1, l: 1.15, xl: 1.3 }
 
 type Props = {
   app: AppState
@@ -45,7 +44,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
   return (
     <div
       className="app"
-      style={{ ...app.themeStyle, '--zoom': ZOOM[prefs.textScale] } as CSSProperties}
+      style={{ ...app.themeStyle, '--zoom': TEXT_ZOOM.desktop[prefs.textScale] } as CSSProperties}
       data-immersive={immersive.immersive || undefined}
       data-muted={prefs.muted || undefined}
     >
@@ -121,7 +120,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           phase={timer.state.phase}
           freeMinutes={timer.freeMinutes}
           activeTaskText={activeTask?.text ?? null}
-          topSlot={!immersive.immersive && <SurveyEntry away={timer.running && !timer.inBreak} />}
+          topSlot={FEEDBACK_ON && !immersive.immersive && <SurveyEntry away={timer.running && !timer.inBreak} />}
           taskSlot={
             // undefined, not false, when off: the panel falls back to the task line only on null/undefined
             prefs.breakGame ? (
@@ -210,7 +209,6 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       </section>
 
       {!prefs.calm && <Grain />}
-      <SurveyHost />
     </div>
   )
 }

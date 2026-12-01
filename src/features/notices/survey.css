@@ -316,7 +316,9 @@
   display: grid;
   gap: 24px;
   width: min(520px, 100%);
-  max-height: calc(100dvh - 32px);
+  /* the text-size setting (App passes --sv-zoom); the viewport it must fit shrinks to match, as on .app */
+  zoom: var(--sv-zoom, 1);
+  max-height: calc((100dvh - 32px) / var(--sv-zoom, 1));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 28px;
@@ -687,8 +689,9 @@
 
   .sv-dialog {
     width: 100%;
-    max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
-    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    max-height: calc((100dvh - env(safe-area-inset-top) - 24px) / var(--sv-zoom, 1));
+    /* the home-indicator inset is physical: undone from the text-size zoom, unlike the 20px */
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom) / var(--sv-zoom, 1));
     border-width: 1px 0 0;
     border-radius: 20px 20px 0 0;
     animation-name: sv-sheet;
