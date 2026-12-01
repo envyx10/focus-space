@@ -28,7 +28,16 @@ export const openedFromLink = (): boolean => new URLSearchParams(location.search
 // The card, Settings and the ?survey link all open the one dialog SurveyHost keeps; it says when an idea is sent.
 const bus = new EventTarget()
 export const openSurvey = (): void => void bus.dispatchEvent(new Event('open'))
-export const surveySent = (): void => void bus.dispatchEvent(new Event('sent'))
+export function surveySent(): void {
+  writeJSON(SURVEY_KEY, { seen: true, sent: true })
+  bus.dispatchEvent(new Event('sent'))
+}
+
+/** Whether an idea was ever sent from this browser: Settings then thanks instead of asking again. */
+export function hasSent(): boolean {
+  const v = readJSON(SURVEY_KEY)
+  return typeof v === 'object' && v !== null && 'sent' in v && v.sent === true
+}
 export function onSurvey(type: 'open' | 'sent', fn: () => void): () => void {
   bus.addEventListener(type, fn)
   return () => bus.removeEventListener(type, fn)
