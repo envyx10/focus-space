@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
+import { SIGN_IN_ON } from '@/features/auth/flags'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
 import { FEEDBACK_ON } from '@/features/notices/survey'
@@ -85,7 +86,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               onSlots={ambient.setSlots}
             />
           }
-          accountSlot={<AccountMenu session={app.session} />}
+          accountSlot={(SIGN_IN_ON || app.session.user) && <AccountMenu session={app.session} />}
           updateSlot={<UpdateBadge />}
         />
       </header>
@@ -179,12 +180,21 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               className="pod-card-head lbl"
               aria-expanded={podcastOpen}
               aria-label={podcastOpen ? t('podcast.close') : t('podcast.open')}
+              aria-describedby={podcastOpen ? undefined : 'pod-card-hint'}
               onClick={() => {
                 if (podcastOpen && immersive.immersive) exitRef.current?.focus()
                 setPodcastOpen((o) => !o)
               }}
             >
-              <span>{t('podcast.label')}</span>
+              {/* Closed, "Tu enlace" alone says nothing to someone new: a line says what it is for. */}
+              <span className="pod-card-title">
+                <span>{t('podcast.label')}</span>
+                {!podcastOpen && (
+                  <small id="pod-card-hint" className="pod-card-hint">
+                    {t('podcast.hint')}
+                  </small>
+                )}
+              </span>
               <Icon name={podcastOpen ? 'close' : 'plus'} />
             </button>
             {podcastOpen && <PodcastPlayer url={prefs.podcastUrl} onUrl={ambient.setPodcastUrl} />}

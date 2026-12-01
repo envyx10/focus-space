@@ -24,6 +24,7 @@ export const sound = {
   'podcast.label': 'Your link',
   'podcast.open': 'Open your link',
   'podcast.close': 'Close your link',
+  'podcast.hint': 'Play your music or a podcast: YouTube, Spotify or Apple Podcasts',
   'podcast.placeholder': 'Paste a YouTube, Spotify or Apple Podcasts link',
   'podcast.load': 'Load',
   'podcast.invalid': 'Invalid link. Paste an https link to a YouTube video or playlist, or to a Spotify or Apple Podcasts episode or show.',

@@ -63,4 +63,5 @@ export const tasks = {
   'tasks.focus.importTasks': 'Importar',
   'tasks.focus.importTasksLabel': 'Importar tareas (.docx, .html, .json, .txt o .md)',
   'tasks.localOnly': 'Guardado solo en este navegador · Inicia sesión para sincronizar',
+  'tasks.savedHere': 'Guardado solo en este navegador',
 }

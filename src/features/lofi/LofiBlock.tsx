@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { STATIONS, type LofiStatus } from './useYouTubeLofi'
@@ -23,13 +24,16 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
   const unavailable = status === 'unavailable'
   const current = STATIONS[station] ?? STATIONS[0]
 
+  // Pointer position on the bar -> volume. Pointer capture keeps a drag going past either end of the bar.
+  const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    onVolume(round((e.clientX - r.left) / (r.width || 1)))
+  }
+
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
       <div className="pl-row">
-        <button className="pl-play" onClick={onToggle} disabled={status !== 'ready'} aria-label={playing ? t('lofi.pauseLabel') : t('lofi.play')}>
-          <Icon name={playing ? 'pause' : 'play'} />
-          {t('lofi.radio')}
-        </button>
+        <span className="pl-label">{t('lofi.radio')}</span>
         <span>
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
           {onStation && !unavailable && (
@@ -45,13 +49,19 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
           )}
         </span>
       </div>
-      <div className="pl-title">
-        {current.title.split('\n').map((line, i) => (
-          <span key={line}>
-            {i > 0 && <br />}
-            {line}
-          </span>
-        ))}
+      {/* The play button is the block's main control: round and large, beside what is playing. */}
+      <div className="pl-main">
+        <button className="pl-play" onClick={onToggle} disabled={status !== 'ready'} aria-label={playing ? t('lofi.pauseLabel') : t('lofi.play')}>
+          <Icon name={playing ? 'pause' : 'play'} />
+        </button>
+        <div className="pl-title">
+          {current.title.split('\n').map((line, i) => (
+            <span key={line}>
+              {i > 0 && <br />}
+              {line}
+            </span>
+          ))}
+        </div>
       </div>
       <div
         className="pl-vol"
@@ -68,13 +78,20 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
           onVolume(round(volume + d))
         }}
         onWheel={(e) => onVolume(round(volume + (e.deltaY < 0 ? STEP : -STEP)))}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          onVolume(round((e.clientX - r.left) / (r.width || 1)))
-        }}
       >
-        <span>{t('lofi.vol', { n: pad2(pct) })}</span>
-        <i style={{ ['--v' as string]: `${pct}%` }} />
+        <Icon name={pct === 0 ? 'muted' : 'sound'} />
+        <div
+          className="pl-track"
+          style={{ ['--v' as string]: `${pct}%` }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            fromPointer(e)
+          }}
+          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && fromPointer(e)}
+        >
+          <i />
+        </div>
+        <span className="pl-pct">{t('lofi.vol', { n: pad2(pct) })}</span>
       </div>
     </div>
   )

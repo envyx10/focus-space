@@ -3,6 +3,7 @@ import { Group, Seg, Stepper, Toggle } from '@/app/mobile/components/SettingsCon
 import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import type { Ambient } from '@/features/audio/useAmbient'
+import { SIGN_IN_ON } from '@/features/auth/flags'
 import type { AuthSession } from '@/features/auth/useSession'
 import FeedbackCard from '@/features/notices/FeedbackCard'
 import { FEEDBACK_ON } from '@/features/notices/survey'
@@ -53,7 +54,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
           <h1>{t('settings.title')}</h1>
         </div>
 
-        <AccountGroup session={session} />
+        {(SIGN_IN_ON || session.user) && <AccountGroup session={session} />}
 
         <Group title={t('settings.screen')}>
           <div className="m-rowset">
