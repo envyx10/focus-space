@@ -1,11 +1,25 @@
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { licensesPlugin } from './licenses-plugin.ts'
 
+// One id per build: baked into the bundle and written to /version.json, so an open tab can tell a newer deploy exists.
+const BUILD_ID = Date.now().toString(36)
+
+const versionPlugin = (): Plugin => ({
+  name: 'focus-space:version',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID }) })
+  },
+})
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), licensesPlugin()],
+export default defineConfig(({ command }) => ({
+  plugins: [react(), licensesPlugin(), versionPlugin()],
+  // Dev has no version.json, so the update check stays off there.
+  define: { __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : '') },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -19,4 +33,4 @@ export default defineConfig({
     // Local worktrees (git-ignored) hold copies of the app whose tests would run (and fail) here too.
     exclude: [...configDefaults.exclude, '.claude/**'],
   },
-})
+}))
