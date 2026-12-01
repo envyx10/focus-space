@@ -8,13 +8,13 @@ type Props = {
   className?: string
   /** A focus session is running: step out of the way (it fades, keeping its space so the clock doesn't move). */
   away?: boolean
-  /** Whether this is the person's first visit; read from storage unless given (tests). */
+  /** Whether to invite on this visit; read from storage unless given (tests). */
   first?: boolean
 }
 
 /**
- * The one-time invitation to the ideas survey, above the clock: shown on the first visit only, and gone for
- * that visit too once closed or answered. Later on, the way in is Settings. The form itself is SurveyHost's.
+ * The one-time invitation to the ideas survey, above the clock: shown once (see takeInvite: after the update for
+ * people who used the app before, after a day for someone new), and gone for that visit too once closed or answered. Later on, the way in is Settings. The form itself is SurveyHost's.
  */
 export default function SurveyEntry({ className, away = false, first }: Props) {
   const { t } = useI18n()
