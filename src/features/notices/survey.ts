@@ -1,6 +1,6 @@
 import type { Lang } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
-import { IDEA_MAX, USES } from '../../../worker/feedback'
+import { IDEA_MAX, USES } from '../../../server/feedback'
 
 export { IDEA_MAX, USES }
 export type Use = (typeof USES)[number]
@@ -43,7 +43,7 @@ export function onSurvey(type: 'open' | 'sent', fn: () => void): () => void {
   return () => bus.removeEventListener(type, fn)
 }
 
-/** Posts an answer to the Worker (worker/index.ts). True when it was stored. */
+/** Posts an answer to the app's server (server/app.ts). True when it was stored. */
 export async function sendFeedback(answer: { idea: string; uses: Use[]; lang: Lang; website: string }): Promise<boolean> {
   try {
     const res = await fetch('/api/feedback', {
