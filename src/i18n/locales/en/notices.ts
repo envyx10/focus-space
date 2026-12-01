@@ -5,6 +5,8 @@ export const notices = {
   'notice.updateText': 'Press to load the latest version. Your tasks and settings stay as they are.',
   'notice.updateReload': 'Update',
   'notice.surveyTitle': 'Help us improve Focus/Space?',
+  'notice.surveyLead': 'Your answer shapes what we build next.',
+  'notice.sendHint': '{mod} + Enter to send',
   'notice.optional': 'Optional',
   'notice.surveyEyebrow': 'Survey · 1 minute',
   'notice.privacy': "It's anonymous: we only keep what you write.",

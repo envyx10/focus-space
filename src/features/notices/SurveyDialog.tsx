@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useI18n, type Key } from '@/i18n'
-import Icon from '@/shared/ui/Icon'
+import Icon, { type IconName } from '@/shared/ui/Icon'
 import { IDEA_MAX, sendFeedback, USES, type Use } from './survey'
 import './survey.css'
 
@@ -12,6 +12,18 @@ const USE_LABEL: Record<Use, Key> = {
   podcast: 'notice.usePodcast',
   visuals: 'notice.useVisuals',
 }
+
+const USE_ICON: Record<Use, IconName> = {
+  timer: 'timer',
+  tasks: 'list',
+  radio: 'wave',
+  sounds: 'sound',
+  podcast: 'play',
+  visuals: 'breathe',
+}
+
+// The send shortcut, named the way the keyboard in front of the person names it.
+const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl'
 
 type Step = 'form' | 'sending' | 'done' | 'error'
 
@@ -35,14 +47,15 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
 
   const toggle = (u: Use) => setUses((cur) => (cur.includes(u) ? cur.filter((x) => x !== u) : [...cur, u]))
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault()
     if (!idea.trim() || step === 'sending') return
     setStep('sending')
     setStep((await sendFeedback({ idea: idea.trim(), uses, lang, website })) ? 'done' : 'error')
   }
 
   const left = IDEA_MAX - idea.length
+  const ready = idea.trim() !== '' && step !== 'sending'
   return (
     <div className="sv-layer">
       <div className="sv-backdrop" aria-hidden="true" onClick={() => (step === 'done' || !idea.trim()) && onClose()} />
@@ -63,10 +76,14 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
         <form className="sv-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit}>
           <header className="sv-head">
             <div>
-              <p className="sv-eyebrow">{t('notice.surveyEyebrow')}</p>
+              <p className="sv-eyebrow">
+                <span className="sv-spark" aria-hidden="true" />
+                {t('notice.surveyEyebrow')}
+              </p>
               <p className="sv-title" id={titleId}>
                 {t('notice.surveyTitle')}
               </p>
+              <p className="sv-lead">{t('notice.surveyLead')}</p>
             </div>
             <button type="button" className="sv-close" aria-label={t('notice.close')} onClick={onClose}>
               <Icon name="close" />
@@ -75,15 +92,18 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
 
           <fieldset className="sv-field">
             <legend className="sv-label">
-              {t('notice.usesLabel')} <span className="sv-optional">{t('notice.optional')}</span>
+              <span className="sv-num">01</span>
+              {t('notice.usesLabel')}
+              <span className="sv-optional">{t('notice.optional')}</span>
             </legend>
-            <div className="sv-chips">
+            <div className="sv-uses">
               {USES.map((u) => (
-                <button key={u} type="button" className="sv-chip" aria-pressed={uses.includes(u)} onClick={() => toggle(u)}>
-                  <span className="sv-chip-box" aria-hidden="true">
+                <button key={u} type="button" className="sv-use" aria-pressed={uses.includes(u)} onClick={() => toggle(u)}>
+                  <Icon name={USE_ICON[u]} />
+                  <span>{t(USE_LABEL[u])}</span>
+                  <span className="sv-use-tick" aria-hidden="true">
                     <Icon name="check" />
                   </span>
-                  {t(USE_LABEL[u])}
                 </button>
               ))}
             </div>
@@ -91,22 +111,34 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
 
           <div className="sv-field">
             <label className="sv-label" htmlFor={`${titleId}-idea`}>
+              <span className="sv-num">02</span>
               {t('notice.ideaLabel')}
             </label>
-            <textarea
-              id={`${titleId}-idea`}
-              className="sv-idea"
-              rows={5}
-              maxLength={IDEA_MAX}
-              required
-              autoFocus
-              value={idea}
-              placeholder={t('notice.ideaPlaceholder')}
-              onChange={(e) => setIdea(e.target.value)}
-            />
-            <span className="sv-count" data-low={left < 200 || undefined} aria-hidden="true">
-              {idea.length}/{IDEA_MAX}
-            </span>
+            <div className="sv-idea-box">
+              <textarea
+                id={`${titleId}-idea`}
+                className="sv-idea"
+                rows={5}
+                maxLength={IDEA_MAX}
+                required
+                autoFocus
+                value={idea}
+                placeholder={t('notice.ideaPlaceholder')}
+                onChange={(e) => setIdea(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault()
+                    void submit()
+                  }
+                }}
+              />
+              <div className="sv-idea-foot" aria-hidden="true">
+                <span className="sv-hint">{t('notice.sendHint', { mod: MOD })}</span>
+                <span className="sv-count" data-low={left < 200 || undefined}>
+                  {idea.length}/{IDEA_MAX}
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Honeypot: hidden from people and screen readers; bots fill every field. */}
@@ -127,9 +159,13 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
           )}
 
           <footer className="sv-foot">
-            <p className="sv-privacy">{t('notice.privacy')}</p>
-            <button type="submit" className="sv-btn sv-primary" disabled={step === 'sending' || !idea.trim()}>
+            <p className="sv-privacy">
+              <span className="sv-privacy-dot" aria-hidden="true" />
+              {t('notice.privacy')}
+            </p>
+            <button type="submit" className="sv-btn sv-send" disabled={!ready}>
               {step === 'sending' ? t('notice.sending') : t('notice.send')}
+              {step !== 'sending' && <Icon name="right" />}
             </button>
           </footer>
         </form>
