@@ -36,8 +36,8 @@
   :root {
     --rail: 0px;
   }
-  .rail,
-  .hero__hint {
+  /* the cover's hint is hidden below 1000px in hero.css */
+  .rail {
     display: none;
   }
   .chrome {
@@ -115,6 +115,9 @@
   .room,
   .fz--sound {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .room {
+    grid-template-areas: 'head' 'timer' 'tasks' 'side' 'sound';
   }
   .room__side {
     gap: var(--s5);

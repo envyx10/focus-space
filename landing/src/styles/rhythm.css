@@ -62,6 +62,16 @@
 .cycle__b .lbl {
   white-space: nowrap;
 }
+/* across the page the short breaks are thin slivers: their label stands up the block instead of being cut */
+@media (min-width: 821px) {
+  .cycle__b--short .lbl {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .cycle__b--long .lbl {
+    white-space: normal;
+  }
+}
 .tally {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

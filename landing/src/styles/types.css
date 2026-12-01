@@ -19,7 +19,8 @@
   letter-spacing: -0.055em;
 }
 :root .hero__title {
-  font-size: clamp(42px, 6.9vw, 132px);
+  /* bounded by the height too: on a wide, short screen the cover's two lines never climb into the readings */
+  font-size: clamp(42px, min(6.9vw, 13vh), 132px);
 }
 :root .h-l {
   font-size: clamp(30px, 3.2vw, 54px);

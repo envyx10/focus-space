@@ -2,6 +2,8 @@
 
 .features {
   position: relative;
+  /* how far apart the invisible scene markers sit; the pinned room (walk.css) spaces them wider */
+  --step: 30vh;
 }
 .features__mark {
   position: absolute;
@@ -12,11 +14,18 @@
 .room {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* the room as it flows (not pinned): the clock first, the two lists side by side, the mixer across */
+  grid-template-areas:
+    'head head'
+    'timer timer'
+    'tasks side'
+    'sound sound';
   gap: var(--s5) var(--s4);
-  padding: var(--s6) var(--gutter);
+  /* clear of the chapter rail, like every other chapter */
+  padding: var(--s6) var(--gutter) var(--s6) var(--inset);
 }
 .room__head {
-  grid-column: 1 / -1;
+  grid-area: head;
   padding-bottom: var(--s3);
   border-bottom: 1px solid var(--rule);
   display: flex;
@@ -49,8 +58,11 @@
 }
 
 /* the clock: the biggest thing in the room, set over the sphere */
+.fz--tasks {
+  grid-area: tasks;
+}
 .fz--timer {
-  grid-column: 1 / -1;
+  grid-area: timer;
   justify-items: center;
   text-align: center;
 }
@@ -103,9 +115,10 @@
 }
 
 .room__side {
+  grid-area: side;
   display: grid;
   gap: var(--s4);
-  align-content: center;
+  align-content: start;
 }
 .room__side > .fz + .fz {
   padding-top: var(--s3);
@@ -113,7 +126,8 @@
 }
 
 .fz--sound {
-  grid-column: 1 / -1;
+  grid-area: sound;
+  justify-items: stretch;
   padding-top: var(--s3);
   border-top: 1px solid var(--rule);
   grid-template-columns: minmax(0, 2fr) minmax(0, 4.4fr) minmax(0, 3.6fr);
@@ -138,14 +152,19 @@
 .mix li {
   position: relative;
   display: grid;
+  /* name at the top, reading at the bottom: the numbers line up even when a name wraps */
+  align-content: space-between;
+  min-width: 0;
   gap: 4px;
   padding: 12px 14px 14px;
   background: var(--bg);
 }
 .mix__name {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
+  /* the channel over its variant: a narrow cell never squeezes one into the other */
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 13px;
   font-weight: 600;
 }

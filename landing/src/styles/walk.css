@@ -23,10 +23,15 @@
     width 0.75s var(--ease-io),
     height 0.75s var(--ease-io);
 }
+/* the count stands up the frame's left side, in the gutter between columns: above the frame it ran into the
+   piece above it */
 .reticle .lbl {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 6px);
+  top: 0;
+  right: calc(100% + 4px);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  line-height: 1;
   color: var(--accent);
   font-weight: 700;
   white-space: nowrap;
@@ -37,8 +42,13 @@
   }
 }
 
-/* Wide screens: the room holds still and the scroll walks through it, one piece lit at a time. */
-@media (min-width: 1101px) and (min-height: 740px) {
+/*
+ * Wide screens: the room holds still and the scroll walks through it, one piece lit at a time. The whole room
+ * has to fit one screen, so it only pins where there is the height for it (820px and up; keep in step with
+ * WALK in sections/Features.tsx). Shorter laptops get the room as it flows. Sizes follow the height too, so a
+ * 1536x864 screen fits as well as a 1920x1080 one.
+ */
+@media (min-width: 1101px) and (min-height: 820px) {
   .features {
     --step: 65vh;
     height: calc(6 * var(--step) + 100svh);
@@ -49,29 +59,38 @@
     height: 100svh;
     grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: var(--s3) var(--s5);
-    padding: 84px var(--gutter) var(--s3) var(--inset);
+    grid-template-areas:
+      'head head head'
+      'tasks timer side'
+      'sound sound sound';
+    gap: clamp(16px, 2.6vh, 32px) var(--s5);
+    padding: clamp(72px, 9vh, 96px) var(--gutter) clamp(16px, 2.6vh, 28px) var(--inset);
   }
-  .fz--tasks {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: center;
+  .room__head {
+    padding-bottom: clamp(12px, 2vh, 24px);
   }
+  .room__head .h-l {
+    font-size: clamp(30px, min(3.2vw, 5.4vh), 54px);
+  }
+  .room__head .stack {
+    gap: clamp(12px, 1.8vh, 24px);
+  }
+  .fz--tasks,
   .fz--timer {
-    grid-column: 2;
-    grid-row: 2;
     align-self: center;
   }
   .room__side {
-    grid-column: 3;
-    grid-row: 2;
-    gap: var(--s3);
+    align-content: center;
+    gap: clamp(12px, 2vh, 24px);
   }
   .room__side > .fz + .fz {
-    padding-top: var(--s2);
+    padding-top: clamp(12px, 2vh, 16px);
   }
   .fz {
-    gap: 12px;
+    gap: clamp(8px, 1.3vh, 12px);
+  }
+  .fz--sound {
+    padding-top: clamp(12px, 2vh, 24px);
   }
   .clock {
     font-size: clamp(110px, min(14vw, 22vh), 240px);
@@ -141,6 +160,15 @@
   .room .fz.is-on,
   .reveals .room .fz.is-on[data-reveal] {
     opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 1101px) and (min-height: 820px) and (prefers-reduced-motion: reduce) {
+  .room .fz,
+  .reveals .room .fz[data-reveal],
+  .room .fz.is-ahead,
+  .reveals .room .fz.is-ahead[data-reveal] {
+    transition: none;
     transform: none;
   }
 }
