@@ -18,7 +18,8 @@ const task = (id: string, text: string, extra: Partial<Task> = {}): Task => ({
 describe('TasksPanel', () => {
   it('shows local-only notice when not synced', () => {
     render(<TasksPanel tasks={[]} synced={false} {...actions} />)
-    expect(screen.getByText('Guardado solo en este navegador · Inicia sesión para sincronizar')).toBeInTheDocument()
+    // No sign-up yet (SIGN_IN_ON), so the note doesn't pitch signing in.
+    expect(screen.getByText('Guardado solo en este navegador')).toBeInTheDocument()
   })
 
   it('hides the notice when synced', () => {

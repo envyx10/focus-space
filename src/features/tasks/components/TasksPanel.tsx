@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { SIGN_IN_ON } from '@/features/auth/flags'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { isTypingTarget } from '@/shared/hooks/useShortcuts'
@@ -275,7 +276,7 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
           {note}
         </p>
       )}
-      {!synced && <p className="tasks-note">{t('tasks.localOnly')}</p>}
+      {!synced && <p className="tasks-note">{t(SIGN_IN_ON ? 'tasks.localOnly' : 'tasks.savedHere')}</p>}
       {full && describe && (
         <TasksFocus
           tasks={tasks}
