@@ -15,7 +15,8 @@ describe('accent', () => {
   })
 
   it('picks readable text for the colour behind it', () => {
-    expect(onAccent('#ff4b1f')).toBe('#0b0b0b') // the default orange keeps the dark text it always had
+    expect(onAccent('#a78bfa')).toBe('#0b0b0b') // the default violet takes dark text
+    expect(onAccent('#ff4b1f')).toBe('#0b0b0b') // so does the orange the app started with
     expect(onAccent('#ffb000')).toBe('#0b0b0b')
     expect(onAccent('#1e3a8a')).toBe('#ecebe6')
     expect(onAccent('#000000')).toBe('#ecebe6')

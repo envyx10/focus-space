@@ -1,27 +1,27 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import type { Editor } from '@tiptap/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Task } from '@/features/tasks/types'
 import TasksPanel from './TasksPanel'
 // Loaded up front so the view's lazy import resolves at once instead of racing the test timeouts.
-import './Markdown'
+import '@/features/tasks/editor/RichEditor'
 
 const noop = async () => {}
 const task = (id: string, text: string, extra: Partial<Task> = {}): Task => ({ id, text, done: false, active: false, createdAt: '2026-10-30T09:00:00.000Z', ...extra })
 const base = { add: noop, toggle: noop, edit: noop, remove: noop, setActive: noop }
+// jsdom can't type into a contenteditable the way a browser does, so the tests write through TipTap's own API.
+const descEditor = async () => ((await screen.findByLabelText('Descripción de la tarea')) as HTMLElement & { editor: Editor }).editor
 
 describe('tasks full screen', () => {
-  it('opens from the panel, shows the description formatted, edits it raw and closes with Esc', async () => {
+  it('opens from the panel with the description formatted and editable in place, and closes with Esc', async () => {
     render(<TasksPanel tasks={[task('1', 'Uno', { description: 'notas **de** uno' })]} synced describe={noop} {...base} />)
     await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect((await screen.findByText('de')).tagName).toBe('STRONG')
-    expect(screen.queryByLabelText('Descripción de la tarea')).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Editar' }))
-    expect(screen.getByLabelText('Descripción de la tarea')).toHaveValue('notas **de** uno')
-    expect(screen.getByLabelText('Descripción de la tarea')).toHaveFocus()
-    await userEvent.click(screen.getByRole('button', { name: 'Ver' }))
-    expect((await screen.findByText('de')).tagName).toBe('STRONG')
+    // No edit/view switch any more: the formatted text is the editor.
+    expect(screen.getByLabelText('Descripción de la tarea')).toHaveAttribute('contenteditable', 'true')
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -30,7 +30,8 @@ describe('tasks full screen', () => {
     const describe = vi.fn(noop)
     render(<TasksPanel tasks={[task('1', 'Uno')]} synced describe={describe} {...base} />)
     await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
-    await userEvent.type(screen.getByLabelText('Descripción de la tarea'), 'hola')
+    const editor = await descEditor()
+    act(() => void editor.chain().focus().insertContent('hola').run())
     await userEvent.click(screen.getByRole('button', { name: 'Marcar como hecha' }))
     expect(describe).toHaveBeenCalledWith('1', 'hola')
   })
@@ -42,8 +43,7 @@ describe('tasks full screen', () => {
     const picker = screen.getByRole('article').querySelector<HTMLInputElement>('input[type=file]')!
     await userEvent.upload(picker, new File(['## Nuevo\r\ntexto'], 'notas.md', { type: 'text/markdown' }))
     expect((await screen.findByRole('heading', { name: 'Nuevo' })).tagName).toBe('H2')
-    await userEvent.click(screen.getByRole('button', { name: 'Editar' }))
-    expect(screen.getByLabelText('Descripción de la tarea')).toHaveValue('antes\n\n## Nuevo\ntexto')
+    expect((await descEditor()).getMarkdown()).toMatch(/^antes\n\n## Nuevo\n\n?texto/)
     fireEvent.drop(screen.getByRole('article'), { dataTransfer: { files: [new File(['x'], 'foto.png')], types: ['Files'] } })
     expect(await screen.findByText('Solo archivos .md, .markdown o .txt')).toBeInTheDocument()
   })
@@ -63,6 +63,19 @@ describe('tasks full screen', () => {
     expect(prioritize).toHaveBeenCalledWith('1', 'medium')
     await userEvent.click(within(group).getByRole('button', { name: 'Sin prioridad' }))
     expect(prioritize).toHaveBeenLastCalledWith('1', null)
+  })
+
+  it('folds the list away, and remembers it', async () => {
+    const { unmount } = render(<TasksPanel tasks={[task('1', 'Uno')]} synced describe={noop} {...base} />)
+    await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
+    const view = screen.getByRole('dialog')
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar lista' }))
+    expect(view).toHaveAttribute('data-list', 'closed')
+    expect(screen.queryByRole('list', { name: /tareas/i })).not.toBeInTheDocument()
+    unmount()
+    render(<TasksPanel tasks={[task('1', 'Uno')]} synced describe={noop} {...base} />)
+    await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
+    expect(screen.getByRole('button', { name: 'Mostrar lista' })).toBeInTheDocument()
   })
 
   it('has no full-screen button without a describe handler', () => {

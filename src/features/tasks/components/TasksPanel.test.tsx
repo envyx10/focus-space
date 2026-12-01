@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Task } from '@/features/tasks/types'
 import TasksPanel from './TasksPanel'
+// Loaded up front so the full-screen view's lazy editor is there at once instead of racing the timeouts.
+import '@/features/tasks/editor/RichEditor'
 
 const noop = async () => {}
 const actions = { add: noop, toggle: noop, edit: noop, remove: noop, setActive: noop }
@@ -18,7 +20,8 @@ const task = (id: string, text: string, extra: Partial<Task> = {}): Task => ({
 describe('TasksPanel', () => {
   it('shows local-only notice when not synced', () => {
     render(<TasksPanel tasks={[]} synced={false} {...actions} />)
-    expect(screen.getByText('Guardado solo en este navegador · Inicia sesión para sincronizar')).toBeInTheDocument()
+    // No sign-up yet (SIGN_IN_ON), so the note doesn't pitch signing in.
+    expect(screen.getByText('Guardado solo en este navegador')).toBeInTheDocument()
   })
 
   it('hides the notice when synced', () => {
@@ -92,6 +95,23 @@ describe('TasksPanel', () => {
     await userEvent.type(input, 'Revisar PR{Enter}')
     expect(add).toHaveBeenCalledWith('Revisar PR')
     expect(input).toHaveValue('')
+  })
+
+  it('a click on a task opens it, on that task, with its description', async () => {
+    const tasks = [task('1', 'Uno', { active: true }), task('2', 'Dos', { description: 'Notas de **dos**' })]
+    render(<TasksPanel tasks={tasks} synced {...actions} describe={noop} />)
+    await userEvent.click(screen.getByRole('button', { name: /^Dos/ }))
+    // It opens on Dos (not the active Uno), with its notes.
+    expect(await screen.findByText('dos', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toHaveTextContent(/02Pendiente.*Dos/)
+  })
+
+  it('sets the active task with a clock, and calls the active one "Ahora"', async () => {
+    const setActive = vi.fn(noop)
+    render(<TasksPanel tasks={[task('1', 'Uno', { active: true }), task('2', 'Dos')]} synced {...actions} setActive={setActive} />)
+    expect(screen.getByRole('button', { name: 'Quitar tarea activa' })).toHaveTextContent('Ahora')
+    await userEvent.click(screen.getByRole('button', { name: 'Marcar como activa' }))
+    expect(setActive).toHaveBeenCalledWith('2')
   })
 
   it('double-click edits, Escape cancels', async () => {

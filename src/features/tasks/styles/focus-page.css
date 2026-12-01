@@ -9,6 +9,13 @@
   .tf-main {
     grid-column: 1;
   }
+  /* List folded away: the page gets the whole height. */
+  .tf[data-list='closed'] {
+    grid-template-rows: 44px minmax(0, 1fr);
+  }
+  .tf[data-list='closed'] > .tf-main {
+    grid-column: 1;
+  }
   .tf-side {
     border-right: 0;
     border-bottom: 1px solid var(--line);

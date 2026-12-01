@@ -38,3 +38,5 @@ La app funciona sin nada de esto (modo solo local). Estos pasos activan las cuen
 2. <https://app.netlify.com> → **Add new site → Import from Git** → elige el repo. `netlify.toml` ya define build (`bun run build`) y carpeta (`dist`).
 3. **Site configuration → Environment variables**: añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 4. Despliega y vuelve al paso 1.6 para añadir la URL final en Supabase.
+
+La encuesta de ideas (`POST /api/feedback`) no funciona en Netlify: necesita el servidor de `server/`. Para el despliegue con Docker en Coolify, mira [DEPLOY.md](DEPLOY.md).

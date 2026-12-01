@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { SIGN_IN_ON } from '@/features/auth/flags'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { isTypingTarget } from '@/shared/hooks/useShortcuts'
@@ -40,9 +41,9 @@ type Props = {
 }
 
 type Sort = { grip: ReturnType<ReturnType<typeof useDragSort>['handle']>; style?: CSSProperties; dragging: boolean; total: number }
-type RowProps = { task: Task; index: number; onDelete: (task: Task) => void; sort?: Sort } & Pick<Props, 'toggle' | 'edit' | 'setActive'>
+type RowProps = { task: Task; index: number; onDelete: (task: Task) => void; sort?: Sort; onOpen?: () => void; tagSlot?: boolean } & Pick<Props, 'toggle' | 'edit' | 'setActive'>
 
-function Row({ task, index, onDelete, sort, ...a }: RowProps) {
+function Row({ task, index, onDelete, sort, onOpen, tagSlot, ...a }: RowProps) {
   const t = useT()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(task.text)
@@ -93,9 +94,17 @@ function Row({ task, index, onDelete, sort, ...a }: RowProps) {
             }
           }}
         />
+      ) : onOpen ? (
+        // A click on the task opens it, description included (editing the name is the pencil's job).
+        <button className="tk-text tk-open" title={t('tasks.openHint')} onClick={onOpen}>
+          <span className="tk-open-text">
+            <PriorityTag priority={task.priority} slot={tagSlot} />
+            {task.text}
+          </span>
+        </button>
       ) : (
         <span className="tk-text" onDoubleClick={startEdit}>
-          <PriorityTag priority={task.priority} />
+          <PriorityTag priority={task.priority} slot={tagSlot} />
           {task.text}
         </span>
       )}
@@ -117,7 +126,9 @@ function Row({ task, index, onDelete, sort, ...a }: RowProps) {
             className="tk-arrow"
             onClick={() => a.setActive(task.active ? null : task.id)}
           >
-            <Icon name="right" />
+            {/* Not an arrow, which read as "open the task": a clock (put it on the timer), and on the active task
+                the word "Ahora", like the clock panel calls it. */}
+            {task.active ? t('tasks.nowShort') : <Icon name="timer" />}
           </button>
         )}
         {!editing && (
@@ -144,6 +155,8 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => move?.(id, to))
   const [full, setFull] = useState(false)
+  // The task the full-screen view opens on: the one clicked, or (from the expand button) its own pick.
+  const [openId, setOpenId] = useState<string>()
   // A half-typed task survives a reload or a closed tab.
   const [draft, setDraft] = useTaskDraft()
   // What the last delete took away (one task, or every finished one), for Deshacer.
@@ -152,6 +165,8 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
   const file = useRef<HTMLInputElement>(null)
   const pending = tasks.filter((t) => !t.done).length
   const done = tasks.length - pending
+  // Once any task has a priority, every row keeps room for the tag, so the titles line up.
+  const tagSlot = tasks.some((k) => k.priority)
 
   useEffect(() => {
     if (!undo) return
@@ -194,10 +209,17 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
       <div className="tasks-head">
         <div>
           <div className="num">01</div>
-          <div className="lbl">{t('tasks.pending', { n: pending })}</div>
+          <div className="lbl">
+            {t('tasks.pending', { n: pending })}
+            {/* Where the tasks live, beside the count (the phone says it the same way). */}
+            {!synced && <span className="tasks-where">{t(SIGN_IN_ON ? 'tasks.localOnly' : 'tasks.savedHere')}</span>}
+          </div>
         </div>
         {describe && (
-          <button className="tasks-expand" aria-label={t('tasks.focus.open')} title={t('tasks.focus.open')} onClick={() => setFull(true)}>
+          <button className="tasks-expand" aria-label={t('tasks.focus.open')} title={t('tasks.focus.open')} onClick={() => {
+            setOpenId(undefined)
+            setFull(true)
+          }}>
             <Icon name="expand" />
           </button>
         )}
@@ -212,6 +234,15 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
             toggle={actions.toggle}
             edit={actions.edit}
             setActive={actions.setActive}
+            tagSlot={tagSlot}
+            onOpen={
+              describe
+                ? () => {
+                    setOpenId(t.id)
+                    setFull(true)
+                  }
+                : undefined
+            }
             // Pending tasks come first, so a pending task's index is also its place among the pending ones.
             sort={move && !t.done && pending > 1 ? { grip: sorter.handle(t.id, i, pending), style: sorter.style(i), dragging: sorter.dragging === t.id, total: pending } : undefined}
           />
@@ -275,7 +306,6 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
           {note}
         </p>
       )}
-      {!synced && <p className="tasks-note">{t('tasks.localOnly')}</p>}
       {full && describe && (
         <TasksFocus
           tasks={tasks}
@@ -288,6 +318,7 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
           prioritize={prioritize}
           sortByPriority={canSort ? sortByPriority : undefined}
           addMany={addMany}
+          initialId={openId}
           onClose={() => setFull(false)}
         />
       )}

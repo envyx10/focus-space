@@ -31,15 +31,51 @@
   font-weight: 500;
 }
 
-.pl-play,
+.pl-label,
 .pl-station {
   white-space: nowrap;
 }
 
-.pl-play {
-  text-transform: inherit;
-  letter-spacing: inherit;
+.pl-label {
   font-weight: 700;
+}
+
+.pl-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The block's main control: a solid round button in the block's text colour, the icon cut out of it. */
+.pl-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pl-play .ico {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.pl.off .pl-play .ico {
+  color: var(--line);
+}
+
+.pl-play:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.pl-play:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 .pl-play:disabled {
@@ -48,39 +84,76 @@
 }
 
 .pl-title {
+  min-width: 0;
   font-size: clamp(17px, 1.6vw, 22px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
+/* Volume: speaker icon, a thick bar with a knob you can drag, the value. */
 .pl-vol {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   gap: 10px;
   align-items: center;
-  font-size: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  cursor: pointer;
+}
+
+.pl-vol > .ico {
+  width: 16px;
+  height: 16px;
 }
 
 .pl-vol:focus-visible {
-  outline-color: var(--on-accent);
+  outline: 2px solid var(--on-accent);
+  outline-offset: 4px;
 }
 
-.pl-vol i {
-  height: 2px;
-  background: color-mix(in srgb, currentColor 25%, transparent);
+/* The hit area is taller than the bar it draws, so it is easy to grab. */
+.pl-track {
   position: relative;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
 }
 
-.pl-vol i::after {
+.pl-track i {
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.pl-track i::after {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--v);
+  border-radius: inherit;
   background: currentColor;
+}
+
+.pl-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--v);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 120ms ease;
+}
+
+@media (hover: hover) {
+  .pl-track:hover::after {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
 }
 
 .pl-station {

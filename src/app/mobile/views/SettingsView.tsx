@@ -3,7 +3,10 @@ import { Group, Seg, Stepper, Toggle } from '@/app/mobile/components/SettingsCon
 import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import type { Ambient } from '@/features/audio/useAmbient'
+import { SIGN_IN_ON } from '@/features/auth/flags'
 import type { AuthSession } from '@/features/auth/useSession'
+import FeedbackCard from '@/features/notices/FeedbackCard'
+import { FEEDBACK_ON } from '@/features/notices/survey'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES } from '@/features/prefs/prefs'
 import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from '@/features/settings/options'
@@ -51,7 +54,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
           <h1>{t('settings.title')}</h1>
         </div>
 
-        <AccountGroup session={session} />
+        {(SIGN_IN_ON || session.user) && <AccountGroup session={session} />}
 
         <Group title={t('settings.screen')}>
           <div className="m-rowset">
@@ -157,6 +160,12 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             </div>
           </dl>
         </Group>
+
+        {FEEDBACK_ON && (
+          <Group title={t('notice.feedbackGroup')} className="m-group-card">
+            <FeedbackCard className="sv-card-m" />
+          </Group>
+        )}
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
           <ShortcutList className="m-keys" />

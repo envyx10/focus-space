@@ -1,0 +1,877 @@
+/* Ideas survey (SurveyCard): a corner invitation, then a dialog (a bottom sheet on phones). */
+
+.sv-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sv-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Buttons */
+.sv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.sv-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sv-btn .ico {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.2s;
+}
+
+.sv-btn:hover .ico {
+  transform: translateX(2px);
+}
+
+.sv-ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--fg);
+}
+
+.sv-ghost:hover {
+  border-color: var(--fg);
+}
+
+.sv-btn:focus-visible,
+.sv-close:focus-visible,
+.sv-use:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Entry: the first-visit invitation, above the clock between the panel's label and its mode controls. Quiet
+   on purpose: outline, not accent fill (Start stays the loudest thing on the panel); accent only on the dot
+   and on hover. Its size follows that gap (a container query), not the window: a card, then just the button. */
+.focus-mid {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 24px;
+}
+
+.sv-entry {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 560px;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    opacity 0.4s,
+    visibility 0.4s;
+  animation: sv-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sv-entry:hover {
+  border-color: var(--line-strong);
+}
+
+/* A focus session is running: out of the way. It keeps its space, so nothing below it moves. */
+.sv-entry[data-away] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sv-entry-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sv-entry .sv-eyebrow {
+  margin: 0;
+}
+
+.sv-entry-title {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.sv-entry-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.sv-entry-go .ico {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s;
+}
+
+.sv-entry-go:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sv-entry-go:hover .ico {
+  transform: translateX(3px);
+}
+
+.sv-entry-go:focus-visible,
+.sv-entry-x:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sv-entry-go-short {
+  display: none;
+}
+
+/* Close: gone for this visit (later visits never show it). */
+.sv-entry-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.sv-entry-x:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+
+.sv-entry-x .ico {
+  width: 11px;
+  height: 11px;
+}
+
+/* Medium gap: the eyebrow goes, the title stays. */
+@container (max-width: 420px) {
+  .sv-entry .sv-eyebrow {
+    display: none;
+  }
+
+  .sv-entry {
+    gap: 12px;
+    padding: 8px 8px 8px 14px;
+  }
+
+  .sv-entry-title {
+    font-size: 13px;
+  }
+
+  .sv-entry-go-label {
+    display: none;
+  }
+
+  .sv-entry-go-short {
+    display: inline;
+  }
+}
+
+/* Narrow gap (1024-1200px windows): just the button. */
+@container (max-width: 300px) {
+  .sv-entry {
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .sv-entry-text,
+  .sv-entry-x {
+    display: none;
+  }
+}
+
+/* Phone focus view: a row under the mode switch, above the clock. */
+.sv-entry-m {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  margin-top: 4px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  animation: none;
+}
+
+.sv-entry-m .sv-eyebrow,
+.sv-entry-m .sv-entry-go-label {
+  display: none;
+}
+
+.sv-entry-m .sv-entry-go-short {
+  display: inline;
+}
+
+.sv-entry-m .sv-entry-title {
+  font-size: 13px;
+}
+
+.sv-entry-m .sv-entry-go {
+  height: 32px;
+}
+
+/* Short phones, and phones on their side: height runs out, so only the button stays. */
+@media (max-height: 700px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  .sv-entry-m {
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .sv-entry-m .sv-entry-text,
+  .sv-entry-m .sv-entry-x {
+    display: none;
+  }
+}
+
+/* Dialog */
+.sv-layer {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.sv-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(4px);
+  animation: sv-fade 0.2s ease-out;
+}
+
+.sv-dialog {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  width: min(520px, 100%);
+  /* the text-size setting (App passes --sv-zoom); the viewport it must fit shrinks to match, as on .app */
+  zoom: var(--sv-zoom, 1);
+  max-height: calc((100dvh - 32px) / var(--sv-zoom, 1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  /* a faint accent glow from the top edge, so the dialog reads as Focus/Space and not a system sheet */
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--bg);
+  color: var(--fg);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 40px 100px rgb(0 0 0 / 0.65);
+  animation: sv-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sv-head .sv-eyebrow {
+  margin-bottom: 10px;
+}
+
+.sv-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.sv-lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sv-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.2s;
+}
+
+.sv-close:hover {
+  border-color: var(--fg);
+  color: var(--fg);
+  transform: rotate(90deg);
+}
+
+.sv-close .ico {
+  width: 13px;
+  height: 13px;
+}
+
+.sv-field {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Section labels in the app's own voice: an accent number, then small caps (like "02 HORA LOCAL"). */
+.sv-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.sv-num {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-optional {
+  margin-left: auto;
+  color: var(--faint);
+}
+
+/* What they use: tiles with the feature's icon, ticked in the corner. */
+.sv-uses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sv-use {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.sv-use > span:not(.sv-use-tick) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-use > .ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.sv-use:hover {
+  border-color: var(--muted);
+  color: var(--fg);
+}
+
+.sv-use:active {
+  transform: scale(0.98);
+}
+
+.sv-use[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--fg);
+}
+
+.sv-use[aria-pressed='true'] > .ico {
+  color: var(--accent);
+}
+
+.sv-use-tick {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.15s,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sv-use-tick .ico {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
+}
+
+.sv-use[aria-pressed='true'] .sv-use-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The idea: one bordered box holding the textarea and its foot (shortcut hint, count). */
+.sv-idea-box {
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.sv-idea-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.sv-idea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  /* 16px: below this iOS zooms the page when the field is focused. */
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.sv-idea::placeholder {
+  color: var(--faint);
+}
+
+.sv-idea-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 10px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.sv-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-count[data-low] {
+  color: var(--accent);
+}
+
+.sv-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.sv-error {
+  margin: -8px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.sv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.sv-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sv-privacy-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3ecf8e;
+  box-shadow: 0 0 0 3px rgb(62 207 142 / 0.18);
+}
+
+/* Send: accent when there is something to send; an outline (not a dead grey slab) until then. */
+.sv-send {
+  height: 42px;
+  padding: 0 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sv-send:disabled {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--faint);
+  cursor: default;
+}
+
+.sv-send:disabled .ico {
+  transform: none;
+}
+
+/* Thank-you */
+.sv-done {
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 24px 24px;
+  text-align: center;
+}
+
+.sv-check {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  animation: sv-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sv-check .ico {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.sv-sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@keyframes sv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes sv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes sv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phone shell: the invitation and the form are bottom sheets. */
+@media (max-width: 1023px) {
+  .sv-layer {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .sv-dialog {
+    width: 100%;
+    max-height: calc((100dvh - env(safe-area-inset-top) - 24px) / var(--sv-zoom, 1));
+    /* the home-indicator inset is physical: undone from the text-size zoom, unlike the 20px */
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom) / var(--sv-zoom, 1));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    animation-name: sv-sheet;
+    animation-duration: 0.32s;
+  }
+
+  .sv-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sv-foot .sv-btn {
+    height: 48px;
+  }
+
+  .sv-dialog {
+    gap: 20px;
+  }
+
+  .sv-title {
+    font-size: 21px;
+  }
+
+  .sv-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @keyframes sv-sheet {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Touch screens have no Ctrl/⌘ + Enter to hint at. */
+@media (hover: none) {
+  .sv-hint {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-use-tick,
+  .sv-close {
+    transition: none;
+  }
+
+  .sv-entry,
+  .sv-backdrop,
+  .sv-dialog,
+  .sv-check {
+    animation: none;
+  }
+}
+
+/* Settings: "Your feedback". A card, not one more row: an invitation, quiet like the rest of the panel. */
+.sv-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 2px;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    color-mix(in srgb, var(--fg) 3%, transparent);
+  text-align: left;
+}
+
+.sv-card .sv-eyebrow {
+  margin: 0 0 4px;
+  font-size: 10px;
+}
+
+.sv-card .sv-eyebrow .ico {
+  width: 11px;
+  height: 11px;
+}
+
+.sv-card-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sv-card-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sv-card-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.sv-card-go .ico {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s;
+}
+
+@media (hover: hover) {
+  .sv-card-go:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .sv-card-go:hover .ico {
+    transform: translateX(3px);
+  }
+}
+
+.sv-card-go:active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.sv-card-go:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sent: thanks first; the button steps back to a plain outline. */
+.sv-card[data-sent] {
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+}
+
+/* Phone settings: no row line above the card, and touch-sized text and button. */
+.m-group-card .m-rows {
+  border-top: 0;
+}
+
+.sv-card-m {
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.sv-card-m .sv-card-title {
+  font-size: var(--fs-b, 16px);
+}
+
+.sv-card-m .sv-card-text {
+  font-size: var(--fs-m, 13px);
+}
+
+.sv-card-m .sv-card-go {
+  min-height: 46px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-card-go .ico {
+    transition: none;
+  }
+}

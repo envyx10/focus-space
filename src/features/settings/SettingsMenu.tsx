@@ -6,6 +6,8 @@ import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/st
 import { chime, CHIMES, notificationsSupported, type Chime } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
+import FeedbackCard from '@/features/notices/FeedbackCard'
+import { FEEDBACK_ON } from '@/features/notices/survey'
 import { LANGS, useI18n } from '@/i18n'
 import { useDismiss } from '@/shared/hooks/useDismiss'
 import Icon from '@/shared/ui/Icon'
@@ -239,6 +241,12 @@ export default function SettingsMenu(p: Props) {
           <Group title={t('settings.shortcuts')}>
             <ShortcutList className="set-list set-keys" />
           </Group>
+
+          {FEEDBACK_ON && (
+            <Group title={t('notice.feedbackGroup')}>
+              <FeedbackCard onOpen={() => onOpenChange(false)} />
+            </Group>
+          )}
 
           <Group title={t('settings.about')}>
             <p className="set-note">{t('settings.aboutNote')}</p>

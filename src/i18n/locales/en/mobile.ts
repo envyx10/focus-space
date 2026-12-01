@@ -34,7 +34,7 @@ export const mobile = {
   'm.newTask': 'New task',
   'm.addTask': 'Add task',
   'm.muteAll': 'Mute',
-  'm.soundSub': 'Lofi radio and ambiences to mix',
+  'm.soundSub': 'Radio and ambiences to mix',
   'm.prevStation': 'Previous station',
   'm.ambient': 'Ambience',
   'm.moreSounds': 'More sounds / {n}',

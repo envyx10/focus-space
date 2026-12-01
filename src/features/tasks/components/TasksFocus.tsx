@@ -6,6 +6,8 @@ import { useDragSort } from '@/features/tasks/hooks/useDragSort'
 import type { Task } from '@/features/tasks/types'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
+import { openFilePicker, pickingFile } from '@/shared/lib/filePicker'
+import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
 import ExportMenu from './ExportMenu'
 import PriorityTag from './PriorityTag'
@@ -14,6 +16,13 @@ import '@/features/tasks/styles/focus.css'
 
 type Actions = TaskActions & { add: (text: string) => Promise<void> }
 
+const LAYOUT_KEY = 'focus-space:tasks-view'
+type Layout = { list: boolean }
+const readLayout = (): Layout => {
+  const v = readJSON(LAYOUT_KEY) as Partial<Layout> | null
+  return { list: v?.list !== false }
+}
+
 type Props = {
   tasks: Task[]
   onClose: () => void
@@ -21,20 +30,32 @@ type Props = {
   move?: (id: string, to: number) => Promise<void>
   sortByPriority?: () => Promise<void>
   addMany?: (tasks: Task[]) => Promise<void>
+  /** The task to open on (one clicked in the list); otherwise the active one, then the first pending. */
+  initialId?: string
 } & Actions
 
 /**
  * Full-screen tasks: same grid as the app (list in the first four columns, the selected task as a page in the other eight),
  * drawn over everything and in the browser's fullscreen, like focus mode.
  */
-export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortByPriority, addMany, ...actions }: Props) {
+export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortByPriority, addMany, initialId, ...actions }: Props) {
   const t = useT()
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => moveTask?.(id, to))
   const file = useRef<HTMLInputElement>(null)
   const [note, setNote] = useState('')
-  const [selected, setSelected] = useState(() => tasks.find((k) => k.active)?.id ?? tasks.find((k) => !k.done)?.id ?? tasks[0]?.id)
+  const [selected, setSelected] = useState(
+    () => tasks.find((k) => k.id === initialId)?.id ?? tasks.find((k) => k.active)?.id ?? tasks.find((k) => !k.done)?.id ?? tasks[0]?.id,
+  )
   const [draft, setDraft] = useState('')
+  // The list can fold away, leaving the task the whole screen. Remembered.
+  const [layout, setLayout] = useState(readLayout)
+  const changeLayout = (next: Partial<Layout>) =>
+    setLayout((cur) => {
+      const merged = { ...cur, ...next }
+      writeJSON(LAYOUT_KEY, merged)
+      return merged
+    })
   // A task just added from here opens as soon as it shows up in the list.
   const [pickNewest, setPickNewest] = useState(false)
   const [seen, setSeen] = useState(tasks)
@@ -42,6 +63,8 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
   const index = Math.max(0, tasks.findIndex((k) => k.id === selected))
   const current = tasks[index]
   const pending = tasks.filter((k) => !k.done).length
+  // Once any task has a priority, every row keeps room for the tag, so the titles line up.
+  const tagSlot = tasks.some((k) => k.priority)
   const closeOnExit = useEffectEvent(onClose)
 
   if (tasks !== seen) {
@@ -53,7 +76,8 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
     }
   }
 
-  // Into the browser's fullscreen on open; leaving it (the browser's own Esc) leaves the view too.
+  // Into the browser's fullscreen on open; leaving it (the browser's own Esc) leaves the view too, unless it was a
+  // file picker (an image, a .md) that took the browser out of fullscreen: then the view stays where it was.
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     root.current?.focus()
@@ -66,7 +90,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
     let reached = !!document.fullscreenElement
     const onChange = () => {
       if (document.fullscreenElement) reached = true
-      else if (reached) closeOnExit()
+      else if (reached && !pickingFile()) closeOnExit()
     }
     document.addEventListener('fullscreenchange', onChange)
     return () => {
@@ -89,22 +113,30 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
       ref={root}
       className="tf"
       role="dialog"
+      data-list={layout.list ? undefined : 'closed'}
       aria-modal="true"
       aria-label={t('tasks.focus.title')}
       tabIndex={-1}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
+        // An Escape the editor already used (closing its "/" menu) is not "leave the view".
+        if (e.key === 'Escape' && !e.defaultPrevented) {
           e.stopPropagation()
           onClose()
         }
       }}
     >
       <header className="tf-head">
-        <span className="tf-brand">{t('tasks.focus.title')}</span>
+        <span className="tf-head-left">
+          <span className="tf-brand">{t('tasks.focus.title')}</span>
+          <button className="tf-close tf-layout" aria-pressed={!layout.list} onClick={() => changeLayout({ list: !layout.list })}>
+            <Icon name="list" />
+            {layout.list ? t('tasks.focus.hideList') : t('tasks.focus.showList')}
+          </button>
+        </span>
         <span className="tf-head-tools">
           <ExportMenu tasks={tasks} className="tf-close" />
           {addMany && (
-            <button className="tf-close" onClick={() => file.current?.click()} title={t('tasks.focus.importTasksLabel')}>
+            <button className="tf-close" onClick={() => openFilePicker(file.current)} title={t('tasks.focus.importTasksLabel')}>
               {t('tasks.focus.importTasks')}
             </button>
           )}
@@ -129,7 +161,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
         </span>
       </header>
 
-      <aside className="tf-side">
+      <aside className="tf-side" hidden={!layout.list}>
         <div className="num">01</div>
         <div className="lbl">{t('tasks.pending', { n: pending })}</div>
         {(sortByPriority || note) && (
@@ -158,10 +190,9 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
               >
                 <span className="tf-n">{pad2(i + 1)}</span>
                 <span className="tf-item-text">
-                  <PriorityTag priority={k.priority} />
+                  <PriorityTag priority={k.priority} slot={tagSlot} />
                   {k.text}
                 </span>
-                {k.description?.trim() && <span className="tf-dot" title={t('tasks.focus.hasNotes')} aria-label={t('tasks.focus.hasNotes')} />}
               </button>
               {sortable && (
                 <button

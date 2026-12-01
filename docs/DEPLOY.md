@@ -1,0 +1,120 @@
+# Despliegue con Docker (Coolify)
+
+Focus/Space se publica como **un solo contenedor**: un servidor Bun pequeño (`server/`) que sirve la app
+compilada (`dist/`) y el endpoint de la encuesta de ideas, con las respuestas en **SQLite** dentro de un volumen.
+Es el mismo esquema que mitad y Pixela en el servidor Coolify propio (**ARM64**); la ficha del servidor está en
+el repo `infra`, que es privado.
+
+Netlify (`netlify.toml`) sigue publicando la app mientras no se cambie el dominio. Allí la encuesta no guarda
+nada: `/api/feedback` solo existe en este servidor.
+
+## Qué hace el servidor
+
+| Ruta | Respuesta |
+|---|---|
+| `POST /api/feedback` | Guarda una idea. 403 si el `Origin` no es la propia app, 413 si pasa de 16 000 bytes, 429 si una IP manda más de 10 en 10 minutos, 400 si la idea está vacía o el JSON no vale. El honeypot `website` responde 200 sin guardar. |
+| `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
+| cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). |
+
+Todas las respuestas llevan las cabeceras de seguridad de `server/headers.ts`: las mismas que `netlify.toml`
+(`server/headers.test.ts` falla si se separan).
+
+La tabla se crea al arrancar (`server/store.ts`): `feedback(id, created_at, idea, uses, lang)`. Sin cuentas ni
+IP: solo lo que la persona escribe. El límite por IP vive en memoria y no se guarda.
+
+## Imagen
+
+`Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.4.4-slim` (Debian trixie) fijada por digest. La primera
+hace `bun install --frozen-lockfile` y `bun run build:server`; la segunda copia `dist/` y `server/` (sin
+`node_modules`: el servidor no tiene dependencias) y corre como el usuario `bun`.
+
+| | |
+|---|---|
+| Puerto | `8080` |
+| Volumen | `/data` (el archivo es `/data/feedback.db`, más `-wal` y `-shm`) |
+| Healthcheck | `GET /api/health` con el `fetch` de Bun (la imagen no trae curl ni wget) |
+| Arquitecturas | `linux/arm64` y `linux/amd64` |
+
+### Variables de entorno (todas opcionales)
+
+| Variable | Por defecto en la imagen | Para qué |
+|---|---|---|
+| `PORT` | `8080` | Puerto de escucha. Si lo cambias, cambia también *Ports Exposes* en Coolify. |
+| `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite. Tiene que quedar dentro del volumen. |
+| `DIST_DIR` | `/app/dist` | La app compilada. No hace falta tocarla. |
+
+No hay variables de build que pasar: `bun run build:server` compila en modo `server`, y `.env.server` (en el
+repo) activa la encuesta, que el build de Netlify deja oculta porque allí no hay backend. `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` no se pasan: la app va en modo
+solo local (las tareas viven en el navegador).
+
+### Probarla en local
+
+```bash
+docker build -t focus-space .
+docker run --rm -p 8080:8080 -v focus-space-data:/data focus-space
+# http://localhost:8080/?survey abre la encuesta
+docker exec <contenedor> bun server/list.ts   # las respuestas guardadas
+```
+
+Para la imagen del servidor desde un PC x86: `docker buildx build --platform linux/arm64 -t focus-space:arm64 --load .`
+
+Sin Docker: `bun run dev:server` (compila y sirve en :8080, con la base en `data/feedback.db`, ignorada por git)
+y `bun run feedback:local` para leerla.
+
+## Alta en Coolify (una vez)
+
+1. **Projects → + Add**: nombre `focus-space`. Usa el entorno `production`.
+2. **+ New → Private Repository (with GitHub App)** → `envyx10/focus-space`, rama `main` (o una rama `coolify`
+   que se adelante a `main`, como mitad, si quieres publicar aquí sin tocar Netlify).
+   - **Build Pack:** `Dockerfile` · *Base Directory* `/` · *Dockerfile Location* `/Dockerfile`.
+   - **Ports Exposes:** `8080`.
+3. **General → Domains:** `https://focus.<ip-del-servidor>.sslip.io` mientras no haya dominio propio (Traefik saca
+   el certificado de Let's Encrypt solo).
+4. **Persistent Storage → + Add → Volume Mount**: *Name* `focus-space-data`, *Destination Path* `/data`.
+   Un volumen, no un *Bind Mount*: el volumen nuevo hereda de la imagen que `/data` es del usuario `bun`; un
+   directorio del host sería de root y SQLite no podría escribir.
+5. **Environment Variables:** ninguna.
+6. **Healthcheck:** no hace falta activarlo en Coolify; usa el `HEALTHCHECK` de la imagen. Si lo activas:
+   path `/api/health`, puerto `8080`.
+7. **Advanced:** deja activada la compresión gzip (Traefik comprime; el servidor no).
+8. **Deploy**. El build tarda unos minutos en el servidor.
+9. Copia el uuid de la app (en la URL del panel) en `FOCUS_SPACE_APP_UUID` de tu `.env.local` (ver abajo).
+
+### Comprobar
+
+```bash
+curl -s https://<dominio>/api/health      # {"ok":true}
+curl -sI https://<dominio>/tasks | grep -i content-security-policy
+```
+
+Y en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
+
+## Leer las ideas
+
+```bash
+bun run feedback            # producción: ssh + docker exec … bun server/list.ts
+bun run feedback -- --json  # filas en crudo
+```
+
+Necesita dos valores en `.env.local` (ignorado por git; Bun lo carga solo), que no van en el repo:
+
+```env
+FOCUS_SPACE_SSH=<alias de ~/.ssh/config o usuario@host del servidor>
+FOCUS_SPACE_APP_UUID=<uuid de la app en Coolify>
+```
+
+El contenedor se busca por el uuid de la app, porque su nombre cambia en cada despliegue (`<uuid>-<timestamp>`).
+
+## Copias
+
+El volumen entra en los backups diarios del disco de Hetzner. Para una copia a mano, con la app en marcha
+(`.backup` de SQLite no está en la imagen, así que se exporta en JSON):
+
+```bash
+bun run feedback -- --json > feedback-$(date +%F).json
+```
+
+## Despliegues siguientes
+
+Automáticos al hacer push a la rama elegida (si *Auto Deploy* está activado) o con **Deploy** en el panel. El
+volumen se conserva entre despliegues; la tabla solo se crea si no existe.

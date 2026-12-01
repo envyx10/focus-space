@@ -1,0 +1,169 @@
+/* Update badge: header type (11px caps), accent dot, the whole pill reloads. */
+.upd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  animation: upd-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.upd:hover {
+  border-color: var(--accent);
+}
+
+.upd:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.upd-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.upd-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: upd-ping 1.8s ease-out infinite;
+}
+
+.upd-label {
+  color: var(--muted);
+}
+
+.upd-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.upd-action .ico {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.3s;
+}
+
+.upd:hover .upd-action .ico {
+  transform: rotate(90deg);
+}
+
+.hd-brand:has(.upd) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hd-brand .upd {
+  font-weight: 400;
+}
+
+/* Narrow desktop: the brand column is too tight for both, the action alone says it. */
+@media (max-width: 1279px) {
+  .hd-brand .upd-label {
+    display: none;
+  }
+}
+
+/* Phone shell: a strip in the layout above the tab bar, like the mini timer, so it covers nothing. */
+.upd-bar {
+  flex: none;
+  justify-content: space-between;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  animation: upd-rise 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.upd-bar .upd-label {
+  flex: 1;
+  text-align: left;
+}
+
+.upd-bar .upd-action {
+  height: 28px;
+  padding: 0 12px;
+}
+
+.m-app[data-kb] > .upd-bar,
+.m-app[data-immersive] > .upd-bar {
+  display: none;
+}
+
+/* Landscape phones: the tab bar is a rail on the left; the strip sits under the views, after the mini timer. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .m-app:has(> .upd-bar) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  /* It is the bottom row now, so it takes the home-indicator inset the mini timer had (responsive.css). */
+  .upd-bar {
+    grid-column: 2;
+    grid-row: 3;
+    height: auto;
+    min-height: calc(44px + var(--m-safe-b));
+    padding-bottom: var(--m-safe-b);
+  }
+
+  .m-app:not([data-kb], [data-immersive]):has(> .upd-bar) > .m-mini {
+    min-height: 48px;
+    padding-bottom: 0;
+  }
+}
+
+@keyframes upd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes upd-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes upd-ping {
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upd,
+  .upd-bar,
+  .upd-dot::after,
+  .upd-action .ico {
+    animation: none;
+    transition: none;
+  }
+}

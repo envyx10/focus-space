@@ -84,6 +84,22 @@
   opacity: 1;
 }
 
+.pod-card-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+}
+
+/* What the card is for, under its name while closed: plain sentence case, dimmer than the label. */
+.pod-card-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .pod-card-head[aria-expanded='true'] {
   margin-bottom: 8px;
 }
