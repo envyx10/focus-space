@@ -5,7 +5,7 @@ import { act, type CSSProperties } from 'react'
 import FeedbackCard from './FeedbackCard'
 import SurveyEntry from './SurveyEntry'
 import SurveyHost from './SurveyHost'
-import { openSurvey, sendFeedback, SURVEY_KEY, takeFirstVisit } from './survey'
+import { openSurvey, sendFeedback, SURVEY_KEY, SURVEY_WAIT, takeInvite } from './survey'
 import UpdateBadge from './UpdateBadge'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -50,15 +50,27 @@ describe('UpdateBadge', () => {
   })
 })
 
-describe('takeFirstVisit', () => {
-  it('is true once, then never again', () => {
-    expect([takeFirstVisit(), takeFirstVisit(), takeFirstVisit()]).toEqual([true, false, false])
-    expect(JSON.parse(localStorage.getItem(SURVEY_KEY)!)).toEqual({ seen: true })
+describe('takeInvite', () => {
+  const stored = () => JSON.parse(localStorage.getItem(SURVEY_KEY)!)
+
+  it('asks someone who used the app before this version on their first visit after the update, then never again', () => {
+    expect([takeInvite(0, true), takeInvite(1, true), takeInvite(SURVEY_WAIT * 9, true)]).toEqual([true, false, false])
+    expect(stored()).toEqual({ seen: true })
   })
 
-  it('treats anything stored before (an older version) as already seen', () => {
-    localStorage.setItem(SURVEY_KEY, JSON.stringify({ stage: 'pill' }))
-    expect(takeFirstVisit()).toBe(false)
+  it('waits a day before asking someone new, then asks once', () => {
+    expect(takeInvite(1000, false)).toBe(false)
+    expect(stored()).toEqual({ since: 1000 })
+    expect(takeInvite(1000 + SURVEY_WAIT - 1, false)).toBe(false)
+    expect(takeInvite(1000 + SURVEY_WAIT, false)).toBe(true)
+    expect(takeInvite(1000 + SURVEY_WAIT * 2, false)).toBe(false)
+  })
+
+  it('treats anything else stored before (an older version, a send) as already shown', () => {
+    for (const v of [{ stage: 'pill' }, { seen: true }, { seen: true, sent: true }, 'junk']) {
+      localStorage.setItem(SURVEY_KEY, JSON.stringify(v))
+      expect(takeInvite(SURVEY_WAIT * 9, true)).toBe(false)
+    }
   })
 })
 
@@ -166,8 +178,10 @@ describe('Survey fixes', () => {
 
   it('a closed invitation stays gone for the visit, even after it remounts', async () => {
     vi.resetModules()
+    localStorage.setItem('focus-space:prefs', '{}') // someone who used the app before: asked on this visit
     const { default: Entry } = await import('./SurveyEntry')
     const first = render(<Entry />)
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
     first.unmount()
     const again = render(<Entry />)

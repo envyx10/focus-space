@@ -217,7 +217,7 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 
 **Siempre la última versión.** La app se queda abierta días, así que comprueba de vez en cuando si hay un despliegue nuevo. Si lo hay, aparece un aviso **Nueva versión** en la cabecera (una franja sobre las pestañas en el móvil): una pulsación recarga, y tus tareas y ajustes se quedan.
 
-**Dinos qué construir.** La versión autoalojada pregunta una vez, en tu primera visita, qué te gustaría ver; después el formulario está en Ajustes. Las respuestas son anónimas: solo se guarda lo que escribes.
+**Dinos qué construir.** La versión autoalojada pregunta una vez qué te gustaría ver (justo tras la actualización si ya usabas la app, tras un día de uso si eres nuevo); después el formulario está en Ajustes. Las respuestas son anónimas: solo se guarda lo que escribes.
 
 **Accesible desde el diseño.** Cada control tiene rol y etiqueta reales, los deslizadores funcionan con teclado y el temporizador es legible por lectores de pantalla.
 

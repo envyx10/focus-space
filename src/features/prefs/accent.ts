@@ -2,7 +2,9 @@
 export const DEFAULT_ACCENT = '#a78bfa'
 
 /** Quick picks in Settings; the colour input covers everything else. */
-export const ACCENTS = [DEFAULT_ACCENT, '#ff4b1f', '#ffb000', '#a3e635', '#22d3a6', '#38bdf8', '#f472b6'] as const
+/** The default before 1.0; prefs saved back then carry it (see loadPrefs). */
+export const OLD_DEFAULT_ACCENT = '#ff4b1f'
+export const ACCENTS = [DEFAULT_ACCENT, OLD_DEFAULT_ACCENT, '#ffb000', '#a3e635', '#22d3a6', '#38bdf8', '#f472b6'] as const
 
 export const isHex = (x: unknown): x is string => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)
 
