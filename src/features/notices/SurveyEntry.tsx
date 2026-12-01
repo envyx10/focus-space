@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
-import { isFirstVisit, onSurvey, openSurvey } from './survey'
+import { dismissEntry, isFirstVisit, onSurvey, openSurvey } from './survey'
 import './survey.css'
 
 type Props = {
@@ -36,7 +36,11 @@ export default function SurveyEntry({ className, away = false, first }: Props) {
         <span className="sv-entry-go-short">{t('notice.entryShort')}</span>
         <Icon name="right" />
       </button>
-      <button type="button" className="sv-entry-x" aria-label={t('notice.entryHide')} title={t('notice.entryHide')} onClick={() => setShown(false)}>
+      <button type="button" className="sv-entry-x" aria-label={t('notice.entryHide')} title={t('notice.entryHide')} onClick={() => {
+          dismissEntry()
+          setShown(false)
+        }}
+      >
         <Icon name="close" />
       </button>
     </div>

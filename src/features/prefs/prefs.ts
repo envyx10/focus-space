@@ -9,6 +9,11 @@ export const PREFS_KEY = 'focus-space:prefs'
 
 export const TEXT_SCALES = ['m', 'l', 'xl'] as const
 export type TextScale = (typeof TEXT_SCALES)[number]
+/** How much each text size scales each shell: desktop zooms the whole grid, phones scale their type (--m-ts). */
+export const TEXT_ZOOM: Record<'desktop' | 'mobile', Record<TextScale, number>> = {
+  desktop: { m: 1, l: 1.15, xl: 1.3 },
+  mobile: { m: 1, l: 1.12, xl: 1.25 },
+}
 
 /** A named ambient mix the user can come back to. */
 export type Scene = { name: string; volumes: Record<ChannelId, number>; variants: Record<ChannelId, string> }

@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { cloudflareHeadersPlugin } from './headers-plugin.ts'
 import { licensesPlugin } from './licenses-plugin.ts'
 
 // One id per build: baked into the bundle and written to /version.json, so an open tab can tell a newer deploy exists.
@@ -17,7 +18,7 @@ const versionPlugin = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [react(), licensesPlugin(), versionPlugin()],
+  plugins: [react(), licensesPlugin(), versionPlugin(), cloudflareHeadersPlugin(fileURLToPath(new URL('./netlify.toml', import.meta.url)))],
   // Dev has no version.json, so the update check stays off there.
   define: { __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : '') },
   resolve: {

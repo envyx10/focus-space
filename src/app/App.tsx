@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import SurveyHost from '@/features/notices/SurveyHost'
+import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
 import { useI18n } from '@/i18n'
@@ -40,12 +42,17 @@ export default function App() {
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
   })
 
-  if (mobile) {
-    return (
-      <Suspense fallback={null}>
-        <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
-      </Suspense>
-    )
-  }
-  return <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
+  // The ideas dialog lives above both shells: crossing the breakpoint (a tablet turning) must not close it and lose the text.
+  return (
+    <>
+      {mobile ? (
+        <Suspense fallback={null}>
+          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
+        </Suspense>
+      ) : (
+        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
+      )}
+      <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
+    </>
+  )
 }

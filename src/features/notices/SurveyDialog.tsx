@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useI18n, type Key } from '@/i18n'
 import Icon, { type IconName } from '@/shared/ui/Icon'
 import { IDEA_MAX, sendFeedback, USES, type Use } from './survey'
@@ -28,7 +28,7 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 type Step = 'form' | 'sending' | 'done' | 'error'
 
 /** The ideas form in a dialog (a bottom sheet on phones), posted to /api/feedback, then a thank-you. */
-export default function SurveyDialog({ onClose, onSent }: { onClose: () => void; onSent?: () => void }) {
+export default function SurveyDialog({ onClose, onSent, style }: { onClose: () => void; onSent?: () => void; style?: CSSProperties }) {
   const { t, lang } = useI18n()
   const titleId = useId()
   const [step, setStep] = useState<Step>('form')
@@ -36,13 +36,33 @@ export default function SurveyDialog({ onClose, onSent }: { onClose: () => void;
   const [uses, setUses] = useState<Use[]>([])
   const [website, setWebsite] = useState('')
 
-  // Escape closes the dialog, unless it would throw away something typed.
+  const layer = useRef<HTMLDivElement>(null)
+
+  // Escape closes the dialog, unless it would throw away something typed. Either way it is the dialog's alone.
+  // Tab stays inside the dialog, which is modal: the page behind it can't be reached.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (step === 'done' || !idea.trim())) onClose()
+      if (e.key === 'Escape') {
+        // Caught on the way down (capture) and stopped: no other Escape listener (popovers, drag, breathing) acts.
+        e.preventDefault()
+        e.stopPropagation()
+        if (step === 'done' || !idea.trim()) onClose()
+      } else if (e.key === 'Tab' && layer.current) {
+        const items = Array.from(layer.current.querySelectorAll<HTMLElement>('button:not([disabled]), textarea, [href]'))
+        const [firstItem, lastItem] = [items[0], items.at(-1)]
+        if (!firstItem || !lastItem) return
+        const inside = layer.current.contains(document.activeElement)
+        if (e.shiftKey && (document.activeElement === firstItem || !inside)) {
+          e.preventDefault()
+          lastItem.focus()
+        } else if (!e.shiftKey && (document.activeElement === lastItem || !inside)) {
+          e.preventDefault()
+          firstItem.focus()
+        }
+      }
     }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    addEventListener('keydown', onKey, true)
+    return () => removeEventListener('keydown', onKey, true)
   }, [step, idea, onClose])
 
   const toggle = (u: Use) => setUses((cur) => (cur.includes(u) ? cur.filter((x) => x !== u) : [...cur, u]))
@@ -59,7 +79,8 @@ export default function SurveyDialog({ onClose, onSent }: { onClose: () => void;
   const left = IDEA_MAX - idea.length
   const ready = idea.trim() !== '' && step !== 'sending'
   return (
-    <div className="sv-layer">
+    // data-block-shortcuts: while it is open, the app's single-key shortcuts (useShortcuts) stay off.
+    <div className="sv-layer" ref={layer} style={style} data-block-shortcuts>
       <div className="sv-backdrop" aria-hidden="true" onClick={() => (step === 'done' || !idea.trim()) && onClose()} />
       {step === 'done' ? (
         <div className="sv-dialog sv-done" role="dialog" aria-modal="true" aria-labelledby={titleId}>

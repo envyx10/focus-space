@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act } from 'react'
+import { act, type CSSProperties } from 'react'
 import FeedbackCard from './FeedbackCard'
 import SurveyEntry from './SurveyEntry'
 import SurveyHost from './SurveyHost'
-import { openSurvey, SURVEY_KEY, takeFirstVisit } from './survey'
+import { openSurvey, sendFeedback, SURVEY_KEY, takeFirstVisit } from './survey'
 import UpdateBadge from './UpdateBadge'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -155,6 +155,64 @@ describe('Survey', () => {
     await userEvent.click(screen.getByRole('button', { name: /^enviar$/i }))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(idea()).toHaveValue('idea')
+  })
+})
+
+describe('Survey fixes', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    history.replaceState(null, '', '/')
+  })
+
+  it('a closed invitation stays gone for the visit, even after it remounts', async () => {
+    vi.resetModules()
+    const { default: Entry } = await import('./SurveyEntry')
+    const first = render(<Entry />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    first.unmount()
+    const again = render(<Entry />)
+    expect(again.container).toBeEmptyDOMElement()
+  })
+
+  it('a ?survey link opens the form once, and leaves the address', async () => {
+    vi.resetModules()
+    const { default: Host } = await import('./SurveyHost')
+    history.replaceState(null, '', '/?survey&tab=tasks')
+    const first = render(<Host />)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(location.search).toBe('?tab=tasks')
+    first.unmount()
+    render(<Host />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it("a 200 that is not the Worker (the SPA's index.html) is not a sent idea", async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<!doctype html><html></html>', { headers: { 'content-type': 'text/html' } })))
+    const answer = { idea: 'x', uses: [], lang: 'es', website: '' } as const
+    expect(await sendFeedback({ ...answer, uses: [] })).toBe(false)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"ok":true}')))
+    expect(await sendFeedback({ ...answer, uses: [] })).toBe(true)
+  })
+
+  it("Escape is the dialog's alone: listeners behind it never see it", async () => {
+    const behind = vi.fn()
+    addEventListener('keydown', behind)
+    render(<SurveyHost />)
+    act(() => openSurvey())
+    await screen.findByRole('dialog')
+    await userEvent.keyboard('{Escape}')
+    removeEventListener('keydown', behind)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(behind).not.toHaveBeenCalled()
+  })
+})
+
+describe('Survey theme', () => {
+  it("wears the person's accent, though it lives outside .app", async () => {
+    render(<SurveyHost themeStyle={{ '--accent': '#22aa55' } as CSSProperties} />)
+    act(() => openSurvey())
+    await screen.findByRole('dialog')
+    expect(document.querySelector<HTMLElement>('.sv-layer')!.style.getPropertyValue('--accent')).toBe('#22aa55')
   })
 })
 

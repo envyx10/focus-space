@@ -123,9 +123,18 @@
     grid-template-rows: minmax(0, 1fr) auto auto;
   }
 
+  /* It is the bottom row now, so it takes the home-indicator inset the mini timer had (responsive.css). */
   .upd-bar {
     grid-column: 2;
     grid-row: 3;
+    height: auto;
+    min-height: calc(44px + var(--m-safe-b));
+    padding-bottom: var(--m-safe-b);
+  }
+
+  .m-app:not([data-kb], [data-immersive]):has(> .upd-bar) > .m-mini {
+    min-height: 48px;
+    padding-bottom: 0;
   }
 }
 
