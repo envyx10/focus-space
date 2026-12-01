@@ -2,8 +2,8 @@
 
 Focus/Space se publica como **un solo contenedor**: un servidor Bun pequeño (`server/`) que sirve la app
 compilada (`dist/`) y el endpoint de la encuesta de ideas, con las respuestas en **SQLite** dentro de un volumen.
-Es el mismo esquema que mitad y Pixela en el Coolify del Hetzner (`srv-coolify-01`, CAX21 **ARM64**); la ficha
-del servidor está en el repo `infra` (`docs/projects/focus-space.md`).
+Es el mismo esquema que mitad y Pixela en el servidor Coolify propio (**ARM64**); la ficha del servidor está en
+el repo `infra`, que es privado.
 
 Netlify (`netlify.toml`) sigue publicando la app mientras no se cambie el dominio. Allí la encuesta no guarda
 nada: `/api/feedback` solo existe en este servidor.
@@ -67,7 +67,7 @@ y `bun run feedback:local` para leerla.
    que se adelante a `main`, como mitad, si quieres publicar aquí sin tocar Netlify).
    - **Build Pack:** `Dockerfile` · *Base Directory* `/` · *Dockerfile Location* `/Dockerfile`.
    - **Ports Exposes:** `8080`.
-3. **General → Domains:** `https://focus.49.12.251.234.sslip.io` mientras no haya dominio propio (Traefik saca
+3. **General → Domains:** `https://focus.<ip-del-servidor>.sslip.io` mientras no haya dominio propio (Traefik saca
    el certificado de Let's Encrypt solo).
 4. **Persistent Storage → + Add → Volume Mount**: *Name* `focus-space-data`, *Destination Path* `/data`.
    Un volumen, no un *Bind Mount*: el volumen nuevo hereda de la imagen que `/data` es del usuario `bun`; un
@@ -76,14 +76,14 @@ y `bun run feedback:local` para leerla.
 6. **Healthcheck:** no hace falta activarlo en Coolify; usa el `HEALTHCHECK` de la imagen. Si lo activas:
    path `/api/health`, puerto `8080`.
 7. **Advanced:** deja activada la compresión gzip (Traefik comprime; el servidor no).
-8. **Deploy**. El build tarda unos minutos en el CAX21.
-9. Copia el uuid de la app (en la URL del panel) en `APP_UUID` de `scripts/feedback.ts`.
+8. **Deploy**. El build tarda unos minutos en el servidor.
+9. Copia el uuid de la app (en la URL del panel) en `FOCUS_SPACE_APP_UUID` de tu `.env.local` (ver abajo).
 
 ### Comprobar
 
 ```bash
-curl -s https://focus.49.12.251.234.sslip.io/api/health      # {"ok":true}
-curl -sI https://focus.49.12.251.234.sslip.io/tasks | grep -i content-security-policy
+curl -s https://<dominio>/api/health      # {"ok":true}
+curl -sI https://<dominio>/tasks | grep -i content-security-policy
 ```
 
 Y en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
@@ -91,13 +91,18 @@ Y en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
 ## Leer las ideas
 
 ```bash
-bun run feedback            # producción: ssh srv-coolify + docker exec … bun server/list.ts
+bun run feedback            # producción: ssh + docker exec … bun server/list.ts
 bun run feedback -- --json  # filas en crudo
 ```
 
-`ssh srv-coolify` es el alias del README de `infra`; el puerto 22 solo se abre desde la IP del propietario
-(firewall `fw-coolify` de Hetzner). El contenedor se busca por el uuid de la app, porque su nombre cambia en
-cada despliegue (`<uuid>-<timestamp>`).
+Necesita dos valores en `.env.local` (ignorado por git; Bun lo carga solo), que no van en el repo:
+
+```env
+FOCUS_SPACE_SSH=<alias de ~/.ssh/config o usuario@host del servidor>
+FOCUS_SPACE_APP_UUID=<uuid de la app en Coolify>
+```
+
+El contenedor se busca por el uuid de la app, porque su nombre cambia en cada despliegue (`<uuid>-<timestamp>`).
 
 ## Copias
 
