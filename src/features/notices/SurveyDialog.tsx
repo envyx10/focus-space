@@ -28,7 +28,7 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 type Step = 'form' | 'sending' | 'done' | 'error'
 
 /** The ideas form in a dialog (a bottom sheet on phones), posted to /api/feedback, then a thank-you. */
-export default function SurveyDialog({ onClose }: { onClose: () => void }) {
+export default function SurveyDialog({ onClose, onSent }: { onClose: () => void; onSent?: () => void }) {
   const { t, lang } = useI18n()
   const titleId = useId()
   const [step, setStep] = useState<Step>('form')
@@ -51,7 +51,9 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
     e?.preventDefault()
     if (!idea.trim() || step === 'sending') return
     setStep('sending')
-    setStep((await sendFeedback({ idea: idea.trim(), uses, lang, website })) ? 'done' : 'error')
+    const ok = await sendFeedback({ idea: idea.trim(), uses, lang, website })
+    setStep(ok ? 'done' : 'error')
+    if (ok) onSent?.()
   }
 
   const left = IDEA_MAX - idea.length

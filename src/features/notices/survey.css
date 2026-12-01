@@ -74,8 +74,9 @@
   outline-offset: 2px;
 }
 
-/* Entry: always on screen, in the gap above the clock between the panel's label and its mode controls.
-   Its size follows that gap (a container query), not the window: a card, then a pill when space runs short. */
+/* Entry: above the clock, between the panel's label and its mode controls. Quiet on purpose: outline, not
+   accent fill (Start stays the loudest thing on the panel); accent only on the dot and on hover. Its size
+   follows that gap (a container query), not the window: a card, then a pill when space runs short. */
 .focus-mid {
   container-type: inline-size;
   display: flex;
@@ -86,32 +87,34 @@
 }
 
 .sv-entry {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 18px;
   max-width: 560px;
-  padding: 14px 14px 14px 18px;
-  border: 1px solid var(--line-strong);
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
   backdrop-filter: blur(6px);
   color: var(--fg);
   font: inherit;
   text-align: left;
-  cursor: pointer;
   transition:
     border-color 0.2s,
-    background-color 0.2s;
+    opacity 0.4s,
+    visibility 0.4s;
   animation: sv-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .sv-entry:hover {
-  border-color: var(--accent);
+  border-color: var(--line-strong);
 }
 
-.sv-entry:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+/* A focus session is running: out of the way. It keeps its space, so nothing below it moves. */
+.sv-entry[data-away] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .sv-entry-text {
@@ -125,8 +128,8 @@
 }
 
 .sv-entry-title {
-  font-size: 15px;
-  font-weight: 500;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.3;
 }
 
@@ -135,30 +138,98 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 16px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 12px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .sv-entry-go .ico {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   transition: transform 0.2s;
 }
 
-.sv-entry:hover .sv-entry-go .ico {
+.sv-entry-go:hover,
+.sv-entry-pill:hover .sv-entry-go {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sv-entry-go:hover .ico:last-child,
+.sv-entry-pill:hover .sv-entry-go .ico:last-child {
   transform: translateX(3px);
+}
+
+.sv-entry-go:focus-visible,
+.sv-entry-x:focus-visible,
+.sv-entry-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .sv-entry-go-short {
   display: none;
+}
+
+/* Close: the card becomes the pill for good. */
+.sv-entry-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.sv-entry-x:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+
+.sv-entry-x .ico {
+  width: 11px;
+  height: 11px;
+}
+
+/* Pill: after the card was closed or an idea sent. Just the button, nothing around it. */
+.sv-entry-pill {
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  backdrop-filter: none;
+  cursor: pointer;
+  animation: none;
+}
+
+.sv-entry-pill .sv-entry-go {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.sv-entry-pill .sv-entry-go > .ico:first-child {
+  color: var(--accent);
 }
 
 /* Medium gap: the eyebrow goes, the title stays. */
@@ -169,7 +240,7 @@
 
   .sv-entry {
     gap: 12px;
-    padding: 10px 10px 10px 14px;
+    padding: 8px 8px 8px 14px;
   }
 
   .sv-entry-title {
@@ -185,32 +256,36 @@
   }
 }
 
-/* Narrow gap (1024-1200px windows): a pill. */
+/* Narrow gap (1024-1200px windows): the card shows as a pill too. */
 @container (max-width: 300px) {
-  .sv-entry {
-    padding: 4px;
-    border-radius: 999px;
+  .sv-entry:not(.sv-entry-pill) {
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
   }
 
-  .sv-entry-text {
+  .sv-entry-text,
+  .sv-entry-x {
     display: none;
-  }
-
-  .sv-entry-go {
-    height: 30px;
   }
 }
 
 /* Phone focus view: a row under the mode switch, above the clock. */
-.sv-entry-m {
+.sv-entry-m:not(.sv-entry-pill) {
   display: flex;
   justify-content: space-between;
   width: 100%;
   max-width: none;
   margin-top: 4px;
-  padding: 10px 10px 10px 14px;
+  padding: 8px 8px 8px 14px;
   border-radius: 14px;
   animation: none;
+}
+
+.sv-entry-m.sv-entry-pill {
+  align-self: center;
+  margin-top: 4px;
 }
 
 .sv-entry-m .sv-eyebrow,
@@ -223,17 +298,16 @@
 }
 
 .sv-entry-m .sv-entry-title {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .sv-entry-m .sv-entry-go {
   height: 32px;
-  padding: 0 14px;
 }
 
 /* Short phones, and phones on their side: height runs out, so only the button stays. */
 @media (max-height: 700px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-  .sv-entry-m {
+  .sv-entry-m:not(.sv-entry-pill) {
     justify-content: center;
     padding: 0;
     border: 0;
@@ -241,7 +315,8 @@
     backdrop-filter: none;
   }
 
-  .sv-entry-m .sv-entry-text {
+  .sv-entry-m .sv-entry-text,
+  .sv-entry-m .sv-entry-x {
     display: none;
   }
 }

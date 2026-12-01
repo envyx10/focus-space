@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SurveyEntry from './SurveyEntry'
+import { SURVEY_KEY } from './survey'
 import UpdateBadge from './UpdateBadge'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -53,12 +54,32 @@ describe('SurveyEntry', () => {
   const openForm = async () => {
     render(<SurveyEntry />)
     expect(screen.queryByRole('dialog')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: /qué te gustaría ver/i }))
+    await userEvent.click(screen.getByRole('button', { name: /dar mis ideas/i }))
   }
   const idea = () => screen.getByRole('textbox', { name: /qué te gustaría/i })
 
   it('is always there, and opens the form', async () => {
     await openForm()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('steps out of the way while a focus session runs, keeping its place', () => {
+    const { container, rerender } = render(<SurveyEntry away />)
+    const card = container.querySelector('.sv-entry')!
+    expect(card).toHaveAttribute('data-away')
+    expect(card).toHaveAttribute('inert')
+    rerender(<SurveyEntry away={false} />)
+    expect(card).not.toHaveAttribute('data-away')
+  })
+
+  it('closing the card leaves a pill for good, which still opens the form', async () => {
+    const { unmount } = render(<SurveyEntry />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    expect(screen.queryByText(/qué te gustaría ver en/i)).toBeNull()
+    unmount()
+    render(<SurveyEntry />)
+    expect(screen.queryByRole('button', { name: 'Ocultar' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /^ideas$/i }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
@@ -75,10 +96,11 @@ describe('SurveyEntry', () => {
     expect(path).toBe('/api/feedback')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual({ idea: 'Más radios de R&B', uses: ['radio'], lang: 'es', website: '' })
-    // Closing leaves the entry in place, ready for another idea.
+    // Closing leaves a small pill in place, ready for another idea, and it stays a pill.
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: /qué te gustaría ver/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /otra idea/i })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(SURVEY_KEY)!)).toEqual({ stage: 'sent' })
   })
 
   it('sends with Ctrl + Enter from the idea field', async () => {
