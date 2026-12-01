@@ -1,0 +1,18 @@
+# Lo que no entra en el contexto del build de Docker (ni secretos ni lo que no hace falta para compilar la app).
+.git
+.github
+node_modules
+dist
+dist-landing
+data
+.env
+.env.*
+!.env.example
+*.local
+.claude
+.superpowers
+docs
+landing
+dev
+supabase
+coverage
