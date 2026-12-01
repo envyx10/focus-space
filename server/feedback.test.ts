@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IDEA_MAX, parseFeedback } from './feedback'
+import { IDEA_MAX, parseFeedback, printable } from './feedback'
 
 describe('parseFeedback', () => {
   it('keeps the idea, known features and language', () => {
@@ -23,5 +23,12 @@ describe('parseFeedback', () => {
 
   it('drops unknown languages and non-array uses', () => {
     expect(parseFeedback({ idea: 'hi', uses: 'radio', lang: 'fr' })).toEqual({ idea: 'hi', uses: [], lang: '' })
+  })
+})
+
+describe('printable', () => {
+  it('defuses terminal escapes and keeps line breaks and normal text', () => {
+    expect(printable('\x1b[2J\x1b[Hfake\nsecond line · ñ')).toBe('�[2J�[Hfake\nsecond line · ñ')
+    expect(printable('tab\there \x9b31m')).toBe('tab�here �31m')
   })
 })

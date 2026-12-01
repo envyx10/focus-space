@@ -16,3 +16,10 @@ export function parseFeedback(body: unknown): Feedback | 'invalid' | 'spam' {
   const lang = b.lang === 'en' || b.lang === 'es' ? b.lang : ''
   return { idea, uses, lang }
 }
+
+/**
+ * A stored answer, safe to print in a terminal (server/list.ts): control characters, which could carry ANSI/OSC
+ * escapes that clear the screen, fake lines or set the clipboard, become U+FFFD. Line breaks stay.
+ */
+// oxlint-disable-next-line no-control-regex -- matching control characters is the point
+export const printable = (s: string): string => s.replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, '�')

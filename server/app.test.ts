@@ -114,6 +114,12 @@ describe('static files', () => {
     expect((await get('/sw.js')).headers.get('cache-control')).toBe('no-cache')
   })
 
+  it('answers 404 to a missing bundle file instead of the app (an old tab after a deploy)', async () => {
+    const res = await get('/assets/Scene3D-gone.js')
+    expect(res.status).toBe(404)
+    expect(await res.text()).not.toContain('<')
+  })
+
   it('falls back to index.html for any other path', async () => {
     for (const path of ['/', '/tasks/42', '/%E0%A4%A']) {
       const res = await get(path)
