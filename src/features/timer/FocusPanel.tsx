@@ -35,6 +35,8 @@ type Props = {
   sceneControl?: ReactNode
   /** Day and weather, shown under the label on phones only (their header has no room for it). */
   dateSlot?: ReactNode
+  /** Between the label and the mode controls, above the clock (the ideas survey). Hidden while breathing. */
+  topSlot?: ReactNode
   children?: ReactNode
 }
 
@@ -84,6 +86,7 @@ export default function FocusPanel(p: Props) {
             )
           )}
         </div>
+        {p.topSlot && !breathe && <div className="focus-mid">{p.topSlot}</div>}
         <div className="focus-right">
           {p.sceneControl}
           <div className="seg-row">

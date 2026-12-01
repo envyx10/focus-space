@@ -13,30 +13,25 @@ const USE_LABEL: Record<Use, Key> = {
   visuals: 'notice.useVisuals',
 }
 
-type Step = 'ask' | 'form' | 'sending' | 'done' | 'error'
+type Step = 'form' | 'sending' | 'done' | 'error'
 
-/**
- * The one-time, optional ideas survey. First a small invitation in a corner; if accepted, a dialog
- * (a bottom sheet on phones) with the form, posted to /api/feedback, then a thank-you.
- */
-export default function SurveyCard({ onClose }: { onClose: () => void }) {
+/** The ideas form in a dialog (a bottom sheet on phones), posted to /api/feedback, then a thank-you. */
+export default function SurveyDialog({ onClose }: { onClose: () => void }) {
   const { t, lang } = useI18n()
   const titleId = useId()
-  const [step, setStep] = useState<Step>('ask')
+  const [step, setStep] = useState<Step>('form')
   const [idea, setIdea] = useState('')
   const [uses, setUses] = useState<Use[]>([])
   const [website, setWebsite] = useState('')
 
-  const open = step !== 'ask'
   // Escape closes the dialog, unless it would throw away something typed.
   useEffect(() => {
-    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && (step === 'done' || !idea.trim())) onClose()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [open, step, idea, onClose])
+  }, [step, idea, onClose])
 
   const toggle = (u: Use) => setUses((cur) => (cur.includes(u) ? cur.filter((x) => x !== u) : [...cur, u]))
 
@@ -45,30 +40,6 @@ export default function SurveyCard({ onClose }: { onClose: () => void }) {
     if (!idea.trim() || step === 'sending') return
     setStep('sending')
     setStep((await sendFeedback({ idea: idea.trim(), uses, lang, website })) ? 'done' : 'error')
-  }
-
-  if (!open) {
-    return (
-      <div className="sv-invite" role="dialog" aria-labelledby={titleId}>
-        <p className="sv-eyebrow">
-          <span className="sv-spark" aria-hidden="true" />
-          {t('notice.surveyEyebrow')}
-        </p>
-        <p className="sv-invite-title" id={titleId}>
-          {t('notice.surveyTitle')}
-        </p>
-        <p className="sv-invite-text">{t('notice.surveyText')}</p>
-        <div className="sv-actions">
-          <button type="button" className="sv-btn sv-primary" onClick={() => setStep('form')}>
-            {t('notice.surveyOpen')}
-            <Icon name="right" />
-          </button>
-          <button type="button" className="sv-btn sv-ghost" onClick={onClose}>
-            {t('notice.surveyNo')}
-          </button>
-        </div>
-      </div>
-    )
   }
 
   const left = IDEA_MAX - idea.length

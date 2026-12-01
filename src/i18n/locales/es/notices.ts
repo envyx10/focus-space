@@ -1,17 +1,16 @@
-/** Cards over the app: a new version, and the one-time ideas survey. */
+/** The update badge and the ideas survey. */
 export const notices = {
-  'notice.region': 'Avisos',
   'notice.updateTitle': 'Hay una versión nueva',
   'notice.updateShort': 'Nueva versión',
   'notice.updateText': 'Pulsa para cargar la última versión. Tus tareas y ajustes se quedan como están.',
   'notice.updateReload': 'Actualizar',
   'notice.surveyTitle': '¿Nos ayudas a mejorar Focus/Space?',
-  'notice.surveyText': 'Cuéntanos qué te gustaría ver. Es opcional y solo te lo preguntamos esta vez.',
   'notice.optional': 'Opcional',
   'notice.surveyEyebrow': 'Encuesta · 1 minuto',
   'notice.privacy': 'Es anónima: solo guardamos lo que escribas.',
+  'notice.entryTitle': '¿Qué te gustaría ver en Focus/Space?',
+  'notice.entryShort': 'Ideas',
   'notice.surveyOpen': 'Dar mis ideas',
-  'notice.surveyNo': 'No, gracias',
   'notice.usesLabel': '¿Qué usas más?',
   'notice.useTimer': 'Temporizador',
   'notice.useTasks': 'Tareas',
