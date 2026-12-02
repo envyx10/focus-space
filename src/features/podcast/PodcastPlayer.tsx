@@ -5,8 +5,8 @@ import './podcast.css'
 
 type Props = { url: string; onUrl: (url: string) => void }
 
-// Spotify and Apple embeds have fixed heights; YouTube keeps its 16:9 video.
-const height = (e: PodcastEmbed) => (e.kind === 'spotify' ? 352 : e.kind === 'apple' ? (e.src.includes('?i=') ? 175 : 450) : undefined)
+// Spotify and Apple embeds have fixed heights (a single song gets Spotify's compact player); YouTube keeps its 16:9 video.
+const height = (e: PodcastEmbed) => (e.kind === 'spotify' ? (e.src.includes('/embed/track/') ? 152 : 352) : e.kind === 'apple' ? (e.src.includes('?i=') ? 175 : 450) : undefined)
 
 const YT_ORIGIN = 'https://www.youtube-nocookie.com'
 const ytCommand = (frame: HTMLIFrameElement | null, msg: object) => frame?.contentWindow?.postMessage(JSON.stringify(msg), YT_ORIGIN)
