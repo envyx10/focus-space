@@ -16,13 +16,17 @@ All on one screen. No account, no setup.
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tech-stack)
 [![English and Spanish](https://img.shields.io/badge/EN%20%C2%B7%20ES-bilingual-0b0b0b?style=flat-square)](#the-details)
 
+<a href="https://focuspace.es"><img src="https://img.shields.io/badge/Try_it_now-focuspace.es-a78bfa?style=for-the-badge" alt="Try it now at focuspace.es" /></a>
+
+<sub>Free, in your browser, nothing to install.</sub>
+
 **English** · [Español](README.es.md)
 
 <sub>[The idea](#the-idea) · [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Contributing](#contributing)</sub>
 
 <br />
 
-<img src="docs/media/hero-en.webp" alt="Focus/Space on a desktop: a task list with one task marked active, a Pomodoro running at 24:48 over the particle sphere, and a mix of rain, fire and keyboard sounds next to the lofi radio" width="100%" />
+<img src="docs/media/hero-en.webp" alt="Focus/Space on a desktop: a task list with one high-priority task marked as now, a Pomodoro running at 24:39 over the particle sphere, and a mix of rain, fire and keyboard sounds next to the lofi radio" width="100%" />
 
 <sub>A session in progress: tasks on the left, clock and sphere in the middle, mixer and radio along the bottom.</sub>
 
@@ -75,7 +79,7 @@ A large clock is the centre of the screen. Switch it between three modes with on
 - **Stats.** Focus time today and over the last 7 days, plus your current streak.
 
 <div align="center">
-<img src="docs/media/calm-en.webp" alt="The Clock view showing the local time, with calm mode on: no sphere and no grain behind the digits" width="100%" />
+<img src="docs/media/calm-en.webp" alt="The Clock view showing the local time in the Swiss typeface, with calm mode on: no sphere and no grain behind the digits" width="100%" />
 <br /><sub><b>Clock view with calm mode on.</b> The sphere and film grain step aside for an even quieter screen.</sub>
 </div>
 
@@ -85,24 +89,22 @@ A large clock is the centre of the screen. Switch it between three modes with on
 
 ## A short list, always in sight
 
-<table>
-  <tr>
-    <td width="44%" valign="top">
-      <img src="docs/media/tasks-en.webp" alt="The task list: four pending tasks, the first marked active with an arrow, and one completed task crossed out" />
-    </td>
-    <td valign="top">
-      <p>Write down what you're about to do, then mark one task as <b>active</b>. It follows you under the clock, so you always know what this session is for.</p>
-      <ul>
-        <li>Add, rename (<kbd>✎</kbd>), complete and delete. Give tasks a <b>priority</b> (high, medium, low) and sort by it.</li>
-        <li><b>Click a task to open it</b> full screen, with its <b>description</b>: a small document you write in place, Notion-style. Select text to format it, type <kbd>/</kbd> for headings, checklists, quotes, code or a divider, and paste or drop <b>images</b>. Fold the list away to give it the whole screen.</li>
-        <li><b>Undo</b> a deletion with the button or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
-        <li><kbd>Backspace</kbd> in the empty new-task box removes the last task.</li>
-        <li>Clear completed tasks, <b>export</b> them as Word, a web page or JSON, and <b>import</b> those or a plain list (one per line; <code>- [x]</code> checkboxes work too).</li>
-        <li>Everything, pasted images included, stays in your browser.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+<div align="center">
+<img src="docs/media/tasks-en.webp" alt="A task open full screen: the task list on the left and, on the right, its description with a heading, a checklist, a quote and a code block, plus priority buttons and the mark as done action" width="100%" />
+<br /><sub>Clicking a task opens it full screen with its description.</sub>
+</div>
+
+<br />
+
+<p>Write down what you're about to do, then mark one task as <b>active</b>. It follows you under the clock, so you always know what this session is for.</p>
+<ul>
+  <li>Add, rename (<kbd>✎</kbd>), complete and delete. Give tasks a <b>priority</b> (high, medium, low) and sort by it.</li>
+  <li><b>Click a task to open it</b> full screen, with its <b>description</b>: a small document you write in place, Notion-style. Select text to format it, type <kbd>/</kbd> for headings, checklists, quotes, code or a divider, and paste or drop <b>images</b>. Fold the list away to give it the whole screen.</li>
+  <li><b>Undo</b> a deletion with the button or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
+  <li><kbd>Backspace</kbd> in the empty new-task box removes the last task.</li>
+  <li>Clear completed tasks, <b>export</b> them as Word, a web page or JSON, and <b>import</b> those or a plain list (one per line; <code>- [x]</code> checkboxes work too).</li>
+  <li>Everything, pasted images included, stays in your browser.</li>
+</ul>
 
 <br />
 
@@ -110,10 +112,10 @@ A large clock is the centre of the screen. Switch it between three modes with on
 
 ## Your own background, mixed by hand
 
-Five ambient channels you can layer, each with real recordings to choose from. Next to them, a radio with its own volume.
+Five squares you can layer, each holding the channel you pick from 17 (nature, places, noise, frequencies and more), most with several real recordings. Click a channel name to swap it. Next to them, a radio with its own volume.
 
 <div align="center">
-<img src="docs/media/mixer-en.webp" alt="The mixer: rain on window at 45, fire on fireplace at 20, café and wind off, keyboard on Cherry Blue at 30, and the lofi radio on station 3 of 10" width="100%" />
+<img src="docs/media/mixer-en.webp" alt="The full screen with the mixer channel picker open over the first square: rain, fire, café, wind, keyboard, water, night, birds, thunder, noise, travel, drone, paper, ASMR, migraine, frequencies and spatial" width="100%" />
 </div>
 
 <br />
@@ -150,7 +152,7 @@ Five ambient channels you can layer, each with real recordings to choose from. N
 Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the screen, the browser goes fullscreen, and your task list stays beside it as a quiet, read-only column. <kbd>Esc</kbd> brings everything back.
 
 <div align="center">
-<img src="docs/media/focus-en.webp" alt="Focus mode: a huge 24:44 countdown fills the screen with the particle sphere behind it and a read-only list of four pending tasks on the right" width="100%" />
+<img src="docs/media/focus-en.webp" alt="Focus mode: a huge 24:39 countdown fills the screen with the particle sphere behind it and a read-only list of four pending tasks on the right" width="100%" />
 </div>
 
 **The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the level of each ambient channel and the groove of the lofi radio, so the screen breathes with what you hear.
@@ -162,7 +164,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 ## Make the room yours
 
 <div align="center">
-<img src="docs/media/accents-en.webp" alt="The same session in three accent colours: teal with the Grotesk typeface, violet with Unbounded and amber with Swiss" width="100%" />
+<img src="docs/media/accents-en.webp" alt="The same session in four accent colours: violet with Syne, orange with Grotesk, teal with Swiss and amber with Unbounded" width="100%" />
 <br /><sub><b>Any accent colour.</b> Seven quick picks or any colour you like. Text on the accent switches between dark and light to stay readable.</sub>
 </div>
 
@@ -175,25 +177,23 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 
 <br />
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/media/settings-en.webp" alt="The full settings panel: Pomodoro rhythm and durations, alerts, display options with language, calm mode, text size and accent colour, saved mixes, statistics and keyboard shortcuts" />
-    </td>
-    <td width="50%" valign="top">
-      <b>Settings, all in one panel</b> <kbd>?</kbd>
-      <ul>
-        <li><b>Pomodoro rhythm</b>: presets or your own focus, break and long-break lengths.</li>
-        <li><b>Alerts</b>: chime volume and browser notifications.</li>
-        <li><b>Display</b>: language, calm mode, three text sizes and the accent colour.</li>
-        <li><b>Sound</b>: mute everything and manage your saved mixes.</li>
-        <li><b>Statistics</b>: today, the last 7 days and your streak.</li>
-        <li><b>Shortcuts</b>: a reminder of every key.</li>
-      </ul>
-      <sub>Everything is remembered in your browser.</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+<img src="docs/media/settings-en.webp" alt="The settings panel open beside the running timer: Pomodoro rhythm and durations, alerts, display options with language, calm mode, text size and accent colour, and sound" width="100%" />
+<br /><sub>The settings panel opens beside the clock, without leaving the session.</sub>
+</div>
+
+<br />
+
+<b>Settings, all in one panel</b> <kbd>?</kbd>
+<ul>
+  <li><b>Pomodoro rhythm</b>: presets or your own focus, break and long-break lengths.</li>
+  <li><b>Alerts</b>: chime volume and browser notifications.</li>
+  <li><b>Display</b>: language, calm mode, three text sizes and the accent colour.</li>
+  <li><b>Sound</b>: mute everything and manage your saved mixes.</li>
+  <li><b>Statistics</b>: today, the last 7 days and your streak.</li>
+  <li><b>Shortcuts</b>: a reminder of every key.</li>
+</ul>
+<sub>Everything is remembered in your browser.</sub>
 
 <br />
 
@@ -204,7 +204,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and radio, with full-width controls and touch-sized targets. It ships a web app manifest, so you can add it to your home screen.
 
 <div align="center">
-<img src="docs/media/phones-en.webp" alt="Focus/Space on a phone in three screens: the running Pomodoro over the sphere, the task list with the mixer below, and the mixer with the lofi radio" width="100%" />
+<img src="docs/media/phones-en.webp" alt="Focus/Space on a phone in three screens: the running Pomodoro over the sphere, the task list, and the sounds tab with the lofi radio and the mixer" width="100%" />
 </div>
 
 <br />
