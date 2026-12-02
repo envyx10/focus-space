@@ -20,7 +20,7 @@ export const sound = {
   'lofi.volume': 'Volumen de la radio',
   'lofi.vol': 'Vol {n}',
 
-  // your own link: a YouTube video or playlist (music too), or a Spotify / Apple podcast
+  // your own link: a YouTube video or playlist, or Spotify (songs, albums, playlists, artists, podcasts) or Apple Podcasts
   'podcast.label': 'Tu enlace',
   'podcast.open': 'Abrir tu enlace',
   'podcast.close': 'Cerrar tu enlace',

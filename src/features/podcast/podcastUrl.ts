@@ -1,5 +1,10 @@
 /** A pasted podcast link turned into an embed URL the app builds itself. */
-export type PodcastEmbed = { kind: 'youtube' | 'spotify' | 'apple'; src: string }
+export type PodcastEmbed = {
+  kind: 'youtube' | 'spotify' | 'apple'
+  src: string
+  /** A single item (a Spotify song, an Apple episode): the service's short player. Unset for YouTube's 16:9 video. */
+  compact?: boolean
+}
 
 const YT_ID = /^[\w-]{11}$/
 const YT_LIST = /^[\w-]{10,64}$/
@@ -8,6 +13,7 @@ const YT_PARAMS = 'rel=0&iv_load_policy=3&enablejsapi=1'
 const YT_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com']
 // Everything Spotify's embed player plays: music as well as podcasts.
 const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'artist', 'episode', 'show']
+const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/
 
 /**
  * Trust boundary: only https links to YouTube, Spotify or Apple Podcasts pass, and the iframe src is rebuilt
@@ -35,7 +41,7 @@ export function parsePodcastUrl(input: string): PodcastEmbed | null {
   if (host === 'open.spotify.com') {
     // Localised links carry an "intl-xx" segment first: open.spotify.com/intl-es/episode/<id>
     const [type, id] = parts[0]?.startsWith('intl-') ? parts.slice(1) : parts
-    if (SPOTIFY_TYPES.includes(type) && id && /^[A-Za-z0-9]{22}$/.test(id)) return { kind: 'spotify', src: `https://open.spotify.com/embed/${type}/${id}` }
+    if (SPOTIFY_TYPES.includes(type) && id && SPOTIFY_ID.test(id)) return { kind: 'spotify', src: `https://open.spotify.com/embed/${type}/${id}`, compact: type === 'track' }
     return null
   }
 
@@ -45,7 +51,7 @@ export function parsePodcastUrl(input: string): PodcastEmbed | null {
     if (!/^[a-z]{2}$/.test(cc ?? '') || podcast !== 'podcast' || !/^[\w%.-]+$/.test(slug ?? '') || !/^id\d+$/.test(id ?? '')) return null
     const ep = u.searchParams.get('i')
     if (ep !== null && !/^\d+$/.test(ep)) return null
-    return { kind: 'apple', src: `https://embed.podcasts.apple.com/${cc}/podcast/${slug}/${id}${ep ? `?i=${ep}` : ''}` }
+    return { kind: 'apple', src: `https://embed.podcasts.apple.com/${cc}/podcast/${slug}/${id}${ep ? `?i=${ep}` : ''}`, compact: ep !== null }
   }
 
   return null
