@@ -6,6 +6,8 @@ const YT_LIST = /^[\w-]{10,64}$/
 // No related videos from other channels, no annotations; enablejsapi lets the card hear play/pause.
 const YT_PARAMS = 'rel=0&iv_load_policy=3&enablejsapi=1'
 const YT_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com']
+// Everything Spotify's embed player plays: music as well as podcasts.
+const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'artist', 'episode', 'show']
 
 /**
  * Trust boundary: only https links to YouTube, Spotify or Apple Podcasts pass, and the iframe src is rebuilt
@@ -33,7 +35,7 @@ export function parsePodcastUrl(input: string): PodcastEmbed | null {
   if (host === 'open.spotify.com') {
     // Localised links carry an "intl-xx" segment first: open.spotify.com/intl-es/episode/<id>
     const [type, id] = parts[0]?.startsWith('intl-') ? parts.slice(1) : parts
-    if ((type === 'episode' || type === 'show') && id && /^[A-Za-z0-9]{22}$/.test(id)) return { kind: 'spotify', src: `https://open.spotify.com/embed/${type}/${id}` }
+    if (SPOTIFY_TYPES.includes(type) && id && /^[A-Za-z0-9]{22}$/.test(id)) return { kind: 'spotify', src: `https://open.spotify.com/embed/${type}/${id}` }
     return null
   }
 
