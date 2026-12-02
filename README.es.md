@@ -16,13 +16,17 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tecnologías)
 [![Español e inglés](https://img.shields.io/badge/ES%20%C2%B7%20EN-biling%C3%BCe-0b0b0b?style=flat-square)](#los-detalles)
 
+<a href="https://focuspace.es"><img src="https://img.shields.io/badge/Pru%C3%A9balo_ya-focuspace.es-a78bfa?style=for-the-badge" alt="Pruébalo ya en focuspace.es" /></a>
+
+<sub>Gratis, en tu navegador, sin instalar nada.</sub>
+
 [English](README.md) · **Español**
 
 <sub>[La idea](#la-idea) · [Funciones](#funciones) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
 
 <br />
 
-<img src="docs/media/hero-es.webp" alt="Focus/Space en escritorio: una lista de tareas con una marcada como activa, un Pomodoro en marcha a 24:48 sobre la esfera de partículas y una mezcla de lluvia, fuego y teclado junto a la radio lofi" width="100%" />
+<img src="docs/media/hero-es.webp" alt="Focus/Space en escritorio: una lista de tareas con una de prioridad alta marcada como ahora, un Pomodoro en marcha a 24:39 sobre la esfera de partículas y una mezcla de lluvia, fuego y teclado junto a la radio lofi" width="100%" />
 
 <sub>Una sesión en marcha: tareas a la izquierda, reloj y esfera en el centro, mezclador y radio abajo.</sub>
 
@@ -75,7 +79,7 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 - **Estadísticas.** Tiempo de foco hoy y en los últimos 7 días, y tu racha actual.
 
 <div align="center">
-<img src="docs/media/calm-es.webp" alt="La vista Hora con la hora local y el modo calma activado: sin esfera ni grano detrás de los dígitos" width="100%" />
+<img src="docs/media/calm-es.webp" alt="La vista Hora con la hora local en la tipografía Suiza y el modo calma activado: sin esfera ni grano detrás de los dígitos" width="100%" />
 <br /><sub><b>Vista Hora con el modo calma activado.</b> La esfera y el grano de película se apartan para una pantalla aún más tranquila.</sub>
 </div>
 
@@ -85,24 +89,22 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 
 ## Una lista corta, siempre a la vista
 
-<table>
-  <tr>
-    <td width="44%" valign="top">
-      <img src="docs/media/tasks-es.webp" alt="La lista de tareas: cuatro pendientes, la primera marcada como activa con una flecha, y una completada tachada" />
-    </td>
-    <td valign="top">
-      <p>Apunta lo que vas a hacer y marca una tarea como <b>activa</b>. Te acompaña bajo el reloj, para que sepas siempre para qué es esta sesión.</p>
-      <ul>
-        <li>Añade, renombra (<kbd>✎</kbd>), completa y borra. Ponles <b>prioridad</b> (alta, media, baja) y ordénalas por ella.</li>
-        <li><b>Pulsa una tarea para abrirla</b> a pantalla completa, con su <b>descripción</b>: un pequeño documento que escribes sobre la marcha, al estilo Notion. Selecciona texto para darle formato, escribe <kbd>/</kbd> para títulos, listas de tareas, citas, código o un separador, y pega o arrastra <b>imágenes</b>. Pliega la lista para que ocupe toda la pantalla.</li>
-        <li><b>Deshaz</b> un borrado con el botón o con <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
-        <li><kbd>Retroceso</kbd> en la caja vacía de nueva tarea borra la última.</li>
-        <li>Limpia las completadas, <b>exporta</b> a Word, página web o JSON, e <b>importa</b> esos formatos o una lista de texto (una por línea; sirven los <code>- [x]</code>).</li>
-        <li>Todo, también las imágenes pegadas, se queda en tu navegador.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+<div align="center">
+<img src="docs/media/tasks-es.webp" alt="Una tarea abierta a pantalla completa: la lista a la izquierda y, a la derecha, su descripción con un título, una checklist, una cita y un bloque de código, más los botones de prioridad y la acción de marcar como hecha" width="100%" />
+<br /><sub>Al pulsar una tarea se abre a pantalla completa con su descripción.</sub>
+</div>
+
+<br />
+
+<p>Apunta lo que vas a hacer y marca una tarea como <b>activa</b>. Te acompaña bajo el reloj, para que sepas siempre para qué es esta sesión.</p>
+<ul>
+  <li>Añade, renombra (<kbd>✎</kbd>), completa y borra. Ponles <b>prioridad</b> (alta, media, baja) y ordénalas por ella.</li>
+  <li><b>Pulsa una tarea para abrirla</b> a pantalla completa, con su <b>descripción</b>: un pequeño documento que escribes sobre la marcha, al estilo Notion. Selecciona texto para darle formato, escribe <kbd>/</kbd> para títulos, listas de tareas, citas, código o un separador, y pega o arrastra <b>imágenes</b>. Pliega la lista para que ocupe toda la pantalla.</li>
+  <li><b>Deshaz</b> un borrado con el botón o con <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
+  <li><kbd>Retroceso</kbd> en la caja vacía de nueva tarea borra la última.</li>
+  <li>Limpia las completadas, <b>exporta</b> a Word, página web o JSON, e <b>importa</b> esos formatos o una lista de texto (una por línea; sirven los <code>- [x]</code>).</li>
+  <li>Todo, también las imágenes pegadas, se queda en tu navegador.</li>
+</ul>
 
 <br />
 
@@ -110,10 +112,10 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 
 ## Tu propio fondo, mezclado a mano
 
-Cinco canales ambientales que puedes superponer, cada uno con grabaciones reales para elegir. A su lado, una radio con volumen propio.
+Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 17 (naturaleza, lugares, ruido, frecuencias y más), casi todos con varias grabaciones reales. Pulsa el nombre de un canal para cambiarlo. A su lado, una radio con volumen propio.
 
 <div align="center">
-<img src="docs/media/mixer-es.webp" alt="El mezclador: lluvia en ventana a 45, fuego en chimenea a 20, café y viento apagados, teclado Cherry azul a 30, y la radio lofi en la emisora 3 de 10" width="100%" />
+<img src="docs/media/mixer-es.webp" alt="La pantalla completa con el selector de canales del mezclador abierto sobre el primer cuadrado: lluvia, fuego, café, viento, teclado, agua, noche, pájaros, truenos, ruido, viaje, drone, papel, ASMR, migraña, frecuencias y espacial" width="100%" />
 </div>
 
 <br />
@@ -150,7 +152,7 @@ Cinco canales ambientales que puedes superponer, cada uno con grabaciones reales
 Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la pantalla, el navegador pasa a pantalla completa y tu lista de tareas se queda a un lado como una columna discreta de solo lectura. <kbd>Esc</kbd> lo devuelve todo.
 
 <div align="center">
-<img src="docs/media/focus-es.webp" alt="Modo focus: una cuenta atrás enorme llena la pantalla con la esfera de partículas detrás y una lista de solo lectura con cuatro tareas pendientes a la derecha" width="100%" />
+<img src="docs/media/focus-es.webp" alt="Modo focus: una cuenta atrás enorme a 24:39 llena la pantalla con la esfera de partículas detrás y una lista de solo lectura con cuatro tareas pendientes a la derecha" width="100%" />
 </div>
 
 **La esfera.** Detrás del reloj, una esfera de Three.js con 65.536 partículas (32.400 en equipos con 4 núcleos o menos) se simula por completo en la GPU. Sigue el nivel de cada canal ambiental y el ritmo de la radio lofi, así que la pantalla respira con lo que escuchas.
@@ -162,7 +164,7 @@ Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la panta
 ## Haz tuya la sala
 
 <div align="center">
-<img src="docs/media/accents-es.webp" alt="La misma sesión con tres colores de resalte: turquesa con la tipografía Grotesk, violeta con Unbounded y ámbar con Swiss" width="100%" />
+<img src="docs/media/accents-es.webp" alt="La misma sesión con cuatro colores de resalte: violeta con Syne, naranja con Grotesk, turquesa con Suiza y ámbar con Unbounded" width="100%" />
 <br /><sub><b>Cualquier color de resalte.</b> Siete opciones rápidas o el color que quieras. El texto sobre el resalte cambia entre oscuro y claro para seguir siendo legible.</sub>
 </div>
 
@@ -175,25 +177,23 @@ Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la panta
 
 <br />
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/media/settings-es.webp" alt="El panel de ajustes completo: ritmo y duraciones del Pomodoro, avisos, opciones de pantalla con idioma, modo calma, tamaño de texto y color de resalte, mezclas guardadas, estadísticas y atajos de teclado" />
-    </td>
-    <td width="50%" valign="top">
-      <b>Ajustes, todo en un panel</b> <kbd>?</kbd>
-      <ul>
-        <li><b>Ritmo del Pomodoro</b>: ritmos predefinidos o tus propias duraciones de foco, descanso y descanso largo.</li>
-        <li><b>Avisos</b>: volumen del sonido y notificaciones del navegador.</li>
-        <li><b>Pantalla</b>: idioma, modo calma, tres tamaños de texto y el color de resalte.</li>
-        <li><b>Sonido</b>: silenciar todo y gestionar tus mezclas guardadas.</li>
-        <li><b>Estadísticas</b>: hoy, los últimos 7 días y tu racha.</li>
-        <li><b>Atajos</b>: un recordatorio de cada tecla.</li>
-      </ul>
-      <sub>Todo se recuerda en tu navegador.</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+<img src="docs/media/settings-es.webp" alt="El panel de ajustes abierto junto al temporizador en marcha: ritmo y duraciones del Pomodoro, avisos, opciones de pantalla con idioma, modo calma, tamaño de texto y color de resalte, y sonido" width="100%" />
+<br /><sub>El panel de ajustes se abre junto al reloj, sin salir de la sesión.</sub>
+</div>
+
+<br />
+
+<b>Ajustes, todo en un panel</b> <kbd>?</kbd>
+<ul>
+  <li><b>Ritmo del Pomodoro</b>: ritmos predefinidos o tus propias duraciones de foco, descanso y descanso largo.</li>
+  <li><b>Avisos</b>: volumen del sonido y notificaciones del navegador.</li>
+  <li><b>Pantalla</b>: idioma, modo calma, tres tamaños de texto y el color de resalte.</li>
+  <li><b>Sonido</b>: silenciar todo y gestionar tus mezclas guardadas.</li>
+  <li><b>Estadísticas</b>: hoy, los últimos 7 días y tu racha.</li>
+  <li><b>Atajos</b>: un recordatorio de cada tecla.</li>
+</ul>
+<sub>Todo se recuerda en tu navegador.</sub>
 
 <br />
 
@@ -204,7 +204,7 @@ Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la panta
 Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, mezclador y radio, con controles a todo el ancho y zonas táctiles cómodas. Incluye un manifiesto de app web, así que puedes añadirla a tu pantalla de inicio.
 
 <div align="center">
-<img src="docs/media/phones-es.webp" alt="Focus/Space en un móvil en tres pantallas: el Pomodoro en marcha sobre la esfera, la lista de tareas con el mezclador debajo, y el mezclador con la radio lofi" width="100%" />
+<img src="docs/media/phones-es.webp" alt="Focus/Space en un móvil en tres pantallas: el Pomodoro en marcha sobre la esfera, la lista de tareas, y la pestaña de sonidos con la radio lofi y el mezclador" width="100%" />
 </div>
 
 <br />
