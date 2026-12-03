@@ -36,6 +36,8 @@ describe('mobile shell', () => {
   beforeEach(() => {
     // calm: no WebGL in jsdom
     localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, calm: true }))
+    // the Christmas greeting is a modal that would take the Escape key of these tests
+    localStorage.setItem('focus-space:xmas-notice', String(new Date().getFullYear()))
   })
   afterEach(() => {
     // @ts-expect-error jsdom has no matchMedia of its own

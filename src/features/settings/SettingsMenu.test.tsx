@@ -23,6 +23,7 @@ function setup(over: Partial<Parameters<typeof SettingsMenu>[0]> = {}) {
     onChimeSound: vi.fn(),
     onNotify: vi.fn(),
     onCalm: vi.fn(),
+    onXmas: vi.fn(),
     onMuted: vi.fn(),
     onTextScale: vi.fn(),
     onAccent: vi.fn(),
