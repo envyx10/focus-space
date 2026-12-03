@@ -1,45 +1,85 @@
 import './christmas.css'
 
-/** A small line-art Christmas tree with presents, in the corner of the task column. Purely decorative. */
+const BULBS: [number, number, string][] = [
+  [52, 40, '#d7263d'],
+  [44, 68, '#f2b705'],
+  [62, 72, '#d7263d'],
+  [34, 88, '#3fa66b'],
+  [70, 88, '#f2b705'],
+  [48, 54, '#3fa66b'],
+  [58, 30, '#f2b705'],
+  [28, 78, '#d7263d'],
+  [76, 80, '#3fa66b'],
+]
+
+/** A small winter scene in the corner of the task column: tree with twinkling lights, presents, a snowman and candy canes. Purely decorative. */
 export default function ChristmasTree() {
   return (
     <div className="xmas-tree" aria-hidden="true">
-      <svg viewBox="0 0 104 114" width="100%" height="100%" fill="none" strokeLinejoin="miter" strokeLinecap="square">
-        {/* tiers, bottom to top: each one is filled with the background so the lines behind stay hidden */}
+      <svg viewBox="0 0 230 114" width="100%" height="100%" fill="none" strokeLinejoin="round" strokeLinecap="round">
+        {/* snowman */}
         <g stroke="var(--fg)" strokeWidth="1.4" fill="var(--bg)">
-          <path d="M52 36 L89 92 H15 Z" />
-          <path d="M52 22 L79 62 H25 Z" />
-          <path d="M52 12 L68 38 H36 Z" />
+          <path d="M40 62 L63 50 M44 79 L26 70" />
+          <circle cx="46" cy="100" r="13" />
+          <circle cx="46" cy="79" r="9.5" />
+          <circle cx="46" cy="63" r="7" />
+          <path d="M39 57 H53 M42 57 V49 H50 V57" />
         </g>
-        <rect x="47" y="92" width="10" height="8" fill="var(--fg)" />
-        {/* garland and baubles in the accent colour */}
-        <g stroke="var(--accent)" strokeWidth="1" strokeDasharray="1.5 3.5" opacity=".9">
-          <path d="M40 34 L64 30" />
-          <path d="M31 58 L73 52" />
-          <path d="M22 86 L82 78" />
+        <path d="M40 70 Q46 73 52 70" stroke="#d7263d" strokeWidth="3" />
+        <path d="M51 72 V80" stroke="#d7263d" strokeWidth="3" />
+        <path d="M47 64 L55 66 L47 67 Z" fill="#f08a24" />
+        <g fill="var(--fg)">
+          <circle cx="43.5" cy="62" r="1" />
+          <circle cx="48.5" cy="62" r="1" />
+          <circle cx="46" cy="79" r="1" />
+          <circle cx="46" cy="85" r="1" />
         </g>
-        <g fill="var(--accent)">
-          <circle cx="52" cy="40" r="1.9" />
-          <circle cx="44" cy="68" r="1.9" />
-          <circle cx="62" cy="72" r="1.9" />
-          <circle cx="34" cy="88" r="1.9" />
-          <circle cx="70" cy="88" r="1.9" />
+        {/* candy canes */}
+        <g strokeWidth="3" fill="none">
+          <path d="M10 112 V98 a5 5 0 0 1 10 0" stroke="#fff" />
+          <path d="M10 112 V98 a5 5 0 0 1 10 0" stroke="#d7263d" strokeDasharray="3 4" />
+          <path d="M22 112 V102 a4 4 0 0 1 8 0" stroke="#fff" />
+          <path d="M22 112 V102 a4 4 0 0 1 8 0" stroke="#d7263d" strokeDasharray="3 4" />
+        </g>
+        <g transform="translate(78 0)">
+          {/* tiers, bottom to top: each one is filled with the background so the lines behind stay hidden */}
+          <g stroke="var(--fg)" strokeWidth="1.4" fill="var(--bg)" strokeLinejoin="miter">
+            <path d="M52 36 L89 92 H15 Z" />
+            <path d="M52 22 L79 62 H25 Z" />
+            <path d="M52 12 L68 38 H36 Z" />
+          </g>
+          <rect x="47" y="92" width="10" height="8" fill="var(--fg)" />
+          {/* garland */}
+          <g stroke="var(--accent)" strokeWidth="1" strokeDasharray="1.5 3.5" opacity=".9">
+            <path d="M40 34 L64 30" />
+            <path d="M31 58 L73 52" />
+            <path d="M22 86 L82 78" />
+          </g>
+          {/* twinkling lights */}
+          {BULBS.map(([cx, cy, fill], i) => (
+            <circle key={i} className="xmas-bulb" cx={cx} cy={cy} r="2.2" fill={fill} style={{ animationDelay: `${(i * 0.37) % 2.2}s` }} />
+          ))}
           {/* star: a four-point sparkle */}
-          <path d="M52 0 L54.2 5.8 L60 8 L54.2 10.2 L52 16 L49.8 10.2 L44 8 L49.8 5.8 Z" />
+          <path
+            className="xmas-star"
+            d="M52 0 L54.2 5.8 L60 8 L54.2 10.2 L52 16 L49.8 10.2 L44 8 L49.8 5.8 Z"
+            fill="#f2b705"
+          />
+          {/* presents */}
+          <g stroke="var(--fg)" strokeWidth="1.4" fill="var(--bg)" strokeLinejoin="miter">
+            <rect x="5" y="96" width="22" height="16" />
+            <path d="M16 96 V112 M5 103 H27" />
+            <path d="M16 96 L11 91 M16 96 L21 91" />
+            <rect x="62" y="103" width="14" height="9" />
+            <path d="M69 103 V112" />
+          </g>
+          <rect x="79" y="99" width="20" height="13" fill="#d7263d" />
+          <path d="M89 99 V112 M79 105.5 H99" stroke="#fff" strokeWidth="1.4" />
+          <rect x="30" y="104" width="14" height="8" fill="var(--accent)" />
+          <path d="M37 104 V112" stroke="var(--on-accent)" strokeWidth="1.4" />
         </g>
-        {/* presents: outlined boxes with a single ribbon line, one filled with the accent */}
-        <g stroke="var(--fg)" strokeWidth="1.4" fill="var(--bg)">
-          <rect x="5" y="96" width="22" height="16" />
-          <path d="M16 96 V112 M5 103 H27" />
-          <path d="M16 96 L11 91 M16 96 L21 91" />
-          <rect x="62" y="103" width="14" height="9" />
-          <path d="M69 103 V112" />
-        </g>
-        <g>
-          <rect x="79" y="99" width="20" height="13" fill="var(--accent)" />
-          <path d="M89 99 V112 M79 105.5 H99" stroke="var(--on-accent)" strokeWidth="1.4" />
-        </g>
-        <path d="M0 112.7 H104" stroke="var(--line-strong)" strokeWidth="1" />
+        {/* ground */}
+        <path d="M0 112.7 H230" stroke="var(--line-strong)" strokeWidth="1" />
       </svg>
     </div>
   )
