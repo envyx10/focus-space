@@ -4,8 +4,8 @@
   grid-row: 2;
   align-self: end;
   justify-self: end;
-  width: 104px;
-  height: 110px;
+  width: 230px;
+  height: 114px;
   margin: 0 26px 8px 0;
   pointer-events: none;
 }
@@ -13,4 +13,41 @@
 /* Focus mode and calm mode keep the screen clean. */
 .app[data-immersive] > .xmas-tree {
   display: none;
+}
+
+.xmas-bulb {
+  animation: xmas-twinkle 2.2s ease-in-out infinite;
+}
+
+.xmas-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-star 3s ease-in-out infinite;
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes xmas-star {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.25) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-star {
+    animation: none;
+  }
 }
