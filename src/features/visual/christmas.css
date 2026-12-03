@@ -11,6 +11,12 @@
   /* above the tasks region (z 1, earlier in the DOM), not hidden behind it */
   position: relative;
   z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+/* While the pointer works in the task list, the tree fades so the rows passing under it stay readable. */
+.app:has(> .region-tasks:hover) > .xmas-tree {
+  opacity: 0.2;
 }
 
 /* Room at the end of the task list, so its last rows can scroll clear of the tree. */

@@ -76,6 +76,8 @@ export default function Snow() {
     let last = 0
 
     const resize = () => {
+      // A zero-sized window (minimized, a collapsed frame) keeps the last size: wrapping into 0 would turn every x into NaN.
+      if (!innerWidth || !innerHeight) return
       const dpr = Math.min(devicePixelRatio || 1, 2)
       w = innerWidth
       h = innerHeight
