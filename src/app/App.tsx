@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
@@ -28,6 +29,9 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
+  // Anything that a reload would cut off: a running timer, or sound playing (the mix, the radio, a podcast we can't see into).
+  const busy = timer.running || app.lofi.playing || !!prefs.podcastUrl || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
+
   useTabTitle(timer.running, timer.remainingMs, phaseLabel(t, timer.state.mode, timer.state.phase), timer.status === 'waiting')
 
   // On the phone shell, single-key shortcuts wait while a sheet (a modal) is open: Space must not start the timer behind it.
@@ -52,6 +56,7 @@ export default function App() {
       ) : (
         <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
       )}
+      <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
     </>
   )
