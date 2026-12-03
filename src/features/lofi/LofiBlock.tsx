@@ -45,7 +45,8 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
         <span className="pl-label">{t('lofi.radio')}</span>
         <span>
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
-          {onStation && !unavailable && isXmasSeason() && (
+          {/* out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back */}
+          {onStation && !unavailable && (isXmasSeason() || current.xmas) && (
             <button
               className={`pl-station pl-xmas${current.xmas ? ' on' : ''}`}
               aria-pressed={!!current.xmas}
