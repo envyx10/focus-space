@@ -32,13 +32,9 @@ const spawn = (w: number, h: number, anywhere: boolean): Flake => {
   }
 }
 
-/** A six-armed snow crystal: each arm has two small side branches. */
-function drawCrystal(ctx: CanvasRenderingContext2D, f: Flake) {
-  const { r } = f
+/** A six-armed snow crystal at the origin: each arm has two small side branches. */
+function drawCrystal(ctx: CanvasRenderingContext2D, r: number) {
   ctx.lineWidth = Math.max(0.8, r * 0.16)
-  ctx.save()
-  ctx.translate(f.x, f.y)
-  ctx.rotate(f.rot)
   ctx.beginPath()
   for (let i = 0; i < 6; i++) {
     ctx.rotate(Math.PI / 3)
@@ -54,7 +50,47 @@ function drawCrystal(ctx: CanvasRenderingContext2D, f: Flake) {
     }
   }
   ctx.stroke()
-  ctx.restore()
+}
+
+// room around a flake for its halo
+const PAD = 4
+
+/**
+ * Each flake shape is drawn once, halo included, into a small canvas, and every frame only copies it: a shadowBlur
+ * per flake per frame is one of the costliest things a canvas does. Sizes are rounded to half a pixel so a few dozen
+ * sprites cover every flake.
+ */
+function makeSprites(dpr: number) {
+  const cache = new Map<string, HTMLCanvasElement>()
+  return (crystal: boolean, r: number) => {
+    const size = Math.round(r * 2) / 2
+    const key = `${crystal ? 'c' : 'd'}${size}`
+    let sprite = cache.get(key)
+    if (!sprite) {
+      sprite = document.createElement('canvas')
+      const half = size + PAD
+      sprite.width = sprite.height = Math.ceil(half * 2 * dpr)
+      const c = sprite.getContext('2d')
+      if (c) {
+        c.scale(dpr, dpr)
+        c.translate(half, half)
+        c.fillStyle = '#fff'
+        c.strokeStyle = '#fff'
+        c.lineCap = 'round'
+        // a faint cool halo keeps the white readable on light themes too
+        c.shadowColor = 'rgba(90, 130, 180, 0.55)'
+        c.shadowBlur = 3 * dpr
+        if (crystal) drawCrystal(c, size)
+        else {
+          c.beginPath()
+          c.arc(0, 0, size, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+      cache.set(key, sprite)
+    }
+    return sprite
+  }
 }
 
 /**
@@ -78,16 +114,19 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
     let flakes: Flake[] = []
     let raf = 0
     let last = 0
+    let sprite = makeSprites(1)
 
+    let dpr = 1
     const resize = () => {
       // A zero-sized window (minimized, a collapsed frame) keeps the last size: wrapping into 0 would turn every x into NaN.
       if (!innerWidth || !innerHeight) return
-      const dpr = Math.min(devicePixelRatio || 1, 2)
+      dpr = Math.min(devicePixelRatio || 1, 2)
       w = innerWidth
       h = innerHeight
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      sprite = makeSprites(dpr)
       // Spawn once; later resizes (rotation, the phone's address bar) keep the flakes where they are, wrapped into the new width.
       if (!flakes.length) flakes = Array.from({ length: COUNT }, () => spawn(w, h, true))
       else for (const f of flakes) f.x = ((f.x % w) + w) % w
@@ -97,12 +136,6 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
       const dt = Math.min((now - last) / 1000 || 0, 0.05)
       last = now
       ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#fff'
-      ctx.strokeStyle = '#fff'
-      ctx.lineCap = 'round'
-      // a faint cool halo keeps the white readable on light themes too
-      ctx.shadowColor = 'rgba(90, 130, 180, 0.55)'
-      ctx.shadowBlur = 3
       for (const f of flakes) {
         f.y += f.vy * dt
         f.phase += dt * 0.8
@@ -110,12 +143,16 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
         f.rot += f.spin * dt
         if (f.y > h + 12) Object.assign(f, spawn(w, h, false))
         ctx.globalAlpha = f.a
+        const img = sprite(f.crystal, f.r)
+        const half = img.width / dpr / 2
         if (f.crystal) {
-          drawCrystal(ctx, f)
+          ctx.save()
+          ctx.translate(f.x, f.y)
+          ctx.rotate(f.rot)
+          ctx.drawImage(img, -half, -half, half * 2, half * 2)
+          ctx.restore()
         } else {
-          ctx.beginPath()
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
-          ctx.fill()
+          ctx.drawImage(img, f.x - half, f.y - half, half * 2, half * 2)
         }
       }
       raf = requestAnimationFrame(frame)

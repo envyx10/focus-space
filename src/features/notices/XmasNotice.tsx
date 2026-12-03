@@ -4,13 +4,17 @@ import { useT } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
 import { HAS_XMAS_RADIO, isChristmasSeason, seasonYear } from '@/features/visual/season'
+import { cameForSurvey } from './survey'
 import './survey.css'
 import './xmas-notice.css'
 
 const KEY = 'focus-space:xmas-notice'
 
-/** Whether this season's greeting was not shown yet in this browser. */
-const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear()
+/**
+ * Whether this season's greeting was not shown yet in this browser. Someone who came through the ?survey link gets the
+ * survey alone: the greeting waits for their next visit instead of opening on top of it.
+ */
+const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear() && !cameForSurvey()
 
 /**
  * A one-time Christmas greeting each season: what the Christmas mode is, how the music mode works and where to

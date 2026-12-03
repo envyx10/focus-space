@@ -79,6 +79,9 @@ export function openedFromLink(): boolean {
   return fromLink
 }
 
+/** Whether this page was opened through the ?survey link, without taking it out of the address (see openedFromLink). */
+export const cameForSurvey = (): boolean => FEEDBACK_ON && (fromLink ?? new URLSearchParams(location.search).has('survey'))
+
 // The card, Settings and the ?survey link all open the one dialog SurveyHost keeps; it says when an idea is sent.
 const bus = new EventTarget()
 export const openSurvey = (): void => void bus.dispatchEvent(new Event('open'))
