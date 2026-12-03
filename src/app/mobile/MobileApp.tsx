@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import UpdateBadge from '@/features/notices/UpdateBadge'
+import Snow from '@/features/visual/Snow'
+import { isChristmasSeason } from '@/features/visual/season'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useT } from '@/i18n'
 import MiniTimer from './components/MiniTimer'
@@ -69,7 +71,9 @@ export default function MobileApp({ app, tab, onTab }: Props) {
       data-immersive={immersive.immersive || undefined}
       data-mini={showMini || undefined}
       data-calm={prefs.calm || undefined}
+      data-xmas-off={!prefs.xmas || undefined}
     >
+      {!prefs.calm && prefs.xmas && isChristmasSeason() && <Snow layer={-1} />}
       <div className="m-views">
         {MOBILE_TABS.map((id) => (
           <section key={id} className={`m-view m-view-${id}`} data-view={id} data-active={tab === id || undefined} inert={tab !== id} aria-label={t(TAB_LABEL[id])}>

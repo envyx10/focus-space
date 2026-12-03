@@ -1,0 +1,75 @@
+/* The tree shares the tasks region's grid cell and sits in its bottom-right corner, over the empty space. */
+.app > .xmas-tree {
+  grid-column: 1 / 5;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: 230px;
+  height: 114px;
+  margin: 0 26px -1px 0;
+  pointer-events: none;
+  /* above the tasks region (z 1, earlier in the DOM), not hidden behind it */
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+/* While the pointer works in the task list, the tree fades so the rows passing under it stay readable. Only with a
+   real hover: on a touch screen a tap would leave it stuck faded. */
+@media (hover: hover) {
+  .app:has(> .region-tasks:hover) > .xmas-tree {
+    opacity: 0.2;
+  }
+}
+
+/* Room at the end of the task list, so its last rows can scroll clear of the tree. */
+.app:has(> .xmas-tree) > .region-tasks {
+  padding-bottom: 114px;
+}
+
+/* Focus mode and calm mode keep the screen clean. */
+.app[data-immersive] > .xmas-tree {
+  display: none;
+}
+
+.xmas-bulb {
+  animation: xmas-twinkle 2.2s ease-in-out infinite;
+}
+
+.xmas-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-star 3s ease-in-out infinite;
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes xmas-star {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.25) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-star {
+    animation: none;
+  }
+}
+
+/* The Christmas decorations switch also takes the hat off the radio; the Christmas station itself stays. */
+[data-xmas-off] .pl-hat {
+  display: none;
+}
