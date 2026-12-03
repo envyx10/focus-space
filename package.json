@@ -9,7 +9,7 @@
   },
   "homepage": "https://github.com/envyx10/focus-space#readme",
   "bugs": "https://github.com/envyx10/focus-space/issues",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
