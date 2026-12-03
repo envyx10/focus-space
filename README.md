@@ -332,7 +332,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 
 ## Privacy
 
-The app sets no cookies of its own and does no tracking across sites. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed, which may set YouTube's own cookies once you press play.
+The app sets no cookies of its own and does no tracking across sites. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed, which may set YouTube's own cookies once you press play. A link you paste in the link card plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too.
 
 ## Contributing
 
