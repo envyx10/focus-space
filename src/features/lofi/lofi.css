@@ -177,11 +177,12 @@
 .pl-hat {
   position: absolute;
   left: 14px;
-  bottom: calc(100% - 6px);
-  width: 64px;
-  height: 46px;
-  transform: rotate(-8deg);
+  bottom: calc(100% - 9px);
+  width: 76px;
+  height: 53px;
+  transform: rotate(-7deg);
   transform-origin: 10% 100%;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
   pointer-events: none;
 }
 
