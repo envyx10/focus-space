@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AdditiveBlending, BufferAttribute, BufferGeometry, HalfFloatType, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, HalfFloatType, Matrix4, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three'
 import { GPUComputationRenderer } from 'three/examples/jsm/misc/GPUComputationRenderer.js'
 import { breathing } from '@/features/break/breath'
 import { hexToRgb } from '@/features/prefs/accent'
@@ -7,7 +7,7 @@ import { particleFragment, particleVertex } from '@/features/visual/shaders/part
 import { positionShader, velocityShader } from '@/features/visual/shaders/simulation'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { BREATH_Y, CAMERA_Z, COUNT, FOV, SIDE, SPHERE_SPAN, STEP, scattered, sphereTexture } from './particles'
-import { follow, smooth } from './sphereMath'
+import { follow, rayHit, smooth } from './sphereMath'
 
 type Levels = { bass: number; high: number }
 type Props = {
@@ -68,6 +68,9 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       uFlow: { value: 0.25 },
       uStir: { value: 1 },
       tTarget: { value: target },
+      uPointer: { value: new Vector3(0, 0, 9) },
+      uPointerVel: { value: new Vector3() },
+      uPointerForce: { value: 0 },
     }
     Object.assign(velVar.material.uniforms, sim)
     posVar.material.uniforms.uDelta = sim.uDelta
@@ -91,6 +94,9 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       uFill: { value: -2 },
       uFillMix: { value: 0 },
       uAccent: { value: new Vector3(...hexToRgb(accentRef.current)) },
+      // the same objects the simulation reads, so the glow sits exactly where the particles part
+      uPointer: sim.uPointer,
+      uPointerForce: sim.uPointerForce,
     }
     const material = new ShaderMaterial({
       uniforms,
@@ -108,8 +114,9 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     three.add(points)
     const camera = new PerspectiveCamera(FOV, 1, 0.1, 50)
     camera.position.set(0, 0, CAMERA_Z)
+    camera.updateMatrixWorld()
 
-    // Reduced motion: no gathering flight, no beat bursts and no following the pointer, but it still turns slowly
+    // Reduced motion: no gathering flight, no parting under the pointer and no following it, but it still turns slowly
     // with a faint current, so it reads as alive instead of a frozen picture.
     const gentle = matchMedia('(prefers-reduced-motion: reduce)').matches
     // The breathing guide's breath. Reduced motion included: opened on purpose, it swells and shrinks the sphere as
@@ -145,12 +152,65 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     ro.observe(el)
     resize()
 
-    const pointer = { x: 0, y: 0 }
+    // `over`: the pointer is over the panel (a mouse hovering it, or a finger touching it), at panel position nx/ny (-1..1).
+    const pointer = { x: 0, y: 0, nx: 0, ny: 0, over: false }
     const onMove = (e: PointerEvent) => {
       pointer.x = (e.clientX / innerWidth - 0.5) * 0.6
       pointer.y = (e.clientY / innerHeight - 0.5) * 0.35
+      // nothing drawn: skip the layout read (drags on the phone's other tabs stay smooth)
+      if (pausedRef.current || document.hidden) return void (pointer.over = false)
+      const r = el.getBoundingClientRect()
+      pointer.nx = ((e.clientX - r.left) / r.width) * 2 - 1
+      pointer.ny = 1 - ((e.clientY - r.top) / r.height) * 2
+      // a sheet or dialog over the panel covers the sphere: it doesn't part under them
+      const covered = e.target instanceof Element && e.target.closest('[role="dialog"]') !== null
+      const inside = Math.abs(pointer.nx) <= 1 && Math.abs(pointer.ny) <= 1 && !covered
+      pointer.over = inside && (e.pointerType === 'mouse' || e.buttons > 0 || e.type === 'pointerdown')
+    }
+    // the mouse leaves the window, or the finger lifts (a mouse button let go keeps hovering)
+    const onGone = (e: PointerEvent) => {
+      if (e.type === 'pointerout' ? !e.relatedTarget : e.pointerType !== 'mouse') pointer.over = false
     }
     addEventListener('pointermove', onMove)
+    addEventListener('pointerdown', onMove)
+    addEventListener('pointerup', onGone)
+    addEventListener('pointercancel', onGone)
+    document.addEventListener('pointerout', onGone)
+
+    // The pointer's ray, taken into the sphere's own space (it turns and scales), and where it meets the shell.
+    const near = new Vector3()
+    const far = new Vector3()
+    const toLocal = new Matrix4()
+    const lastHit = new Vector3()
+    let hadHit = false
+    const touchPointer = (elapsed: number, on: boolean) => {
+      const u = sim.uPointerForce
+      const v = sim.uPointerVel.value
+      let goal = 0
+      if (on) {
+        points.updateMatrixWorld()
+        toLocal.copy(points.matrixWorld).invert()
+        near.set(pointer.nx, pointer.ny, -1).unproject(camera).applyMatrix4(toLocal)
+        far.set(pointer.nx, pointer.ny, 1).unproject(camera).applyMatrix4(toLocal).sub(near).normalize()
+        const { point, miss } = rayHit([near.x, near.y, near.z], [far.x, far.y, far.z])
+        // full strength on the sphere, fading out just beside it
+        goal = Math.max(0, 1 - miss / 0.12)
+        if (goal > 0) {
+          sim.uPointer.value.set(...point)
+          if (hadHit && elapsed > 0) {
+            // how fast the spot slides over the shell, capped so a flick doesn't fling the dots away
+            far.copy(sim.uPointer.value).sub(lastHit).divideScalar(elapsed)
+            if (far.length() > 4) far.setLength(4)
+            v.lerp(far, 0.3)
+          }
+          lastHit.copy(sim.uPointer.value)
+        }
+      }
+      hadHit = goal > 0
+      if (!hadHit) v.multiplyScalar(0.85)
+      // eases in and out, so the water closes back smoothly once the pointer leaves
+      u.value = smooth(u.value, goal)
+    }
 
     const lv: Levels = { bass: 0, high: 0 }
     const tilt = { x: 0, y: 0 }
@@ -197,6 +257,8 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       points.rotation.set(0.35 + tilt.y, spin + tilt.x, 0)
       // Breathing guide open: the sphere moves to the centre and swells and shrinks with the breath.
       const b = breath()
+      // Parting the particles is a hand in the water: off with reduced motion and during the breathing guide.
+      touchPointer(elapsed, !gentle && b === null && pointer.over)
       // sized against the panel's height: at most half of it at the top of the in-breath, about a quarter at the bottom
       const fit = 0.44 / (SPHERE_SPAN * camera.zoom)
       points.scale.setScalar(smooth(points.scale.x, b === null ? 1 : fit * (0.55 + b * 0.45)))
@@ -238,6 +300,10 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       redraw.current = null
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove)
+      removeEventListener('pointerdown', onMove)
+      removeEventListener('pointerup', onGone)
+      removeEventListener('pointercancel', onGone)
+      document.removeEventListener('pointerout', onGone)
       ro.disconnect()
       target.dispose()
       gpu.dispose()
