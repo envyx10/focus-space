@@ -20,14 +20,14 @@ export const sound = {
   'lofi.volume': 'Radio volume',
   'lofi.vol': 'Vol {n}',
 
-  // your own link: a YouTube video or playlist (music too), or a Spotify / Apple podcast
+  // your own link: a YouTube video or playlist, or Spotify (songs, albums, playlists, artists, podcasts) or Apple Podcasts
   'podcast.label': 'Your link',
   'podcast.open': 'Open your link',
   'podcast.close': 'Close your link',
   'podcast.hint': 'Play your music, a podcast, a video or a gameplay: YouTube, Spotify or Apple Podcasts',
   'podcast.placeholder': 'Paste a YouTube, Spotify or Apple Podcasts link',
   'podcast.load': 'Load',
-  'podcast.invalid': 'Invalid link. Paste an https link to a YouTube video or playlist, or to a Spotify or Apple Podcasts episode or show.',
+  'podcast.invalid': 'Invalid link. Paste an https link to a YouTube video or playlist, a Spotify song, album, playlist, artist, episode or show, or an Apple Podcasts episode or show.',
   'podcast.change': 'Change link',
   'podcast.remove': 'Remove',
   'podcast.pause': 'Pause the video and show its controls',
