@@ -48,7 +48,7 @@ describe('AutoUpdate', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('does not reload over a half-typed field or an open dialog', async () => {
+  it('does not reload over a half-typed field', async () => {
     const input = document.createElement('input')
     document.body.append(input)
     input.value = 'una idea a medias'
@@ -56,6 +56,41 @@ describe('AutoUpdate', () => {
     await mount()
     await idle()
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('waits while a panel is open, then tries again on its own once it closes', async () => {
+    const panel = document.createElement('div')
+    panel.setAttribute('role', 'dialog')
+    document.body.append(panel)
+    await mount()
+    await idle()
+    expect(reload).not.toHaveBeenCalled()
+    panel.remove()
+    await idle()
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('waits while a podcast plays in the link card', async () => {
+    const shield = document.createElement('button')
+    shield.className = 'pod-shield'
+    document.body.append(shield)
+    await mount()
+    await idle()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('reloads at once when the tab goes out of sight', async () => {
+    await mount()
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    try {
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      // @ts-expect-error back to jsdom's own getter on the prototype
+      delete document.hidden
+    }
   })
 
   it('does not loop: a second reload within minutes is skipped', async () => {
