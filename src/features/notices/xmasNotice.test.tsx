@@ -12,7 +12,7 @@ describe('XmasNotice', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('greets once during the season and explains the decorations and the radio', async () => {
+  it('greets once during the season and explains the decorations', async () => {
     vi.setSystemTime(new Date(2026, 11, 20))
     const { unmount } = show()
     expect(screen.getByRole('dialog', { name: /feliz navidad/i })).toBeInTheDocument()
@@ -38,5 +38,26 @@ describe('XmasNotice', () => {
     vi.setSystemTime(new Date(2026, 5, 20))
     show()
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  // The radio part only shows when the radio has Christmas stations: each case loads the notice against its own station list.
+  describe.each([
+    { radio: true, shown: 'shows' },
+    { radio: false, shown: 'leaves out' },
+  ])('with Christmas stations: $radio', ({ radio, shown }) => {
+    afterEach(() => {
+      vi.doUnmock('@/features/lofi/useYouTubeLofi')
+      vi.resetModules()
+    })
+
+    it(`${shown} the radio section and the hat`, async () => {
+      vi.resetModules()
+      vi.doMock('@/features/lofi/useYouTubeLofi', () => ({ STATIONS: [{ id: 'a', name: 'A', title: 'a', ...(radio && { xmas: true }) }] }))
+      const { default: Notice } = await import('./XmasNotice')
+      vi.setSystemTime(new Date(2026, 11, 20))
+      render(<Notice />)
+      expect(screen.queryByRole('heading', { name: /radio de navidad/i }) !== null).toBe(radio)
+      expect(screen.queryByText(/gorro de papá noel/i) !== null).toBe(radio)
+    })
   })
 })
