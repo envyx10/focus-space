@@ -66,6 +66,7 @@ export const settings = {
   'settings.screen': 'Pantalla',
   'settings.language': 'Idioma',
   'settings.calm': 'Modo calma: sin esfera ni grano',
+  'settings.xmas': 'Decoración navideña',
   'settings.textSize': 'Tamaño del texto',
   'settings.accent': 'Color de resalte',
   'settings.accentCustom': 'Elegir otro color',

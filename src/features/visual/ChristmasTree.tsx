@@ -78,8 +78,6 @@ export default function ChristmasTree() {
           <rect x="30" y="104" width="14" height="8" fill="var(--accent)" />
           <path d="M37 104 V112" stroke="var(--on-accent)" strokeWidth="1.4" />
         </g>
-        {/* ground */}
-        <path d="M0 112.7 H230" stroke="var(--line-strong)" strokeWidth="1" />
       </svg>
     </div>
   )

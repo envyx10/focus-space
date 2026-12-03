@@ -56,6 +56,8 @@ export type Prefs = {
   breakGame: boolean
   /** Hides the particle sphere and the grain for a quieter screen. */
   calm: boolean
+  /** Christmas decorations (snow, tree, hat) in season; the Christmas radio is not affected. */
+  xmas: boolean
   /** Mutes every sound without touching the saved mix. */
   muted: boolean
   textScale: TextScale
@@ -80,6 +82,7 @@ export const DEFAULT_PREFS: Prefs = {
   notify: false,
   breakGame: true,
   calm: false,
+  xmas: true,
   muted: false,
   textScale: 'm',
   accent: DEFAULT_ACCENT,
@@ -145,6 +148,7 @@ export function loadPrefs(): Prefs {
     notify: r.notify === true,
     breakGame: r.breakGame !== false,
     calm: r.calm === true,
+    xmas: r.xmas !== false,
     muted: r.muted === true,
     textScale: TEXT_SCALES.includes(r.textScale as TextScale) ? (r.textScale as TextScale) : DEFAULT_PREFS.textScale,
     accent: parseAccent(r.accent, r.v),

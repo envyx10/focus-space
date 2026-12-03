@@ -50,6 +50,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       className="app"
       style={{ ...app.themeStyle, '--zoom': TEXT_ZOOM.desktop[prefs.textScale] } as CSSProperties}
       data-immersive={immersive.immersive || undefined}
+      data-xmas-off={!prefs.xmas || undefined}
       data-muted={prefs.muted || undefined}
     >
       <header className="region-header" data-region="header">
@@ -78,6 +79,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               onChimeSound={ambient.setChimeSound}
               onNotify={ambient.setNotify}
               onCalm={ambient.setCalm}
+              onXmas={ambient.setXmas}
               onBreakGame={ambient.setBreakGame}
               onMuted={ambient.setMuted}
               onTextScale={ambient.setTextScale}
@@ -222,7 +224,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       </section>
 
       {!prefs.calm && <Grain />}
-      {!prefs.calm && isChristmasSeason() && (
+      {!prefs.calm && prefs.xmas && isChristmasSeason() && (
         <>
           <Snow />
           <ChristmasTree />

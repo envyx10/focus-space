@@ -45,6 +45,7 @@ export const mobile = {
   'm.less': 'Less {what}',
   'm.more': 'More {what}',
   'm.calmHint': 'No sphere or animations: fewer stimuli, less battery',
+  'm.xmasHint': 'Snow and tree; the Christmas radio stays available',
   'm.phase.work': 'Focus',
   'm.hint.clock': 'Start begins a Pomodoro',
   'm.breatheDone': 'Done',
