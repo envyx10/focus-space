@@ -79,6 +79,15 @@ describe('AutoUpdate', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
+  it('waits while the breathing guide is open', async () => {
+    const guide = document.createElement('header')
+    guide.className = 'br-head'
+    document.body.append(guide)
+    await mount()
+    await idle()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
   it('reloads at once when the tab goes out of sight', async () => {
     await mount()
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })

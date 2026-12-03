@@ -17,13 +17,22 @@ function typing(): boolean {
 
 // Any open dialog or panel, modal or not (Settings and the account menu are plain role="dialog" panels).
 const dialogOpen = () => !!document.querySelector('[role="dialog"], .m-sheet-root')
+// The breathing guide is followed without touching anything, and whether it is open is not saved.
+const breathing = () => !!document.querySelector('.br-head')
 
 /**
  * A podcast or video in the link card that may be playing. A YouTube embed tells us (its pause shield is up while
  * it plays); any other embed can't be seen into, so it counts once the person has clicked into it this session.
  */
 let podcastTouched = false
-const podcastPlaying = () => !!document.querySelector('.pod-shield') || (podcastTouched && !!document.querySelector('.pod-frame'))
+const touchPodcast = () => {
+  if (document.activeElement?.classList.contains('pod-frame')) podcastTouched = true
+}
+const podcastPlaying = () => {
+  // some browsers (iOS Safari) don't blur the window on a tap into the iframe, but its frame still becomes active
+  touchPodcast()
+  return !!document.querySelector('.pod-shield') || (podcastTouched && !!document.querySelector('.pod-frame'))
+}
 
 function recentlyReloaded(): boolean {
   try {
@@ -46,7 +55,7 @@ export default function AutoUpdate({ busy, current }: { busy: boolean; current?:
     if (!available || busy) return
     let idle: ReturnType<typeof setTimeout>
     const go = () => {
-      if (typing() || dialogOpen() || podcastPlaying() || recentlyReloaded()) {
+      if (typing() || dialogOpen() || breathing() || podcastPlaying() || recentlyReloaded()) {
         // not now: try again after another quiet spell instead of waiting for the next touch
         clearTimeout(idle)
         idle = setTimeout(go, IDLE_MS)
@@ -79,11 +88,8 @@ export default function AutoUpdate({ busy, current }: { busy: boolean; current?:
   // Watched from the start, before any update shows up: clicking into a cross-origin embed moves the focus to its
   // iframe, so the window blurs with the frame active.
   useEffect(() => {
-    const onBlur = () => {
-      if (document.activeElement?.classList.contains('pod-frame')) podcastTouched = true
-    }
-    addEventListener('blur', onBlur)
-    return () => removeEventListener('blur', onBlur)
+    addEventListener('blur', touchPodcast)
+    return () => removeEventListener('blur', touchPodcast)
   }, [])
 
   return null
