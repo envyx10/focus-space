@@ -1,18 +1,61 @@
 import { useEffect, useRef } from 'react'
 
-type Flake = { x: number; y: number; r: number; vy: number; drift: number; phase: number; a: number }
+type Flake = {
+  x: number
+  y: number
+  r: number
+  vy: number
+  drift: number
+  phase: number
+  a: number
+  crystal: boolean
+  rot: number
+  spin: number
+}
 
-const COUNT = 70
+const COUNT = 60
 
-const spawn = (w: number, h: number, anywhere: boolean): Flake => ({
-  x: Math.random() * w,
-  y: anywhere ? Math.random() * h : -10,
-  r: 1 + Math.random() * 2.2,
-  vy: 18 + Math.random() * 34,
-  drift: 8 + Math.random() * 14,
-  phase: Math.random() * Math.PI * 2,
-  a: 0.3 + Math.random() * 0.5,
-})
+const spawn = (w: number, h: number, anywhere: boolean): Flake => {
+  // most flakes are six-armed crystals; a few small round ones add depth
+  const crystal = Math.random() < 0.75
+  return {
+    x: Math.random() * w,
+    y: anywhere ? Math.random() * h : -14,
+    r: crystal ? 4 + Math.random() * 6 : 1 + Math.random() * 1.6,
+    vy: 18 + Math.random() * 34,
+    drift: 8 + Math.random() * 14,
+    phase: Math.random() * Math.PI * 2,
+    a: crystal ? 0.6 + Math.random() * 0.35 : 0.4 + Math.random() * 0.4,
+    crystal,
+    rot: Math.random() * Math.PI,
+    spin: (Math.random() - 0.5) * 0.8,
+  }
+}
+
+/** A six-armed snow crystal: each arm has two small side branches. */
+function drawCrystal(ctx: CanvasRenderingContext2D, f: Flake) {
+  const { r } = f
+  ctx.lineWidth = Math.max(0.8, r * 0.16)
+  ctx.save()
+  ctx.translate(f.x, f.y)
+  ctx.rotate(f.rot)
+  ctx.beginPath()
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3)
+    ctx.moveTo(0, 0)
+    ctx.lineTo(r, 0)
+    for (const at of [0.45, 0.72]) {
+      const bx = r * at
+      const bl = r * (at === 0.45 ? 0.32 : 0.22)
+      ctx.moveTo(bx, 0)
+      ctx.lineTo(bx + bl * 0.6, bl)
+      ctx.moveTo(bx, 0)
+      ctx.lineTo(bx + bl * 0.6, -bl)
+    }
+  }
+  ctx.stroke()
+  ctx.restore()
+}
 
 /** A few soft snowflakes falling behind the content. Pointer-transparent, paused while the tab is hidden. */
 export default function Snow() {
@@ -47,15 +90,25 @@ export default function Snow() {
       last = now
       ctx.clearRect(0, 0, w, h)
       ctx.fillStyle = '#fff'
+      ctx.strokeStyle = '#fff'
+      ctx.lineCap = 'round'
+      // a faint cool halo keeps the white readable on light themes too
+      ctx.shadowColor = 'rgba(90, 130, 180, 0.55)'
+      ctx.shadowBlur = 3
       for (const f of flakes) {
         f.y += f.vy * dt
         f.phase += dt * 0.8
         f.x += Math.sin(f.phase) * f.drift * dt
-        if (f.y > h + 10) Object.assign(f, spawn(w, h, false))
+        f.rot += f.spin * dt
+        if (f.y > h + 12) Object.assign(f, spawn(w, h, false))
         ctx.globalAlpha = f.a
-        ctx.beginPath()
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
-        ctx.fill()
+        if (f.crystal) {
+          drawCrystal(ctx, f)
+        } else {
+          ctx.beginPath()
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+          ctx.fill()
+        }
       }
       raf = requestAnimationFrame(frame)
     }
