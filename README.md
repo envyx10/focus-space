@@ -6,7 +6,7 @@
 
 ### A quiet room for deep work, in a browser tab.
 
-Tasks with rich notes, a Pomodoro timer, an ambient sound mixer, a radio and a particle sphere that moves with what you hear.<br />
+Tasks with rich notes, a Pomodoro timer, an ambient sound mixer, a radio and a particle sphere that moves with your ambient sounds.<br />
 All on one screen. No account, no setup.
 
 <br />
@@ -155,7 +155,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 <img src="docs/media/focus-en.webp" alt="Focus mode: a huge 24:39 countdown fills the screen with the particle sphere behind it and a read-only list of four pending tasks on the right" width="100%" />
 </div>
 
-**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the level of each ambient channel and the groove of the lofi radio, so the screen breathes with what you hear.
+**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the live level of each ambient channel, so the screen breathes with the sounds you mix. The radio plays inside a YouTube player whose audio can't be analysed, so it doesn't drive the sphere.
 
 <br />
 
@@ -320,7 +320,7 @@ server/             The self-hosted server (Bun + SQLite): serves the app and st
 Imports go through the `@/` alias (`@/features/tasks/...`); only files in the same folder use relative paths.
 
 - **The timer** keeps the wall-clock end time instead of counting ticks, so it stays exact in background tabs, and the whole state is saved so it survives a reload.
-- **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed directly, so while the radio plays it follows a synthetic groove.
+- **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed, so the radio doesn't drive it: with only the radio on, the sphere keeps its slow idle breathing.
 - **Three.js is lazy-loaded** after the first paint, so the clock and tasks show up instantly. So is the description editor, when a task is opened.
 - **Descriptions are Markdown** under a [TipTap](https://tiptap.dev) editor, so sync, import and export read them as before. Pasted images are shrunk and kept in the browser's IndexedDB; the description only holds a reference to them.
 - **Tasks are local-first.** On your first sign-in your browser tasks are merged into your account (the remote copy wins conflicts and duplicates are dropped).
