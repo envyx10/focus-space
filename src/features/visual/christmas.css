@@ -8,6 +8,14 @@
   height: 114px;
   margin: 0 26px -1px 0;
   pointer-events: none;
+  /* above the tasks region (z 1, earlier in the DOM), not hidden behind it */
+  position: relative;
+  z-index: 1;
+}
+
+/* Room at the end of the task list, so its last rows can scroll clear of the tree. */
+.app:has(> .xmas-tree) > .region-tasks {
+  padding-bottom: 114px;
 }
 
 /* Focus mode and calm mode keep the screen clean. */

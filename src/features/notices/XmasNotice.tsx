@@ -9,8 +9,11 @@ import './xmas-notice.css'
 
 const KEY = 'focus-space:xmas-notice'
 
+/** The season's year is the year of its December: 1-6 January still belongs to the previous one. */
+const seasonYear = (d = new Date()) => (d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear())
+
 /** Whether this season's greeting was not shown yet in this browser. */
-const pending = () => isChristmasSeason() && readJSON(KEY) !== new Date().getFullYear()
+const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear()
 
 /**
  * A one-time Christmas greeting each season: what the Christmas mode is, how the music mode works and where to
@@ -19,13 +22,14 @@ const pending = () => isChristmasSeason() && readJSON(KEY) !== new Date().getFul
 export default function XmasNotice({ style }: { style?: CSSProperties }) {
   const t = useT()
   const [open, setOpen] = useState(pending)
-  const [year] = useState(() => new Date().getFullYear())
+  const [year] = useState(seasonYear)
   const ok = useRef<HTMLButtonElement>(null)
+  const closeBtn = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     const close = () => {
-      writeJSON(KEY, new Date().getFullYear())
+      writeJSON(KEY, seasonYear())
       setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
@@ -34,9 +38,10 @@ export default function XmasNotice({ style }: { style?: CSSProperties }) {
         e.stopPropagation()
         close()
       } else if (e.key === 'Tab') {
-        // the dialog is modal and has one action: keep the focus on it
+        // the dialog is modal: Tab cycles between its two buttons
         e.preventDefault()
-        ok.current?.focus()
+        const next = document.activeElement === ok.current ? closeBtn : ok
+        next.current?.focus()
       }
     }
     addEventListener('keydown', onKey, true)
@@ -44,7 +49,7 @@ export default function XmasNotice({ style }: { style?: CSSProperties }) {
   }, [open])
 
   const close = () => {
-    writeJSON(KEY, new Date().getFullYear())
+    writeJSON(KEY, seasonYear())
     setOpen(false)
   }
 
@@ -64,7 +69,7 @@ export default function XmasNotice({ style }: { style?: CSSProperties }) {
             </p>
             <p className="sv-lead">{t('notice.xmasLead')}</p>
           </div>
-          <button type="button" className="sv-close" aria-label={t('notice.close')} onClick={close}>
+          <button ref={closeBtn} type="button" className="sv-close" aria-label={t('notice.close')} onClick={close}>
             <Icon name="close" />
           </button>
         </header>
