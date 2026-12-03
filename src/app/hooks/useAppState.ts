@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { beatPulse, mergeLevels } from '@/features/audio/pulse'
 import { useAmbient } from '@/features/audio/useAmbient'
 import { supabase } from '@/features/auth/supabase'
 import { useSession } from '@/features/auth/useSession'
@@ -54,14 +53,9 @@ export function useAppState() {
     return () => removeEventListener('pagehide', onHide)
   }, [])
 
-  // What the 3D follows: the ambient channels, plus a synthetic lofi groove while the stream plays
-  // (YouTube's iframe audio can't be analysed).
-  const { getLevels: ambientLevels } = ambient
-  const lofiPlaying = lofi.playing
-  const getLevels = useCallback(
-    () => mergeLevels(ambientLevels(), null, lofiPlaying ? beatPulse(performance.now() / 1000) : null),
-    [ambientLevels, lofiPlaying],
-  )
+  // What the 3D follows: the ambient channels only, analysed live. The radio is a YouTube iframe whose audio
+  // can't be read (cross-origin), so while it plays the sphere keeps its idle breathing instead of a fake beat.
+  const { getLevels } = ambient
 
   const selectStation = (i: number) => {
     lofi.select(i)

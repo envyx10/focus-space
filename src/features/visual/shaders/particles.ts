@@ -6,11 +6,14 @@ export const particleVertex = /* glsl */ `
   uniform sampler2D tVelocity;
   uniform float uPixelRatio;
   uniform float uIntro;
+  uniform vec3 uPointer;
+  uniform float uPointerForce;
   varying float vAlpha;
   varying float vHeat;
   varying float vAccent;
   varying float vRim;
   varying float vY;
+  varying float vTouch;
 
   void main() {
     vec4 p = texture2D(tPosition, aRef);
@@ -33,6 +36,9 @@ export const particleVertex = /* glsl */ `
     // no motion-colour while the field first assembles: it would read as stray orange sparks
     vHeat = smoothstep(0.35, 1.6, length(v)) * uIntro * uIntro;
     vAccent = step(0.965, fract(seed * 91.7));
+    // the particles the pointer parts light up in the accent, a little wider than the push itself
+    vec3 dp = p.xyz - uPointer;
+    vTouch = exp(-dot(dp, dp) / 0.1) * uPointerForce * uIntro;
   }
 `
 
@@ -46,6 +52,7 @@ export const particleFragment = /* glsl */ `
   varying float vAccent;
   varying float vRim;
   varying float vY;
+  varying float vTouch;
 
   void main() {
     vec2 c = gl_PointCoord - 0.5;
@@ -58,7 +65,8 @@ export const particleFragment = /* glsl */ `
     // Breathing guide: the accent fills the sphere from the bottom up on the in-breath and drains on the out-breath.
     float fill = uFillMix * smoothstep(uFill + 0.35, uFill - 0.35, vY);
     col = mix(col, uAccent, fill * 0.8);
-    float a = min(1.0, disc * vAlpha * (0.5 + vHeat * 0.4 + fill * 0.5) * 0.7 * uIntro);
+    col = mix(col, uAccent, vTouch * 0.9);
+    float a = min(1.0, disc * (vAlpha + vTouch * 0.5) * (0.5 + vHeat * 0.4 + fill * 0.5 + vTouch * 0.6) * 0.7 * uIntro);
     gl_FragColor = vec4(col * a, a); // premultiplied
   }
 `
