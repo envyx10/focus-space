@@ -24,6 +24,16 @@ describe('XmasNotice', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('once per season: seen in December, it does not come back in early January', async () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    const { unmount } = show()
+    await userEvent.click(screen.getByRole('button', { name: /entendido/i }))
+    unmount()
+    vi.setSystemTime(new Date(2027, 0, 3))
+    show()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('stays away out of season', () => {
     vi.setSystemTime(new Date(2026, 5, 20))
     show()

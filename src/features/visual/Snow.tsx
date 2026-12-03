@@ -82,7 +82,9 @@ export default function Snow() {
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      flakes = Array.from({ length: COUNT }, () => spawn(w, h, true))
+      // Spawn once; later resizes (rotation, the phone's address bar) keep the flakes where they are, wrapped into the new width.
+      if (!flakes.length) flakes = Array.from({ length: COUNT }, () => spawn(w, h, true))
+      else for (const f of flakes) f.x = ((f.x % w) + w) % w
     }
 
     const frame = (now: number) => {
