@@ -8,7 +8,6 @@
   height: 110px;
   margin: 0 26px 8px 0;
   pointer-events: none;
-  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
 }
 
 /* Focus mode and calm mode keep the screen clean. */
