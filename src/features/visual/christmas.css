@@ -51,3 +51,8 @@
     animation: none;
   }
 }
+
+/* The Christmas decorations switch also takes the hat off the radio; the Christmas station itself stays. */
+[data-xmas-off] .pl-hat {
+  display: none;
+}

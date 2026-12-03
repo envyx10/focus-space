@@ -16,6 +16,7 @@ import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/st
 import { chime, CHIMES, notificationsSupported } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
+import { isChristmasSeason } from '@/features/visual/season'
 import { TYPEFACES } from '@/features/visual/typefaces'
 import { LANGS, useI18n } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
@@ -62,6 +63,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             <Seg label={t('settings.textSize')} options={TEXT_SCALES.map((s) => ({ id: s, label: SCALE_LABEL[s] }))} value={prefs.textScale} onChange={ambient.setTextScale} />
           </div>
           <Toggle label={t('settings.calm')} hint={t('m.calmHint')} checked={prefs.calm} onChange={ambient.setCalm} />
+          {isChristmasSeason() && <Toggle label={t('settings.xmas')} hint={t('m.xmasHint')} checked={prefs.xmas} onChange={ambient.setXmas} />}
           <div className="m-rowset">
             <span className="m-rowset-label">{t('settings.language')}</span>
             <Seg label={t('settings.language')} options={LANGS.map((l) => ({ id: l, label: l.toUpperCase() }))} value={lang} onChange={setLang} />

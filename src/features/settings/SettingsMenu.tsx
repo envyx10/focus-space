@@ -16,6 +16,7 @@ import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from './options'
 import { Group, Minutes, Segmented, Switch } from './SettingsControls'
 import ShortcutList from './ShortcutList'
 import { useNotifyToggle } from './useNotifyToggle'
+import { isChristmasSeason } from '@/features/visual/season'
 import './styles/index.css'
 
 type Props = {
@@ -30,6 +31,7 @@ type Props = {
   onChimeSound: (s: Chime) => void
   onNotify: (on: boolean) => void
   onCalm: (on: boolean) => void
+  onXmas: (on: boolean) => void
   onBreakGame: (on: boolean) => void
   onMuted: (on: boolean) => void
   onTextScale: (s: TextScale) => void
@@ -160,6 +162,7 @@ export default function SettingsMenu(p: Props) {
               </span>
             </div>
             <Switch label={t('settings.calm')} checked={prefs.calm} onChange={p.onCalm} />
+            {isChristmasSeason() && <Switch label={t('settings.xmas')} checked={prefs.xmas} onChange={p.onXmas} />}
             <div className="set-row">
               <span>{t('settings.textSize')}</span>
               <Segmented label={t('settings.textSize')} options={TEXT_SCALES} value={prefs.textScale} text={(s: TextScale) => SCALE_LABEL[s]} onChange={p.onTextScale} />

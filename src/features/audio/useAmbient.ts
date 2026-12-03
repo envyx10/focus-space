@@ -112,6 +112,7 @@ export function useAmbient() {
   const setNotify = useCallback((notify: boolean) => setPrefs((p) => ({ ...p, notify })), [])
   const setBreakGame = useCallback((breakGame: boolean) => setPrefs((p) => ({ ...p, breakGame })), [])
   const setCalm = useCallback((calm: boolean) => setPrefs((p) => ({ ...p, calm })), [])
+  const setXmas = useCallback((xmas: boolean) => setPrefs((p) => ({ ...p, xmas })), [])
   const setTextScale = useCallback((textScale: TextScale) => setPrefs((p) => ({ ...p, textScale })), [])
   const setAccent = useCallback((accent: string) => setPrefs((p) => ({ ...p, accent })), [])
   const setLofiStation = useCallback((lofiStation: number) => setPrefs((p) => ({ ...p, lofiStation })), [])
@@ -140,6 +141,7 @@ export function useAmbient() {
     setChimeSound,
     setNotify,
     setCalm,
+    setXmas,
     setBreakGame,
     setTextScale,
     setLofiStation,
