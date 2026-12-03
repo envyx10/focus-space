@@ -116,7 +116,7 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     camera.position.set(0, 0, CAMERA_Z)
     camera.updateMatrixWorld()
 
-    // Reduced motion: no gathering flight, no beat bursts and no following the pointer, but it still turns slowly
+    // Reduced motion: no gathering flight, no parting under the pointer and no following it, but it still turns slowly
     // with a faint current, so it reads as alive instead of a frozen picture.
     const gentle = matchMedia('(prefers-reduced-motion: reduce)').matches
     // The breathing guide's breath. Reduced motion included: opened on purpose, it swells and shrinks the sphere as
@@ -157,15 +157,19 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     const onMove = (e: PointerEvent) => {
       pointer.x = (e.clientX / innerWidth - 0.5) * 0.6
       pointer.y = (e.clientY / innerHeight - 0.5) * 0.35
+      // nothing drawn: skip the layout read (drags on the phone's other tabs stay smooth)
+      if (pausedRef.current || document.hidden) return void (pointer.over = false)
       const r = el.getBoundingClientRect()
       pointer.nx = ((e.clientX - r.left) / r.width) * 2 - 1
       pointer.ny = 1 - ((e.clientY - r.top) / r.height) * 2
-      const inside = Math.abs(pointer.nx) <= 1 && Math.abs(pointer.ny) <= 1
+      // a sheet or dialog over the panel covers the sphere: it doesn't part under them
+      const covered = e.target instanceof Element && e.target.closest('[role="dialog"]') !== null
+      const inside = Math.abs(pointer.nx) <= 1 && Math.abs(pointer.ny) <= 1 && !covered
       pointer.over = inside && (e.pointerType === 'mouse' || e.buttons > 0 || e.type === 'pointerdown')
     }
-    // the mouse leaves the window, or the finger lifts
+    // the mouse leaves the window, or the finger lifts (a mouse button let go keeps hovering)
     const onGone = (e: PointerEvent) => {
-      if (e.type !== 'pointerout' || !e.relatedTarget) pointer.over = false
+      if (e.type === 'pointerout' ? !e.relatedTarget : e.pointerType !== 'mouse') pointer.over = false
     }
     addEventListener('pointermove', onMove)
     addEventListener('pointerdown', onMove)
