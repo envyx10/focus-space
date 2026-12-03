@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
-import { FIRST_XMAS, STATIONS, type LofiStatus } from './useYouTubeLofi'
+import { FIRST_XMAS, STATIONS, stationGroup, stepStation, type LofiStatus } from './useYouTubeLofi'
 import './lofi.css'
 import { pad2 } from '@/shared/lib/format'
 
@@ -23,6 +23,7 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
   const pct = Math.round(volume * 100)
   const unavailable = status === 'unavailable'
   const current = STATIONS[station] ?? STATIONS[0]
+  const group = stationGroup(STATIONS[station] ? station : 0)
 
   // Pointer position on the bar -> volume. Pointer capture keeps a drag going past either end of the bar.
   const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
@@ -59,9 +60,9 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
               className="pl-station"
               aria-label={t('lofi.station', { name: current.name })}
               title={t('lofi.stationHint', { name: current.name })}
-              onClick={() => onStation(station + 1)}
+              onClick={() => onStation(stepStation(station, 1))}
             >
-              {t('lofi.next', { n: station + 1, total: STATIONS.length })}
+              {t('lofi.next', { n: group.pos + 1, total: group.count })}
               <Icon name="next" />
             </button>
           )}

@@ -28,6 +28,20 @@ export const STATIONS: Station[] = [
   { id: 'Je8k7_a9xHU', name: 'Christmas Hits', title: 'holiday hits /\nradio 24/7', xmas: true },
 ]
 export const FIRST_XMAS = STATIONS.findIndex((s) => s.xmas)
+
+/** The station list is two groups, the regular radio and the Christmas special; each has its own selector. */
+export function stationGroup(i: number) {
+  const xmas = !!STATIONS[i]?.xmas
+  const start = xmas ? FIRST_XMAS : 0
+  const end = xmas ? STATIONS.length : FIRST_XMAS
+  return { start, count: end - start, pos: i - start }
+}
+
+/** The station `d` steps away from `i`, wrapping inside its own group. */
+export function stepStation(i: number, d: number) {
+  const { start, count, pos } = stationGroup(i)
+  return start + ((((pos + d) % count) + count) % count)
+}
 const READY_TIMEOUT_MS = 8000
 const RETRY_MS = 60_000
 
@@ -139,7 +153,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
               if (cancelled) return
               failed.current++
               if (failed.current < STATIONS.length) {
-                const next = (stationRef.current + 1) % STATIONS.length
+                const next = stepStation(stationRef.current, 1)
                 setStation(next)
                 if (wanted.current) player.current?.loadVideoById(STATIONS[next].id)
                 else player.current?.cueVideoById(STATIONS[next].id)
