@@ -15,6 +15,7 @@ import FocusTasks from '@/features/tasks/components/FocusTasks'
 import TasksPanel from '@/features/tasks/components/TasksPanel'
 import FocusPanel from '@/features/timer/FocusPanel'
 import Grain from '@/features/visual/Grain'
+import ChristmasTree from '@/features/visual/ChristmasTree'
 import Snow from '@/features/visual/Snow'
 import { isChristmasSeason } from '@/features/visual/season'
 import { TYPEFACES } from '@/features/visual/typefaces'
@@ -221,7 +222,12 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       </section>
 
       {!prefs.calm && <Grain />}
-      {!prefs.calm && isChristmasSeason() && <Snow />}
+      {!prefs.calm && isChristmasSeason() && (
+        <>
+          <Snow />
+          <ChristmasTree />
+        </>
+      )}
     </div>
   )
 }
