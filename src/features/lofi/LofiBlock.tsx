@@ -32,6 +32,13 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
 
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
+      {current.xmas && !unavailable && (
+        <svg className="pl-hat" viewBox="0 0 64 46" aria-hidden="true">
+          <path d="M6 38C10 16 24 4 44 6c4 .5 8 3 9 9 1 8 3 16 6 23z" fill="#d6282f" />
+          <path d="M2 36c0-5 4-8 9-8h46c5 0 8 3 7 8s-4 8-9 8H11c-5 0-9-3-9-8z" fill="#fff" />
+          <circle cx="52" cy="9" r="7" fill="#fff" />
+        </svg>
+      )}
       <div className="pl-row">
         <span className="pl-label">{t('lofi.radio')}</span>
         <span>
