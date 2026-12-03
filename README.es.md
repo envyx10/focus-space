@@ -155,7 +155,7 @@ Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la panta
 <img src="docs/media/focus-es.webp" alt="Modo focus: una cuenta atrás enorme a 24:39 llena la pantalla con la esfera de partículas detrás y una lista de solo lectura con cuatro tareas pendientes a la derecha" width="100%" />
 </div>
 
-**La esfera.** Detrás del reloj, una esfera de Three.js con 65.536 partículas (32.400 en equipos con 4 núcleos o menos) se simula por completo en la GPU. Sigue en directo el nivel de cada canal ambiental, así que la pantalla respira con los sonidos que mezclas. La radio suena dentro de un reproductor de YouTube cuyo audio no se puede analizar, así que no mueve la esfera.
+**La esfera.** Detrás del reloj, una esfera de Three.js con 65.536 partículas (32.400 en equipos con 4 núcleos o menos) se simula por completo en la GPU. Sigue en directo el nivel de cada canal ambiental, así que la pantalla respira con los sonidos que mezclas. La radio suena dentro de un reproductor de YouTube cuyo audio no se puede analizar, así que no mueve la esfera. Pasa el ratón (o el dedo) por encima y las partículas se apartan como el agua, iluminadas con tu color de acento, y luego vuelven a su sitio.
 
 <br />
 

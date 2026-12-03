@@ -155,7 +155,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 <img src="docs/media/focus-en.webp" alt="Focus mode: a huge 24:39 countdown fills the screen with the particle sphere behind it and a read-only list of four pending tasks on the right" width="100%" />
 </div>
 
-**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the live level of each ambient channel, so the screen breathes with the sounds you mix. The radio plays inside a YouTube player whose audio can't be analysed, so it doesn't drive the sphere.
+**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the live level of each ambient channel, so the screen breathes with the sounds you mix. The radio plays inside a YouTube player whose audio can't be analysed, so it doesn't drive the sphere. Run the pointer (or a finger) over it and the particles part around it like water, lit in your accent colour, then settle back.
 
 <br />
 
