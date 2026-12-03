@@ -4,11 +4,9 @@
   grid-row: 2;
   align-self: end;
   justify-self: end;
-  width: 320px;
-  max-width: calc(100% - 20px);
-  aspect-ratio: 320 / 114;
-  height: auto;
-  margin: 0 12px -1px 0;
+  width: 230px;
+  height: 114px;
+  margin: 0 26px 8px 0;
   pointer-events: none;
 }
 
@@ -47,59 +45,9 @@
   }
 }
 
-.xmas-aura {
-  animation: xmas-aura 4s ease-in-out infinite;
-}
-
-.xmas-window {
-  animation: xmas-flicker 5s ease-in-out infinite;
-}
-
-.xmas-smoke {
-  opacity: 0;
-  animation: xmas-smoke 4.2s ease-out infinite;
-}
-
-@keyframes xmas-aura {
-  0%,
-  100% {
-    opacity: 0.8;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes xmas-flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 0.8;
-  }
-  60% {
-    opacity: 1;
-  }
-}
-
-@keyframes xmas-smoke {
-  0% {
-    opacity: 0.35;
-    transform: translate(0, 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(10px, -34px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb,
-  .xmas-star,
-  .xmas-aura,
-  .xmas-window,
-  .xmas-smoke {
+  .xmas-star {
     animation: none;
   }
 }
