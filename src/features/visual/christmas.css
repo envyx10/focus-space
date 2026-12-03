@@ -1,0 +1,17 @@
+/* The tree shares the tasks region's grid cell and sits in its bottom-right corner, over the empty space. */
+.app > .xmas-tree {
+  grid-column: 1 / 5;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: 104px;
+  height: 110px;
+  margin: 0 26px 8px 0;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+}
+
+/* Focus mode and calm mode keep the screen clean. */
+.app[data-immersive] > .xmas-tree {
+  display: none;
+}
