@@ -40,6 +40,22 @@
   opacity: 0.75;
 }
 
+/* Christmas special: outlined pill, filled while a Christmas station plays. */
+.m-radio-xmas {
+  justify-self: start;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.m-radio-xmas.is-on {
+  background: var(--on-accent);
+  color: var(--accent);
+  border-color: transparent;
+}
+
 .m-radio-controls {
   display: grid;
   grid-template-columns: 56px 1fr 56px;

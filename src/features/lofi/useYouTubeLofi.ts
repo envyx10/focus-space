@@ -3,7 +3,7 @@ import { useLatest } from '@/shared/hooks/useLatest'
 
 // Live streams, in order. Lofi Girl's streams refuse embedding (YouTube error 150), so they aren't listed.
 // Checked 2026-10-30: Chillhop "lofi hip hop radio", Chillhop Radio, "1 A.M Study Session".
-export type Station = { id: string; name: string; title: string }
+export type Station = { id: string; name: string; title: string; xmas?: true }
 export const STATIONS: Station[] = [
   { id: '7NOSDKb0HlU', name: 'Chillhop', title: 'beats to relax /\nstudy to' },
   { id: '5yx6BWlEVcY', name: 'Chillhop Radio', title: 'chill beats /\nall day' },
@@ -22,7 +22,60 @@ export const STATIONS: Station[] = [
   // Added 2026-12-01: live and embeddable when checked (isLiveNow, playableInEmbed).
   { id: 'SBnxFo7CjGU', name: 'Smooth Mood', title: 'chill r&b /\nsmooth soul mix' },
   { id: '_NQRxGe90Gc', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
+  // Christmas special, added 2026-12-03: 24/7 streams of real recordings (no AI-generated music), live and embeddable when checked.
+  { id: 'DgHrhOzXIhg', name: 'Christmas Classics', title: 'classic christmas /\nall day', xmas: true },
+  { id: 'SXaKVotoQXU', name: 'Christmas Carols', title: 'carols /\nsing along', xmas: true },
+  { id: 'Je8k7_a9xHU', name: 'Christmas Hits', title: 'holiday hits /\nradio 24/7', xmas: true },
 ]
+// The two groups, by the flag and not by position: stations are only ever appended, so a regular one added after
+// the Christmas ones still belongs to the regular radio.
+const XMAS = STATIONS.flatMap((s, i) => (s.xmas ? [i] : []))
+const REGULAR = STATIONS.flatMap((s, i) => (s.xmas ? [] : [i]))
+export const FIRST_XMAS = XMAS[0]
+
+/** The Christmas special's season, 1 December to 6 January: outside it the radio has no Christmas button. */
+export function isXmasSeason(d: Date = new Date()): boolean {
+  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)
+}
+
+/** The station list is two groups, the regular radio and the Christmas special; each has its own selector. */
+export function stationGroup(i: number) {
+  const xmas = !!STATIONS[i]?.xmas
+  const list = xmas ? XMAS : REGULAR
+  return { xmas, list, count: list.length, pos: Math.max(0, list.indexOf(i)) }
+}
+
+/** The station `d` steps away from `i`, wrapping inside its own group. */
+export function stepStation(i: number, d: number) {
+  const { list, count, pos } = stationGroup(i)
+  return list[(((pos + d) % count) + count) % count]
+}
+
+const LAST_REGULAR_KEY = 'focus-space:radio:regular'
+
+/**
+ * The Christmas button: from the regular radio it goes to the first Christmas station and remembers where it was;
+ * from a Christmas station it goes back to that regular station.
+ */
+export function toggleXmas(i: number): number {
+  if (STATIONS[i]?.xmas) return lastRegular()
+  try {
+    localStorage.setItem(LAST_REGULAR_KEY, String(i))
+  } catch {
+    // no storage: the way back is the first regular station
+  }
+  return FIRST_XMAS
+}
+
+/** The regular station the Christmas button left (the first one if none was saved). */
+function lastRegular(): number {
+  try {
+    const back = Number(localStorage.getItem(LAST_REGULAR_KEY))
+    return REGULAR.includes(back) ? back : REGULAR[0]
+  } catch {
+    return REGULAR[0]
+  }
+}
 const READY_TIMEOUT_MS = 8000
 const RETRY_MS = 60_000
 
@@ -84,13 +137,22 @@ function loadApi(): Promise<YTNamespace> {
   return apiPromise
 }
 
-export function useYouTubeLofi(volume: number, initialStation = 0, muted = false) {
+/**
+ * `onStation` hears every station change the radio makes by itself (a stream failing, the Christmas group dropping back
+ * to the regular radio), so the saved station follows and a reload doesn't start on a dead stream again.
+ */
+export function useYouTubeLofi(volume: number, initialStation = 0, muted = false, onStation?: (i: number) => void) {
   const [status, setStatus] = useState<LofiStatus>('loading')
   const [playing, setPlaying] = useState(false)
-  const [station, setStation] = useState(initialStation < STATIONS.length ? initialStation : 0)
+  // A Christmas station saved last season starts on the regular radio once the season is over.
+  const [station, setStation] = useState(() =>
+    initialStation >= STATIONS.length ? REGULAR[0] : STATIONS[initialStation].xmas && !isXmasSeason() ? lastRegular() : initialStation,
+  )
   const player = useRef<YTPlayer | null>(null)
   const volumeRef = useLatest(muted ? 0 : volume)
   const stationRef = useLatest(station)
+  const onStationRef = useLatest(onStation)
+  useEffect(() => onStationRef.current?.(station), [station, onStationRef])
   const playingRef = useLatest(playing)
   // Streams that already failed in a row; when every station has failed the radio is unavailable.
   const failed = useRef(0)
@@ -133,8 +195,13 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
             onError: () => {
               if (cancelled) return
               failed.current++
-              if (failed.current < STATIONS.length) {
-                const next = (stationRef.current + 1) % STATIONS.length
+              const group = stationGroup(stationRef.current)
+              // Every Christmas stream failing (they end after the season) drops back to the regular radio, which
+              // then gets its own full round; the regular radio gives up after one round of its own stations.
+              const fallBack = group.xmas && failed.current >= group.count
+              if (fallBack) failed.current = 0
+              if (fallBack || failed.current < group.count) {
+                const next = fallBack ? lastRegular() : stepStation(stationRef.current, 1)
                 setStation(next)
                 if (wanted.current) player.current?.loadVideoById(STATIONS[next].id)
                 else player.current?.cueVideoById(STATIONS[next].id)
