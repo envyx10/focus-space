@@ -6,7 +6,7 @@
 
 ### Una sala tranquila para concentrarte, en una pestaña del navegador.
 
-Tareas con notas enriquecidas, temporizador Pomodoro, un mezclador de sonidos ambientales, una radio y una esfera de partículas que se mueve con lo que escuchas.<br />
+Tareas con notas enriquecidas, temporizador Pomodoro, un mezclador de sonidos ambientales, una radio y una esfera de partículas que se mueve con tus sonidos ambientales.<br />
 Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 <br />
@@ -155,7 +155,7 @@ Pulsa <kbd>F</kbd> y la interfaz se retira. El reloj crece hasta llenar la panta
 <img src="docs/media/focus-es.webp" alt="Modo focus: una cuenta atrás enorme a 24:39 llena la pantalla con la esfera de partículas detrás y una lista de solo lectura con cuatro tareas pendientes a la derecha" width="100%" />
 </div>
 
-**La esfera.** Detrás del reloj, una esfera de Three.js con 65.536 partículas (32.400 en equipos con 4 núcleos o menos) se simula por completo en la GPU. Sigue el nivel de cada canal ambiental y el ritmo de la radio lofi, así que la pantalla respira con lo que escuchas.
+**La esfera.** Detrás del reloj, una esfera de Three.js con 65.536 partículas (32.400 en equipos con 4 núcleos o menos) se simula por completo en la GPU. Sigue en directo el nivel de cada canal ambiental, así que la pantalla respira con los sonidos que mezclas. La radio suena dentro de un reproductor de YouTube cuyo audio no se puede analizar, así que no mueve la esfera.
 
 <br />
 
@@ -320,7 +320,7 @@ server/             El servidor autoalojado (Bun + SQLite): sirve la app y guard
 Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la misma carpeta usan rutas relativas.
 
 - **El temporizador** guarda la hora de fin en lugar de contar ticks, así que es exacto en pestañas en segundo plano, y todo su estado se guarda para sobrevivir a una recarga.
-- **La esfera** lee niveles de un `AnalyserNode` de Web Audio en cada canal ambiental. El iframe de YouTube no se puede analizar directamente, así que mientras suena la radio sigue un ritmo sintético.
+- **La esfera** lee niveles de un `AnalyserNode` de Web Audio en cada canal ambiental. El iframe de YouTube no se puede analizar, así que la radio no mueve la esfera: con ella sola, la esfera mantiene su respiración lenta.
 - **Three.js se carga en diferido** tras el primer pintado, para que el reloj y las tareas aparezcan al instante. Lo mismo el editor de descripciones, al abrir una tarea.
 - **Las descripciones son Markdown** bajo un editor [TipTap](https://tiptap.dev), así que la sincronización, la importación y la exportación las leen como antes. Las imágenes pegadas se reducen y se guardan en el IndexedDB del navegador; la descripción solo guarda una referencia.
 - **Las tareas son primero locales.** En tu primer inicio de sesión las tareas del navegador se fusionan con tu cuenta (gana la copia remota en conflictos y se descartan duplicados).
