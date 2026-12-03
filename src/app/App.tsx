@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
@@ -14,9 +14,18 @@ import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
 // The phone shell is its own chunk: desktop never downloads it, phones fetch it right after the first paint.
 const MobileApp = lazy(() => import('./mobile/MobileApp'))
 
-// A home-screen shortcut (manifest.webmanifest) opens straight on a tab: /?tab=tasks
+// A home-screen shortcut (manifest.webmanifest) opens straight on a tab: /?tab=tasks. Otherwise a reload (an
+// automatic update while the phone was in another app) comes back to the tab it left.
+const TAB_KEY = 'focus-space:mobile-tab'
+const savedTab = () => {
+  try {
+    return sessionStorage.getItem(TAB_KEY)
+  } catch {
+    return null
+  }
+}
 const initialTab = (): MobileTab => {
-  const tab = new URLSearchParams(location.search).get('tab')
+  const tab = new URLSearchParams(location.search).get('tab') ?? savedTab()
   return MOBILE_TABS.find((x) => x === tab) ?? 'focus'
 }
 
@@ -28,10 +37,19 @@ export default function App() {
   const mobile = useMediaQuery(MOBILE_QUERY)
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(TAB_KEY, mobileTab)
+    } catch {
+      // no storage: a reload opens on the default tab
+    }
+  }, [mobileTab])
 
   // Anything that a reload would cut off: a running timer, a finished phase waiting to be acknowledged (that state is
-  // not saved), or sound playing (the mix, the radio). A podcast in the link card is checked by AutoUpdate itself.
+  // not saved), or sound playing (the mix, the radio), or focus mode. A podcast in the link card is checked by AutoUpdate itself.
+  // Focus mode (fullscreen, only the clock) is meant to be left alone, and neither it nor fullscreen survives a reload.
   const busy =
+    immersive.immersive ||
     timer.running || timer.status === 'waiting' || app.lofi.playing || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
 
   useTabTitle(timer.running, timer.remainingMs, phaseLabel(t, timer.state.mode, timer.state.phase), timer.status === 'waiting')

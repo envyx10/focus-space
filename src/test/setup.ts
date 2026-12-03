@@ -5,6 +5,7 @@ import { cleanup } from '@testing-library/react'
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 // jsdom has no layout: ProseMirror (the description editor) measures text ranges to place the cursor and menus.
