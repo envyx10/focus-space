@@ -15,7 +15,7 @@ const QA: [string, string][] = [
     '¿Puedo usarla o alojarla yo?',
     'Sí, para ti, tu equipo o tu empresa. El código es FSL-1.1-MIT: cualquier uso salvo un producto comercial que compita con ella, y cada versión pasa a MIT a los dos años.',
   ],
-  ['¿Qué se carga de fuera?', 'Solo dos cosas: las tipografías del reloj, desde Google Fonts, y la radio lofi, un reproductor oficial de YouTube. Ni analíticas ni seguimiento.'],
+  ['¿Qué se carga de fuera?', 'Solo dos cosas: las tipografías del reloj, desde Google Fonts, y la radio lofi, un reproductor oficial de YouTube. Sin cookies ni seguimiento; el servidor solo cuenta visitas de forma anónima.'],
 ]
 
 export default function Faq() {

@@ -332,7 +332,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 
 ## Privacy
 
-There is no analytics and no tracking. Everything stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, sends only what you type to the app's own server: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed.
+No cookies and no tracking across sites. The app's own server keeps anonymous visit statistics to know how many people use it: shortened IP (never the full address), country, browser and page, never shared with anyone. Everything else stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed.
 
 ## Contributing
 
