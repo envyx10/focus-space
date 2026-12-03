@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
-import { isChristmasSeason } from '@/features/visual/season'
+import { HAS_XMAS_RADIO, isChristmasSeason } from '@/features/visual/season'
 import './survey.css'
 import './xmas-notice.css'
 
@@ -76,15 +76,20 @@ export default function XmasNotice({ style }: { style?: CSSProperties }) {
 
         <section className="xn-item">
           <h2 className="xn-h">{t('notice.xmasDecoTitle')}</h2>
-          <p className="xn-p">{t('notice.xmasDecoText')}</p>
+          <p className="xn-p">
+            {t('notice.xmasDecoText')}
+            {HAS_XMAS_RADIO && ` ${t('notice.xmasDecoHat')}`}
+          </p>
           <p className="xn-where">{t('notice.xmasDecoOff')}</p>
         </section>
 
-        <section className="xn-item">
-          <h2 className="xn-h">{t('notice.xmasRadioTitle')}</h2>
-          <p className="xn-p">{t('notice.xmasRadioText')}</p>
-          <p className="xn-p">{t('notice.xmasRadioHow')}</p>
-        </section>
+        {HAS_XMAS_RADIO && (
+          <section className="xn-item">
+            <h2 className="xn-h">{t('notice.xmasRadioTitle')}</h2>
+            <p className="xn-p">{t('notice.xmasRadioText')}</p>
+            <p className="xn-p">{t('notice.xmasRadioHow')}</p>
+          </section>
+        )}
 
         <footer className="sv-foot xn-foot">
           <button ref={ok} type="button" className="sv-btn sv-send" autoFocus onClick={close}>
