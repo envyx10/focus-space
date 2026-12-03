@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
-import { STATIONS, type LofiStatus } from './useYouTubeLofi'
+import { FIRST_XMAS, STATIONS, type LofiStatus } from './useYouTubeLofi'
 import './lofi.css'
 import { pad2 } from '@/shared/lib/format'
 
@@ -36,6 +36,16 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
         <span className="pl-label">{t('lofi.radio')}</span>
         <span>
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
+          {onStation && !unavailable && (
+            <button
+              className={`pl-station pl-xmas${current.xmas ? ' on' : ''}`}
+              aria-pressed={!!current.xmas}
+              title={t('lofi.xmasHint')}
+              onClick={() => onStation(current.xmas ? 0 : FIRST_XMAS)}
+            >
+              <span>{t('lofi.xmas')}</span>
+            </button>
+          )}
           {onStation && !unavailable && (
             <button
               className="pl-station"

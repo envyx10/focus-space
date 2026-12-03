@@ -171,3 +171,16 @@
     background: color-mix(in srgb, currentColor 15%, transparent);
   }
 }
+
+/* Christmas special: sits beside the station button; filled while a Christmas station plays. */
+.pl-xmas {
+  margin-right: 6px;
+}
+
+.pl-xmas.on {
+  background: currentColor;
+}
+
+.pl-xmas.on > span {
+  color: var(--accent);
+}
