@@ -61,6 +61,12 @@ describe('LofiBlock', () => {
       render(<LofiBlock {...base} status="ready" station={0} onStation={vi.fn()} />)
       expect(screen.queryByRole('button', { name: /navidad/i })).toBeNull()
     })
+
+    it('stays as the way back while a Christmas station plays past the season', () => {
+      vi.setSystemTime(new Date(2027, 0, 7))
+      render(<LofiBlock {...base} status="ready" station={FIRST_XMAS} onStation={vi.fn()} />)
+      expect(screen.getByRole('button', { name: /navidad/i })).toHaveAttribute('aria-pressed', 'true')
+    })
   })
 
   it('the season runs from 1 December to 6 January', () => {

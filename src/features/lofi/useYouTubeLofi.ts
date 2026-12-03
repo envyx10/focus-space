@@ -58,15 +58,22 @@ const LAST_REGULAR_KEY = 'focus-space:radio:regular'
  * from a Christmas station it goes back to that regular station.
  */
 export function toggleXmas(i: number): number {
+  if (STATIONS[i]?.xmas) return lastRegular()
   try {
-    if (!STATIONS[i]?.xmas) {
-      localStorage.setItem(LAST_REGULAR_KEY, String(i))
-      return FIRST_XMAS
-    }
+    localStorage.setItem(LAST_REGULAR_KEY, String(i))
+  } catch {
+    // no storage: the way back is the first regular station
+  }
+  return FIRST_XMAS
+}
+
+/** The regular station the Christmas button left (the first one if none was saved). */
+function lastRegular(): number {
+  try {
     const back = Number(localStorage.getItem(LAST_REGULAR_KEY))
     return REGULAR.includes(back) ? back : REGULAR[0]
   } catch {
-    return STATIONS[i]?.xmas ? REGULAR[0] : FIRST_XMAS
+    return REGULAR[0]
   }
 }
 const READY_TIMEOUT_MS = 8000
@@ -130,16 +137,22 @@ function loadApi(): Promise<YTNamespace> {
   return apiPromise
 }
 
-export function useYouTubeLofi(volume: number, initialStation = 0, muted = false) {
+/**
+ * `onStation` hears every station change the radio makes by itself (a stream failing, the Christmas group dropping back
+ * to the regular radio), so the saved station follows and a reload doesn't start on a dead stream again.
+ */
+export function useYouTubeLofi(volume: number, initialStation = 0, muted = false, onStation?: (i: number) => void) {
   const [status, setStatus] = useState<LofiStatus>('loading')
   const [playing, setPlaying] = useState(false)
   // A Christmas station saved last season starts on the regular radio once the season is over.
   const [station, setStation] = useState(() =>
-    initialStation < STATIONS.length && !(STATIONS[initialStation].xmas && !isXmasSeason()) ? initialStation : REGULAR[0],
+    initialStation >= STATIONS.length ? REGULAR[0] : STATIONS[initialStation].xmas && !isXmasSeason() ? lastRegular() : initialStation,
   )
   const player = useRef<YTPlayer | null>(null)
   const volumeRef = useLatest(muted ? 0 : volume)
   const stationRef = useLatest(station)
+  const onStationRef = useLatest(onStation)
+  useEffect(() => onStationRef.current?.(station), [station, onStationRef])
   const playingRef = useLatest(playing)
   // Streams that already failed in a row; when every station has failed the radio is unavailable.
   const failed = useRef(0)
@@ -188,7 +201,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
               const fallBack = group.xmas && failed.current >= group.count
               if (fallBack) failed.current = 0
               if (fallBack || failed.current < group.count) {
-                const next = fallBack ? REGULAR[0] : stepStation(stationRef.current, 1)
+                const next = fallBack ? lastRegular() : stepStation(stationRef.current, 1)
                 setStation(next)
                 if (wanted.current) player.current?.loadVideoById(STATIONS[next].id)
                 else player.current?.cueVideoById(STATIONS[next].id)

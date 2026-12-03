@@ -116,7 +116,8 @@ export default function SoundView({ ambient, lofi, onStation }: Props) {
           <p className="m-radio-station">
             {station.name} · {group.pos + 1}/{group.count}
           </p>
-          {isXmasSeason() && (
+          {/* out of season it stays while a Christmas station plays, as the way back */}
+          {(isXmasSeason() || station.xmas) && (
             <button
               className={`m-radio-xmas${station.xmas ? ' is-on' : ''}`}
               disabled={unavailable}

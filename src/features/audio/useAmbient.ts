@@ -114,7 +114,7 @@ export function useAmbient() {
   const setCalm = useCallback((calm: boolean) => setPrefs((p) => ({ ...p, calm })), [])
   const setTextScale = useCallback((textScale: TextScale) => setPrefs((p) => ({ ...p, textScale })), [])
   const setAccent = useCallback((accent: string) => setPrefs((p) => ({ ...p, accent })), [])
-  const setLofiStation = useCallback((lofiStation: number) => setPrefs((p) => ({ ...p, lofiStation })), [])
+  const setLofiStation = useCallback((lofiStation: number) => setPrefs((p) => (p.lofiStation === lofiStation ? p : { ...p, lofiStation })), [])
   const setPodcastUrl = useCallback((podcastUrl: string) => setPrefs((p) => ({ ...p, podcastUrl })), [])
 
   const getLevels = useCallback(() => {
