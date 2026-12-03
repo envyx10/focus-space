@@ -29,8 +29,10 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
-  // Anything that a reload would cut off: a running timer, or sound playing (the mix, the radio, a podcast we can't see into).
-  const busy = timer.running || app.lofi.playing || !!prefs.podcastUrl || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
+  // Anything that a reload would cut off: a running timer, a finished phase waiting to be acknowledged (that state is
+  // not saved), or sound playing (the mix, the radio). A podcast in the link card is checked by AutoUpdate itself.
+  const busy =
+    timer.running || timer.status === 'waiting' || app.lofi.playing || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
 
   useTabTitle(timer.running, timer.remainingMs, phaseLabel(t, timer.state.mode, timer.state.phase), timer.status === 'waiting')
 
