@@ -15,7 +15,7 @@ const NOTES = [
   ['A prueba de recargas', 'La fase en marcha se guarda con su hora de fin. Cerrar la pestaña no la pierde y en segundo plano no se desfasa.'],
   ['Respira en los descansos', 'Una invitación discreta a una guía de respiración: 4 segundos dentro, 6 fuera. La esfera se llena y se vacía contigo.'],
   ['65.536 partículas', 'Detrás del reloj (32.400 en equipos de 4 núcleos o menos), simuladas en la GPU. Siguen cada canal y el ritmo de la radio.'],
-  ['Sin cuenta, sin rastro', 'Funciona al momento y guarda en tu navegador; la cuenta solo añade sincronización. Ni analíticas ni seguimiento.'],
+  ['Sin cuenta, sin rastro', 'Funciona al momento y guarda en tu navegador; la cuenta solo añade sincronización. Sin cookies ni seguimiento.'],
   ['Accesible', 'Roles y etiquetas reales, deslizadores con teclado y un temporizador legible por lectores de pantalla.'],
   ['Español e inglés', 'Empieza en el idioma de tu navegador y lo recuerda. Código FSL-1.1-MIT, sonidos CC0.'],
 ]

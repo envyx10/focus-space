@@ -332,7 +332,7 @@ Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la
 
 ## Privacidad
 
-No hay analíticas ni seguimiento. Todo se queda en tu navegador, también las imágenes pegadas, salvo que configures Supabase e inicies sesión. La encuesta de ideas, si la respondes, envía solo lo que escribes al servidor de la propia app: sin cuenta y sin IP. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio es un embed oficial de **YouTube**.
+Sin cookies ni seguimiento entre webs. El servidor de la propia app guarda estadísticas de visitas anónimas para saber cuánta gente la usa: IP recortada (nunca la dirección completa), país, navegador y página, sin compartirlas con nadie. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que configures Supabase e inicies sesión. La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio es un embed oficial de **YouTube**.
 
 ## Contribuir
 
