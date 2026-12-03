@@ -3,14 +3,11 @@ import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
-import { HAS_XMAS_RADIO, isChristmasSeason } from '@/features/visual/season'
+import { HAS_XMAS_RADIO, isChristmasSeason, seasonYear } from '@/features/visual/season'
 import './survey.css'
 import './xmas-notice.css'
 
 const KEY = 'focus-space:xmas-notice'
-
-/** The season's year is the year of its December: 1-6 January still belongs to the previous one. */
-const seasonYear = (d = new Date()) => (d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear())
 
 /** Whether this season's greeting was not shown yet in this browser. */
 const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear()

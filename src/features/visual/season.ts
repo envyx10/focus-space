@@ -8,3 +8,6 @@ export function isChristmasSeason(d: Date = new Date()): boolean {
   const m = d.getMonth()
   return m === 11 || (m === 0 && d.getDate() <= 6)
 }
+
+/** The season's year is the year of its December: 1-6 January still belongs to the previous one. */
+export const seasonYear = (d: Date = new Date()) => (d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear())

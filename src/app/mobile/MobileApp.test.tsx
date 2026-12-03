@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/app/App'
 import Slider from '@/app/mobile/components/Slider'
 import { PREFS_KEY } from '@/features/prefs/prefs'
+import { seasonYear } from '@/features/visual/season'
 
 /** A phone: the mobile query matches; `coarse` decides whether a focused field counts as the keyboard being up. */
 function phone({ coarse = false } = {}) {
@@ -37,7 +38,7 @@ describe('mobile shell', () => {
     // calm: no WebGL in jsdom
     localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, calm: true }))
     // the Christmas greeting is a modal that would take the Escape key of these tests
-    localStorage.setItem('focus-space:xmas-notice', String(new Date().getFullYear()))
+    localStorage.setItem('focus-space:xmas-notice', String(seasonYear()))
   })
   afterEach(() => {
     // @ts-expect-error jsdom has no matchMedia of its own

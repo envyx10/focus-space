@@ -57,8 +57,12 @@ function drawCrystal(ctx: CanvasRenderingContext2D, f: Flake) {
   ctx.restore()
 }
 
-/** A few soft snowflakes falling behind the content. Pointer-transparent, paused while the tab is hidden. */
-export default function Snow() {
+/**
+ * A few soft snowflakes falling behind the content. Pointer-transparent, paused while the tab is hidden. `layer` is its
+ * z-index: 0 behind the desktop regions (positioned at z 1); the phone shell passes -1 so it also stays under the bars
+ * that aren't positioned (tab bar, mini timer), inside the shell's own stacking context.
+ */
+export default function Snow({ layer = 0 }: { layer?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -141,7 +145,7 @@ export default function Snow() {
     <canvas
       ref={ref}
       aria-hidden
-      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }}
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: layer }}
     />
   )
 }

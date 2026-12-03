@@ -14,9 +14,12 @@
   transition: opacity 0.2s ease;
 }
 
-/* While the pointer works in the task list, the tree fades so the rows passing under it stay readable. */
-.app:has(> .region-tasks:hover) > .xmas-tree {
-  opacity: 0.2;
+/* While the pointer works in the task list, the tree fades so the rows passing under it stay readable. Only with a
+   real hover: on a touch screen a tap would leave it stuck faded. */
+@media (hover: hover) {
+  .app:has(> .region-tasks:hover) > .xmas-tree {
+    opacity: 0.2;
+  }
 }
 
 /* Room at the end of the task list, so its last rows can scroll clear of the tree. */
