@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import LofiBlock from './LofiBlock'
-import { FIRST_XMAS } from './useYouTubeLofi'
+import { FIRST_XMAS, STATIONS, stepStation } from './useYouTubeLofi'
 
 const base = { playing: false, volume: 0.6, onToggle: () => {}, onVolume: () => {} }
 
@@ -54,5 +54,12 @@ describe('LofiBlock', () => {
     screen.getByRole('slider', { name: /volumen de la radio/i }).focus()
     await userEvent.keyboard('{ArrowUp}')
     expect(onVolume).toHaveBeenCalledWith(0.65)
+  })
+
+  it('each group cycles on its own: the regular radio never lands on a Christmas station and the special wraps inside itself', () => {
+    expect(stepStation(FIRST_XMAS - 1, 1)).toBe(0)
+    expect(stepStation(0, -1)).toBe(FIRST_XMAS - 1)
+    expect(stepStation(STATIONS.length - 1, 1)).toBe(FIRST_XMAS)
+    expect(stepStation(FIRST_XMAS, -1)).toBe(STATIONS.length - 1)
   })
 })
