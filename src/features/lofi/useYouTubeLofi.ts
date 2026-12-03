@@ -3,7 +3,7 @@ import { useLatest } from '@/shared/hooks/useLatest'
 
 // Live streams, in order. Lofi Girl's streams refuse embedding (YouTube error 150), so they aren't listed.
 // Checked 2026-10-30: Chillhop "lofi hip hop radio", Chillhop Radio, "1 A.M Study Session".
-export type Station = { id: string; name: string; title: string }
+export type Station = { id: string; name: string; title: string; xmas?: true }
 export const STATIONS: Station[] = [
   { id: '7NOSDKb0HlU', name: 'Chillhop', title: 'beats to relax /\nstudy to' },
   { id: '5yx6BWlEVcY', name: 'Chillhop Radio', title: 'chill beats /\nall day' },
@@ -22,7 +22,12 @@ export const STATIONS: Station[] = [
   // Added 2026-12-01: live and embeddable when checked (isLiveNow, playableInEmbed).
   { id: 'SBnxFo7CjGU', name: 'Smooth Mood', title: 'chill r&b /\nsmooth soul mix' },
   { id: '_NQRxGe90Gc', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
+  // Christmas special, added 2026-12-03: 24/7 streams of real recordings (no AI-generated music), live and embeddable when checked.
+  { id: 'DgHrhOzXIhg', name: 'Christmas Classics', title: 'classic christmas /\nall day', xmas: true },
+  { id: 'SXaKVotoQXU', name: 'Christmas Carols', title: 'carols /\nsing along', xmas: true },
+  { id: 'Je8k7_a9xHU', name: 'Christmas Hits', title: 'holiday hits /\nradio 24/7', xmas: true },
 ]
+export const FIRST_XMAS = STATIONS.findIndex((s) => s.xmas)
 const READY_TIMEOUT_MS = 8000
 const RETRY_MS = 60_000
 

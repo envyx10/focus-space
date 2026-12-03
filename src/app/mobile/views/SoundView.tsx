@@ -5,7 +5,7 @@ import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import { haptic } from '@/app/mobile/platform'
 import { channel, CHANNEL_IDS, nextVariant, type ChannelId } from '@/features/audio/channels'
 import type { Ambient } from '@/features/audio/useAmbient'
-import { STATIONS, type Lofi } from '@/features/lofi/useYouTubeLofi'
+import { FIRST_XMAS, STATIONS, type Lofi } from '@/features/lofi/useYouTubeLofi'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
@@ -115,6 +115,14 @@ export default function SoundView({ ambient, lofi, onStation }: Props) {
           <p className="m-radio-station">
             {station.name} · {lofi.station + 1}/{STATIONS.length}
           </p>
+          <button
+            className={`m-radio-xmas${station.xmas ? ' is-on' : ''}`}
+            disabled={unavailable}
+            aria-pressed={!!station.xmas}
+            onClick={() => (haptic(), onStation(station.xmas ? 0 : FIRST_XMAS))}
+          >
+            {t('lofi.xmas')}
+          </button>
           <div className="m-radio-controls">
             <button className="m-radio-btn" disabled={unavailable} onClick={() => onStation(lofi.station - 1)} aria-label={t('m.prevStation')}>
               <Icon name="prev" />
