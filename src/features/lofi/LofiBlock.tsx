@@ -34,10 +34,10 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
     <div className={`pl${unavailable ? ' off' : ''}`}>
       {current.xmas && !unavailable && (
         <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
-          {/* flat, two-tone: the accent colour for the cap, the text colour for the trim */}
-          <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="var(--accent)" />
-          <rect x="4" y="38" width="72" height="14" rx="7" fill="var(--fg)" />
-          <circle cx="71" cy="27" r="7" fill="var(--fg)" />
+          {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
+          <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />
+          <rect x="4" y="38" width="72" height="14" rx="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
+          <circle cx="71" cy="27" r="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
         </svg>
       )}
       <div className="pl-row">
