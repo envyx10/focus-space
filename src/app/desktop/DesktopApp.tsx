@@ -15,6 +15,9 @@ import FocusTasks from '@/features/tasks/components/FocusTasks'
 import TasksPanel from '@/features/tasks/components/TasksPanel'
 import FocusPanel from '@/features/timer/FocusPanel'
 import Grain from '@/features/visual/Grain'
+import ChristmasTree from '@/features/visual/ChristmasTree'
+import Snow from '@/features/visual/Snow'
+import { isChristmasSeason } from '@/features/visual/season'
 import { TYPEFACES } from '@/features/visual/typefaces'
 import Weather from '@/features/weather/Weather'
 import { useI18n } from '@/i18n'
@@ -47,6 +50,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       className="app"
       style={{ ...app.themeStyle, '--zoom': TEXT_ZOOM.desktop[prefs.textScale] } as CSSProperties}
       data-immersive={immersive.immersive || undefined}
+      data-xmas-off={!prefs.xmas || undefined}
       data-muted={prefs.muted || undefined}
     >
       <header className="region-header" data-region="header">
@@ -75,6 +79,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               onChimeSound={ambient.setChimeSound}
               onNotify={ambient.setNotify}
               onCalm={ambient.setCalm}
+              onXmas={ambient.setXmas}
               onBreakGame={ambient.setBreakGame}
               onMuted={ambient.setMuted}
               onTextScale={ambient.setTextScale}
@@ -219,6 +224,12 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       </section>
 
       {!prefs.calm && <Grain />}
+      {!prefs.calm && prefs.xmas && isChristmasSeason() && (
+        <>
+          <Snow />
+          <ChristmasTree />
+        </>
+      )}
     </div>
   )
 }

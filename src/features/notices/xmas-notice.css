@@ -1,0 +1,35 @@
+/* The Christmas greeting reuses the survey dialog's frame (.sv-*); only its content is styled here. */
+.xn-dialog {
+  gap: 20px;
+}
+
+.xn-item {
+  display: grid;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.xn-h {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.xn-p,
+.xn-where {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.xn-where {
+  color: var(--fg);
+}
+
+.xn-foot {
+  justify-content: flex-end;
+}

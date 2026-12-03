@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import SurveyHost from '@/features/notices/SurveyHost'
+import XmasNotice from '@/features/notices/XmasNotice'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
@@ -53,6 +54,7 @@ export default function App() {
         <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
       )}
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
+      <XmasNotice style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
     </>
   )
 }

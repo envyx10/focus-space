@@ -122,6 +122,7 @@ describe('the app in English', () => {
           onChimeSound={noop}
           onNotify={noop}
           onCalm={noop}
+          onXmas={noop}
           onMuted={noop}
           onTextScale={noop}
           onAccent={noop}
