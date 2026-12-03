@@ -34,6 +34,17 @@ describe('XmasNotice', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('leaves the survey alone when the page was opened through its link', () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    history.replaceState(null, '', '/?survey')
+    try {
+      show()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      history.replaceState(null, '', '/')
+    }
+  })
+
   it('stays away out of season', () => {
     vi.setSystemTime(new Date(2026, 5, 20))
     show()
