@@ -5,7 +5,7 @@ import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import { haptic } from '@/app/mobile/platform'
 import { channel, CHANNEL_IDS, nextVariant, type ChannelId } from '@/features/audio/channels'
 import type { Ambient } from '@/features/audio/useAmbient'
-import { STATIONS, type Lofi } from '@/features/lofi/useYouTubeLofi'
+import { isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type Lofi } from '@/features/lofi/useYouTubeLofi'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
@@ -66,6 +66,7 @@ export default function SoundView({ ambient, lofi, onStation }: Props) {
   // A saved mix can play a sound that isn't a favourite: those stay listed under the favourites while they play.
   const playingOthers = others.filter((id) => prefs.volumes[id] > 0)
   const station = STATIONS[lofi.station] ?? STATIONS[0]
+  const group = stationGroup(STATIONS[lofi.station] ? lofi.station : 0)
   const unavailable = lofi.status === 'unavailable'
   const lofiPct = Math.round(prefs.lofiVolume * 100)
 
@@ -113,16 +114,27 @@ export default function SoundView({ ambient, lofi, onStation }: Props) {
             ))}
           </p>
           <p className="m-radio-station">
-            {station.name} · {lofi.station + 1}/{STATIONS.length}
+            {station.name} · {group.pos + 1}/{group.count}
           </p>
+          {/* out of season it stays while a Christmas station plays, as the way back */}
+          {(isXmasSeason() || station.xmas) && (
+            <button
+              className={`m-radio-xmas${station.xmas ? ' is-on' : ''}`}
+              disabled={unavailable}
+              aria-pressed={!!station.xmas}
+              onClick={() => (haptic(), onStation(toggleXmas(lofi.station)))}
+            >
+              {t('lofi.xmas')}
+            </button>
+          )}
           <div className="m-radio-controls">
-            <button className="m-radio-btn" disabled={unavailable} onClick={() => onStation(lofi.station - 1)} aria-label={t('m.prevStation')}>
+            <button className="m-radio-btn" disabled={unavailable} onClick={() => onStation(stepStation(lofi.station, -1))} aria-label={t('m.prevStation')}>
               <Icon name="prev" />
             </button>
             <button className="m-radio-play" disabled={lofi.status !== 'ready'} onClick={() => (haptic(), lofi.toggle())} aria-label={lofi.playing ? t('lofi.pauseLabel') : t('lofi.play')}>
               <Icon name={lofi.playing ? 'pause' : 'play'} />
             </button>
-            <button className="m-radio-btn" disabled={unavailable} onClick={() => onStation(lofi.station + 1)} aria-label={t('lofi.station', { name: station.name })}>
+            <button className="m-radio-btn" disabled={unavailable} onClick={() => onStation(stepStation(lofi.station, 1))} aria-label={t('lofi.station', { name: station.name })}>
               <Icon name="next" />
             </button>
           </div>

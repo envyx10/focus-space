@@ -35,7 +35,7 @@ export function useAppState() {
     notify: prefs.notify,
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
-  const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted)
+  const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
   const session = useSession(supabase)
   const { repo, synced } = useTaskRepo(supabase, session.user)
   const tasks = useTasks(repo)

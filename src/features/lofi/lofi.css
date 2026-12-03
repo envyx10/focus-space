@@ -1,4 +1,5 @@
 .pl {
+  position: relative;
   height: 100%;
   padding: 14px 16px;
   display: flex;
@@ -170,4 +171,29 @@
 .pl-station:focus-visible {
     background: color-mix(in srgb, currentColor 15%, transparent);
   }
+}
+
+/* A Santa hat perched on the block's top-left corner while a Christmas station is selected. */
+.pl-hat {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% - 9px);
+  width: 76px;
+  height: 53px;
+  transform: rotate(-7deg);
+  transform-origin: 10% 100%;
+  pointer-events: none;
+}
+
+/* Christmas special: sits beside the station button; filled while a Christmas station plays. */
+.pl-xmas {
+  margin-right: 6px;
+}
+
+.pl-xmas.on {
+  background: currentColor;
+}
+
+.pl-xmas.on > span {
+  color: var(--accent);
 }

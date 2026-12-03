@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
-import { STATIONS, type LofiStatus } from './useYouTubeLofi'
+import { isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type LofiStatus } from './useYouTubeLofi'
 import './lofi.css'
 import { pad2 } from '@/shared/lib/format'
 
@@ -23,6 +23,7 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
   const pct = Math.round(volume * 100)
   const unavailable = status === 'unavailable'
   const current = STATIONS[station] ?? STATIONS[0]
+  const group = stationGroup(STATIONS[station] ? station : 0)
 
   // Pointer position on the bar -> volume. Pointer capture keeps a drag going past either end of the bar.
   const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
@@ -32,18 +33,37 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
 
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
+      {current.xmas && !unavailable && (
+        <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
+          {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
+          <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />
+          <rect x="4" y="38" width="72" height="14" rx="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
+          <circle cx="71" cy="27" r="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
+        </svg>
+      )}
       <div className="pl-row">
         <span className="pl-label">{t('lofi.radio')}</span>
         <span>
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
+          {/* out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back */}
+          {onStation && !unavailable && (isXmasSeason() || current.xmas) && (
+            <button
+              className={`pl-station pl-xmas${current.xmas ? ' on' : ''}`}
+              aria-pressed={!!current.xmas}
+              title={t('lofi.xmasHint')}
+              onClick={() => onStation(toggleXmas(station))}
+            >
+              <span>{t('lofi.xmas')}</span>
+            </button>
+          )}
           {onStation && !unavailable && (
             <button
               className="pl-station"
               aria-label={t('lofi.station', { name: current.name })}
               title={t('lofi.stationHint', { name: current.name })}
-              onClick={() => onStation(station + 1)}
+              onClick={() => onStation(stepStation(station, 1))}
             >
-              {t('lofi.next', { n: station + 1, total: STATIONS.length })}
+              {t('lofi.next', { n: group.pos + 1, total: group.count })}
               <Icon name="next" />
             </button>
           )}
