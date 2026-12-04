@@ -52,7 +52,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       data-immersive={immersive.immersive || undefined}
       data-muted={prefs.muted || undefined}
     >
-      <header className="region-header" data-region="header" data-snow="bottom">
+      <header className="region-header" data-region="header">
         <Header
           sessionNumber={timer.sessionNumber}
           now={now}
@@ -206,11 +206,11 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
         )}
       </div>
 
-      <section className="region-mixer" data-region="mixer" data-snow="top">
+      <section className="region-mixer" data-region="mixer">
         <MixerBar prefs={prefs} onVolume={ambient.setVolume} onVariant={ambient.setVariant} onSlots={ambient.setSlots} />
       </section>
 
-      <section className="region-lofi" data-region="lofi" data-snow="top">
+      <section className="region-lofi" data-region="lofi">
         <LofiBlock
           status={lofi.status}
           playing={lofi.playing}
