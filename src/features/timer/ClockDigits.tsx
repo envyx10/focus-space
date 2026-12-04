@@ -16,15 +16,15 @@ export default function ClockDigits({ className, showTime, remainingMs, now }: P
   const label = showTime ? t('focus.nowIs', { time: formatTime(now) }) : t('focus.clockLabel', { min: big, sec: small })
   return (
     <div className={className} role="timer" aria-label={label}>
-      <span data-part="min">{big}</span>
+      <span data-part="min" data-snow-hit="glyph">{big}</span>
       <span className="colon" aria-hidden>
-        <i />
-        <i />
+        <i data-snow-hit />
+        <i data-snow-hit />
       </span>
-      <span data-part="sec" className="sec">
+      <span data-part="sec" className="sec" data-snow-hit="glyph">
         {small}
       </span>
-      <sup>{showTime ? pad2(now.getSeconds()) : t('focus.unitMin')}</sup>
+      <sup data-snow-hit="glyph">{showTime ? pad2(now.getSeconds()) : t('focus.unitMin')}</sup>
     </div>
   )
 }

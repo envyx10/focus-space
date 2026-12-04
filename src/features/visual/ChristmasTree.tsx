@@ -17,29 +17,42 @@ export default function ChristmasTree() {
   return (
     <div className="xmas-tree" aria-hidden="true">
       <svg viewBox="0 0 230 114" width="100%" height="100%" fill="none" strokeLinejoin="round" strokeLinecap="round">
-        {/* snowman */}
+        {/* snowman: twig arms out of the middle ball, drawn first so the body covers their roots */}
+        <path
+          d="M38 79 L27 71 M30.5 73.5 L29 68.5 M30.5 73.5 L25.5 74 M54 79 L65 72 M61.5 74.3 L63 69.5"
+          stroke="var(--fg)"
+          strokeWidth="1.2"
+        />
+        {/* the balls overlap, bottom to top, so each one sits in the one below instead of touching it */}
         <g stroke="var(--fg)" strokeWidth="1.4" fill="var(--bg)">
-          <path d="M40 62 L63 50 M44 79 L26 70" />
-          <circle cx="46" cy="100" r="13" />
-          <circle cx="46" cy="79" r="9.5" />
-          <circle cx="46" cy="63" r="7" />
-          <path d="M39 57 H53 M42 57 V49 H50 V57" />
+          <circle cx="46" cy="99" r="13" />
+          <circle cx="46" cy="80" r="9.5" />
+          <circle cx="46" cy="64" r="7.2" />
         </g>
-        <path d="M40 70 Q46 73 52 70" stroke="#d7263d" strokeWidth="3" />
-        <path d="M51 72 V80" stroke="#d7263d" strokeWidth="3" />
-        <path d="M47 64 L55 66 L47 67 Z" fill="#f08a24" />
+        {/* scarf round the neck, its end hanging down one side */}
+        <path d="M39.6 70.6 Q46 74.2 52.4 70.6" stroke="#d7263d" strokeWidth="3" />
+        <path d="M50.5 72.2 L52.8 80.5" stroke="#d7263d" strokeWidth="2.6" />
+        {/* top hat, tipped a little, sitting on the head */}
+        <g transform="rotate(-10 46 58)">
+          <rect x="41" y="47.5" width="10" height="10" rx="1" fill="var(--fg)" />
+          <rect x="41" y="54.5" width="10" height="2" fill="#d7263d" />
+          <path d="M37.5 58 H54.5" stroke="var(--fg)" strokeWidth="2" />
+        </g>
+        <path d="M46.5 64.6 L53.5 66.2 L46.5 66.8 Z" fill="#f08a24" />
+        <path d="M43.2 67.6 Q46 69.4 48.8 67.6" stroke="var(--fg)" strokeWidth="0.9" />
         <g fill="var(--fg)">
-          <circle cx="43.5" cy="62" r="1" />
-          <circle cx="48.5" cy="62" r="1" />
-          <circle cx="46" cy="79" r="1" />
-          <circle cx="46" cy="85" r="1" />
+          <circle cx="43.6" cy="62.4" r="0.95" />
+          <circle cx="48.4" cy="62.4" r="0.95" />
+          <circle cx="46" cy="77" r="0.95" />
+          <circle cx="46" cy="81.5" r="0.95" />
+          <circle cx="46" cy="86" r="0.95" />
         </g>
         {/* candy canes */}
         <g strokeWidth="3" fill="none">
           <path d="M10 112 V98 a5 5 0 0 1 10 0" stroke="#fff" />
-          <path d="M10 112 V98 a5 5 0 0 1 10 0" stroke="#d7263d" strokeDasharray="3 4" />
+          <path d="M10 112 V98 a5 5 0 0 1 10 0" stroke="#d7263d" strokeDasharray="2.5 2.5" strokeLinecap="butt" />
           <path d="M22 112 V102 a4 4 0 0 1 8 0" stroke="#fff" />
-          <path d="M22 112 V102 a4 4 0 0 1 8 0" stroke="#d7263d" strokeDasharray="3 4" />
+          <path d="M22 112 V102 a4 4 0 0 1 8 0" stroke="#d7263d" strokeDasharray="2.5 2.5" strokeLinecap="butt" />
         </g>
         <g transform="translate(78 0)">
           {/* tiers, bottom to top: each one is filled with the background so the lines behind stay hidden */}
