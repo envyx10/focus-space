@@ -13,7 +13,7 @@
 # - Las ideas viven en /data/feedback.db. En Coolify, /data es un «Volume Mount» (no un bind mount: el
 #   volumen nuevo hereda de la imagen que /data es del usuario `bun`, y un directorio del host sería de root).
 
-FROM oven/bun:1.4.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4 AS build
+FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS build
 WORKDIR /app
 
 # Solo el manifiesto y el lockfile: la capa de dependencias se reaprovecha mientras no cambien.
@@ -25,7 +25,7 @@ COPY . .
 RUN bun run build:server
 
 
-FROM oven/bun:1.4.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4
+FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
 WORKDIR /app
 
 ENV NODE_ENV=production \
