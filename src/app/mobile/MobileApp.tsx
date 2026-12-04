@@ -71,7 +71,6 @@ export default function MobileApp({ app, tab, onTab }: Props) {
       data-immersive={immersive.immersive || undefined}
       data-mini={showMini || undefined}
       data-calm={prefs.calm || undefined}
-      data-xmas-off={!prefs.xmas || undefined}
     >
       {!prefs.calm && prefs.xmas && isChristmasSeason() && <Snow layer={-1} />}
       <div className="m-views">
