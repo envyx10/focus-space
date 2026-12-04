@@ -17,7 +17,7 @@ type Props = {
 export default function TabBar({ tab, onTab, pending, soundOn, timerRunning }: Props) {
   const t = useT()
   return (
-    <nav className="m-tabbar" aria-label={t('tabs.label')}>
+    <nav className="m-tabbar" data-snow="top" aria-label={t('tabs.label')}>
       {MOBILE_TABS.map((id) => (
         <button key={id} className="m-tab" aria-current={tab === id ? 'page' : undefined} onClick={() => onTab(id)}>
           <span className="m-tab-icon">
