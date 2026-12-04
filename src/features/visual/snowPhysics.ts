@@ -71,3 +71,30 @@ export function windAt(t: number, y: number, gust: Gust | null): number {
   }
   return swell + eddy + blow
 }
+
+/** Resolution of an obstacle's ink mask, px per cell. */
+export const MASK_STEP = 2
+
+/** Something near flakes break against: a box, or with `mask` only the cells of it that are inked (big text's glyphs). */
+export type Obstacle = { l: number; t: number; r: number; b: number; mask: Uint8Array | null; mw: number }
+
+export const solidAt = (o: Obstacle, x: number, y: number) =>
+  x >= o.l && x < o.r && y >= o.t && y < o.b && (!o.mask || o.mask[Math.floor((y - o.t) / MASK_STEP) * o.mw + Math.floor((x - o.l) / MASK_STEP)] === 1)
+
+/** Which way the surface faces at a point on its edge: a unit vector from the solid side to the empty one, or null inside a flat run. */
+export function normalAt(o: Obstacle, x: number, y: number): [number, number] | null {
+  const s = (dx: number, dy: number) => (solidAt(o, x + dx, y + dy) ? 1 : 0)
+  const nx = s(-4, 0) - s(4, 0)
+  const ny = s(0, -4) - s(0, 4)
+  const len = Math.hypot(nx, ny)
+  return len ? [nx / len, ny / len] : null
+}
+
+/** A velocity bounced off a surface with normal n: `bounce` of the speed into it comes back, `grip` of the speed along it stays. */
+export function reflect(vx: number, vy: number, nx: number, ny: number, bounce: number, grip = 1): [number, number] {
+  const into = vx * nx + vy * ny
+  if (into >= 0) return [vx, vy]
+  const tx = vx - into * nx
+  const ty = vy - into * ny
+  return [tx * grip - bounce * into * nx, ty * grip - bounce * into * ny]
+}

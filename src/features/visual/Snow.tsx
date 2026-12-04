@@ -1,5 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { BIN, type Drift, type Gust, SNOWFALL, deposit, makeDrift, settle, surfaceAt, windAt } from './snowPhysics'
+import {
+  BIN,
+  type Drift,
+  type Gust,
+  MASK_STEP,
+  type Obstacle,
+  SNOWFALL,
+  deposit,
+  makeDrift,
+  normalAt,
+  reflect,
+  settle,
+  solidAt,
+  surfaceAt,
+  windAt,
+} from './snowPhysics'
 
 type Kind = 'crystal' | 'dot' | 'far'
 
@@ -25,8 +40,47 @@ type Flake = {
 
 /** Flakes at least this near fall on the page's plane: they can land on its lines. Farther ones pass behind. */
 const NEAR = 0.62
-/** Share of near flakes a line catches as they cross it; the bottom of the screen catches them all. */
+/** Share of near flakes a line catches as they cross it. */
 const CATCH = 0.3
+
+/** A crumb of a flake that broke against something: it falls under gravity, bounces and fades. */
+type Shard = { x: number; y: number; vx: number; vy: number; r: number; life: number; a: number }
+const GRAVITY = 260
+const MAX_SHARDS = 500
+
+/** What near flakes break against: big text marked `data-snow-hit="glyph"` (its letters' own shapes), anything else marked `data-snow-hit`, and the controls. */
+const HITS = '[data-snow-hit], button, [role="slider"], input'
+
+/**
+ * The ink of an element's text, one cell per MASK_STEP px: the text is drawn again with the element's own font, scaled
+ * to its box. CSS centres the font's ascent plus descent in the line's height, so the baseline sits half the leftover
+ * below the top, plus the ascent (an inline box has no leftover; a flex item with a tight line-height has a negative one).
+ */
+function glyphMask(el: Element, r: DOMRect): Obstacle | null {
+  const text = el.textContent ?? ''
+  const mw = Math.ceil(r.width / MASK_STEP)
+  const mh = Math.ceil(r.height / MASK_STEP)
+  if (!text.trim() || !mw || !mh) return null
+  const c = document.createElement('canvas')
+  c.width = mw
+  c.height = mh
+  const g = c.getContext('2d', { willReadFrequently: true })
+  if (!g) return null
+  const cs = getComputedStyle(el)
+  g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+  if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
+  const m = g.measureText(text)
+  if (!m.width) return null
+  // computed sizes ignore the page's zoom; the box doesn't: scaling to the box absorbs it
+  const k = mw / m.width
+  g.scale(k, k)
+  const ascent = m.fontBoundingBoxAscent
+  g.fillText(text, 0, (mh / k - ascent - m.fontBoundingBoxDescent) / 2 + ascent)
+  const px = g.getImageData(0, 0, mw, mh).data
+  const mask = new Uint8Array(mw * mh)
+  for (let i = 0; i < mask.length; i++) mask[i] = px[i * 4 + 3] > 100 ? 1 : 0
+  return { l: r.left, t: r.top, r: r.right, b: r.bottom, mask, mw }
+}
 
 function spawn(w: number, h: number, anywhere: boolean): Flake {
   // more far flakes than near ones, as in a real snowfall seen in depth
@@ -132,9 +186,9 @@ function makeSprites(dpr: number) {
 const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40, (w * h) / 14000)))
 
 /**
- * Snow falling in depth behind the content: wind with gusts, flakes that flutter, a pointer that stirs the air, and
- * near flakes that settle on the page's lines (elements marked `data-snow="top"` or `"bottom"`, plus the bottom of the
- * screen), heap up, slide off when too steep and slowly melt. Pointer-transparent, paused while the tab is hidden.
+ * Snow falling in depth behind the content: wind with gusts, flakes that flutter and a pointer that stirs the air. Near
+ * flakes break into bouncing crumbs against the clock's digits and the controls, and settle on the lines marked
+ * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused while the tab is hidden.
  * `layer` is its z-index: 0 behind the desktop regions (positioned at z 1); the phone shell passes -1 so it also stays
  * under the bars that aren't positioned (tab bar, mini timer), inside the shell's own stacking context.
  */
@@ -156,25 +210,86 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
     let last = 0
     let dpr = 1
     let sprite = makeSprites(1)
+    let obstacles: Obstacle[] = []
+    const glyphs = new WeakMap<Element, { key: string; o: Obstacle | null }>()
+    const shards: Shard[] = []
 
-    // the lines snow settles on, by element; the ground is the bottom of the screen
-    const drifts = new Map<Element | 'ground', Drift & { width: number }>()
-    const place = (key: Element | 'ground', left: number, width: number, y: number) => {
+    /** A flake that hit something breaks into crumbs that bounce off the surface it hit. */
+    const shatter = (f: Flake, o: Obstacle, fromX: number, fromY: number) => {
+      // walk back along the flake's path to the point where it met the surface
+      let ax = fromX
+      let ay = fromY
+      let bx = f.x
+      let by = f.y
+      for (let i = 0; i < 5; i++) {
+        const mx = (ax + bx) / 2
+        const my = (ay + by) / 2
+        if (solidAt(o, mx, my)) {
+          bx = mx
+          by = my
+        } else {
+          ax = mx
+          ay = my
+        }
+      }
+      const vx = f.x - fromX
+      const vy = f.y - fromY
+      const speed = Math.hypot(vx, vy) || 1
+      const [nx, ny] = normalAt(o, ax, ay) ?? [-vx / speed, -vy / speed]
+      const n = Math.round((f.kind === 'crystal' ? 4 : 2) + Math.random() * 4)
+      for (let i = 0; i < n && shards.length < MAX_SHARDS; i++) {
+        const [rx, ry] = reflect(f.vx, f.vy, nx, ny, 0.25 + Math.random() * 0.25, 0.6)
+        const kick = 25 + Math.random() * 55
+        const side = (Math.random() - 0.5) * 90
+        shards.push({
+          x: ax + nx * 1.5,
+          y: ay + ny * 1.5,
+          vx: rx + nx * kick - ny * side,
+          vy: ry + ny * kick + nx * side,
+          r: Math.max(0.5, (f.kind === 'crystal' ? f.r * 0.22 : f.r * 0.6) * (0.5 + Math.random() * 0.7)),
+          life: 0.7 + Math.random() * 0.9,
+          a: f.a,
+        })
+      }
+    }
+
+    // the lines snow settles on, by element
+    const drifts = new Map<Element, Drift & { width: number }>()
+    const place = (key: Element, left: number, width: number, y: number) => {
       const d = drifts.get(key)
       // a line that moved sideways or changed length starts clean; one that only moved up or down keeps its snow
       if (d && Math.abs(d.left - left) < 1 && Math.abs(d.width - width) < 1) d.y = y
       else drifts.set(key, { ...makeDrift(left, width, y), width })
     }
     const findLines = () => {
-      const seen = new Set<Element | 'ground'>(['ground'])
+      const seen = new Set<Element>()
       for (const el of document.querySelectorAll('[data-snow]')) {
         const r = el.getBoundingClientRect()
         if (!r.width || !r.height) continue
-        place(el, r.left, r.width, el.getAttribute('data-snow') === 'bottom' ? r.bottom : r.top)
+        place(el, r.left, r.width, r.top)
         seen.add(el)
       }
-      place('ground', 0, w, h)
       for (const k of drifts.keys()) if (!seen.has(k)) drifts.delete(k)
+
+      // a glyph mask is redrawn only when its text, font or box changes (the countdown's seconds, a new typeface)
+      const next: Obstacle[] = []
+      for (const el of document.querySelectorAll(HITS)) {
+        const r = el.getBoundingClientRect()
+        if (r.width < 6 || r.height < 6 || r.bottom < 0 || r.top > h || r.right < 0 || r.left > w) continue
+        if (el.closest('[inert], .xmas-tree') || el.querySelector('[data-snow-hit]')) continue
+        if (el.getAttribute('data-snow-hit') !== 'glyph') {
+          next.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, mask: null, mw: 0 })
+          continue
+        }
+        const key = `${el.textContent}|${getComputedStyle(el).font}|${r.left},${r.top},${r.width},${r.height}`
+        let cached = glyphs.get(el)
+        if (cached?.key !== key) {
+          cached = { key, o: glyphMask(el, r) }
+          glyphs.set(el, cached)
+        }
+        if (cached.o) next.push(cached.o)
+      }
+      obstacles = next
     }
 
     const resize = () => {
@@ -262,6 +377,7 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
         f.vy += ay * dt
         // tumbling: the flake swings side to side and slows a little at the top of each swing
         f.phase += f.freq * dt
+        const prevX = f.x
         const prevY = f.y
         f.x += (f.vx + Math.sin(f.phase) * f.flutter) * dt
         f.y += (f.vy - Math.abs(Math.cos(f.phase)) * f.flutter * 0.3) * dt
@@ -271,16 +387,18 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
 
         if (f.z >= NEAR) {
           let landed = false
-          for (const [key, d] of drifts) {
+          for (const d of drifts.values()) {
             if (f.x < d.left || f.x >= d.left + d.width) continue
             const top = surfaceAt(d, f.x)
-            if (prevY < top && f.y >= top && (key === 'ground' || Math.random() < CATCH)) {
+            if (prevY < top && f.y >= top && Math.random() < CATCH) {
               deposit(d, f.x, f.r * f.r * (f.kind === 'crystal' ? 0.5 : 1.5), f.r * 1.5 + BIN)
               landed = true
               break
             }
           }
-          if (landed) {
+          const hit = landed ? undefined : obstacles.find((o) => solidAt(o, f.x, f.y) && !solidAt(o, prevX, prevY))
+          if (hit) shatter(f, hit, prevX, prevY)
+          if (landed || hit) {
             Object.assign(f, spawn(w, h, false))
             continue
           }
@@ -299,6 +417,35 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
         } else {
           ctx.drawImage(img, f.x - half, f.y - half, half * 2, half * 2)
         }
+      }
+
+      // crumbs: gravity, a little air drag and wind, a bounce off whatever they fall on, and they fade as they go
+      const air = windAt(t, h / 2, gust) * 0.5
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i]
+        s.life -= dt
+        if (s.life <= 0 || s.y > h + 10) {
+          shards[i] = shards[shards.length - 1]
+          shards.pop()
+          continue
+        }
+        s.vx += (air - s.vx) * 1.2 * dt
+        s.vy += GRAVITY * dt - s.vy * 0.4 * dt
+        const ox = s.x
+        const oy = s.y
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+        const o = obstacles.find((b) => solidAt(b, s.x, s.y))
+        if (o) {
+          const [nx, ny] = normalAt(o, ox, oy) ?? [0, -1]
+          ;[s.vx, s.vy] = reflect(s.vx, s.vy, nx, ny, 0.35, 0.7)
+          s.x = ox
+          s.y = oy
+        }
+        ctx.globalAlpha = s.a * Math.min(1, s.life / 0.4)
+        const img = sprite('dot', s.r)
+        const half = img.width / dpr / 2
+        ctx.drawImage(img, s.x - half, s.y - half, half * 2, half * 2)
       }
 
       // the settled snow: a white crust along each line, its top edge outlined so it reads on light themes
