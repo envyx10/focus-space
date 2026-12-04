@@ -50,7 +50,6 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       className="app"
       style={{ ...app.themeStyle, '--zoom': TEXT_ZOOM.desktop[prefs.textScale] } as CSSProperties}
       data-immersive={immersive.immersive || undefined}
-      data-xmas-off={!prefs.xmas || undefined}
       data-muted={prefs.muted || undefined}
     >
       <header className="region-header" data-region="header">
@@ -177,7 +176,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
       {/* One rail for the focus-mode list and the link card: CSS docks it under the tasks or beside the clock,
           and the card stays the same node across modes so the player keeps playing. Closed, the card is just its
           header bar, so the button sits where the player opens. Focus mode only keeps an open card. */}
-      <div className="side-rail">
+      <div className="side-rail" data-snow="top">
         {immersive.immersive && <FocusTasks tasks={tasks.tasks} />}
         {(podcastOpen || !immersive.immersive) && (
           <section className="pod-card" aria-label={t('podcast.label')}>
