@@ -45,8 +45,11 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
       )}
       <div className="pl-row">
         <span className="pl-label">{t('lofi.radio')}</span>
-        <span>
+        {/* The status stays beside the label; only the buttons drop to a line of their own when the column is narrow. */}
+        <span className="pl-status">
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
+        </span>
+        <span className="pl-ctrl">
           {/* out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back */}
           {onStation && !unavailable && (isXmasSeason() || current.xmas) && (
             <button
