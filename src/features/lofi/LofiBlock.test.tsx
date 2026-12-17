@@ -37,6 +37,13 @@ describe('LofiBlock', () => {
     expect(onStation).toHaveBeenCalledWith(1)
   })
 
+  it('the previous button goes back, wrapping to the last regular station', async () => {
+    const onStation = vi.fn()
+    render(<LofiBlock {...base} status="ready" station={0} onStation={onStation} />)
+    await userEvent.click(screen.getByRole('button', { name: /emisora anterior/i }))
+    expect(onStation).toHaveBeenCalledWith(FIRST_XMAS - 1)
+  })
+
   describe('the Christmas button', () => {
     beforeEach(() => {
       localStorage.clear()
