@@ -219,6 +219,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
           onVolume={ambient.setLofiVolume}
           station={lofi.station}
           onStation={app.selectStation}
+          hat={!prefs.calm && prefs.xmas && isChristmasSeason()}
         />
       </section>
 

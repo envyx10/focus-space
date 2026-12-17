@@ -41,10 +41,10 @@ export const notices = {
   'notice.xmasLead': 'Focus/Space se ha vestido de fiesta hasta el 6 de enero.',
   'notice.xmasDecoTitle': 'Decoración',
   'notice.xmasDecoText': 'Nieve cayendo y un árbol con regalos junto a tu enlace.',
-  'notice.xmasDecoHat': 'Con una emisora navideña, la radio lleva gorro de Papá Noel.',
+  'notice.xmasDecoHat': 'Y la radio lleva gorro de Papá Noel.',
   'notice.xmasDecoOff': 'Si prefieres la pantalla limpia, apágala en Ajustes → Pantalla → Decoración navideña. El modo calma también la oculta.',
   'notice.xmasRadioTitle': 'Radio de Navidad',
-  'notice.xmasRadioText': 'Pulsa «Navidad» en la radio para pasar a emisoras navideñas en directo 24/7, sin música generada por IA.',
-  'notice.xmasRadioHow': 'En ese modo, el botón de siguiente emisora solo recorre las navideñas; si vuelves a pulsar «Navidad», regresas a la radio de siempre. Funciona aunque quites la decoración.',
+  'notice.xmasRadioText': 'Pulsa «Villancicos» en la radio para pasar a emisoras navideñas en directo 24/7, sin música generada por IA.',
+  'notice.xmasRadioHow': 'En ese modo, el botón de siguiente emisora solo recorre las navideñas; si vuelves a pulsar «Villancicos», regresas a la radio de siempre. Funciona aunque quites la decoración.',
   'notice.xmasOk': 'Entendido',
 }
