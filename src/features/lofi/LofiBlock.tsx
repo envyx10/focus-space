@@ -13,12 +13,14 @@ type Props = {
   onVolume: (v: number) => void
   station?: number
   onStation?: (i: number) => void
+  /** The Santa hat: part of the Christmas decorations, whatever station is playing. */
+  hat?: boolean
 }
 
 const STEP = 0.05
 const round = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100
 
-export default function LofiBlock({ status, playing, volume, onToggle, onVolume, station = 0, onStation }: Props) {
+export default function LofiBlock({ status, playing, volume, onToggle, onVolume, station = 0, onStation, hat = false }: Props) {
   const t = useT()
   const pct = Math.round(volume * 100)
   const unavailable = status === 'unavailable'
@@ -33,7 +35,7 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
 
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
-      {current.xmas && !unavailable && (
+      {hat && (
         <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
           {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
           <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />

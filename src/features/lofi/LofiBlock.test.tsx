@@ -48,6 +48,13 @@ describe('LofiBlock', () => {
     expect(onStation).toHaveBeenCalledWith(LAST_REGULAR)
   })
 
+  it('wears the Santa hat when the decorations ask for it, on any station', () => {
+    const { container, rerender } = render(<LofiBlock {...base} status="ready" station={0} hat />)
+    expect(container.querySelector('.pl-hat')).not.toBeNull()
+    rerender(<LofiBlock {...base} status="ready" station={FIRST_XMAS} />)
+    expect(container.querySelector('.pl-hat')).toBeNull()
+  })
+
   describe('the Christmas button', () => {
     beforeEach(() => {
       localStorage.clear()
@@ -59,24 +66,24 @@ describe('LofiBlock', () => {
     it('jumps to the first Christmas station and back to the regular one it left', async () => {
       const onStation = vi.fn()
       const { rerender } = render(<LofiBlock {...base} status="ready" station={3} onStation={onStation} />)
-      await userEvent.click(screen.getByRole('button', { name: /navidad/i }))
+      await userEvent.click(screen.getByRole('button', { name: /villancicos/i }))
       expect(onStation).toHaveBeenLastCalledWith(FIRST_XMAS)
       rerender(<LofiBlock {...base} status="ready" station={FIRST_XMAS} onStation={onStation} />)
-      expect(screen.getByRole('button', { name: /navidad/i })).toHaveAttribute('aria-pressed', 'true')
-      await userEvent.click(screen.getByRole('button', { name: /navidad/i }))
+      expect(screen.getByRole('button', { name: /villancicos/i })).toHaveAttribute('aria-pressed', 'true')
+      await userEvent.click(screen.getByRole('button', { name: /villancicos/i }))
       expect(onStation).toHaveBeenLastCalledWith(3)
     })
 
     it('is not offered out of season', () => {
       vi.setSystemTime(new Date(2026, 6, 15))
       render(<LofiBlock {...base} status="ready" station={0} onStation={vi.fn()} />)
-      expect(screen.queryByRole('button', { name: /navidad/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /villancicos/i })).toBeNull()
     })
 
     it('stays as the way back while a Christmas station plays past the season', () => {
       vi.setSystemTime(new Date(2027, 0, 7))
       render(<LofiBlock {...base} status="ready" station={FIRST_XMAS} onStation={vi.fn()} />)
-      expect(screen.getByRole('button', { name: /navidad/i })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: /villancicos/i })).toHaveAttribute('aria-pressed', 'true')
     })
   })
 
