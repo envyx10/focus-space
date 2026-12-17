@@ -25,7 +25,7 @@
 }
 
 .pl-row {
-  justify-content: space-between;
+  justify-content: flex-end;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -33,11 +33,14 @@
 }
 
 .pl-label,
+.pl-status,
 .pl-station {
   white-space: nowrap;
 }
 
+/* Packed to the right, the label pushed left: the buttons, when they wrap, sit on the right under the status. */
 .pl-label {
+  margin-right: auto;
   font-weight: 700;
 }
 
