@@ -7,7 +7,8 @@ export type Station = { id: string; name: string; title: string; xmas?: true }
 export const STATIONS: Station[] = [
   { id: '7NOSDKb0HlU', name: 'Chillhop', title: 'beats to relax /\nstudy to' },
   { id: '5yx6BWlEVcY', name: 'Chillhop Radio', title: 'chill beats /\nall day' },
-  { id: 'lTRiuFIWV54', name: '1 A.M Study', title: 'late night /\nstudy session' },
+  // 2026-12-17: "1 A.M Study Session" (lTRiuFIWV54) turned out to be a one-hour video that stops; replaced by this live stream.
+  { id: 'EGt2aHYidqs', name: 'Homework Radio', title: 'late night /\nstudy session' },
   // Added 2026-11-04, one per mood; all report playableInEmbed:true.
   { id: 'blAFxjhg62k', name: 'Coffee Shop Radio', title: 'jazzy beats /\ncoffee shop' },
   { id: 'i6WzngxTnBA', name: 'Chillhop Late Night', title: 'dreamy beats /\nlate night vibes' },
