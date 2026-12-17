@@ -28,6 +28,9 @@ export const STATIONS: Station[] = [
   { id: 'DgHrhOzXIhg', name: 'Christmas Classics', title: 'classic christmas /\nall day', xmas: true },
   { id: 'SXaKVotoQXU', name: 'Christmas Carols', title: 'carols /\nsing along', xmas: true },
   { id: 'Je8k7_a9xHU', name: 'Christmas Hits', title: 'holiday hits /\nradio 24/7', xmas: true },
+  // Added 2026-12-17: live and embeddable when checked. Regular stations, appended after the Christmas ones.
+  { id: 'AhVevKf9amE', name: 'Rap Radio', title: 'us rap /\nunderground hip hop' },
+  { id: '2vvDuMdk6LA', name: 'Krypton Urban', title: 'rap español /\ntrap, drill & boom bap' },
 ]
 // The two groups, by the flag and not by position: stations are only ever appended, so a regular one added after
 // the Christmas ones still belongs to the regular radio.

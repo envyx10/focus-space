@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LofiBlock from './LofiBlock'
 import { FIRST_XMAS, isXmasSeason, STATIONS, stepStation } from './useYouTubeLofi'
 
+// Regular stations added after the Christmas ones: the regular group skips over the special to reach them.
+const LAST_XMAS = STATIONS.findLastIndex((s) => s.xmas)
+const LAST_REGULAR = STATIONS.findLastIndex((s) => !s.xmas)
+
 const base = { playing: false, volume: 0.6, onToggle: () => {}, onVolume: () => {} }
 
 describe('LofiBlock', () => {
@@ -41,7 +45,7 @@ describe('LofiBlock', () => {
     const onStation = vi.fn()
     render(<LofiBlock {...base} status="ready" station={0} onStation={onStation} />)
     await userEvent.click(screen.getByRole('button', { name: /emisora anterior/i }))
-    expect(onStation).toHaveBeenCalledWith(FIRST_XMAS - 1)
+    expect(onStation).toHaveBeenCalledWith(LAST_REGULAR)
   })
 
   describe('the Christmas button', () => {
@@ -92,9 +96,10 @@ describe('LofiBlock', () => {
   })
 
   it('each group cycles on its own: the regular radio never lands on a Christmas station and the special wraps inside itself', () => {
-    expect(stepStation(FIRST_XMAS - 1, 1)).toBe(0)
-    expect(stepStation(0, -1)).toBe(FIRST_XMAS - 1)
-    expect(stepStation(STATIONS.length - 1, 1)).toBe(FIRST_XMAS)
-    expect(stepStation(FIRST_XMAS, -1)).toBe(STATIONS.length - 1)
+    expect(stepStation(FIRST_XMAS - 1, 1)).toBe(LAST_XMAS + 1)
+    expect(stepStation(LAST_REGULAR, 1)).toBe(0)
+    expect(stepStation(0, -1)).toBe(LAST_REGULAR)
+    expect(stepStation(LAST_XMAS, 1)).toBe(FIRST_XMAS)
+    expect(stepStation(FIRST_XMAS, -1)).toBe(LAST_XMAS)
   })
 })
