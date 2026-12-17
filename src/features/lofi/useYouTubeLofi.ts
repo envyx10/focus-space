@@ -7,7 +7,8 @@ export type Station = { id: string; name: string; title: string; xmas?: true }
 export const STATIONS: Station[] = [
   { id: '7NOSDKb0HlU', name: 'Chillhop', title: 'beats to relax /\nstudy to' },
   { id: '5yx6BWlEVcY', name: 'Chillhop Radio', title: 'chill beats /\nall day' },
-  { id: 'lTRiuFIWV54', name: '1 A.M Study', title: 'late night /\nstudy session' },
+  // 2026-12-17: "1 A.M Study Session" (lTRiuFIWV54) turned out to be a one-hour video that stops; replaced by this live stream.
+  { id: 'EGt2aHYidqs', name: 'Homework Radio', title: 'late night /\nstudy session' },
   // Added 2026-11-04, one per mood; all report playableInEmbed:true.
   { id: 'blAFxjhg62k', name: 'Coffee Shop Radio', title: 'jazzy beats /\ncoffee shop' },
   { id: 'i6WzngxTnBA', name: 'Chillhop Late Night', title: 'dreamy beats /\nlate night vibes' },
@@ -21,11 +22,15 @@ export const STATIONS: Station[] = [
   { id: 'vZ-Q7lM5Sv8', name: 'Citypop Radio', title: '80s japanese /\ncity pop disco' },
   // Added 2026-12-01: live and embeddable when checked (isLiveNow, playableInEmbed).
   { id: 'SBnxFo7CjGU', name: 'Smooth Mood', title: 'chill r&b /\nsmooth soul mix' },
-  { id: '_NQRxGe90Gc', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
+  // New Retro FM's old stream (_NQRxGe90Gc) ended on 2026-12-17; this is its new one, live and embeddable when checked.
+  { id: 'PrLBW_7hFtU', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
   // Christmas special, added 2026-12-03: 24/7 streams of real recordings (no AI-generated music), live and embeddable when checked.
   { id: 'DgHrhOzXIhg', name: 'Christmas Classics', title: 'classic christmas /\nall day', xmas: true },
   { id: 'SXaKVotoQXU', name: 'Christmas Carols', title: 'carols /\nsing along', xmas: true },
   { id: 'Je8k7_a9xHU', name: 'Christmas Hits', title: 'holiday hits /\nradio 24/7', xmas: true },
+  // Added 2026-12-17: live and embeddable when checked. Regular stations, appended after the Christmas ones.
+  { id: 'AhVevKf9amE', name: 'Rap Radio', title: 'us rap /\nunderground hip hop' },
+  { id: '2vvDuMdk6LA', name: 'Krypton Urban', title: 'rap español /\ntrap, drill & boom bap' },
 ]
 // The two groups, by the flag and not by position: stations are only ever appended, so a regular one added after
 // the Christmas ones still belongs to the regular radio.

@@ -25,7 +25,7 @@
 }
 
 .pl-row {
-  justify-content: space-between;
+  justify-content: flex-end;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -33,11 +33,14 @@
 }
 
 .pl-label,
+.pl-status,
 .pl-station {
   white-space: nowrap;
 }
 
+/* Packed to the right, the label pushed left: the buttons, when they wrap, sit on the right under the status. */
 .pl-label {
+  margin-right: auto;
   font-weight: 700;
 }
 
@@ -173,6 +176,37 @@
   }
 }
 
+/* Previous / next station in one pill, split by a hairline. */
+.pl-step {
+  display: inline-flex;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pl-step > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  font-weight: 700;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+.pl-step > button:first-child {
+  padding: 2px 4px;
+  border-right: 1px solid currentColor;
+}
+
+@media (hover: hover) {
+  .pl-step > button:hover,
+  .pl-step > button:focus-visible {
+    background: color-mix(in srgb, currentColor 15%, transparent);
+  }
+}
+
 /* A Santa hat perched on the block's top-left corner while a Christmas station is selected. */
 .pl-hat {
   position: absolute;
@@ -187,7 +221,7 @@
 
 /* Christmas special: sits beside the station button; filled while a Christmas station plays. */
 .pl-xmas {
-  margin-right: 6px;
+  padding: 2px 6px;
 }
 
 .pl-xmas.on {

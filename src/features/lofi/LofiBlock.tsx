@@ -13,12 +13,14 @@ type Props = {
   onVolume: (v: number) => void
   station?: number
   onStation?: (i: number) => void
+  /** The Santa hat: part of the Christmas decorations, whatever station is playing. */
+  hat?: boolean
 }
 
 const STEP = 0.05
 const round = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100
 
-export default function LofiBlock({ status, playing, volume, onToggle, onVolume, station = 0, onStation }: Props) {
+export default function LofiBlock({ status, playing, volume, onToggle, onVolume, station = 0, onStation, hat = false }: Props) {
   const t = useT()
   const pct = Math.round(volume * 100)
   const unavailable = status === 'unavailable'
@@ -33,7 +35,7 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
 
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
-      {current.xmas && !unavailable && (
+      {hat && (
         <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
           {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
           <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />
@@ -43,8 +45,11 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
       )}
       <div className="pl-row">
         <span className="pl-label">{t('lofi.radio')}</span>
-        <span>
+        {/* The status stays beside the label; only the buttons drop to a line of their own when the column is narrow. */}
+        <span className="pl-status">
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
+        </span>
+        <span className="pl-ctrl">
           {/* out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back */}
           {onStation && !unavailable && (isXmasSeason() || current.xmas) && (
             <button
@@ -56,16 +61,21 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
               <span>{t('lofi.xmas')}</span>
             </button>
           )}
+          {/* One pill, two halves: back on the left, the count and forward on the right. */}
           {onStation && !unavailable && (
-            <button
-              className="pl-station"
-              aria-label={t('lofi.station', { name: current.name })}
-              title={t('lofi.stationHint', { name: current.name })}
-              onClick={() => onStation(stepStation(station, 1))}
-            >
-              {t('lofi.next', { n: group.pos + 1, total: group.count })}
-              <Icon name="next" />
-            </button>
+            <span className="pl-step">
+              <button aria-label={t('lofi.prev')} title={t('lofi.prev')} onClick={() => onStation(stepStation(station, -1))}>
+                <Icon name="prev" />
+              </button>
+              <button
+                aria-label={t('lofi.station', { name: current.name })}
+                title={t('lofi.stationHint', { name: current.name })}
+                onClick={() => onStation(stepStation(station, 1))}
+              >
+                {t('lofi.next', { n: group.pos + 1, total: group.count })}
+                <Icon name="next" />
+              </button>
+            </span>
           )}
         </span>
       </div>
