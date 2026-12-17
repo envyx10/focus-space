@@ -21,7 +21,8 @@ export const STATIONS: Station[] = [
   { id: 'vZ-Q7lM5Sv8', name: 'Citypop Radio', title: '80s japanese /\ncity pop disco' },
   // Added 2026-12-01: live and embeddable when checked (isLiveNow, playableInEmbed).
   { id: 'SBnxFo7CjGU', name: 'Smooth Mood', title: 'chill r&b /\nsmooth soul mix' },
-  { id: '_NQRxGe90Gc', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
+  // New Retro FM's old stream (_NQRxGe90Gc) ended on 2026-12-17; this is its new one, live and embeddable when checked.
+  { id: 'PrLBW_7hFtU', name: 'New Retro FM', title: 'synthwave /\nretrowave radio' },
   // Christmas special, added 2026-12-03: 24/7 streams of real recordings (no AI-generated music), live and embeddable when checked.
   { id: 'DgHrhOzXIhg', name: 'Christmas Classics', title: 'classic christmas /\nall day', xmas: true },
   { id: 'SXaKVotoQXU', name: 'Christmas Carols', title: 'carols /\nsing along', xmas: true },

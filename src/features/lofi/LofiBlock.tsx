@@ -57,6 +57,11 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
             </button>
           )}
           {onStation && !unavailable && (
+            <button className="pl-station" aria-label={t('lofi.prev')} title={t('lofi.prev')} onClick={() => onStation(stepStation(station, -1))}>
+              <Icon name="prev" />
+            </button>
+          )}
+          {onStation && !unavailable && (
             <button
               className="pl-station"
               aria-label={t('lofi.station', { name: current.name })}
