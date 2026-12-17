@@ -17,7 +17,7 @@ export const sound = {
   'lofi.station': 'Cambiar de emisora. Ahora: {name}',
   'lofi.stationHint': 'Emisora: {name} · clic para cambiar',
   'lofi.prev': 'Emisora anterior',
-  'lofi.next': 'Emisora {n}/{total} · siguiente',
+  'lofi.next': 'Emisora {n}/{total}',
   'lofi.xmas': 'Navidad',
   'lofi.xmasHint': 'Especial Navidad: emisoras navideñas 24/7',
   'lofi.volume': 'Volumen de la radio',
