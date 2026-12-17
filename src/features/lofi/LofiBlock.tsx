@@ -56,21 +56,21 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
               <span>{t('lofi.xmas')}</span>
             </button>
           )}
+          {/* One pill, two halves: back on the left, the count and forward on the right. */}
           {onStation && !unavailable && (
-            <button className="pl-station" aria-label={t('lofi.prev')} title={t('lofi.prev')} onClick={() => onStation(stepStation(station, -1))}>
-              <Icon name="prev" />
-            </button>
-          )}
-          {onStation && !unavailable && (
-            <button
-              className="pl-station"
-              aria-label={t('lofi.station', { name: current.name })}
-              title={t('lofi.stationHint', { name: current.name })}
-              onClick={() => onStation(stepStation(station, 1))}
-            >
-              {t('lofi.next', { n: group.pos + 1, total: group.count })}
-              <Icon name="next" />
-            </button>
+            <span className="pl-step">
+              <button aria-label={t('lofi.prev')} title={t('lofi.prev')} onClick={() => onStation(stepStation(station, -1))}>
+                <Icon name="prev" />
+              </button>
+              <button
+                aria-label={t('lofi.station', { name: current.name })}
+                title={t('lofi.stationHint', { name: current.name })}
+                onClick={() => onStation(stepStation(station, 1))}
+              >
+                {t('lofi.next', { n: group.pos + 1, total: group.count })}
+                <Icon name="next" />
+              </button>
+            </span>
           )}
         </span>
       </div>
