@@ -22,6 +22,16 @@ CREATE TABLE IF NOT EXISTS user_prefs (
 CREATE TABLE IF NOT EXISTS user_claim (
   user_id TEXT PRIMARY KEY,
   claimed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- What the account held when it was claimed: discarding deletes that alone, never what the owner added since.
+CREATE TABLE IF NOT EXISTS user_claim_task (
+  user_id TEXT NOT NULL,
+  task_id TEXT NOT NULL,
+  PRIMARY KEY (user_id, task_id)
+);
+CREATE TABLE IF NOT EXISTS user_claim_prefs (
+  user_id TEXT PRIMARY KEY,
+  data TEXT NOT NULL
 );`
 
 /** Most tasks one account may hold: far above real use, it only stops a script from filling the disk. */
@@ -43,7 +53,10 @@ export type UserData = {
   claimPending(userId: string): boolean
   /** Flags the account for the owner's choice, when it holds tasks or prefs. */
   markClaimed(userId: string): void
-  /** The owner's choice: `discard` empties the account's tasks and prefs; either way the question goes away. */
+  /**
+   * The owner's choice: `discard` deletes the tasks the account held when it was claimed, and its prefs if they are
+   * still the ones it held then; either way the question goes away.
+   */
   resolveClaim(userId: string, discard: boolean): void
 }
 
@@ -72,20 +85,38 @@ export function openUserData(db: Database): UserData {
     `INSERT OR IGNORE INTO user_claim (user_id) SELECT ?1
      WHERE EXISTS (SELECT 1 FROM user_task WHERE user_id = ?1) OR EXISTS (SELECT 1 FROM user_prefs WHERE user_id = ?1)`,
   )
+  const snapTasks = db.prepare(
+    'INSERT OR IGNORE INTO user_claim_task (user_id, task_id) SELECT user_id, id FROM user_task WHERE user_id = ?',
+  )
+  const snapPrefs = db.prepare('INSERT OR REPLACE INTO user_claim_prefs (user_id, data) SELECT user_id, data FROM user_prefs WHERE user_id = ?')
+  const claim = db.transaction((userId: string) => {
+    if (!putClaim.run(userId).changes) return
+    snapTasks.run(userId)
+    snapPrefs.run(userId)
+  })
   const dropClaim = db.prepare('DELETE FROM user_claim WHERE user_id = ?')
-  const dropTasks = db.prepare('DELETE FROM user_task WHERE user_id = ?')
-  const dropPrefs = db.prepare('DELETE FROM user_prefs WHERE user_id = ?')
+  const dropSnap = db.prepare('DELETE FROM user_claim_task WHERE user_id = ?')
+  const dropSnapPrefs = db.prepare('DELETE FROM user_claim_prefs WHERE user_id = ?')
+  const dropClaimedTasks = db.prepare(
+    'DELETE FROM user_task WHERE user_id = ?1 AND id IN (SELECT task_id FROM user_claim_task WHERE user_id = ?1)',
+  )
+  // Prefs saved after the claim are the owner's own: keep them.
+  const dropClaimedPrefs = db.prepare(
+    'DELETE FROM user_prefs WHERE user_id = ?1 AND data = (SELECT data FROM user_claim_prefs WHERE user_id = ?1)',
+  )
   const resolve = db.transaction((userId: string, discard: boolean) => {
     if (discard) {
-      dropTasks.run(userId)
-      dropPrefs.run(userId)
+      dropClaimedTasks.run(userId)
+      dropClaimedPrefs.run(userId)
     }
+    dropSnap.run(userId)
+    dropSnapPrefs.run(userId)
     dropClaim.run(userId)
   })
 
   return {
     claimPending: (userId) => getClaim.get(userId) !== null,
-    markClaimed: (userId) => void putClaim.run(userId),
+    markClaimed: (userId) => void claim(userId),
     resolveClaim: (userId, discard) => void resolve(userId, discard),
     tasks: (userId) => list.all(userId).map((r) => JSON.parse(r.data) as unknown),
     saveTask(userId, id, task) {

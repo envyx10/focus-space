@@ -96,7 +96,7 @@ describe('accounts', () => {
   it('hands an unverified password account to the owner a provider vouches for', async () => {
     const squatter = await signUp('claimed@example.test')
     expect((await call('/api/account/tasks/t1', { method: 'PUT', cookie: squatter, body: task('t1') })).status).toBe(200)
-    claimEmail(db, 'Claimed@Example.test', data)
+    claimEmail(db, data, 'Claimed@Example.test')
     // The password and the sessions made with it are gone; the address is verified, so the provider links to it.
     expect((await call('/api/account/tasks', { cookie: squatter })).status).toBe(401)
     const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'claimed@example.test', password: 'correct horse' } })
@@ -111,7 +111,7 @@ describe('accounts', () => {
       const cookie = await signUp(email)
       expect((await call('/api/account/tasks/p1', { method: 'PUT', cookie, body: task('p1', 'planted') })).status).toBe(200)
       expect((await call('/api/account/prefs', { method: 'PUT', cookie, body: { podcastUrl: 'https://example.test' } })).status).toBe(200)
-      claimEmail(db, email, data)
+      claimEmail(db, data, email)
       return db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get(email)!.id
     }
     const kept = await claim('keep@example.test')
@@ -127,9 +127,23 @@ describe('accounts', () => {
     expect(data.prefs(wiped)).toBeNull()
   })
 
+  it('discards only what the claimed account held, never what its owner added since', async () => {
+    const cookie = await signUp('owner-adds@example.test')
+    expect((await call('/api/account/tasks/planted', { method: 'PUT', cookie, body: task('planted', 'planted') })).status).toBe(200)
+    expect((await call('/api/account/prefs', { method: 'PUT', cookie, body: { podcastUrl: 'https://planted.example' } })).status).toBe(200)
+    claimEmail(db, data, 'owner-adds@example.test')
+    const id = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('owner-adds@example.test')!.id
+    // The owner's browser folds its own tasks and prefs in before answering (an older tab, or another device).
+    data.saveTask(id, 'mine', task('mine', 'mine'))
+    data.savePrefs(id, { podcastUrl: 'https://mine.example' })
+    data.resolveClaim(id, true)
+    expect(data.tasks(id)).toEqual([task('mine', 'mine')])
+    expect(data.prefs(id)).toEqual({ podcastUrl: 'https://mine.example' })
+  })
+
   it('does not ask about a claimed account that held nothing', async () => {
     await signUp('empty@example.test')
-    claimEmail(db, 'empty@example.test', data)
+    claimEmail(db, data, 'empty@example.test')
     const id = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('empty@example.test')!.id
     expect(data.claimPending(id)).toBe(false)
   })
@@ -146,7 +160,7 @@ describe('accounts', () => {
   it('leaves a verified account alone', async () => {
     await signUp('verified@example.test')
     db.run(`UPDATE "user" SET emailVerified = 1 WHERE email = 'verified@example.test'`)
-    claimEmail(db, 'verified@example.test', data)
+    claimEmail(db, data, 'verified@example.test')
     const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'verified@example.test', password: 'correct horse' } })
     expect(signIn.status).toBe(200)
   })
