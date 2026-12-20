@@ -24,27 +24,35 @@ export function useClaim(userId: string | null): Claim {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let tries = 0
+    let latest = 0
     // Unreachable or signed out meanwhile: stay `checking`, so nothing syncs, and ask again (sooner once back online).
     const ask = () => {
       clearTimeout(timer)
+      const attempt = ++latest
       fetch(URL_CLAIM)
         .then((r) => (r.ok ? (r.json() as Promise<{ pending?: unknown }>) : Promise.reject(new Error(`HTTP ${r.status}`))))
         .then((d) => {
           if (cancelled) return
-          removeEventListener('online', ask)
+          removeEventListener('online', onOnline)
+          clearTimeout(timer)
           setState({ userId, status: d.pending === true ? 'pending' : 'clear' })
         })
         .catch(() => {
-          if (cancelled) return
+          // Only the latest try schedules the next one: an older one failing late must not leave a second timer.
+          if (cancelled || attempt !== latest) return
           timer = setTimeout(ask, Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** tries++))
         })
     }
-    addEventListener('online', ask)
+    const onOnline = () => {
+      tries = 0
+      ask()
+    }
+    addEventListener('online', onOnline)
     ask()
     return () => {
       cancelled = true
       clearTimeout(timer)
-      removeEventListener('online', ask)
+      removeEventListener('online', onOnline)
     }
   }, [userId])
 
