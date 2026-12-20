@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLatest } from '@/shared/hooks/useLatest'
 import {
   BIN,
   type Drift,
@@ -17,6 +18,8 @@ import {
 } from './snowPhysics'
 
 type Kind = 'crystal' | 'dot' | 'far'
+/** The crystal's habit: a fern-like dendrite, a hexagonal plate with stubby arms, or a plain six-pointed star. */
+type Form = 0 | 1 | 2
 
 type Flake = {
   x: number
@@ -27,6 +30,7 @@ type Flake = {
   z: number
   r: number
   kind: Kind
+  form: Form
   /** speed it falls at in still air */
   term: number
   /** sideways flutter of a tumbling flake, px/s, and how fast it swings */
@@ -34,6 +38,8 @@ type Flake = {
   freq: number
   phase: number
   a: number
+  /** 0 to 1: how much of it shows, eased so a thinning snowfall fades flakes out instead of dropping them */
+  vis: number
   rot: number
   spin: number
 }
@@ -87,7 +93,8 @@ function spawn(w: number, h: number, anywhere: boolean): Flake {
   const z = 0.2 + 0.8 * Math.random() ** 1.4
   const kind: Kind = z < 0.45 ? 'far' : Math.random() < 0.7 ? 'crystal' : 'dot'
   const vary = 0.8 + Math.random() * 0.4
-  const r = kind === 'crystal' ? (3 + 7 * z) * vary : (0.8 + 2.2 * z) * vary
+  // near crystals stay small: big bright ones crossing the labels read as clutter, not snow
+  const r = kind === 'crystal' ? (2.6 + 5.4 * z) * vary : (0.8 + 2.2 * z) * vary
   // a branched crystal catches more air than a pellet of the same size
   const term = (14 + 46 * z) * (kind === 'crystal' ? 0.85 : 1.1)
   return {
@@ -98,25 +105,38 @@ function spawn(w: number, h: number, anywhere: boolean): Flake {
     z,
     r,
     kind,
+    form: Math.floor(Math.random() * 3) as Form,
     term,
     flutter: (kind === 'crystal' ? 10 + Math.random() * 14 : 3 + Math.random() * 5) * z,
     freq: 0.6 + Math.random() * 1.2,
     phase: Math.random() * Math.PI * 2,
-    a: 0.3 + 0.6 * z,
+    a: 0.25 + 0.55 * z,
+    vis: 1,
     rot: Math.random() * Math.PI,
     spin: (Math.random() - 0.5) * 0.8,
   }
 }
 
-/** A six-armed snow crystal at the origin: each arm has two small side branches. */
-function drawCrystal(ctx: CanvasRenderingContext2D, r: number) {
-  ctx.lineWidth = Math.max(0.8, r * 0.16)
+/** A six-armed snow crystal at the origin, in one of three habits. */
+function drawCrystal(ctx: CanvasRenderingContext2D, r: number, form: Form) {
+  ctx.lineWidth = Math.max(0.7, r * 0.13)
   ctx.beginPath()
+  if (form === 1) {
+    // plate: a small hexagon with short arms through its corners
+    const p = r * 0.42
+    for (let i = 0; i <= 6; i++) {
+      const a = (i * Math.PI) / 3
+      if (i) ctx.lineTo(Math.cos(a) * p, Math.sin(a) * p)
+      else ctx.moveTo(p, 0)
+    }
+  }
   for (let i = 0; i < 6; i++) {
     ctx.rotate(Math.PI / 3)
     ctx.moveTo(0, 0)
     ctx.lineTo(r, 0)
-    for (const at of [0.45, 0.72]) {
+    // the dendrite branches twice along each arm; the plate once, near the tip; the star not at all
+    const branches = form === 0 ? [0.45, 0.72] : form === 1 ? [0.7] : []
+    for (const at of branches) {
       const bx = r * at
       const bl = r * (at === 0.45 ? 0.32 : 0.22)
       ctx.moveTo(bx, 0)
@@ -126,6 +146,15 @@ function drawCrystal(ctx: CanvasRenderingContext2D, r: number) {
     }
   }
   ctx.stroke()
+  if (form === 2) {
+    // the star's arms end in a bead of rime
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3)
+      ctx.beginPath()
+      ctx.arc(r, 0, Math.max(0.6, r * 0.12), 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
 }
 
 // room around a flake for its halo
@@ -140,9 +169,9 @@ const HALO = 'rgba(90, 130, 180, 0.55)'
  */
 function makeSprites(dpr: number) {
   const cache = new Map<string, HTMLCanvasElement>()
-  return (kind: Kind, r: number) => {
+  return (kind: Kind, r: number, form: Form = 0) => {
     const size = Math.round(r * 2) / 2
-    const key = `${kind}${size}`
+    const key = `${kind}${form}${size}`
     let sprite = cache.get(key)
     if (!sprite) {
       sprite = document.createElement('canvas')
@@ -168,7 +197,7 @@ function makeSprites(dpr: number) {
           c.lineCap = 'round'
           c.shadowColor = HALO
           c.shadowBlur = 3 * dpr
-          if (kind === 'crystal') drawCrystal(c, size)
+          if (kind === 'crystal') drawCrystal(c, size, form)
           else {
             c.beginPath()
             c.arc(0, 0, size, 0, Math.PI * 2)
@@ -182,6 +211,12 @@ function makeSprites(dpr: number) {
   }
 }
 
+/** Share of the snowfall left while a focus session runs: a few flakes keep the season without pulling the eye. */
+const HUSH = 0.35
+/** Seconds the snowfall takes to thin out or come back, and each flake takes to fade. */
+const HUSH_TIME = 3
+const FADE_TIME = 1.2
+
 /** Fewer flakes on a phone, more on a large screen: about the same density everywhere. */
 const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40, (w * h) / 14000)))
 
@@ -191,9 +226,11 @@ const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40,
  * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused while the tab is hidden.
  * `layer` is its z-index: 0 behind the desktop regions (positioned at z 1); the phone shell passes -1 so it also stays
  * under the bars that aren't positioned (tab bar, mini timer), inside the shell's own stacking context.
+ * `quiet` (a focus session running) thins the snowfall out gently, and it comes back when the session ends.
  */
-export default function Snow({ layer = 0 }: { layer?: number }) {
+export default function Snow({ layer = 0, quiet = false }: { layer?: number; quiet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const quietRef = useLatest(quiet)
 
   useEffect(() => {
     const canvas = ref.current
@@ -335,6 +372,8 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
     let gust: Gust | null = null
     let nextGust = 4 + Math.random() * 8
     let sinceLines = 0
+    // how much of the snowfall shows, eased toward HUSH while focusing and back to 1 after
+    let density = quietRef.current ? HUSH : 1
 
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000 || 0, 0.05)
@@ -355,9 +394,17 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
       pvx *= damp
       pvy *= damp
       const stir = Math.hypot(pvx, pvy) > 20
+      const goal = quietRef.current ? HUSH : 1
+      density += Math.sign(goal - density) * Math.min(Math.abs(goal - density), dt / HUSH_TIME)
+      // flakes past the shown share (by index, so the same ones stay hidden) fade out over FADE_TIME, and back in
+      const shown = density * flakes.length
+      const fade = dt / FADE_TIME
 
       ctx.clearRect(0, 0, w, h)
-      for (const f of flakes) {
+      for (let fi = 0; fi < flakes.length; fi++) {
+        const f = flakes[fi]
+        f.vis = fi < shown ? Math.min(1, f.vis + fade) : Math.max(0, f.vis - fade)
+        const vis = f.vis
         // the air carries far flakes less across the screen (parallax); light flakes catch up with it sooner
         const air = windAt(t, f.y, gust) * (0.4 + 0.6 * f.z)
         const grip = 3.2 - 2 * f.z
@@ -385,7 +432,7 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
         if (f.x < -20) f.x += w + 40
         else if (f.x > w + 20) f.x -= w + 40
 
-        if (f.z >= NEAR) {
+        if (f.z >= NEAR && vis === 1) {
           let landed = false
           for (const d of drifts.values()) {
             if (f.x < d.left || f.x >= d.left + d.width) continue
@@ -403,10 +450,13 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
             continue
           }
         }
-        if (f.y > h + 12 || f.y < -60) Object.assign(f, spawn(w, h, false))
+        if (f.y > h + 12 || f.y < -60) Object.assign(f, spawn(w, h, false), { vis: f.vis })
+        if (!vis) continue
 
-        ctx.globalAlpha = f.a
-        const img = sprite(f.kind, f.r)
+        // a turning crystal catches the light now and then: its brightness swells a little with its angle
+        const glint = f.kind === 'crystal' ? 0.85 + 0.15 * Math.abs(Math.cos(f.rot * 3)) : 1
+        ctx.globalAlpha = f.a * vis * glint
+        const img = sprite(f.kind, f.r, f.form)
         const half = img.width / dpr / 2
         if (f.kind === 'crystal') {
           ctx.save()
@@ -490,7 +540,7 @@ export default function Snow({ layer = 0 }: { layer?: number }) {
       document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [])
+  }, [quietRef])
 
   return (
     <canvas
