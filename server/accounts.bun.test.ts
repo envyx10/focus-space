@@ -1,14 +1,18 @@
 // Runs under `bun test` (better-auth on bun:sqlite): sign-up, sign-in and the account's data, end to end.
 import { beforeAll, describe, expect, it } from 'bun:test'
-import { openAccounts } from './accounts'
+import type { Database } from 'bun:sqlite'
+import { claimEmail, openAccounts } from './accounts'
 import { createApp } from './app'
 import { openStore } from './store'
+import { MAX_TASK_BYTES } from './userData'
 
 const ORIGIN = 'http://localhost:8080'
 let app: ReturnType<typeof createApp>
+let db: Database
 
 beforeAll(async () => {
   const store = openStore(':memory:')
+  db = store.db
   const accounts = await openAccounts(store.db, { BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-1234', BETTER_AUTH_URL: ORIGIN })
   app = createApp({ store, files: async () => null, accounts })
 })
@@ -73,6 +77,39 @@ describe('accounts', () => {
     expect((await call('/api/account/tasks/t2', { method: 'PUT', body: task('t2'), cookie: a, origin: null })).status).toBe(403)
     expect((await call('/api/account/tasks/t2', { method: 'PUT', body: task('other-id'), cookie: a })).status).toBe(400)
     expect((await call('/api/account/tasks/t2', { method: 'PUT', body: { id: 't2' }, cookie: a })).status).toBe(400)
+  })
+
+  it('caps the bytes an account’s tasks take together', async () => {
+    const cookie = await signUp('quota@example.test')
+    const big = 'x'.repeat(120_000)
+    const fits = Math.floor(MAX_TASK_BYTES / 120_200)
+    for (let i = 0; i < fits; i++) {
+      expect((await call(`/api/account/tasks/q${i}`, { method: 'PUT', cookie, body: task(`q${i}`, big) })).status).toBe(200)
+    }
+    expect((await call('/api/account/tasks/over', { method: 'PUT', cookie, body: task('over', big) })).status).toBe(507)
+    // Replacing a task already counted still works.
+    expect((await call('/api/account/tasks/q0', { method: 'PUT', cookie, body: task('q0', 'short') })).status).toBe(200)
+  })
+
+  it('hands an unverified password account to the owner a provider vouches for', async () => {
+    const squatter = await signUp('claimed@example.test')
+    expect((await call('/api/account/tasks/t1', { method: 'PUT', cookie: squatter, body: task('t1') })).status).toBe(200)
+    claimEmail(db, 'Claimed@Example.test')
+    // The password and the sessions made with it are gone; the address is verified, so the provider links to it.
+    expect((await call('/api/account/tasks', { cookie: squatter })).status).toBe(401)
+    const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'claimed@example.test', password: 'correct horse' } })
+    expect(signIn.status).toBe(401)
+    const user = db.query<{ id: string; emailVerified: number }, []>(`SELECT id, emailVerified FROM "user" WHERE email = 'claimed@example.test'`).get()
+    expect(user?.emailVerified).toBe(1)
+    expect(db.query('SELECT 1 FROM user_task WHERE user_id = ?').all(user!.id)).toHaveLength(1)
+  })
+
+  it('leaves a verified account alone', async () => {
+    await signUp('verified@example.test')
+    db.run(`UPDATE "user" SET emailVerified = 1 WHERE email = 'verified@example.test'`)
+    claimEmail(db, 'verified@example.test')
+    const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'verified@example.test', password: 'correct horse' } })
+    expect(signIn.status).toBe(200)
   })
 
   it('stays off without a secret', async () => {

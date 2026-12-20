@@ -74,4 +74,22 @@ describe('usePrefsSync after the first time', () => {
     expect((adopt.mock.calls[0][0] as Prefs).scenes.map((s) => s.name)).toEqual(['café'])
     expect(puts).toEqual([])
   })
+
+  it('takes the account’s settings out of this browser on sign-out', async () => {
+    server({ ...DEFAULT_PREFS, podcastUrl: 'https://open.spotify.com/show/x' })
+    const adopt = vi.fn()
+    const { rerender } = renderHook(({ user }) => usePrefsSync(user, DEFAULT_PREFS, adopt), { initialProps: { user: 'u1' as string | null } })
+    await waitFor(() => expect(adopt).toHaveBeenCalledTimes(1))
+    expect(localStorage.getItem('focus-space:prefs-synced')).not.toBeNull()
+    rerender({ user: null })
+    expect(adopt).toHaveBeenLastCalledWith(DEFAULT_PREFS)
+    expect(localStorage.getItem('focus-space:prefs-synced')).toBeNull()
+  })
+
+  it('leaves this browser’s settings alone when nobody was signed in', () => {
+    const adopt = vi.fn()
+    const { rerender } = renderHook(({ user }) => usePrefsSync(user, DEFAULT_PREFS, adopt), { initialProps: { user: null as string | null } })
+    rerender({ user: null })
+    expect(adopt).not.toHaveBeenCalled()
+  })
 })
