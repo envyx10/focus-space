@@ -41,7 +41,7 @@ export const mobile = {
   'm.mixes': 'Saved mixes',
   'm.mixesEmpty': 'Set the sounds the way you like and save the mix to bring it back with one tap.',
   'm.saveMix': 'Save current mix',
-  'm.accountPitch': 'Sign in to sync your tasks across devices.',
+  'm.accountPitch': 'Sign in to keep your tasks, settings and mixes on every device.',
   'm.less': 'Less {what}',
   'm.more': 'More {what}',
   'm.calmHint': 'No sphere or animations: fewer stimuli, less battery',
