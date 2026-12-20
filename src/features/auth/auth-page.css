@@ -6,9 +6,7 @@
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
-  background:
-    radial-gradient(60rem 40rem at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
   outline: none;
@@ -81,6 +79,8 @@
 
 @media (max-width: 1023px) {
   .auth-orb {
+    /* Scene3D's phone mode: centred, and smaller so it stays within this narrower column. */
+    height: min(680px, 44vw);
     translate: -50% -50%;
   }
 }
