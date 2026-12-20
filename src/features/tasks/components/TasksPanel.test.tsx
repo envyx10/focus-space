@@ -26,7 +26,8 @@ describe('TasksPanel', () => {
 
   it('invites to sign in when the server has accounts', () => {
     render(<TasksPanel tasks={[]} synced={false} canSignIn {...actions} />)
-    expect(screen.getByText(/inicia sesión para sincronizar/i)).toBeInTheDocument()
+    expect(screen.getByText('Guardado solo en este navegador')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /inicia sesión para sincronizar/i })).toBeInTheDocument()
   })
 
   it('hides the notice when synced', () => {
