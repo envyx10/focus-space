@@ -4,6 +4,7 @@
   z-index: 200;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
   overflow-y: auto;
   background:
     radial-gradient(60rem 40rem at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
@@ -53,8 +54,31 @@
   padding: clamp(32px, 6vh, 72px) clamp(20px, 4vw, 48px);
 }
 
+.auth-intro {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The sphere sits behind the clock, bleeding off towards the top right like the app's. */
+.auth-orb {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 58%;
+  width: min(620px, 52vw);
+  aspect-ratio: 1;
+  translate: -50% -56%;
+  opacity: 0.9;
+  pointer-events: none;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+
 .auth-kicker {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -66,40 +90,104 @@
   margin-right: 6px;
 }
 
-.auth-headline {
-  margin: 0 0 32px;
-  max-width: 14ch;
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+/* The app's big clock, in its typeface: hours, the accent colon, faint minutes, the seconds beside. */
+.auth-clock {
+  display: flex;
+  align-items: center;
+  margin: 0 0 28px -0.05em;
+  font-family: var(--display, var(--font));
+  font-weight: var(--display-weight, 700);
+  font-style: var(--display-style, normal);
+  font-size: calc(clamp(96px, 13vw, 200px) * var(--display-scale, 1));
+  letter-spacing: var(--display-tracking, -0.045em);
+  line-height: 0.74;
+  font-feature-settings: 'tnum';
 }
 
-.auth-points {
-  display: grid;
-  gap: 14px;
-  max-width: 40ch;
+.auth-colon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14em;
+  margin: 0 0.08em 0 0.06em;
+}
+
+.auth-colon i {
+  width: 0.09em;
+  height: 0.09em;
+  background: var(--accent);
+}
+
+.auth-min {
+  color: var(--faint);
+}
+
+.auth-clock sup {
+  align-self: flex-start;
+  margin: 0.1em 0 0 0.6em;
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 0.08em;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.auth-headline {
+  margin: 0 0 36px;
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.auth-headline em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.auth-rows {
+  max-width: 460px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.auth-rows li {
+  display: grid;
+  grid-template-columns: 34px 92px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.auth-rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-row-num {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.auth-row-title {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.auth-row-text {
   color: var(--muted);
-  font-size: 14px;
+  line-height: 1.45;
+}
+
+.auth-note {
+  max-width: 460px;
+  margin: 18px 0 0;
+  color: var(--faint);
+  font-size: 12px;
   line-height: 1.5;
-}
-
-.auth-points li {
-  position: relative;
-  padding-left: 22px;
-}
-
-.auth-points li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.6em;
-  width: 10px;
-  height: 1px;
-  background: var(--accent);
 }
 
 .auth-card {
@@ -207,6 +295,10 @@
   font-size: 12px;
 }
 
+.auth-hidden {
+  visibility: hidden;
+}
+
 .auth-msg {
   margin: 0;
   color: var(--accent);
@@ -266,16 +358,28 @@
     gap: 28px;
   }
 
-  .auth-headline {
-    max-width: none;
-    margin-bottom: 0;
-    font-size: clamp(30px, 8vw, 40px);
+  .auth-orb {
+    top: 0;
+    left: auto;
+    right: -30%;
+    width: 340px;
+    translate: 0 -30%;
+    opacity: 0.5;
   }
 
-  .auth-points {
-    gap: 8px;
-    margin-top: 20px;
-    font-size: 13px;
+  .auth-clock {
+    margin-bottom: 18px;
+    font-size: calc(clamp(72px, 24vw, 110px) * var(--display-scale, 1));
+  }
+
+  .auth-headline {
+    margin-bottom: 0;
+    font-size: 24px;
+  }
+
+  .auth-rows,
+  .auth-note {
+    display: none;
   }
 
   .auth-card {
@@ -286,5 +390,9 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-page {
     animation: none;
+  }
+
+  .auth-tabs button {
+    transition: none;
   }
 }

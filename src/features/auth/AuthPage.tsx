@@ -1,10 +1,38 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { useT } from '@/i18n'
+import ParticleOrb from './ParticleOrb'
 import { MIN_PASSWORD, useAccountActions, type Mode } from './useAccountActions'
 import type { Provider, Session } from './useSession'
 import './auth-page.css'
 
 const PROVIDER_ORDER: Provider[] = ['google', 'github']
+const ROWS = [
+  ['auth.row1Title', 'auth.row1'],
+  ['auth.row2Title', 'auth.row2'],
+  ['auth.row3Title', 'auth.row3'],
+] as const
+
+const two = (n: number) => String(n).padStart(2, '0')
+
+/** The local time, as the app's big clock shows it: hours, the accent colon, minutes, and the seconds beside. */
+function LiveClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <div className="auth-clock" aria-hidden="true">
+      <span>{two(now.getHours())}</span>
+      <span className="auth-colon">
+        <i />
+        <i />
+      </span>
+      <span className="auth-min">{two(now.getMinutes())}</span>
+      <sup>{two(now.getSeconds())}</sup>
+    </div>
+  )
+}
 
 function ProviderMark({ provider }: { provider: Provider }) {
   if (provider === 'github') {
@@ -58,15 +86,24 @@ export default function AuthPage({ session, onClose, style }: { session: Session
 
       <div className="auth-body">
         <aside className="auth-intro">
+          <ParticleOrb className="auth-orb" />
           <p className="auth-kicker">
             <span>03</span> {t('auth.kicker')}
           </p>
-          <p className="auth-headline">{t('auth.headline')}</p>
-          <ul className="auth-points">
-            <li>{t('auth.point1')}</li>
-            <li>{t('auth.point2')}</li>
-            <li>{t('auth.point3')}</li>
-          </ul>
+          <LiveClock />
+          <p className="auth-headline">
+            {t('auth.headline1')} <em>{t('auth.headline2')}</em>
+          </p>
+          <ol className="auth-rows">
+            {ROWS.map(([title, text], i) => (
+              <li key={title}>
+                <span className="auth-row-num">{two(i + 1)}</span>
+                <span className="auth-row-title">{t(title)}</span>
+                <span className="auth-row-text">{t(text)}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="auth-note">{t('auth.note')}</p>
         </aside>
 
         <section className="auth-card">
@@ -128,7 +165,10 @@ export default function AuthPage({ session, onClose, style }: { session: Session
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              {mode === 'signUp' && <small>{t('auth.passwordHint')}</small>}
+              {/* Always laid out, so switching tabs keeps the card's height. */}
+              <small className={mode === 'signUp' ? undefined : 'auth-hidden'} aria-hidden={mode !== 'signUp'}>
+                {t('auth.passwordHint')}
+              </small>
             </label>
             {account.message && (
               <p className="auth-msg" role="status">
