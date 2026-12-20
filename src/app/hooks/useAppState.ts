@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
 import { useClaimGate } from '@/features/auth/useClaim'
+import { onVoice } from '@/features/break/guided'
 import { useSession } from '@/features/auth/useSession'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
@@ -12,6 +13,7 @@ import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
 import { todayKey } from '@/features/timer/timerStore'
 import { useTimer } from '@/features/timer/useTimer'
 import { useTypeface } from '@/features/visual/useTypeface'
+import { useLatest } from '@/shared/hooks/useLatest'
 import { useWeather } from '@/features/weather/useWeather'
 import { useImmersive } from './useImmersive'
 import { useNow } from './useNow'
@@ -36,6 +38,22 @@ export function useAppState() {
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
   const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
+  // A guided meditation's voice and the radio don't mix: the radio pauses while the voice plays, and comes back after
+  // if it was the voice that paused it.
+  const radio = useLatest(lofi)
+  useEffect(() => {
+    let paused = false
+    return onVoice((on) => {
+      const r = radio.current
+      if (on && r.playing) {
+        paused = true
+        r.toggle()
+      } else if (!on && paused) {
+        paused = false
+        if (!r.playing) r.toggle()
+      }
+    })
+  }, [radio])
   const session = useSession()
   // The account only syncs once there's no question about its data pending (useClaim).
   const { claim, syncUser } = useClaimGate(session.user)

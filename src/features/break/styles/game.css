@@ -175,3 +175,114 @@
   gap: 24px;
   flex: none;
 }
+
+/* Guided voice: the picker under the pacer, quiet until chosen; the player takes the cue's place. */
+.br-guided {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(6px, 2vh, 18px);
+}
+
+.br-guided-lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.55;
+}
+
+.br-guided-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 600px;
+}
+
+.br-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong, #3a3a3a);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.br-chip small {
+  font-size: 11px;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.br-chip.is-main {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.br-chip:active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (hover: hover) {
+  .br-chip:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.br-voice-title {
+  font-size: clamp(28px, 4vw, 48px);
+}
+
+.br-voice .br-manner {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress as a hairline, the accent filling it. */
+.br-voice-bar {
+  position: relative;
+  width: min(320px, 70vw);
+  height: 2px;
+  background: var(--line);
+}
+
+.br-voice-bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+
+.br-voice-ctl {
+  display: flex;
+  gap: 8px;
+}
+
+.br-voice-credit {
+  font-size: 11px;
+  opacity: 0.45;
+  text-decoration: none;
+}
+
+.br-hint a {
+  color: inherit;
+}
+
+/* Zen (focus mode): only the sphere and the guide; the top bar and the notes step away. The shell keeps its exit. */
+.app[data-immersive] .focus:has(> .br) > .focus-top,
+.app[data-immersive] .br-foot,
+.m-app[data-immersive] .br-foot {
+  visibility: hidden;
+}
+
+/* Phones already have focus mode in their top bar; the guide's foot has no room for a second way in. */
+.m-app .br-zen-btn {
+  display: none;
+}
