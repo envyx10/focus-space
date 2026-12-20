@@ -65,6 +65,8 @@ export const settings = {
   'settings.notifyDenied': "The browser doesn't allow notifications here. You can enable them in the site permissions.",
   'settings.screen': 'Display',
   'settings.language': 'Language',
+  'lang.es': 'Español',
+  'lang.en': 'English',
   'settings.calm': 'Calm mode: no sphere or grain',
   'settings.xmas': 'Christmas decorations',
   'settings.textSize': 'Text size',
