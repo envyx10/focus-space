@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
 import { useClaimGate } from '@/features/auth/useClaim'
-import { onVoice } from '@/features/break/guided'
 import { useSession } from '@/features/auth/useSession'
+import { onGuidedSession } from '@/features/break/guided'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
 import { usePrefsSync } from '@/features/prefs/usePrefsSync'
@@ -13,8 +13,8 @@ import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
 import { todayKey } from '@/features/timer/timerStore'
 import { useTimer } from '@/features/timer/useTimer'
 import { useTypeface } from '@/features/visual/useTypeface'
-import { useLatest } from '@/shared/hooks/useLatest'
 import { useWeather } from '@/features/weather/useWeather'
+import { useLatest } from '@/shared/hooks/useLatest'
 import { useImmersive } from './useImmersive'
 import { useNow } from './useNow'
 
@@ -38,22 +38,27 @@ export function useAppState() {
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
   const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
-  // A guided meditation's voice and the radio don't mix: the radio pauses while the voice plays, and comes back after
-  // if it was the voice that paused it.
+  // A guided meditation's voice and the radio don't mix: the radio pauses for the session and comes back after, only
+  // if it was the session that paused it. Playing the radio by hand meanwhile hands it back to the user.
   const radio = useLatest(lofi)
+  const pausedBySession = useRef(false)
   useEffect(() => {
-    let paused = false
-    return onVoice((on) => {
-      const r = radio.current
-      if (on && r.playing) {
-        paused = true
-        r.toggle()
-      } else if (!on && paused) {
-        paused = false
-        if (!r.playing) r.toggle()
-      }
-    })
-  }, [radio])
+    if (lofi.playing) pausedBySession.current = false
+  }, [lofi.playing])
+  useEffect(
+    () =>
+      onGuidedSession((on) => {
+        const r = radio.current
+        if (on && r.playing) {
+          pausedBySession.current = true
+          r.toggle()
+        } else if (!on && pausedBySession.current) {
+          pausedBySession.current = false
+          if (!r.playing) r.toggle()
+        }
+      }),
+    [radio],
+  )
   const session = useSession()
   // The account only syncs once there's no question about its data pending (useClaim).
   const { claim, syncUser } = useClaimGate(session.user)
