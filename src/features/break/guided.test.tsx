@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nContext } from '@/i18n/context'
 import { translate } from '@/i18n'
 import BreathGame from './BreathGame'
-import { onVoice, UCLA_CDN } from './guided'
+import { onGuidedSession, UCLA_CDN } from './guided'
 
 const english = { lang: 'en' as const, setLang: () => {}, t: (k: Parameters<typeof translate>[1], v?: Parameters<typeof translate>[2]) => translate('en', k, v) }
 
@@ -18,7 +18,7 @@ describe('guided meditations', () => {
 
   it('in English, streams UCLA audio only once picked, with credit and licence, and holds the radio off', async () => {
     const voice: boolean[] = []
-    const off = onVoice((on) => voice.push(on))
+    const off = onGuidedSession((on) => voice.push(on))
     const { unmount } = render(
       <I18nContext.Provider value={english}>
         <BreathGame mode onClose={() => {}} />
@@ -79,6 +79,53 @@ describe('guided meditations', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Back 15 seconds' }))
     expect(audio.currentTime).toBe(15)
+  })
+
+  it('replays a finished track, from the start or from wherever the track is dragged back to', async () => {
+    const voice: boolean[] = []
+    const off = onGuidedSession((on) => voice.push(on))
+    render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^body scan 3 min$/i }))
+    const play = vi.mocked(HTMLMediaElement.prototype.play)
+    const audio = play.mock.contexts[0] as HTMLAudioElement
+    Object.defineProperty(audio, 'duration', { value: 180 })
+    act(() => void audio.dispatchEvent(new Event('timeupdate')))
+    act(() => void audio.dispatchEvent(new Event('ended')))
+    expect(voice).toEqual([true, false])
+
+    // Dragging back after the end plays again from there.
+    const track = screen.getByRole('slider', { name: 'Position in the meditation' })
+    fireEvent.change(track, { target: { value: '60' } })
+    fireEvent.pointerUp(track)
+    expect(audio.currentTime).toBe(60)
+    expect(play).toHaveBeenCalledTimes(2)
+
+    act(() => void audio.dispatchEvent(new Event('ended')))
+    await userEvent.click(screen.getByRole('button', { name: 'Again' }))
+    expect(audio.currentTime).toBe(0)
+    expect(play).toHaveBeenCalledTimes(3)
+    act(() => void audio.dispatchEvent(new Event('playing')))
+    expect(voice).toEqual([true, false, true])
+    off()
+  })
+
+  it('lets go of a track that fails, and forgets the error once you go back', async () => {
+    render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^body scan 3 min$/i }))
+    const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement
+    act(() => void audio.dispatchEvent(new Event('error')))
+    // Back to the pacer with the notice; the failed track is released.
+    expect(screen.getByText('Breathe in')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/couldn’t load/)
+    expect(audio.getAttribute('src')).toBeNull()
   })
 
   it('offers zen mode where the shell has one, and hides it once on', async () => {

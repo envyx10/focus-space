@@ -225,7 +225,8 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
       {breathe && (
         <div className="m-breath-host">
           <Suspense fallback={null}>
-            <BreathGame mode zen={immersive} onZen={onImmersive} onClose={() => setBreathe(false)} />
+            {/* No zen button in the guide's foot: the top bar already has focus mode, and the foot has no room. */}
+            <BreathGame mode onClose={() => setBreathe(false)} />
           </Suspense>
         </div>
       )}

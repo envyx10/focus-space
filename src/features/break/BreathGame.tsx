@@ -29,7 +29,6 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 const SWELL_MS = 12000
 const swell = (ms: number) => 0.3 + 0.35 * (0.5 - Math.cos((2 * Math.PI * ms) / SWELL_MS) / 2)
 
-
 /**
  * The track's position, draggable: back to hear an instruction again, or forward. The value follows the track while
  * untouched and the finger while dragged; the jump happens on release, so the player isn't asked to seek every pixel.
@@ -180,21 +179,30 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
                   title={t('guided.rewind')}
                 >
                   <Icon name="reset" />
-                  15 s
+                  {t('guided.rewindShort')}
                 </button>
-                {guide.state !== 'done' && (
-                  <button className="br-chip is-main" onClick={guide.toggle}>
-                    <Icon name={guide.state === 'paused' ? 'play' : 'pause'} />
-                    {guide.state === 'paused' ? t('guided.play') : t('guided.pause')}
-                  </button>
-                )}
+                <button className="br-chip is-main" onClick={guide.toggle}>
+                  <Icon name={guide.state === 'playing' ? 'pause' : 'play'} />
+                  {guide.state === 'playing' ? t('guided.pause') : guide.state === 'done' ? t('guided.again') : t('guided.play')}
+                </button>
                 <button className="br-chip" onClick={guide.stop}>
                   {t('guided.back')}
                 </button>
               </span>
-              <a className="br-voice-credit" href={source.url} target="_blank" rel="noreferrer">
-                {guide.session?.by ? `${guide.session.by} · ${source.name}` : source.name}
-              </a>
+              {/* The short credit, and the licence where there is one: it stays in zen, where the foot hides. */}
+              <span className="br-voice-credit">
+                <a href={source.url} target="_blank" rel="noreferrer">
+                  {guide.session?.by ? `${guide.session.by} · ${source.name}` : source.name}
+                </a>
+                {source.license && (
+                  <>
+                    {' · '}
+                    <a href={source.license.url} target="_blank" rel="noreferrer">
+                      {source.license.name}
+                    </a>
+                  </>
+                )}
+              </span>
             </div>
           ) : (
             <div className="br-cue">
@@ -235,16 +243,7 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
           <div className="br-how">
             <p className="br-how-lead">{t('guided.howLead')}</p>
             <p className="br-hint">
-              {t('guided.credit')}
-              {source.license && (
-                <>
-                  {' '}
-                  <a href={source.license.url} target="_blank" rel="noreferrer">
-                    {source.license.name}
-                  </a>
-                </>
-              )}
-              . {t('guided.note')}
+              {t('guided.credit', { name: source.name })} {t('guided.note')}
             </p>
           </div>
         ) : (
@@ -261,7 +260,7 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
             </p>
           )}
           {onZen && !zen && (
-            <button className="br-why-btn br-zen-btn" onClick={onZen} title={t('guided.zenHint')}>
+            <button className="br-why-btn" onClick={onZen} title={t('guided.zenHint')}>
               {t('guided.zen')}
               <Icon name="fullscreen" />
             </button>

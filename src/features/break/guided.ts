@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/i18n'
+import { useLatest } from '@/shared/hooks/useLatest'
 
 /**
  * Voice-guided mindfulness meditations, recorded by people (never TTS), from university mindfulness centres:
@@ -64,18 +65,18 @@ export const GUIDED: Record<Lang, readonly Guided[]> = {
 }
 
 /**
- * Whether a guided session is on (picked and not yet over, pauses included), for the radio to step aside (it lives
- * in another React tree). shortcut: a module-level signal like `breathing`, fine for one guide; a context if guides
- * ever multiply.
+ * Whether a guided session is holding the radio off (playing or paused, until it ends, fails or is left), for the
+ * radio to step aside: it lives in another React tree. shortcut: a module-level signal like `breathing`, fine for one
+ * guide; a context if guides ever multiply.
  */
 const listeners = new Set<(on: boolean) => void>()
-let voiceOn = false
-export function setVoice(on: boolean) {
-  if (on === voiceOn) return
-  voiceOn = on
+let sessionOn = false
+export function setGuidedSession(on: boolean) {
+  if (on === sessionOn) return
+  sessionOn = on
   listeners.forEach((l) => l(on))
 }
-export function onVoice(l: (on: boolean) => void) {
+export function onGuidedSession(l: (on: boolean) => void) {
   listeners.add(l)
   return () => void listeners.delete(l)
 }
@@ -87,25 +88,34 @@ type Events = {
   /** Seconds played and the track's length (0 while unknown). */
   time: (at: number, total: number) => void
 }
-type Player = { toggle: () => void; seek: (sec: number) => void; destroy: () => void }
+type Player = {
+  /** Plays from where it is: resumes a pause, or replays a finished track from its position. */
+  play: () => void
+  pause: () => void
+  seek: (sec: number) => void
+  destroy: () => void
+}
 
 /** A plain <audio> element: no Web Audio, the CDN sends no CORS headers so it could not be analysed anyway. */
 function audioPlayer(url: string, on: Events): Player {
   const a = new Audio()
+  const length = () => (Number.isFinite(a.duration) ? a.duration : 0)
+  // play() rejects when it is interrupted by a stop or the file fails; onerror already covers the failure.
+  const play = () => void a.play()?.catch(() => {})
   a.preload = 'none'
   a.onplaying = () => on.state('playing')
   a.onpause = () => !a.ended && on.state('paused')
   a.onended = () => on.state('done')
   a.onerror = () => on.state('error')
-  a.ontimeupdate = a.onloadedmetadata = () => on.time(a.currentTime || 0, Number.isFinite(a.duration) ? a.duration : 0)
+  a.ontimeupdate = a.onloadedmetadata = () => on.time(a.currentTime || 0, length())
   a.src = url
-  // play() rejects when it is interrupted by a stop or the file fails; onerror already covers the failure.
-  a.play()?.catch(() => {})
+  play()
   return {
-    toggle: () => (a.paused ? a.play()?.catch(() => {}) : a.pause()),
+    play,
+    pause: () => a.pause(),
     seek: (sec) => {
       a.currentTime = sec
-      on.time(sec, Number.isFinite(a.duration) ? a.duration : 0)
+      on.time(sec, length())
     },
     destroy: () => {
       a.onplaying = a.onpause = a.onended = a.onerror = a.ontimeupdate = a.onloadedmetadata = null
@@ -119,7 +129,6 @@ type ScWidget = {
   bind: (event: string, fn: (e?: { currentPosition: number }) => void) => void
   play: () => void
   pause: () => void
-  isPaused: (fn: (paused: boolean) => void) => void
   seekTo: (ms: number) => void
   getDuration: (fn: (ms: number) => void) => void
 }
@@ -151,6 +160,7 @@ const SC_TIMEOUT_MS = 20000
 
 /** SoundCloud's official embedded player, hidden offscreen like the radio's YouTube player. */
 function soundCloudPlayer(url: string, on: Events): Player {
+  // Once destroyed (left, or given up on), nothing the widget does later reaches the guide.
   let dead = false
   let widget: ScWidget | null = null
   const iframe = document.createElement('iframe')
@@ -163,8 +173,8 @@ function soundCloudPlayer(url: string, on: Events): Player {
   iframe.src = `https://w.soundcloud.com/player/?${params}`
   document.body.append(iframe)
 
-  const fail = () => !dead && on.state('error')
-  const timeout = setTimeout(fail, SC_TIMEOUT_MS)
+  const emit = (s: GuidedState) => !dead && on.state(s)
+  const timeout = setTimeout(() => emit('error'), SC_TIMEOUT_MS)
   let total = 0
   loadSc()
     .then((SC) => {
@@ -177,16 +187,17 @@ function soundCloudPlayer(url: string, on: Events): Player {
         // auto_play covers most browsers; play() again in case the first one was held back.
         w.play()
       })
-      w.bind(E.PLAY, () => (clearTimeout(timeout), on.state('playing')))
-      w.bind(E.PAUSE, () => on.state('paused'))
-      w.bind(E.FINISH, () => on.state('done'))
-      w.bind(E.ERROR, fail)
-      w.bind(E.PLAY_PROGRESS, (e) => on.time((e?.currentPosition ?? 0) / 1000, total))
+      w.bind(E.PLAY, () => (clearTimeout(timeout), emit('playing')))
+      w.bind(E.PAUSE, () => emit('paused'))
+      w.bind(E.FINISH, () => emit('done'))
+      w.bind(E.ERROR, () => emit('error'))
+      w.bind(E.PLAY_PROGRESS, (e) => !dead && on.time((e?.currentPosition ?? 0) / 1000, total))
     })
-    .catch(fail)
+    .catch(() => emit('error'))
 
   return {
-    toggle: () => widget?.isPaused((paused) => (paused ? widget?.play() : widget?.pause())),
+    play: () => widget?.play(),
+    pause: () => widget?.pause(),
     seek: (sec) => {
       widget?.seekTo(sec * 1000)
       on.time(sec, total)
@@ -202,23 +213,27 @@ function soundCloudPlayer(url: string, on: Events): Player {
 
 /**
  * One guided track at a time. Nothing is requested from the publishers until a session is picked; it stops on
- * unmount and when the language changes.
+ * unmount and when the language changes. A finished track stays loaded so it can be replayed or scrubbed back; a
+ * failed one is released at once (a late start must not play over the radio).
  */
 export function useGuided(lang: Lang) {
   const player = useRef<Player | null>(null)
   const [id, setId] = useState<GuidedId | null>(null)
   const [state, setState] = useState<GuidedState>('loading')
+  const stateRef = useLatest(state)
   const [time, setTime] = useState({ at: 0, total: 0 })
 
   const release = () => {
     player.current?.destroy()
     player.current = null
-    setVoice(false)
+    setGuidedSession(false)
   }
 
   const stop = useCallback(() => {
     release()
     setId(null)
+    // No error or "done" left over for the next time the picker shows.
+    setState('loading')
   }, [])
 
   const start = useCallback(
@@ -230,11 +245,15 @@ export function useGuided(lang: Lang) {
       setState('loading')
       setTime({ at: 0, total: 0 })
       // The session holds the radio off from the pick to the end, pauses included.
-      setVoice(true)
+      setGuidedSession(true)
       const events: Events = {
         state: (s) => {
           setState(s)
-          if (s === 'done' || s === 'error') setVoice(false)
+          // Playing (again, after a replay) holds the radio off; the end lets it back; a failure also lets go of
+          // the player, so a late start can't play over the radio.
+          if (s === 'playing') setGuidedSession(true)
+          else if (s === 'done') setGuidedSession(false)
+          else if (s === 'error') release()
         },
         time: (at, total) => setTime({ at, total }),
       }
@@ -243,13 +262,31 @@ export function useGuided(lang: Lang) {
     [lang],
   )
 
-  const toggle = useCallback(() => player.current?.toggle(), [])
-  /** Jump to a second of the track: back to hear an instruction again, or forward. */
-  const seek = useCallback((sec: number) => player.current?.seek(Math.max(0, sec)), [])
+  /** Pause, resume, or replay a finished track from the start. */
+  const toggle = useCallback(() => {
+    const p = player.current
+    if (!p) return
+    if (stateRef.current === 'done') {
+      p.seek(0)
+      p.play()
+    } else if (stateRef.current === 'playing') p.pause()
+    else p.play()
+  }, [stateRef])
+
+  /** Jump to a second of the track: back to hear an instruction again, or forward. A finished track plays again. */
+  const seek = useCallback(
+    (sec: number) => {
+      const p = player.current
+      if (!p) return
+      p.seek(Math.max(0, sec))
+      if (stateRef.current === 'done') p.play()
+    },
+    [stateRef],
+  )
 
   // Unmount (closing the guide, any path) and a language switch both end the session.
   useEffect(() => stop, [lang, stop])
 
-  const session = id ? (GUIDED[lang].find((g) => g.id === id) ?? null) : null
+  const session = (id && GUIDED[lang].find((g) => g.id === id)) || null
   return { id, session, state, time, start, stop, toggle, seek }
 }

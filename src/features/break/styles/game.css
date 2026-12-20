@@ -383,7 +383,17 @@
 .br-voice-credit {
   font-size: 11px;
   opacity: 0.45;
+}
+
+.br-voice-credit a {
+  color: inherit;
   text-decoration: none;
+}
+
+@media (hover: hover) {
+  .br-voice-credit a:hover {
+    text-decoration: underline;
+  }
 }
 
 .br-hint a {
@@ -395,9 +405,4 @@
 .app[data-immersive] .br-foot,
 .m-app[data-immersive] .br-foot {
   visibility: hidden;
-}
-
-/* Phones already have focus mode in their top bar; the guide's foot has no room for a second way in. */
-.m-app .br-zen-btn {
-  display: none;
 }
