@@ -4,6 +4,8 @@ import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import XmasNotice from '@/features/notices/XmasNotice'
+import ClaimNotice from '@/features/auth/ClaimNotice'
+import { DEFAULT_PREFS } from '@/features/prefs/prefs'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
@@ -107,6 +109,11 @@ export default function App() {
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
       <XmasNotice style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
+      <ClaimNotice
+        userId={user?.id ?? null}
+        onDiscard={() => ambient.adoptPrefs(DEFAULT_PREFS)}
+        style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties}
+      />
     </>
   )
 }
