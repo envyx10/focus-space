@@ -219,6 +219,14 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
   // A missing bundle file (an old tab asking for a chunk the last deploy replaced) is a real 404: index.html in its
   // place would fail as a module with a confusing MIME-type error.
   if (path.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-cache' } })
+  // Clean URLs for the few static pages (/privacy -> privacy.html), as Netlify does.
+  if (!path.slice(path.lastIndexOf('/')).includes('.')) {
+    const page = await files(`${path}.html`)
+    if (page) {
+      page.headers.set('cache-control', 'no-cache')
+      return page
+    }
+  }
   // SPA: any other path gets the app, which routes on the client (like the Netlify /* -> /index.html rewrite).
   const index = await files('/index.html')
   if (!index) return new Response('Not found', { status: 404 })

@@ -61,7 +61,7 @@ Google Cloud Console → un proyecto → **APIs y servicios**:
      `http://localhost:8080/api/auth/callback/google`.
 3. **Audiencia → Publicar la app** (*En producción*). Mientras esté *En pruebas*, solo los usuarios de prueba
    listados pueden entrar. Para publicar, *Branding* pide un enlace a la política de privacidad **en un dominio
-   autorizado** (p. ej. `https://focuspace.es/privacy`); un enlace a GitHub no vale.
+   autorizado**: usa `https://focuspace.es/privacy` (la sirve `public/privacy.html`); un enlace a GitHub no vale.
 
 Copia el **ID de cliente** y el **secreto** en las variables de arriba. Google solo enseña el secreto al crear el
 cliente; si se pierde, crea otro secreto en el cliente.
