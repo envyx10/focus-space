@@ -45,6 +45,6 @@ export const notices = {
   'notice.xmasDecoOff': 'If you prefer a clean screen, turn it off in Settings → Display → Christmas decorations. Calm mode hides it too.',
   'notice.xmasRadioTitle': 'Christmas radio',
   'notice.xmasRadioText': 'Press “Carols” on the radio to switch to live 24/7 Christmas stations, with no AI-generated music.',
-  'notice.xmasRadioHow': 'In that mode the next-station button only cycles through the Christmas ones; press “Carols” again to go back to the regular radio. It works even if you turn the decorations off.',
+  'notice.xmasRadioHow': 'While they play, the arrows only cycle through the Christmas ones; press “Stations” to go back to your usual stations. It works even if you turn the decorations off.',
   'notice.xmasOk': 'Got it',
 }

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LofiBlock from './LofiBlock'
-import { FIRST_XMAS, isXmasSeason, STATIONS, stepStation } from './useYouTubeLofi'
+import { FIRST_XMAS, GROUP_SIZE, isXmasSeason, STATIONS, stepStation } from './useYouTubeLofi'
 
 // Regular stations added after the Christmas ones: the regular group skips over the special to reach them.
 const LAST_XMAS = STATIONS.findLastIndex((s) => s.xmas)
@@ -55,7 +55,7 @@ describe('LofiBlock', () => {
     expect(container.querySelector('.pl-hat')).toBeNull()
   })
 
-  describe('the Christmas button', () => {
+  describe('the station group switch', () => {
     beforeEach(() => {
       localStorage.clear()
       vi.useFakeTimers({ toFake: ['Date'] })
@@ -66,12 +66,26 @@ describe('LofiBlock', () => {
     it('jumps to the first Christmas station and back to the regular one it left', async () => {
       const onStation = vi.fn()
       const { rerender } = render(<LofiBlock {...base} status="ready" station={3} onStation={onStation} />)
+      expect(screen.getByRole('button', { name: /^emisoras/i })).toHaveAttribute('aria-pressed', 'true')
       await userEvent.click(screen.getByRole('button', { name: /villancicos/i }))
       expect(onStation).toHaveBeenLastCalledWith(FIRST_XMAS)
       rerender(<LofiBlock {...base} status="ready" station={FIRST_XMAS} onStation={onStation} />)
       expect(screen.getByRole('button', { name: /villancicos/i })).toHaveAttribute('aria-pressed', 'true')
-      await userEvent.click(screen.getByRole('button', { name: /villancicos/i }))
+      await userEvent.click(screen.getByRole('button', { name: /^emisoras/i }))
       expect(onStation).toHaveBeenLastCalledWith(3)
+    })
+
+    it('shows how many stations each group has', () => {
+      render(<LofiBlock {...base} status="ready" station={0} onStation={vi.fn()} />)
+      expect(screen.getByRole('button', { name: `Emisoras (${GROUP_SIZE.regular})` })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Villancicos (${GROUP_SIZE.xmas})` })).toBeInTheDocument()
+    })
+
+    it('picking the group already playing does nothing, so the stream is not reloaded', async () => {
+      const onStation = vi.fn()
+      render(<LofiBlock {...base} status="ready" station={3} onStation={onStation} />)
+      await userEvent.click(screen.getByRole('button', { name: /^emisoras/i }))
+      expect(onStation).not.toHaveBeenCalled()
     })
 
     it('is not offered out of season', () => {
