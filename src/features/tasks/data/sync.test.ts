@@ -36,7 +36,7 @@ describe('moveLocalIntoRemote', () => {
         await localRepo.save(t('late'))
       }
     })
-    await moveLocalIntoRemote(localRepo, remote)
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
     expect(remote.all.map((x) => x.id).sort()).toEqual(['a', 'late'])
     expect(await localRepo.list()).toEqual([])
   })
@@ -46,19 +46,69 @@ describe('moveLocalIntoRemote', () => {
     const remote = memoryRepo([], async () => {
       throw new Error('offline')
     })
-    await expect(moveLocalIntoRemote(localRepo, remote)).rejects.toThrow('offline')
+    await expect(moveLocalIntoRemote(localRepo, remote, 'u1')).rejects.toThrow('offline')
     expect((await localRepo.list()).map((x) => x.id)).toEqual(['a'])
   })
 
   it('replays what the account refused after its session ended: deletions, and edits over its older copy', async () => {
     const remote = memoryRepo([t('gone'), t('edited', 'old text'), t('kept')])
     await localRepo.save({ ...t('edited', 'new text'), done: true })
-    notePending('saved', 'edited')
-    notePending('removed', 'gone')
-    await moveLocalIntoRemote(localRepo, remote)
+    notePending('u1', 'saved', 'edited')
+    notePending('u1', 'removed', 'gone')
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
     expect(remote.all.map((x) => x.id).sort()).toEqual(['edited', 'kept'])
     expect(remote.all.find((x) => x.id === 'edited')).toMatchObject({ text: 'new text', done: true })
-    expect(readPending()).toEqual({ saved: [], removed: [] })
+    expect(readPending('u1')).toEqual({ saved: [], removed: [] })
     expect(await localRepo.list()).toEqual([])
+  })
+
+  it('a task kept after a 401 and then deleted in this browser is deleted from the account too', async () => {
+    const remote = memoryRepo([t('x', 'account copy')])
+    // The 401 kept it in the browser and marked it; the person then deleted it there (the tab was on local tasks).
+    await localRepo.save(t('x', 'browser copy'))
+    notePending('u1', 'saved', 'x')
+    await localRepo.remove('x')
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
+    expect(remote.all).toEqual([])
+  })
+
+  it('replays only the changes of the account that refused them', async () => {
+    const remote = memoryRepo([t('gone')])
+    notePending('someone-else', 'removed', 'gone')
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
+    expect(remote.all.map((x) => x.id)).toEqual(['gone'])
+    expect(readPending('someone-else').removed).toEqual(['gone'])
+  })
+
+  it('a replay that fails partway keeps the browser’s copy and its mark for the next try', async () => {
+    await localRepo.save(t('edited', 'new text'))
+    notePending('u1', 'saved', 'edited')
+    notePending('u1', 'removed', 'gone')
+    const remote = memoryRepo([t('gone'), t('edited', 'old text')], async () => {
+      throw new Error('offline')
+    })
+    await expect(moveLocalIntoRemote(localRepo, remote, 'u1')).rejects.toThrow('offline')
+    expect((await localRepo.list()).map((x) => x.id)).toEqual(['edited'])
+    expect(readPending('u1')).toEqual({ saved: ['edited'], removed: [] })
+    expect(remote.all.map((x) => x.id)).toEqual(['edited'])
+
+    // Back online: the next sign-in finishes it, the browser's copy winning.
+    const online = memoryRepo(remote.all)
+    await moveLocalIntoRemote(localRepo, online, 'u1')
+    expect(online.all).toEqual([t('edited', 'new text')])
+    expect(readPending('u1')).toEqual({ saved: [], removed: [] })
+  })
+
+  it('keeps the mark of a task still in the browser when the passes run out', async () => {
+    // Another tab keeps writing 'edited' back into this browser, so it is still there after the five passes.
+    const browser = memoryRepo([t('edited', 'new text'), t('plain')])
+    const remove = browser.remove.bind(browser)
+    browser.remove = async (id) => {
+      if (id !== 'edited') await remove(id)
+    }
+    notePending('u1', 'saved', 'edited')
+    await moveLocalIntoRemote(browser, memoryRepo(), 'u1')
+    expect(browser.all.map((x) => x.id)).toEqual(['edited'])
+    expect(readPending('u1')).toEqual({ saved: ['edited'], removed: [] })
   })
 })

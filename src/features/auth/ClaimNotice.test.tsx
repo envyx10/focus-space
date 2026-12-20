@@ -1,58 +1,35 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TASKS_CHANGED_EVENT } from '@/features/tasks/data/serverRepo'
+import { describe, expect, it, vi } from 'vitest'
 import ClaimNotice from './ClaimNotice'
+import type { Claim, ClaimStatus } from './useClaim'
 
-/** A fake /api/account/claim: `pending` on GET, and every POST body recorded. */
-function server(pending: boolean) {
-  const posts: unknown[] = []
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'POST') {
-        posts.push(JSON.parse(String(init.body)))
-        return new Response('{"ok":true}')
-      }
-      return new Response(JSON.stringify({ pending }))
-    }),
-  )
-  return posts
-}
-
-const show = (onDiscard = vi.fn()) =>
-render(<ClaimNotice userId="u1" onDiscard={onDiscard} />)
-
-afterEach(() => vi.unstubAllGlobals())
+const claimOf = (status: ClaimStatus, answer: Claim['answer'] = vi.fn(async () => {})): Claim => ({ status, answer })
 
 describe('ClaimNotice', () => {
-  it('stays hidden when there is nothing to decide', async () => {
-    server(false)
-    show()
-    await waitFor(() => expect(fetch).toHaveBeenCalled())
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+  it('stays hidden unless there is something to decide', () => {
+    for (const status of ['checking', 'clear'] as const) {
+      const { unmount } = render(<ClaimNotice claim={claimOf(status)} />)
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      unmount()
+    }
   })
 
-  it('keeps the data', async () => {
-    const posts = server(true)
-    const onDiscard = vi.fn()
-    show(onDiscard)
-    fireEvent.click(await screen.findByRole('button', { name: /conservar/i }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(posts).toEqual([{ discard: false }])
-    expect(onDiscard).not.toHaveBeenCalled()
+  it('passes the owner’s answer on', async () => {
+    const answer = vi.fn(async () => {})
+    render(<ClaimNotice claim={claimOf('pending', answer)} />)
+    fireEvent.click(screen.getByRole('button', { name: /descartar/i }))
+    await waitFor(() => expect(answer).toHaveBeenCalledWith(true))
+    fireEvent.click(screen.getByRole('button', { name: /conservar/i }))
+    await waitFor(() => expect(answer).toHaveBeenCalledWith(false))
   })
 
-  it('discards the data, resets the settings and reloads the list', async () => {
-    const posts = server(true)
-    const onDiscard = vi.fn()
-    const reloaded = vi.fn()
-    addEventListener(TASKS_CHANGED_EVENT, reloaded)
-    show(onDiscard)
-    fireEvent.click(await screen.findByRole('button', { name: /descartar/i }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    removeEventListener(TASKS_CHANGED_EVENT, reloaded)
-    expect(posts).toEqual([{ discard: true }])
-    expect(onDiscard).toHaveBeenCalled()
-    expect(reloaded).toHaveBeenCalled()
+  it('keeps asking when the answer could not be sent', async () => {
+    const answer = vi.fn(async () => {
+      throw new Error('offline')
+    })
+    render(<ClaimNotice claim={claimOf('pending', answer)} />)
+    fireEvent.click(screen.getByRole('button', { name: /descartar/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /descartar/i })).not.toBeDisabled())
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
   })
 })
