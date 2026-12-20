@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
 const URL_CLAIM = '/api/account/claim'
+/** Waits between tries when the check fails: 2 s, doubling up to a minute. */
+const RETRY_MS = 2000
+const RETRY_MAX_MS = 60_000
 
 /**
  * `checking` until the server says whether a Google/GitHub sign-in took over an account with data put there under a
@@ -19,13 +22,29 @@ export function useClaim(userId: string | null): Claim {
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    fetch(URL_CLAIM)
-      .then((r) => (r.ok ? (r.json() as Promise<{ pending?: unknown }>) : null))
-      // Unreachable or signed out meanwhile: stay `checking`, so nothing syncs; the next load asks again.
-      .then((d) => !cancelled && d && setState({ userId, status: d.pending === true ? 'pending' : 'clear' }))
-      .catch(() => {})
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let tries = 0
+    // Unreachable or signed out meanwhile: stay `checking`, so nothing syncs, and ask again (sooner once back online).
+    const ask = () => {
+      clearTimeout(timer)
+      fetch(URL_CLAIM)
+        .then((r) => (r.ok ? (r.json() as Promise<{ pending?: unknown }>) : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((d) => {
+          if (cancelled) return
+          removeEventListener('online', ask)
+          setState({ userId, status: d.pending === true ? 'pending' : 'clear' })
+        })
+        .catch(() => {
+          if (cancelled) return
+          timer = setTimeout(ask, Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** tries++))
+        })
+    }
+    addEventListener('online', ask)
+    ask()
     return () => {
       cancelled = true
+      clearTimeout(timer)
+      removeEventListener('online', ask)
     }
   }, [userId])
 

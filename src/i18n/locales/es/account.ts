@@ -43,7 +43,7 @@ export const account = {
   'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar. Sin cuenta, todo sigue funcionando en este navegador.',
   'claim.title': '¿Conservas estos datos?',
   'claim.text':
-    'Tu cuenta ya tenía tareas o ajustes de antes, guardados con una contraseña que nadie verificó con tu email. Si los creaste tú, consérvalos. Si no los reconoces, descártalos: la contraseña ya no sirve y la cuenta queda vacía para ti.',
+    'Tu cuenta ya tenía tareas o ajustes de antes, guardados con una contraseña que nadie verificó con tu email. Si los creaste tú, consérvalos. Si no los reconoces, descártalos: se borra solo eso, lo de este navegador se guarda, y aquella contraseña ya no sirve.',
   'claim.keep': 'Conservar',
   'claim.discard': 'Descartar',
 }

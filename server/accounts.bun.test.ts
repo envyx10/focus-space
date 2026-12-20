@@ -4,7 +4,7 @@ import type { Database } from 'bun:sqlite'
 import { claimEmail, openAccounts } from './accounts'
 import { createApp } from './app'
 import { openStore } from './store'
-import { MAX_TASK_BYTES, type UserData } from './userData'
+import { MAX_TASK_BYTES, openUserData, type UserData } from './userData'
 
 const ORIGIN = 'http://localhost:8080'
 let app: ReturnType<typeof createApp>
@@ -139,6 +139,16 @@ describe('accounts', () => {
     data.resolveClaim(id, true)
     expect(data.tasks(id)).toEqual([task('mine', 'mine')])
     expect(data.prefs(id)).toEqual({ podcastUrl: 'https://mine.example' })
+  })
+
+  it('drops claims made before what they held was recorded, keeping all their data', async () => {
+    await signUp('old-claim@example.test')
+    const id = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('old-claim@example.test')!.id
+    data.saveTask(id, 'mixed', task('mixed', 'mixed'))
+    db.run('INSERT INTO user_claim (user_id) VALUES (?)', [id])
+    const reopened = openUserData(db)
+    expect(reopened.claimPending(id)).toBe(false)
+    expect(reopened.tasks(id)).toEqual([task('mixed', 'mixed')])
   })
 
   it('does not ask about a claimed account that held nothing', async () => {
