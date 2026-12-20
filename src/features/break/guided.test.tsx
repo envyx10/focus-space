@@ -1,8 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { I18nContext } from '@/i18n/context'
+import { translate } from '@/i18n'
 import BreathGame from './BreathGame'
-import { GUIDED_CDN, onVoice } from './guided'
+import { onVoice, UCLA_CDN } from './guided'
+
+const english = { lang: 'en' as const, setLang: () => {}, t: (k: Parameters<typeof translate>[1], v?: Parameters<typeof translate>[2]) => translate('en', k, v) }
 
 describe('guided meditations', () => {
   beforeEach(() => {
@@ -12,29 +16,69 @@ describe('guided meditations', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('requests nothing until a session is picked, then plays it with credit and holds the radio off', async () => {
+  it('in English, streams UCLA audio only once picked, with credit and licence, and holds the radio off', async () => {
     const voice: boolean[] = []
     const off = onVoice((on) => voice.push(on))
-    const { unmount } = render(<BreathGame mode onClose={() => {}} />)
+    const { unmount } = render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
 
-    await userEvent.click(screen.getByRole('button', { name: /escaneo corporal/i }))
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: /^body scan 3 min$/i }))
     const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement
-    expect(audio.src).toBe(`${GUIDED_CDN}Spanish-bodyscan.mp3`)
-    // The 4-6 pacer steps aside; the credit and the licence show.
-    expect(screen.queryByText('Inspira')).not.toBeInTheDocument()
+    expect(audio.src).toBe(`${UCLA_CDN}Body-Scan-Meditation.mp3`)
+    // The 4-6 pacer steps aside; the guide, the credit and the licence show.
+    expect(screen.queryByText('Breathe in')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Diana Winston · UCLA Mindful' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CC BY-NC-ND 4.0' })).toBeInTheDocument()
     expect(voice).toEqual([true])
 
-    await userEvent.click(screen.getByRole('button', { name: 'Volver al ritmo' }))
-    expect(screen.getByText('Inspira')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the pace' }))
+    expect(screen.getByText('Breathe in')).toBeInTheDocument()
     expect(voice).toEqual([true, false])
 
-    await userEvent.click(screen.getByRole('button', { name: /^respiración 5 min$/i }))
+    await userEvent.click(screen.getByRole('button', { name: /^breathing 5 min$/i }))
     unmount()
     expect(voice).toEqual([true, false, true, false])
     off()
+  })
+
+  it('in Spanish, plays UC San Diego through a hidden SoundCloud player, removed when the session ends', async () => {
+    render(<BreathGame mode onClose={() => {}} />)
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(screen.getAllByRole('button', { name: /min$/ })).toHaveLength(3)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    const frame = document.querySelector('iframe')
+    expect(frame?.src).toContain('https://w.soundcloud.com/player/?url=')
+    expect(decodeURIComponent(frame!.src)).toContain('soundcloud.com/ucsdmindfulness/tres-respiraciones-relajantes')
+    expect(screen.getByRole('link', { name: 'UC San Diego Center for Mindfulness' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Volver al ritmo' }))
+    expect(document.querySelector('iframe')).toBeNull()
+  })
+
+  it('lets you drag the track back or forward, and step back 15 seconds', async () => {
+    render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^breathing 5 min$/i }))
+    const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement
+    Object.defineProperty(audio, 'duration', { value: 300 })
+    audio.currentTime = 120
+    act(() => void audio.dispatchEvent(new Event('timeupdate')))
+
+    const track = screen.getByRole('slider', { name: 'Position in the meditation' })
+    expect(track).toHaveValue('120')
+    fireEvent.change(track, { target: { value: '30' } })
+    expect(audio.currentTime).toBe(120) // nothing jumps while dragging
+    fireEvent.pointerUp(track)
+    expect(audio.currentTime).toBe(30)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back 15 seconds' }))
+    expect(audio.currentTime).toBe(15)
   })
 
   it('offers zen mode where the shell has one, and hides it once on', async () => {

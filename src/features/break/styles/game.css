@@ -176,46 +176,187 @@
   flex: none;
 }
 
-/* Guided voice: the picker under the pacer, quiet until chosen; the player takes the cue's place. */
+/* Guided voice: three short practices in one joined bar, the mode switch's language: hairlines, no boxes inside. */
 .br-guided {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-top: clamp(6px, 2vh, 18px);
+  margin-top: clamp(10px, 3vh, 28px);
 }
 
-.br-guided-lbl {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.55;
+.br-guided-err {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.7;
 }
 
 .br-guided-list {
   display: flex;
+  border: 1px solid var(--line-strong, #3a3a3a);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.br-guided-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.br-guided-opt + .br-guided-opt {
+  border-left: 1px solid var(--line-strong, #3a3a3a);
+}
+
+.br-guided-opt svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.br-guided-min {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.br-guided-opt:active,
+.br-guided-opt:focus-visible {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .br-guided-opt:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .br-guided-opt:hover svg {
+    opacity: 1;
+  }
+}
+
+/* Narrow panels and phones: the three stack into one full-width list. */
+@media (max-width: 640px) {
+  .br-guided {
+    width: min(340px, 86vw);
+  }
+
+  .br-guided-list {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .br-guided-opt {
+    justify-content: flex-start;
+  }
+
+  .br-guided-opt + .br-guided-opt {
+    border-left: 0;
+    border-top: 1px solid var(--line-strong, #3a3a3a);
+  }
+
+  .br-guided-min {
+    margin-left: auto;
+    padding-left: 12px;
+  }
+}
+
+/* The player takes the cue's place: the title, the track to scrub, the controls, the credit. */
+.br-voice {
+  gap: 18px;
+}
+
+.br-voice-title {
+  font-size: clamp(28px, 4vw, 48px);
+}
+
+.br-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(380px, 78vw);
+}
+
+/* A hairline track the accent fills, a square thumb like the clock's colon; a tall hit area around both. */
+.br-scrub input {
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: linear-gradient(var(--accent), var(--accent)) 0 50% / calc(var(--p, 0) * 100%) 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.br-scrub input:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.br-scrub input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  transition: transform 0.15s;
+}
+
+.br-scrub input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+.br-scrub input:active::-webkit-slider-thumb,
+.br-scrub input:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.35);
+}
+
+.br-scrub input:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.br-scrub-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+.br-voice-ctl {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  max-width: 600px;
+  gap: 8px;
 }
 
 .br-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--line-strong, #3a3a3a);
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   font-size: 13px;
   white-space: nowrap;
 }
 
-.br-chip small {
-  font-size: 11px;
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
+.br-chip:disabled {
+  opacity: 0.4;
 }
 
 .br-chip.is-main {
@@ -223,46 +364,20 @@
   color: var(--accent);
 }
 
-.br-chip:active {
+.br-chip:not(:disabled):active {
   color: var(--accent);
   border-color: var(--accent);
 }
 
 @media (hover: hover) {
-  .br-chip:hover {
+  .br-chip:not(:disabled):hover {
     color: var(--accent);
     border-color: var(--accent);
   }
 }
 
-.br-voice-title {
-  font-size: clamp(28px, 4vw, 48px);
-}
-
-.br-voice .br-manner {
+.br-chip-icon {
   font-variant-numeric: tabular-nums;
-}
-
-/* Progress as a hairline, the accent filling it. */
-.br-voice-bar {
-  position: relative;
-  width: min(320px, 70vw);
-  height: 2px;
-  background: var(--line);
-}
-
-.br-voice-bar i {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform: scaleX(var(--p, 0));
-  transform-origin: left;
-  transition: transform 0.25s linear;
-}
-
-.br-voice-ctl {
-  display: flex;
-  gap: 8px;
 }
 
 .br-voice-credit {
