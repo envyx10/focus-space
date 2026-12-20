@@ -6,7 +6,12 @@ const ORIGIN = 'https://focus.example'
 let saved: Feedback[]
 let app: ReturnType<typeof createApp>
 
-const built: Record<string, string> = { '/index.html': '<!doctype html>app', '/assets/app-1a2b.js': 'js', '/sw.js': 'sw' }
+const built: Record<string, string> = {
+  '/index.html': '<!doctype html>app',
+  '/privacy.html': '<!doctype html>privacy',
+  '/assets/app-1a2b.js': 'js',
+  '/sw.js': 'sw',
+}
 const files: Files = async (path) => (path in built ? new Response(built[path]) : null)
 
 beforeEach(() => {
@@ -126,6 +131,14 @@ describe('static files', () => {
       expect(res.status).toBe(200)
       expect(await res.text()).toBe('<!doctype html>app')
     }
+  })
+
+  it('serves a static page at its clean URL (/privacy -> privacy.html)', async () => {
+    const res = await get('/privacy')
+    expect(await res.text()).toBe('<!doctype html>privacy')
+    expect(res.headers.get('cache-control')).toBe('no-cache')
+    expect(await (await get('/privacy.html')).text()).toBe('<!doctype html>privacy')
+    expect(await (await get('/nope.js')).text()).toBe('<!doctype html>app')
   })
 
   it('sends the security headers on pages and API answers', async () => {
