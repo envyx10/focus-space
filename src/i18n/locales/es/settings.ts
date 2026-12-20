@@ -65,6 +65,8 @@ export const settings = {
   'settings.notifyDenied': 'El navegador no permite notificaciones aquí. Puedes activarlas en los permisos del sitio.',
   'settings.screen': 'Pantalla',
   'settings.language': 'Idioma',
+  'lang.es': 'Español',
+  'lang.en': 'English',
   'settings.calm': 'Modo calma: sin esfera ni grano',
   'settings.xmas': 'Decoración navideña',
   'settings.textSize': 'Tamaño del texto',

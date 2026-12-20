@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useI18n } from '@/i18n'
+import { LANGS, useI18n } from '@/i18n'
 import type { TimerStatus } from '@/features/timer/useTimer'
 import Weather from '@/features/weather/Weather'
 import type { Now } from '@/features/weather/api'
@@ -9,7 +9,7 @@ import { formatDay, pad2 } from '@/shared/lib/format'
 type Props = { sessionNumber: number; now: Date; weather?: Now | null; status?: TimerStatus; muteSlot?: ReactNode; settingsSlot?: ReactNode; accountSlot: ReactNode; updateSlot?: ReactNode }
 
 export default function Header({ sessionNumber, now, weather = null, status = 'idle', muteSlot, settingsSlot, accountSlot, updateSlot }: Props) {
-  const { t, lang } = useI18n()
+  const { t, lang, setLang } = useI18n()
   return (
     <div className="hd">
       <span className="hd-brand">
@@ -23,6 +23,14 @@ export default function Header({ sessionNumber, now, weather = null, status = 'i
         {formatDay(now, lang)} <Weather now={weather} />
       </span>
       <span className="hd-account">
+        {/* Always in sight: buried in Settings, people didn't know the app speaks English. */}
+        <span className="hd-lang" role="group" aria-label={t('settings.language')}>
+          {LANGS.map((l) => (
+            <button key={l} lang={l} aria-pressed={lang === l} title={t(`lang.${l}`)} onClick={() => setLang(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </span>
         {muteSlot}
         {settingsSlot}
         {accountSlot}
