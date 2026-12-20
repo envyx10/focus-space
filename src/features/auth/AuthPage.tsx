@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useT } from '@/i18n'
-import ParticleOrb from './ParticleOrb'
 import { MIN_PASSWORD, useAccountActions, type Mode } from './useAccountActions'
 import type { Provider, Session } from './useSession'
 import './auth-page.css'
@@ -56,7 +55,18 @@ function ProviderMark({ provider }: { provider: Provider }) {
 }
 
 /** The sign-in page: a full screen over the app (which keeps running behind it), at /login. */
-export default function AuthPage({ session, onClose, style }: { session: Session; onClose: () => void; style?: CSSProperties }) {
+export default function AuthPage({
+  session,
+  onClose,
+  visual,
+  style,
+}: {
+  session: Session
+  onClose: () => void
+  /** The app's 3D sphere, behind the clock (none in calm mode). */
+  visual?: ReactNode
+  style?: CSSProperties
+}) {
   const t = useT()
   const id = useId()
   const [mode, setMode] = useState<Mode>('signIn')
@@ -86,7 +96,7 @@ export default function AuthPage({ session, onClose, style }: { session: Session
 
       <div className="auth-body">
         <aside className="auth-intro">
-          <ParticleOrb className="auth-orb" />
+          {visual && <div className="auth-orb">{visual}</div>}
           <p className="auth-kicker">
             <span>03</span> {t('auth.kicker')}
           </p>
