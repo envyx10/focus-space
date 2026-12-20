@@ -3,6 +3,11 @@ import { localRepo } from '@/features/tasks/data/localRepo'
 import { serverRepo } from '@/features/tasks/data/serverRepo'
 import { moveLocalIntoRemote } from '@/features/tasks/data/sync'
 import type { TaskRepo } from '@/features/tasks/types'
+import { readJSON, writeJSON } from '@/shared/lib/storage'
+
+/** Set once an account's tasks have been on screen in this browser: its pasted images may be named only there. */
+export const ACCOUNT_USED_KEY = 'focus-space:account-used'
+export const accountUsedHere = (): boolean => readJSON(ACCOUNT_USED_KEY) === true
 
 /** Local repo while signed out; on sign-in, folds the browser's tasks into the account and switches to the server. */
 export function useTaskRepo(user: { id: string } | null, makeRemote: () => TaskRepo = serverRepo): { repo: TaskRepo; synced: boolean } {
@@ -15,7 +20,11 @@ export function useTaskRepo(user: { id: string } | null, makeRemote: () => TaskR
     let cancelled = false
     const repo = makeRemote()
     moveLocalIntoRemote(localRepo, repo).then(
-      () => !cancelled && setRemote({ userId, repo }),
+      () => {
+        if (cancelled) return
+        writeJSON(ACCOUNT_USED_KEY, true)
+        setRemote({ userId, repo })
+      },
       // Network failure: stay on local tasks rather than lose them; the next sign-in or load tries again.
       () => !cancelled && setRemote(null),
     )

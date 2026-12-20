@@ -10,6 +10,7 @@ const session: Session = {
   available: true,
   providers: ['google', 'github'],
   returnError: null,
+  ready: true,
   signIn: vi.fn(async () => {}),
   signUp: vi.fn(async () => {}),
   signInWithProvider: vi.fn(async () => {}),
