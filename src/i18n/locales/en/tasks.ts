@@ -67,7 +67,7 @@ export const tasks = {
   'tasks.focus.empty': 'No tasks yet. Close this view and add the first one.',
   'tasks.focus.importTasks': 'Import',
   'tasks.focus.importTasksLabel': 'Import tasks (.docx, .html, .json, .txt or .md)',
-  'tasks.localOnly': 'Saved only in this browser · Sign in to sync',
+  'tasks.signInToSync': 'Sign in to sync',
   'tasks.savedHere': 'Saved only in this browser',
   // the description editor (RichEditor)
   'editor.text': 'Text',

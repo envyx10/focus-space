@@ -37,6 +37,8 @@ export const STATIONS: Station[] = [
 const XMAS = STATIONS.flatMap((s, i) => (s.xmas ? [i] : []))
 const REGULAR = STATIONS.flatMap((s, i) => (s.xmas ? [] : [i]))
 export const FIRST_XMAS = XMAS[0]
+/** How many stations each group has: the radio's group switch shows both, so nobody misses the other one. */
+export const GROUP_SIZE = { regular: REGULAR.length, xmas: XMAS.length }
 
 /** The Christmas special's season, 1 December to 6 January: outside it the radio has no Christmas button. */
 export function isXmasSeason(d: Date = new Date()): boolean {

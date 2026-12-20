@@ -40,20 +40,48 @@
   opacity: 0.75;
 }
 
-/* Christmas special: outlined pill, filled while a Christmas station plays. */
-.m-radio-xmas {
-  justify-self: start;
-  padding: 6px 14px;
+/* The two station groups, side by side: the one playing is filled, the other outlined, each with its size. */
+.m-radio-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 999px;
+  overflow: hidden;
+}
+
+.m-radio-groups > button {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
   font-size: var(--fs-s);
   font-weight: 700;
 }
 
-.m-radio-xmas.is-on {
+.m-radio-groups > button + button {
+  border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.m-radio-groups > button[aria-pressed='true'] {
   background: var(--on-accent);
   color: var(--accent);
-  border-color: transparent;
+}
+
+.m-radio-groups > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.m-radio.is-off .m-radio-groups > button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.m-radio-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.7;
 }
 
 .m-radio-controls {
