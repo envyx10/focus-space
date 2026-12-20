@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n'
 import { useLatest } from '@/shared/hooks/useLatest'
 import Icon from '@/shared/ui/Icon'
 import { breathAt, breathing, EXHALE_MS, INHALE_MS, type Breath } from './breath'
-import { GUIDED, GUIDED_LICENSE, GUIDED_SOURCE, useGuided } from './guided'
+import { GUIDED, SOURCES, useGuided } from './guided'
 import './styles/index.css'
 
 type Props = {
@@ -30,10 +30,48 @@ const SWELL_MS = 12000
 const swell = (ms: number) => 0.3 + 0.35 * (0.5 - Math.cos((2 * Math.PI * ms) / SWELL_MS) / 2)
 
 
+/**
+ * The track's position, draggable: back to hear an instruction again, or forward. The value follows the track while
+ * untouched and the finger while dragged; the jump happens on release, so the player isn't asked to seek every pixel.
+ */
+function Scrubber({ at, total, onSeek, label }: { at: number; total: number; onSeek: (sec: number) => void; label: string }) {
+  const [drag, setDrag] = useState<number | null>(null)
+  const v = Math.min(drag ?? at, total)
+  const commit = () => {
+    if (drag === null) return
+    onSeek(drag)
+    setDrag(null)
+  }
+  return (
+    <span className="br-scrub">
+      <input
+        type="range"
+        min={0}
+        max={total || 1}
+        step={1}
+        value={total ? v : 0}
+        disabled={!total}
+        aria-label={label}
+        aria-valuetext={`${mmss(v)} / ${mmss(total)}`}
+        style={{ ['--p' as string]: total ? v / total : 0 }}
+        onChange={(e) => setDrag(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+      <span className="br-scrub-times" aria-hidden>
+        <span>{mmss(v)}</span>
+        <span>{total ? `-${mmss(total - v)}` : ''}</span>
+      </span>
+    </span>
+  )
+}
+
 /** Guided diaphragmatic breathing: follow the sphere (or the square), nothing to press or score. */
 export default function BreathGame({ remaining, ended = false, mode = false, onZen, zen = false, onClose }: Props) {
   const { t, lang } = useI18n()
   const guide = useGuided(lang)
+  const source = SOURCES[lang]
   // A voice is guiding: the 4-6 pacer (cue, seconds, count) steps aside, the track sets its own natural pace.
   const voiced = guide.id !== null && guide.state !== 'error'
   const voicedRef = useLatest(voiced)
@@ -129,21 +167,23 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
               <p>
                 <span className="br-verb br-voice-title">{t(`guided.${guide.id}`)}</span>
                 <span className="br-manner" role="status">
-                  {guide.state === 'loading'
-                    ? t('guided.loading')
-                    : guide.state === 'done'
-                      ? t('guided.done')
-                      : guide.time.total
-                        ? `${mmss(guide.time.at)} / ${mmss(guide.time.total)}`
-                        : mmss(guide.time.at)}
+                  {guide.state === 'loading' ? t('guided.loading') : guide.state === 'done' ? t('guided.done') : '\u00a0'}
                 </span>
               </p>
-              <span className="br-voice-bar" aria-hidden>
-                <i style={{ ['--p' as string]: guide.time.total ? guide.time.at / guide.time.total : 0 }} />
-              </span>
+              <Scrubber at={guide.time.at} total={guide.time.total} onSeek={guide.seek} label={t('guided.seek')} />
               <span className="br-voice-ctl">
+                <button
+                  className="br-chip br-chip-icon"
+                  onClick={() => guide.seek(guide.time.at - 15)}
+                  disabled={!guide.time.total}
+                  aria-label={t('guided.rewind')}
+                  title={t('guided.rewind')}
+                >
+                  <Icon name="reset" />
+                  15 s
+                </button>
                 {guide.state !== 'done' && (
-                  <button className="br-chip is-main" onClick={guide.toggle} aria-label={guide.state === 'paused' ? t('guided.play') : t('guided.pause')}>
+                  <button className="br-chip is-main" onClick={guide.toggle}>
                     <Icon name={guide.state === 'paused' ? 'play' : 'pause'} />
                     {guide.state === 'paused' ? t('guided.play') : t('guided.pause')}
                   </button>
@@ -152,34 +192,40 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
                   {t('guided.back')}
                 </button>
               </span>
-              <a className="br-voice-credit" href={GUIDED_SOURCE} target="_blank" rel="noreferrer">
-                {t('guided.creditShort')}
+              <a className="br-voice-credit" href={source.url} target="_blank" rel="noreferrer">
+                {guide.session?.by ? `${guide.session.by} · ${source.name}` : source.name}
               </a>
             </div>
           ) : (
-          <div className="br-cue">
-            <p aria-live="polite">
-              <span className="br-verb">{t(breath.phase === 'in' ? 'break.inhale' : 'break.exhale')}</span>
-              <span className="br-manner">{t(breath.phase === 'in' ? 'break.inhaleHow' : 'break.exhaleHow')}</span>
-            </p>
-            {/* One square per second of this phase (4 in, 6 out), lit as the seconds pass: the clock's colon square. */}
-            <span className="br-secs" aria-hidden>
-              {Array.from({ length: secs }, (_, i) => (
-                <i key={i} className={i < secs - breath.left + 1 ? 'on' : undefined} />
-              ))}
-            </span>
-            <div className="br-guided" role="group" aria-label={t('guided.group')}>
-              <span className="br-guided-lbl">{guide.state === 'error' ? t('guided.error') : t('guided.lead')}</span>
-              <span className="br-guided-list">
-                {GUIDED.map((g) => (
-                  <button key={g.id} className="br-chip" onClick={() => guide.start(g.id)}>
-                    {t(`guided.${g.id}`)}{' '}
-                    <small>{t('guided.min', { n: g.min[lang] })}</small>
-                  </button>
+            <div className="br-cue">
+              <p aria-live="polite">
+                <span className="br-verb">{t(breath.phase === 'in' ? 'break.inhale' : 'break.exhale')}</span>
+                <span className="br-manner">{t(breath.phase === 'in' ? 'break.inhaleHow' : 'break.exhaleHow')}</span>
+              </p>
+              {/* One square per second of this phase (4 in, 6 out), lit as the seconds pass: the clock's colon square. */}
+              <span className="br-secs" aria-hidden>
+                {Array.from({ length: secs }, (_, i) => (
+                  <i key={i} className={i < secs - breath.left + 1 ? 'on' : undefined} />
                 ))}
               </span>
+              {/* Three short voice-guided practices, one joined bar like the panel's mode switch. */}
+              <div className="br-guided" role="group" aria-label={t('guided.group')}>
+                {guide.state === 'error' && (
+                  <p className="br-guided-err" role="status">
+                    {t('guided.error')}
+                  </p>
+                )}
+                <span className="br-guided-list">
+                  {GUIDED[lang].map((g) => (
+                    <button key={g.id} className="br-guided-opt" onClick={() => guide.start(g.id)}>
+                      <Icon name="play" />
+                      <span className="br-guided-name">{t(`guided.${g.id}`)}</span>{' '}
+                      <span className="br-guided-min">{t('guided.min', { n: g.min })}</span>
+                    </button>
+                  ))}
+                </span>
+              </div>
             </div>
-          </div>
           )}
         </div>
       )}
@@ -189,10 +235,15 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
           <div className="br-how">
             <p className="br-how-lead">{t('guided.howLead')}</p>
             <p className="br-hint">
-              {t('guided.credit')}{' '}
-              <a href={GUIDED_LICENSE} target="_blank" rel="noreferrer">
-                CC BY-NC-ND 4.0
-              </a>
+              {t('guided.credit')}
+              {source.license && (
+                <>
+                  {' '}
+                  <a href={source.license.url} target="_blank" rel="noreferrer">
+                    {source.license.name}
+                  </a>
+                </>
+              )}
               . {t('guided.note')}
             </p>
           </div>
