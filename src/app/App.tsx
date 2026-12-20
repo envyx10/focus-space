@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import AuthPage from '@/features/auth/AuthPage'
+import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import XmasNotice from '@/features/notices/XmasNotice'
@@ -38,6 +40,13 @@ export default function App() {
   const mobile = useMediaQuery(MOBILE_QUERY)
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const login = useLoginRoute(app.session.returnError)
+  const { user } = app.session
+  const closeLogin = login.close
+  // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
+  useEffect(() => {
+    if (user && login.open) closeLogin()
+  }, [user, login.open, closeLogin])
   useEffect(() => {
     try {
       sessionStorage.setItem(TAB_KEY, mobileTab)
@@ -76,6 +85,9 @@ export default function App() {
         </Suspense>
       ) : (
         <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
+      )}
+      {login.open && app.session.available && !user && (
+        <AuthPage session={app.session} onClose={closeLogin} style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
       )}
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />

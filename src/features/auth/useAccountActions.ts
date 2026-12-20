@@ -51,6 +51,8 @@ export function useAccountActions(session: Session) {
   return {
     message,
     busy,
+    /** Forgets the last message (switching between sign-in and sign-up). */
+    clear: () => setMessage(null),
     submit(mode: Mode, email: string, password: string) {
       const clean = email.trim()
       if (!EMAIL_RE.test(clean)) return setMessage(t('account.invalidEmail'))
