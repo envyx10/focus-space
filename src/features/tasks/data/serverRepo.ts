@@ -22,7 +22,7 @@ export type OnEnded = 'keep' | 'fail'
  */
 export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo {
   // On a 401 the tab falls back to the browser's list, and the change is replayed at this account's next sign-in.
-  async function ended(res: Response, keepLocally: () => Promise<void>, kind: 'saved' | 'removed', id: string) {
+  async function keepOrThrow(res: Response, keepLocally: () => Promise<void>, kind: 'saved' | 'removed', id: string) {
     if (res.status !== 401 || onEnded !== 'keep') return ok(res)
     await keepLocally()
     notePending(userId, kind, id)
@@ -35,11 +35,11 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
     },
     async save(t) {
       const res = await fetch(`${BASE}/${encodeURIComponent(t.id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) })
-      await ended(res, () => localRepo.save(t), 'saved', t.id)
+      await keepOrThrow(res, () => localRepo.save(t), 'saved', t.id)
     },
     async remove(id) {
       const res = await fetch(`${BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' })
-      await ended(res, () => localRepo.remove(id), 'removed', id)
+      await keepOrThrow(res, () => localRepo.remove(id), 'removed', id)
     },
     // Another device may have changed the tasks: read them again whenever this tab comes back to the front.
     subscribe(onChange) {

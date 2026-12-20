@@ -147,6 +147,76 @@ describe('moveLocalIntoRemote', () => {
     expect(remote.all.map((x) => x.id)).toEqual(['kept'])
     expect(localStorage.getItem(PENDING_KEY)).toBeNull()
   })
+
+  describe('when the fold-in fails after a pass', () => {
+    /** An account whose list() works once, then fails: pass 0 succeeds and pass 1 throws. */
+    function failsOnSecondList(onSave?: () => Promise<void>) {
+      const repo = memoryRepo([], onSave)
+      const list = repo.list.bind(repo)
+      let calls = 0
+      repo.list = async () => {
+        if (calls++ > 0) throw new Error('offline')
+        return list()
+      }
+      return repo
+    }
+    // A task typed while pass 0 uploads forces pass 1.
+    const typedMeanwhile = () => {
+      let done = false
+      return async () => {
+        if (!done) {
+          done = true
+          await localRepo.save(t('late'))
+        }
+      }
+    }
+
+    it('leaves no mark for a task the account already took, so the next sign-in keeps it', async () => {
+      await localRepo.save(t('x', 'edited'))
+      await localRepo.save(t('y', 'also edited'))
+      notePending('u1', 'saved', 'x')
+      notePending('u1', 'saved', 'y')
+      const remote = failsOnSecondList(typedMeanwhile())
+      await expect(moveLocalIntoRemote(localRepo, remote, 'u1')).rejects.toThrow('offline')
+      expect(remote.all.map((x) => x.id).sort()).toEqual(['x', 'y'])
+      expect(readPending('u1').saved).toEqual([])
+
+      const again = memoryRepo(remote.all)
+      await moveLocalIntoRemote(localRepo, again, 'u1')
+      expect(again.all.map((x) => x.id).sort()).toEqual(['late', 'x', 'y'])
+    })
+
+    it('still forgets another account’s mark for a task it took', async () => {
+      await localRepo.save(t('x', 'newer'))
+      notePending('a', 'saved', 'x')
+      await expect(moveLocalIntoRemote(localRepo, failsOnSecondList(typedMeanwhile()), 'b')).rejects.toThrow('offline')
+      expect(readPending('a').saved).toEqual([])
+    })
+  })
+
+  describe('when the session ends while replaying deletions', () => {
+    const deletesGet401 = () =>
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init?: RequestInit) =>
+          init?.method === 'DELETE' ? new Response('{"error":"signed-out"}', { status: 401 }) : new Response('{"tasks":[]}'),
+        ),
+      )
+
+    it('keeps a pending deletion for the next try', async () => {
+      notePending('u1', 'removed', 'gone')
+      deletesGet401()
+      await expect(moveLocalIntoRemote(localRepo, serverRepo('u1', 'fail'), 'u1')).rejects.toThrow('HTTP 401')
+      expect(readPending('u1').removed).toEqual(['gone'])
+    })
+
+    it('keeps the mark of a task deleted in the browser after a 401', async () => {
+      notePending('u1', 'saved', 'x')
+      deletesGet401()
+      await expect(moveLocalIntoRemote(localRepo, serverRepo('u1', 'fail'), 'u1')).rejects.toThrow('HTTP 401')
+      expect(readPending('u1').saved).toEqual(['x'])
+    })
+  })
 })
 
 afterEach(() => vi.unstubAllGlobals())
