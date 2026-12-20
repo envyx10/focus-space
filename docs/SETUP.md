@@ -38,14 +38,14 @@ Tras cambiarlas en Coolify, **Restart** (o **Redeploy**). Las tablas de better-a
 
 ## GitHub
 
-GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**. Una OAuth App admite **una sola** URL de
-vuelta, así que hacen falta dos: producción y local.
+GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**. Una sola OAuth App sirve para producción y
+local: admite varias URL de vuelta (hasta 10).
 
-| | Producción | Local |
-|---|---|---|
-| Application name | Focus/Space | Focus/Space (dev) |
-| Homepage URL | `https://focuspace.es` | `http://localhost:8080` |
-| Authorization callback URL | `https://focuspace.es/api/auth/callback/github` | `http://localhost:8080/api/auth/callback/github` |
+| Campo | Valor |
+|---|---|
+| Application name | Focus/Space |
+| Homepage URL | `https://focuspace.es` |
+| Authorization callback URLs | `https://focuspace.es/api/auth/callback/github` y `http://localhost:8080/api/auth/callback/github` |
 
 Copia el **Client ID** y genera un **Client secret** (solo se ve una vez) en las variables de arriba.
 
@@ -60,14 +60,16 @@ Google Cloud Console → un proyecto → **APIs y servicios**:
    - URIs de redirección autorizados: `https://focuspace.es/api/auth/callback/google` y
      `http://localhost:8080/api/auth/callback/google`.
 3. **Audiencia → Publicar la app** (*En producción*). Mientras esté *En pruebas*, solo los usuarios de prueba
-   listados pueden entrar.
+   listados pueden entrar. Para publicar, *Branding* pide un enlace a la política de privacidad **en un dominio
+   autorizado** (p. ej. `https://focuspace.es/privacy`); un enlace a GitHub no vale.
 
-Copia el **ID de cliente** y el **secreto** en las variables de arriba.
+Copia el **ID de cliente** y el **secreto** en las variables de arriba. Google solo enseña el secreto al crear el
+cliente; si se pierde, crea otro secreto en el cliente.
 
 ## Probar en local
 
 ```bash
-# .env con BETTER_AUTH_SECRET y BETTER_AUTH_URL=http://localhost:8080 (y las claves de las apps de desarrollo)
+# .env con BETTER_AUTH_SECRET y BETTER_AUTH_URL=http://localhost:8080 (y las mismas claves de GitHub/Google)
 bun run dev:server   # compila en modo server y sirve en http://localhost:8080
 ```
 
