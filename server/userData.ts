@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS user_prefs (
   user_id TEXT PRIMARY KEY,
   data TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Accounts a provider claimed from an unverified password sign-up that already held data (server/accounts.ts,
+-- claimEmail): its owner is asked whether to keep that data, since whoever used the password may have put it there.
+CREATE TABLE IF NOT EXISTS user_claim (
+  user_id TEXT PRIMARY KEY,
+  claimed_at TEXT NOT NULL DEFAULT (datetime('now'))
 );`
 
 /** Most tasks one account may hold: far above real use, it only stops a script from filling the disk. */
@@ -33,6 +39,12 @@ export type UserData = {
   removeTask(userId: string, id: string): void
   prefs(userId: string): unknown
   savePrefs(userId: string, prefs: unknown): void
+  /** The account was claimed (markClaimed) and its owner hasn't said yet whether to keep its data. */
+  claimPending(userId: string): boolean
+  /** Flags the account for the owner's choice, when it holds tasks or prefs. */
+  markClaimed(userId: string): void
+  /** The owner's choice: `discard` empties the account's tasks and prefs; either way the question goes away. */
+  resolveClaim(userId: string, discard: boolean): void
 }
 
 export function openUserData(db: Database): UserData {
@@ -55,7 +67,26 @@ export function openUserData(db: Database): UserData {
      ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated_at = datetime('now')`,
   )
 
+  const getClaim = db.prepare<{ one: number }, [string]>('SELECT 1 AS one FROM user_claim WHERE user_id = ?')
+  const putClaim = db.prepare(
+    `INSERT OR IGNORE INTO user_claim (user_id) SELECT ?1
+     WHERE EXISTS (SELECT 1 FROM user_task WHERE user_id = ?1) OR EXISTS (SELECT 1 FROM user_prefs WHERE user_id = ?1)`,
+  )
+  const dropClaim = db.prepare('DELETE FROM user_claim WHERE user_id = ?')
+  const dropTasks = db.prepare('DELETE FROM user_task WHERE user_id = ?')
+  const dropPrefs = db.prepare('DELETE FROM user_prefs WHERE user_id = ?')
+  const resolve = db.transaction((userId: string, discard: boolean) => {
+    if (discard) {
+      dropTasks.run(userId)
+      dropPrefs.run(userId)
+    }
+    dropClaim.run(userId)
+  })
+
   return {
+    claimPending: (userId) => getClaim.get(userId) !== null,
+    markClaimed: (userId) => void putClaim.run(userId),
+    resolveClaim: (userId, discard) => void resolve(userId, discard),
     tasks: (userId) => list.all(userId).map((r) => JSON.parse(r.data) as unknown),
     saveTask(userId, id, task) {
       if (!exists.get(userId, id) && (count.get(userId)?.n ?? 0) >= MAX_TASKS) return false

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Task, TaskRepo } from '@/features/tasks/types'
 import { localRepo } from './localRepo'
+import { notePending, readPending } from './pending'
 import { moveLocalIntoRemote } from './sync'
 
 const t = (id: string, text = id): Task => ({ id, text, done: false, active: false, createdAt: '2026-10-30T09:00:00.000Z' })
@@ -47,5 +48,17 @@ describe('moveLocalIntoRemote', () => {
     })
     await expect(moveLocalIntoRemote(localRepo, remote)).rejects.toThrow('offline')
     expect((await localRepo.list()).map((x) => x.id)).toEqual(['a'])
+  })
+
+  it('replays what the account refused after its session ended: deletions, and edits over its older copy', async () => {
+    const remote = memoryRepo([t('gone'), t('edited', 'old text'), t('kept')])
+    await localRepo.save({ ...t('edited', 'new text'), done: true })
+    notePending('saved', 'edited')
+    notePending('removed', 'gone')
+    await moveLocalIntoRemote(localRepo, remote)
+    expect(remote.all.map((x) => x.id).sort()).toEqual(['edited', 'kept'])
+    expect(remote.all.find((x) => x.id === 'edited')).toMatchObject({ text: 'new text', done: true })
+    expect(readPending()).toEqual({ saved: [], removed: [] })
+    expect(await localRepo.list()).toEqual([])
   })
 })
