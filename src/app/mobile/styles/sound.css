@@ -68,6 +68,11 @@
   color: var(--accent);
 }
 
+.m-radio-groups > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
 .m-radio.is-off .m-radio-groups > button[aria-pressed='true'] {
   background: var(--fg);
   color: var(--bg);
