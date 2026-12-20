@@ -98,6 +98,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
         <TasksPanel
           tasks={tasks.tasks}
           synced={app.synced}
+          canSignIn={app.session.available}
           saveError={tasks.error}
           localError={tasks.localError}
           add={tasks.add}

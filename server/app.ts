@@ -15,6 +15,8 @@ export type Provider = 'github' | 'google'
 
 /** Sign-in (better-auth) and what each account keeps; absent when the server runs without accounts. */
 export type Accounts = {
+  /** The public origin (BETTER_AUTH_URL): sign-in only works on it, since cookies and OAuth callbacks point there. */
+  origin: string
   /** The OAuth providers whose keys are set. */
   providers: Provider[]
   /** better-auth's own endpoints, under /api/auth/. */
@@ -247,7 +249,11 @@ export function createApp({
     const url = new URL(req.url)
     if (url.pathname === '/api/feedback') return feedback(req, url, ip, store, limiter)
     // What the page offers: accounts and which providers. Asked at run time, so keys set later need no new build.
-    if (url.pathname === '/api/account/config') return json(200, { accounts: accounts !== null, providers: accounts?.providers ?? [] })
+    // Off on any other host the app answers on (the sslip.io address): sign-in would fail there.
+    if (url.pathname === '/api/account/config') {
+      const on = accounts !== null && publicOrigin(req, url) === accounts.origin
+      return json(200, { accounts: on, providers: on ? accounts.providers : [] })
+    }
     if (accounts && url.pathname.startsWith('/api/auth/')) return accounts.handler(req)
     if (accounts && url.pathname.startsWith('/api/account/')) return accountData(req, url, accounts)
     if (url.pathname === '/api/health') {

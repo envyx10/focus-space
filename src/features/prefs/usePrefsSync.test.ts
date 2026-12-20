@@ -63,3 +63,15 @@ describe('usePrefsSync', () => {
     expect(puts).toEqual([])
   })
 })
+
+describe('usePrefsSync after the first time', () => {
+  it('takes the account’s prefs as they are: a mix deleted elsewhere stays deleted', async () => {
+    localStorage.setItem('focus-space:prefs-synced', JSON.stringify('u1'))
+    const puts = server({ ...DEFAULT_PREFS, scenes: [scene('café')] })
+    const adopt = vi.fn()
+    renderHook(() => usePrefsSync('u1', { ...DEFAULT_PREFS, scenes: [scene('café'), scene('borrada')] }, adopt))
+    await waitFor(() => expect(adopt).toHaveBeenCalled())
+    expect((adopt.mock.calls[0][0] as Prefs).scenes.map((s) => s.name)).toEqual(['café'])
+    expect(puts).toEqual([])
+  })
+})

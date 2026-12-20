@@ -12,6 +12,8 @@ export type Session = {
   providers: Provider[]
   /** Why the last GitHub/Google sign-in came back without signing in (its error code). */
   returnError: string | null
+  /** Whether anyone is signed in is known (at once in a build without accounts). */
+  ready: boolean
   signIn(email: string, password: string): Promise<void>
   signUp(email: string, password: string): Promise<void>
   signInWithProvider(p: Provider): Promise<void>
@@ -33,6 +35,7 @@ function takeReturnError(): string | null {
 export function useSession(): Session & { user: api.AccountUser | null } {
   const [config, setConfig] = useState<api.AccountConfig>({ accounts: false, providers: [] })
   const [user, setUser] = useState<api.AccountUser | null>(null)
+  const [ready, setReady] = useState(!SIGN_IN_ON)
   const [returnError] = useState(() => (SIGN_IN_ON ? takeReturnError() : null))
 
   const refresh = useCallback(async () => {
@@ -41,6 +44,7 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     } catch {
       // unreachable: keep whoever was signed in
     }
+    setReady(true)
   }, [])
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export function useSession(): Session & { user: api.AccountUser | null } {
       if (cancelled) return
       setConfig(c)
       if (c.accounts) void refresh()
+      else setReady(true)
     })
     return () => {
       cancelled = true
@@ -82,6 +87,7 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     available: config.accounts,
     providers: config.providers,
     returnError,
+    ready,
     signIn,
     signUp,
     signInWithProvider: api.signInWithProvider,

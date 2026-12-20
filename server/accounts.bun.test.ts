@@ -79,3 +79,10 @@ describe('accounts', () => {
     expect(await openAccounts(openStore(':memory:').db, {})).toBeNull()
   })
 })
+
+describe('accounts on another host', () => {
+  it('reports accounts off where sign-in cannot work (the sslip.io address)', async () => {
+    const res = await app(new Request('http://focus.1.2.3.4.sslip.io/api/account/config'))
+    expect(await res.json()).toEqual({ accounts: false, providers: [] })
+  })
+})

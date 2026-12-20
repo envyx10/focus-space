@@ -23,10 +23,14 @@ function socialProviders(env: Env) {
 }
 
 export function authOptions(db: Database, env: Env) {
+  const baseURL = (env.BETTER_AUTH_URL || 'http://localhost:8080').replace(/\/+$/, '')
   return {
     database: db,
     secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL || 'http://localhost:8080',
+    baseURL,
+    // Any OAuth failure (refused consent, expired state, an email that has a password account) comes back to the app,
+    // which reads ?account=error&error=<code>, instead of better-auth's own error page.
+    onAPIError: { errorURL: `${baseURL}/?account=error` },
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
     socialProviders: socialProviders(env),
     // An address someone signed up for with a password but never proved is not linked to a GitHub/Google sign-in
@@ -51,6 +55,7 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
   const auth = betterAuth(options)
   const data = openUserData(db)
   return {
+    origin: new URL(options.baseURL).origin,
     providers: Object.keys(options.socialProviders) as Provider[],
     handler: (req) => auth.handler(req),
     async userId(req) {

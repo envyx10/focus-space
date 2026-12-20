@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { SIGN_IN_ON } from '@/features/auth/flags'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { isTypingTarget } from '@/shared/hooks/useShortcuts'
@@ -20,6 +19,8 @@ const focusNewTask = () => document.querySelector<HTMLInputElement>('[data-new-t
 type Props = {
   tasks: Task[]
   synced: boolean
+  /** The server has accounts: the hint then invites to sign in. */
+  canSignIn?: boolean
   saveError?: boolean
   /** The browser refused to store (private mode, full disk): nothing is lost yet, but it is only in memory. */
   localError?: boolean
@@ -150,7 +151,7 @@ function Row({ task, index, onDelete, sort, onOpen, tagSlot, ...a }: RowProps) {
   )
 }
 
-export default function TasksPanel({ tasks, synced, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, ...actions }: Props) {
+export default function TasksPanel({ tasks, synced, canSignIn = false, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, ...actions }: Props) {
   const t = useT()
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => move?.(id, to))
@@ -212,7 +213,7 @@ export default function TasksPanel({ tasks, synced, saveError, localError, add, 
           <div className="lbl">
             {t('tasks.pending', { n: pending })}
             {/* Where the tasks live, beside the count (the phone says it the same way). */}
-            {!synced && <span className="tasks-where">{t(SIGN_IN_ON ? 'tasks.localOnly' : 'tasks.savedHere')}</span>}
+            {!synced && <span className="tasks-where">{t(canSignIn ? 'tasks.localOnly' : 'tasks.savedHere')}</span>}
           </div>
         </div>
         {describe && (

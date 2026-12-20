@@ -107,8 +107,19 @@ export function useAmbient() {
 
   /** Prefs that came from the account; the live sound (volumes, variants, mute) stays as this device has it. */
   const adoptPrefs = useCallback(
-    (next: Prefs) => setPrefs((p) => ({ ...next, volumes: p.volumes, variants: p.variants, muted: p.muted })),
-    [],
+    (next: Prefs) => {
+      // A channel playing here that the account's mixer doesn't show would play on with no slider: it fades out.
+      const { volumes } = prefsRef.current
+      const gone = CHANNEL_IDS.filter((id) => !next.slots.includes(id) && volumes[id] > 0)
+      for (const id of gone) engineRef.current?.setVolume(id, 0)
+      setPrefs((p) => ({
+        ...next,
+        volumes: { ...p.volumes, ...Object.fromEntries(gone.map((id) => [id, 0])) },
+        variants: p.variants,
+        muted: p.muted,
+      }))
+    },
+    [prefsRef],
   )
 
   const setLofiVolume = useCallback((v: number) => setPrefs((p) => ({ ...p, lofiVolume: v })), [])

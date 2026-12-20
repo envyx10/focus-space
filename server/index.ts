@@ -24,7 +24,11 @@ const files: Files = async (path) => {
 }
 
 const store = openStore(DATABASE_PATH)
-const accounts = await openAccounts(store.db)
+// A broken accounts setup (a bad variable, a refused migration) must not take the app down: it runs local-only.
+const accounts = await openAccounts(store.db).catch((err: unknown) => {
+  console.error('accounts: could not start, running without them', err)
+  return null
+})
 const app = createApp({ store, files, accounts })
 
 const server = Bun.serve({
