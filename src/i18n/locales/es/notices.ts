@@ -45,6 +45,6 @@ export const notices = {
   'notice.xmasDecoOff': 'Si prefieres la pantalla limpia, apágala en Ajustes → Pantalla → Decoración navideña. El modo calma también la oculta.',
   'notice.xmasRadioTitle': 'Radio de Navidad',
   'notice.xmasRadioText': 'Pulsa «Villancicos» en la radio para pasar a emisoras navideñas en directo 24/7, sin música generada por IA.',
-  'notice.xmasRadioHow': 'En ese modo, el botón de siguiente emisora solo recorre las navideñas; si vuelves a pulsar «Villancicos», regresas a la radio de siempre. Funciona aunque quites la decoración.',
+  'notice.xmasRadioHow': 'Mientras suenan, las flechas solo recorren las navideñas; pulsa «Emisoras» para volver a tus emisoras de siempre. Funciona aunque quites la decoración.',
   'notice.xmasOk': 'Entendido',
 }

@@ -219,15 +219,44 @@
   pointer-events: none;
 }
 
-/* Christmas special: sits beside the station button; filled while a Christmas station plays. */
-.pl-xmas {
-  padding: 2px 6px;
+/* The two station groups, one pill split by a hairline: the group playing is filled, the other stays outlined. */
+.pl-groups {
+  display: inline-flex;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.pl-xmas.on {
-  background: currentColor;
+.pl-groups > button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 8px;
+  font-weight: 700;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  transition: background-color 160ms ease-out;
 }
 
-.pl-xmas.on > span {
+.pl-groups > button + button {
+  border-left: 1px solid currentColor;
+}
+
+.pl-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.pl-groups > button[aria-pressed='true'] {
+  background: var(--on-accent);
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .pl-groups > button[aria-pressed='false']:hover,
+  .pl-groups > button[aria-pressed='false']:focus-visible {
+    background: color-mix(in srgb, currentColor 15%, transparent);
+  }
 }

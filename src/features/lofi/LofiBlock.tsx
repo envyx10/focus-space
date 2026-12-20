@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
-import { isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type LofiStatus } from './useYouTubeLofi'
+import { GROUP_SIZE, isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type LofiStatus } from './useYouTubeLofi'
 import './lofi.css'
 import { pad2 } from '@/shared/lib/format'
 
@@ -50,16 +50,29 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
           {unavailable ? t('lofi.unavailable') : status === 'loading' ? t('lofi.loading') : playing ? t('lofi.playing') : t('lofi.paused')}
         </span>
         <span className="pl-ctrl">
-          {/* out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back */}
+          {/* Both groups in sight, each with its size: a single "Carols" toggle hid that the regular radio has more stations.
+              The group already playing is a no-op (picking a station again would reload its stream).
+              Out of season it stays while a Christmas station plays (the app was left open past 6 January), as the way back. */}
           {onStation && !unavailable && (isXmasSeason() || current.xmas) && (
-            <button
-              className={`pl-station pl-xmas${current.xmas ? ' on' : ''}`}
-              aria-pressed={!!current.xmas}
-              title={t('lofi.xmasHint')}
-              onClick={() => onStation(toggleXmas(station))}
-            >
-              <span>{t('lofi.xmas')}</span>
-            </button>
+            <span className="pl-groups" role="group" aria-label={t('lofi.groups')}>
+              <button
+                aria-pressed={!current.xmas}
+                aria-label={t('lofi.groupLabel', { name: t('lofi.regular'), n: GROUP_SIZE.regular })}
+                onClick={() => current.xmas && onStation(toggleXmas(station))}
+              >
+                {t('lofi.regular')}
+                <span className="pl-count">{GROUP_SIZE.regular}</span>
+              </button>
+              <button
+                aria-pressed={!!current.xmas}
+                aria-label={t('lofi.groupLabel', { name: t('lofi.xmas'), n: GROUP_SIZE.xmas })}
+                title={t('lofi.xmasHint')}
+                onClick={() => !current.xmas && onStation(toggleXmas(station))}
+              >
+                {t('lofi.xmas')}
+                <span className="pl-count">{GROUP_SIZE.xmas}</span>
+              </button>
+            </span>
           )}
           {/* One pill, two halves: back on the left, the count and forward on the right. */}
           {onStation && !unavailable && (
