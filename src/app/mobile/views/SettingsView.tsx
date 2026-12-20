@@ -59,15 +59,15 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
 
         <Group title={t('settings.screen')}>
           <div className="m-rowset">
+            <span className="m-rowset-label">{t('settings.language')}</span>
+            <Seg label={t('settings.language')} options={LANGS.map((l) => ({ id: l, label: l.toUpperCase() }))} value={lang} onChange={setLang} />
+          </div>
+          <div className="m-rowset">
             <span className="m-rowset-label">{t('settings.textSize')}</span>
             <Seg label={t('settings.textSize')} options={TEXT_SCALES.map((s) => ({ id: s, label: SCALE_LABEL[s] }))} value={prefs.textScale} onChange={ambient.setTextScale} />
           </div>
           <Toggle label={t('settings.calm')} hint={t('m.calmHint')} checked={prefs.calm} onChange={ambient.setCalm} />
           {isChristmasSeason() && <Toggle label={t('settings.xmas')} hint={t(HAS_XMAS_RADIO ? 'm.xmasHintRadio' : 'm.xmasHint')} checked={prefs.xmas} onChange={ambient.setXmas} />}
-          <div className="m-rowset">
-            <span className="m-rowset-label">{t('settings.language')}</span>
-            <Seg label={t('settings.language')} options={LANGS.map((l) => ({ id: l, label: l.toUpperCase() }))} value={lang} onChange={setLang} />
-          </div>
           <div className="m-rowset m-stack">
             <span className="m-rowset-label">{t('settings.accent')}</span>
             <span className="m-swatches" role="group" aria-label={t('settings.accent')}>

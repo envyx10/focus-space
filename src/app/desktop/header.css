@@ -44,6 +44,30 @@
   white-space: nowrap;
 }
 
+/* ES / EN: the chosen language at full strength, the other one dimmed until hovered. */
+.hd-lang {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.hd-lang button {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.hd-lang button:hover,
+.hd-lang button:focus-visible,
+.hd-lang button[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.hd-lang button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
 /* Same type as the Settings and Account buttons beside it (a button doesn't inherit the header's caps by itself). */
 .hd-mute {
   text-transform: uppercase;
