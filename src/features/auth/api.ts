@@ -16,6 +16,10 @@ export class AuthError extends Error {
   }
 }
 
+/** Fired when the server answers 401 to a signed-in tab: the session ended (signed out in another tab, or expired). */
+export const SIGNED_OUT_EVENT = 'focus-space:signed-out'
+export const sessionEnded = (): void => void dispatchEvent(new Event(SIGNED_OUT_EVENT))
+
 const OFF: AccountConfig = { accounts: false, providers: [] }
 
 async function send(path: string, body: unknown): Promise<unknown> {

@@ -10,15 +10,48 @@
 import type { Database } from 'bun:sqlite'
 import { betterAuth } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
+import { github, google, type GithubOptions, type GoogleOptions } from 'better-auth/social-providers'
 import type { Accounts, Provider } from './app'
 import { openUserData } from './userData'
 
 type Env = Record<string, string | undefined>
 
-function socialProviders(env: Env) {
-  const out: { github?: { clientId: string; clientSecret: string }; google?: { clientId: string; clientSecret: string } } = {}
-  if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) out.github = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }
-  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) out.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
+/**
+ * A provider has just proved that someone owns `email`. Password sign-ups prove nothing (no email is sent), so an
+ * account made with a password under that address may belong to anyone: it is handed to the owner. Its password and
+ * sessions go (whoever set them loses it) and the address becomes verified, so better-auth then links the provider
+ * to it and its owner finds its tasks and settings there.
+ */
+export function claimEmail(db: Database, email: string): void {
+  const user = db
+    .query<{ id: string }, [string]>('SELECT id FROM "user" WHERE lower(email) = ? AND emailVerified = 0')
+    .get(email.toLowerCase())
+  if (!user) return
+  db.transaction(() => {
+    db.run(`DELETE FROM "account" WHERE userId = ? AND providerId = 'credential'`, [user.id])
+    db.run('DELETE FROM "session" WHERE userId = ?', [user.id])
+    db.run('UPDATE "user" SET emailVerified = 1 WHERE id = ?', [user.id])
+  })()
+}
+
+/** The provider's user info as it came, after claimEmail for the address it says it verified. */
+function claimed<T extends { user: { email?: string | null; emailVerified: boolean } } | null>(db: Database, info: T): T {
+  if (info?.user.email && info.user.emailVerified) claimEmail(db, info.user.email)
+  return info
+}
+
+function socialProviders(db: Database, env: Env) {
+  const out: { github?: GithubOptions; google?: GoogleOptions } = {}
+  if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
+    const keys = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }
+    const own = github(keys)
+    out.github = { ...keys, getUserInfo: async (token) => claimed(db, await own.getUserInfo(token)) }
+  }
+  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+    const keys = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
+    const own = google(keys)
+    out.google = { ...keys, getUserInfo: async (token) => claimed(db, await own.getUserInfo(token)) }
+  }
   return out
 }
 
@@ -32,7 +65,7 @@ export function authOptions(db: Database, env: Env) {
     // which reads ?account=error&error=<code>, instead of better-auth's own error page.
     onAPIError: { errorURL: `${baseURL}/?account=error` },
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
-    socialProviders: socialProviders(env),
+    socialProviders: socialProviders(db, env),
     // An address someone signed up for with a password but never proved is not linked to a GitHub/Google sign-in
     // with the same email (the better-auth default, kept explicit): otherwise registering someone else's address
     // first would hand over their account.
@@ -40,7 +73,8 @@ export function authOptions(db: Database, env: Env) {
     session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
     // Traefik sets X-Real-Ip to the client it saw, replacing whatever the client sent.
     advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
-    rateLimit: { enabled: true, window: 60, max: 30 },
+    // Sign-ups need no email proof, so each one is cheap: a few per address and hour (a household shares one).
+    rateLimit: { enabled: true, window: 60, max: 30, customRules: { '/sign-up/email': { window: 60 * 60, max: 5 } } },
     telemetry: { enabled: false },
   }
 }
