@@ -1,49 +1,92 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { SupabaseClient, User } from '@supabase/supabase-js'
+import * as api from './api'
+import { SIGN_IN_ON } from './flags'
 
-export type Provider = 'google' | 'github'
+export type Provider = api.Provider
 
 export type Session = {
   user: { email?: string } | null
+  /** This server has accounts (the self-hosted build with BETTER_AUTH_SECRET set). */
   available: boolean
-  signInWithEmail(email: string): Promise<void>
+  /** The OAuth providers the server has keys for. */
+  providers: Provider[]
+  /** Why the last GitHub/Google sign-in came back without signing in (its error code). */
+  returnError: string | null
+  signIn(email: string, password: string): Promise<void>
+  signUp(email: string, password: string): Promise<void>
   signInWithProvider(p: Provider): Promise<void>
   signOut(): Promise<void>
 }
 
-export function useSession(client: SupabaseClient | null): Session & { user: User | null } {
-  const [user, setUser] = useState<User | null>(null)
+/** Reads (and takes off the address) the error a provider's sign-in came back with. */
+function takeReturnError(): string | null {
+  const url = new URL(location.href)
+  if (url.searchParams.get(api.OAUTH_ERROR_PARAM) !== 'error') return null
+  const code = url.searchParams.get('error') || 'unknown'
+  url.searchParams.delete(api.OAUTH_ERROR_PARAM)
+  url.searchParams.delete('error')
+  history.replaceState(history.state, '', url.pathname + url.search + url.hash)
+  return code
+}
+
+/** The account of this browser, from the server's session cookie. Without accounts it stays signed out and unavailable. */
+export function useSession(): Session & { user: api.AccountUser | null } {
+  const [config, setConfig] = useState<api.AccountConfig>({ accounts: false, providers: [] })
+  const [user, setUser] = useState<api.AccountUser | null>(null)
+  const [returnError] = useState(() => (SIGN_IN_ON ? takeReturnError() : null))
+
+  const refresh = useCallback(async () => {
+    try {
+      setUser(await api.fetchUser())
+    } catch {
+      // unreachable: keep whoever was signed in
+    }
+  }, [])
 
   useEffect(() => {
-    if (!client) return
-    client.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
-    const { data } = client.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [client])
+    if (!SIGN_IN_ON) return
+    let cancelled = false
+    api.fetchConfig().then((c) => {
+      if (cancelled) return
+      setConfig(c)
+      if (c.accounts) void refresh()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [refresh])
 
-  const signInWithEmail = useCallback(
-    async (email: string) => {
-      if (!client) return
-      const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })
-      if (error) throw error
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      await api.signIn(email, password)
+      await refresh()
     },
-    [client],
+    [refresh],
   )
 
-  const signInWithProvider = useCallback(
-    async (provider: Provider) => {
-      if (!client) return
-      const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin } })
-      if (error) throw error
+  const signUp = useCallback(
+    async (email: string, password: string) => {
+      await api.signUp(email, password)
+      await refresh()
     },
-    [client],
+    [refresh],
   )
 
   const signOut = useCallback(async () => {
-    await client?.auth.signOut()
-  }, [client])
+    await api.signOut()
+    setUser(null)
+  }, [])
 
-  return { user, available: client !== null, signInWithEmail, signInWithProvider, signOut }
+  return {
+    user,
+    available: config.accounts,
+    providers: config.providers,
+    returnError,
+    signIn,
+    signUp,
+    signInWithProvider: api.signInWithProvider,
+    signOut,
+  }
 }
 
 export type AuthSession = ReturnType<typeof useSession>

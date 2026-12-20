@@ -1,42 +1,75 @@
-# Puesta en marcha de cuentas y despliegue
+# Cuentas: puesta en marcha
 
-La app funciona sin nada de esto (modo solo local). Estos pasos activan las cuentas y la sincronización de tareas.
+La app funciona sin nada de esto (modo solo local, todo en el navegador). Las cuentas solo existen en el build
+autoalojado (`bun run build:server`, la imagen Docker de [DEPLOY.md](DEPLOY.md)): el servidor Bun guarda las
+cuentas y sus datos en el mismo SQLite que la encuesta, con [better-auth](https://www.better-auth.com). El build
+de Netlify no tiene servidor y no las muestra.
 
-## 1. Supabase
+## Qué hace
 
-1. Crea un proyecto en <https://supabase.com/dashboard>.
-2. **SQL Editor** → pega y ejecuta [`supabase/schema.sql`](../supabase/schema.sql).
-3. **Project Settings → API**: copia `Project URL` y la clave `anon public`.
-4. En local, copia `.env.example` a `.env.local` y rellena:
-   ```
-   VITE_SUPABASE_URL=...
-   VITE_SUPABASE_ANON_KEY=...
-   ```
-5. **Authentication → Providers → Email**: activado (enlace mágico). Con esto ya puedes iniciar sesión por email.
-6. **Authentication → URL Configuration**:
-   - Site URL: la URL de Netlify (paso 4) cuando la tengas; mientras tanto `http://localhost:5173`.
-   - Redirect URLs: añade `http://localhost:5173` y la URL de Netlify.
+- **Email y contraseña** (mínimo 8 caracteres). No hay verificación de email ni «olvidé mi contraseña»: haría
+  falta un servicio de envío de correo (SMTP), que todavía no está conectado.
+- **GitHub y Google**, cada uno en cuanto sus dos variables están puestas. Los botones salen solos: la página
+  pregunta a `/api/account/config` al cargar, así que no hace falta recompilar.
+- Al crear la cuenta o entrar, lo que ya había en el navegador **se sube a la cuenta**: las tareas se fusionan con
+  las de la cuenta, y los ajustes y mezclas pasan tal cual si la cuenta no tenía; si ya tenía, mandan los de la
+  cuenta, pero las mezclas guardadas de este navegador que le falten se añaden. Las imágenes pegadas en las
+  descripciones siguen en el navegador donde se pegaron.
+- Con sesión, cada cambio se guarda en el servidor. Lo que suena en ese momento (volúmenes, variantes, silencio)
+  es de cada dispositivo y no se sincroniza.
+- Un email registrado con contraseña **no** se une a un acceso con GitHub/Google del mismo email (sin verificar el
+  email, registrar la dirección de otro primero le quitaría la cuenta). Esa persona tiene que entrar con su
+  contraseña; la app se lo dice.
 
-## 2. Google
+## Variables
 
-1. <https://console.cloud.google.com> → crea un proyecto.
-2. **APIs y servicios → Pantalla de consentimiento OAuth**: tipo *Externo*, rellena nombre y email.
-3. **Credenciales → Crear credenciales → ID de cliente OAuth** → *Aplicación web*.
-   - URI de redirección autorizado: `https://<project-ref>.supabase.co/auth/v1/callback`
-4. Copia *Client ID* y *Client secret* en Supabase → **Authentication → Providers → Google** y actívalo.
+En Coolify (**Environment Variables** de la app, marcadas como *secret*) y, para probar en local, en un `.env` en
+la raíz (ignorado por git; Bun lo carga solo). Nunca en el repo.
 
-## 3. GitHub
+| Variable | Valor | Para qué |
+|---|---|---|
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` | Firma las sesiones. **Sin ella no hay cuentas.** Si cambia, todos tienen que volver a entrar. |
+| `BETTER_AUTH_URL` | `https://focuspace.es` (local: `http://localhost:8080`) | El origen público: las cookies, las URLs de vuelta de OAuth y la comprobación de `Origin` salen de aquí. |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | de la OAuth App de GitHub | «Continuar con GitHub». |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | del cliente OAuth de Google Cloud | «Continuar con Google». |
 
-1. <https://github.com/settings/developers> → **New OAuth App**.
-   - Homepage URL: la URL de Netlify (o `http://localhost:5173`).
-   - Authorization callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`
-2. Genera un *client secret* y copia ID y secret en Supabase → **Authentication → Providers → GitHub** y actívalo.
+Tras cambiarlas en Coolify, **Restart** (o **Redeploy**). Las tablas de better-auth (`user`, `session`, `account`,
+`verification`) y las de los datos (`user_task`, `user_prefs`) se crean solas al arrancar.
 
-## 4. Netlify
+## GitHub
 
-1. Sube el repo a GitHub.
-2. <https://app.netlify.com> → **Add new site → Import from Git** → elige el repo. `netlify.toml` ya define build (`bun run build`) y carpeta (`dist`).
-3. **Site configuration → Environment variables**: añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-4. Despliega y vuelve al paso 1.6 para añadir la URL final en Supabase.
+GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**. Una OAuth App admite **una sola** URL de
+vuelta, así que hacen falta dos: producción y local.
 
-La encuesta de ideas (`POST /api/feedback`) no funciona en Netlify: necesita el servidor de `server/`. Para el despliegue con Docker en Coolify, mira [DEPLOY.md](DEPLOY.md).
+| | Producción | Local |
+|---|---|---|
+| Application name | Focus/Space | Focus/Space (dev) |
+| Homepage URL | `https://focuspace.es` | `http://localhost:8080` |
+| Authorization callback URL | `https://focuspace.es/api/auth/callback/github` | `http://localhost:8080/api/auth/callback/github` |
+
+Copia el **Client ID** y genera un **Client secret** (solo se ve una vez) en las variables de arriba.
+
+## Google
+
+Google Cloud Console → un proyecto → **APIs y servicios**:
+
+1. **Pantalla de consentimiento de OAuth** (Google Auth Platform → *Branding*): nombre Focus/Space, email de
+   soporte, dominio autorizado `focuspace.es`. Ámbitos: solo `email`, `profile` y `openid` (no necesitan revisión).
+2. **Clientes → Crear cliente**: tipo *Aplicación web*.
+   - Orígenes de JavaScript autorizados: `https://focuspace.es` y `http://localhost:8080`.
+   - URIs de redirección autorizados: `https://focuspace.es/api/auth/callback/google` y
+     `http://localhost:8080/api/auth/callback/google`.
+3. **Audiencia → Publicar la app** (*En producción*). Mientras esté *En pruebas*, solo los usuarios de prueba
+   listados pueden entrar.
+
+Copia el **ID de cliente** y el **secreto** en las variables de arriba.
+
+## Probar en local
+
+```bash
+# .env con BETTER_AUTH_SECRET y BETTER_AUTH_URL=http://localhost:8080 (y las claves de las apps de desarrollo)
+bun run dev:server   # compila en modo server y sirve en http://localhost:8080
+```
+
+El menú **Entrar** (arriba a la derecha; en el móvil, el primer grupo de **Ajustes**) permite crear la cuenta.
+`bun run dev` (Vite, :5173) no tiene servidor detrás y va en modo solo local.

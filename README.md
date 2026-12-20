@@ -263,19 +263,18 @@ Open <http://localhost:5173>. That's it: tasks and preferences live in your brow
 
 ### Accounts and sync (optional)
 
-To sync tasks between devices you need a free [Supabase](https://supabase.com) project:
+Accounts live on the self-hosted server (`server/`, Bun + SQLite, [better-auth](https://www.better-auth.com)): email and password, plus GitHub and Google once their keys are set. Tasks, settings and saved mixes sync between devices; what someone already has in the browser is saved to their account when they sign up or sign in. Without an account everything stays in the browser, as before.
 
-1. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor.
-2. Copy `.env.example` to `.env.local` and fill in your project URL and `anon` key:
+1. Create a `.env` (git-ignored; Bun loads it) with a secret:
 
    ```env
-   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon-public-key>
+   BETTER_AUTH_SECRET=<openssl rand -base64 32>
+   BETTER_AUTH_URL=http://localhost:8080
    ```
 
-3. Restart `bun run dev`. The **Account** menu now lets you sign in.
+2. `bun run dev:server` and open <http://localhost:8080>. The **Sign in** menu is there.
 
-Without these variables the app runs in *local-only mode*. The full guide (email, Google, GitHub and deploying to Netlify) is in [docs/SETUP.md](docs/SETUP.md). Self-hosting with Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
+The Netlify build (`bun run build`) has no server, so it never shows accounts. GitHub and Google sign-in, and the production variables: [docs/SETUP.md](docs/SETUP.md). Self-hosting with Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Scripts
 
@@ -300,7 +299,7 @@ src/
 │   └── mobile/     The phone shell: tabs, views, sheets and touch components
 ├── features/       One folder per domain, each with its components, hooks and logic
 │   ├── timer/      Pomodoro and free timer: pure state machine, persistence, alerts
-│   ├── tasks/      Task list: local and Supabase repos, ordering, import and export, the description editor
+│   ├── tasks/      Task list: local and server repos, ordering, import and export, the description editor
 │   ├── notices/    New version notice and the ideas survey
 │   ├── audio/      Web Audio engine, mixer, channels and level analysis
 │   ├── lofi/       YouTube radio player with station fallback
@@ -308,7 +307,7 @@ src/
 │   ├── break/      Breathing invite and game for the breaks
 │   ├── settings/   Settings panel, its options and controls
 │   ├── stats/      Focus time per day and streaks
-│   ├── auth/       Supabase session, sign-in actions and account menu
+│   ├── auth/       Account session, sign-in actions and account menu
 │   ├── prefs/      Volumes, mixes, accent colour and display options, persisted in the browser
 │   └── weather/    Local weather for the header
 ├── shared/         Code with no domain: UI primitives, hooks and formatting helpers
@@ -332,7 +331,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 
 ## Privacy
 
-The app sets no cookies of its own and does no tracking across sites. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you configure Supabase and sign in. The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed, which may set YouTube's own cookies once you press play. A link you paste in the link card plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too.
+The app sets no cookies of its own and does no tracking across sites. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you create an account on a server that has them: then your tasks, settings and saved mixes are kept on that server. The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed, which may set YouTube's own cookies once you press play. A link you paste in the link card plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too.
 
 ## Contributing
 

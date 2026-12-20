@@ -2,7 +2,6 @@ import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
 import AccountMenu from '@/features/auth/AccountMenu'
-import { SIGN_IN_ON } from '@/features/auth/flags'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
 import { FEEDBACK_ON } from '@/features/notices/survey'
@@ -90,7 +89,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
               onSlots={ambient.setSlots}
             />
           }
-          accountSlot={(SIGN_IN_ON || app.session.user) && <AccountMenu session={app.session} />}
+          accountSlot={(app.session.available || app.session.user) && <AccountMenu session={app.session} />}
           updateSlot={<UpdateBadge />}
         />
       </header>

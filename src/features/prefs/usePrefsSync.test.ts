@@ -1,0 +1,65 @@
+import { renderHook, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
+import { usePrefsSync } from './usePrefsSync'
+
+const scene = (name: string): Scene => ({ name, volumes: DEFAULT_PREFS.volumes, variants: DEFAULT_PREFS.variants })
+
+/** A fake /api/account/prefs that starts with `stored` and records every PUT. */
+function server(stored: unknown) {
+  const puts: Record<string, unknown>[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') {
+        puts.push(JSON.parse(String(init.body)))
+        return new Response('{"ok":true}')
+      }
+      return new Response(JSON.stringify({ prefs: stored }))
+    }),
+  )
+  return puts
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('mergeScenes', () => {
+  it('keeps the account’s mixes and adds the browser’s it lacks, up to eight', () => {
+    expect(mergeScenes([scene('a'), scene('b')], [scene('b'), scene('c')]).map((s) => s.name)).toEqual(['a', 'b', 'c'])
+    const many = Array.from({ length: 8 }, (_, i) => scene(`s${i}`))
+    expect(mergeScenes(many, [scene('x')])).toHaveLength(8)
+  })
+})
+
+describe('usePrefsSync', () => {
+  const local: Prefs = { ...DEFAULT_PREFS, accent: '#22c55e', muted: true, scenes: [scene('lluvia')] }
+
+  it('an account without prefs gets this browser’s, without the live sound', async () => {
+    const puts = server(null)
+    const adopt = vi.fn()
+    renderHook(() => usePrefsSync('u1', local, adopt))
+    await waitFor(() => expect(puts).toHaveLength(1))
+    expect(puts[0]).toMatchObject({ accent: '#22c55e', scenes: [{ name: 'lluvia' }] })
+    expect(puts[0]).not.toHaveProperty('volumes')
+    expect(puts[0]).not.toHaveProperty('muted')
+    expect(adopt).not.toHaveBeenCalled()
+  })
+
+  it('an account with prefs wins, but keeps this browser’s mixes', async () => {
+    const puts = server({ ...DEFAULT_PREFS, accent: '#3b82f6', scenes: [scene('café')] })
+    const adopt = vi.fn()
+    renderHook(() => usePrefsSync('u1', local, adopt))
+    await waitFor(() => expect(adopt).toHaveBeenCalled())
+    const next = adopt.mock.calls[0][0] as Prefs
+    expect(next.accent).toBe('#3b82f6')
+    expect(next.scenes.map((s) => s.name)).toEqual(['café', 'lluvia'])
+    await waitFor(() => expect(puts[0]?.scenes).toHaveLength(2))
+  })
+
+  it('does nothing while signed out', () => {
+    const puts = server(null)
+    renderHook(() => usePrefsSync(null, local, vi.fn()))
+    expect(fetch).not.toHaveBeenCalled()
+    expect(puts).toEqual([])
+  })
+})
