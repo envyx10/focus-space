@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SIGNED_OUT_EVENT } from '@/features/auth/api'
 import type { Task } from '@/features/tasks/types'
 import { localRepo } from './localRepo'
+import { readPending } from './pending'
 import { serverRepo } from './serverRepo'
 
 const task: Task = { id: 't1', text: 'Escrita tras cerrar sesión', done: false, active: false, createdAt: '2026-12-20T10:00:00.000Z' }
@@ -20,6 +21,13 @@ describe('serverRepo', () => {
     removeEventListener(SIGNED_OUT_EVENT, ended)
     expect(ended).toHaveBeenCalled()
     expect((await localRepo.list()).map((t) => t.id)).toEqual(['t1'])
+    expect(readPending().saved).toEqual(['t1'])
+  })
+
+  it('remembers a deletion the account refused, to replay it at the next sign-in', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed-out"}', { status: 401 })))
+    await expect(serverRepo().remove('t9')).rejects.toThrow('HTTP 401')
+    expect(readPending()).toEqual({ saved: [], removed: ['t9'] })
   })
 
   it('keeps nothing locally when the account saves it', async () => {
