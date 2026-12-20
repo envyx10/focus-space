@@ -17,7 +17,7 @@ describe('serverRepo', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed-out"}', { status: 401 })))
     const ended = vi.fn()
     addEventListener(SIGNED_OUT_EVENT, ended)
-    await expect(serverRepo().save(task)).rejects.toThrow('HTTP 401')
+    await expect(serverRepo().save(task)).resolves.toBeUndefined()
     removeEventListener(SIGNED_OUT_EVENT, ended)
     expect(ended).toHaveBeenCalled()
     expect((await localRepo.list()).map((t) => t.id)).toEqual(['t1'])
@@ -26,8 +26,15 @@ describe('serverRepo', () => {
 
   it('remembers a deletion the account refused, to replay it at the next sign-in', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed-out"}', { status: 401 })))
-    await expect(serverRepo().remove('t9')).rejects.toThrow('HTTP 401')
+    await expect(serverRepo().remove('t9')).resolves.toBeUndefined()
     expect(readPending()).toEqual({ saved: [], removed: ['t9'] })
+  })
+
+  it('still reports any other failure, which saved nothing', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"boom"}', { status: 500 })))
+    await expect(serverRepo().save(task)).rejects.toThrow('HTTP 500')
+    await expect(serverRepo().remove('t1')).rejects.toThrow('HTTP 500')
+    expect(await localRepo.list()).toEqual([])
   })
 
   it('keeps nothing locally when the account saves it', async () => {
