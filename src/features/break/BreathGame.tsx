@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Sheet from '@/app/mobile/components/Sheet'
-import { useT } from '@/i18n'
+import { useI18n } from '@/i18n'
+import { useLatest } from '@/shared/hooks/useLatest'
 import Icon from '@/shared/ui/Icon'
 import { breathAt, breathing, EXHALE_MS, INHALE_MS, type Breath } from './breath'
+import { GUIDED, GUIDED_LICENSE, GUIDED_SOURCE, useGuided } from './guided'
 import './styles/index.css'
 
 type Props = {
@@ -12,15 +14,29 @@ type Props = {
   ended?: boolean
   /** Opened as the panel's Breathe view: no header of its own, the panel's top bar stays to switch back. */
   mode?: boolean
+  /** Zen: the shell's focus mode (fullscreen, only the sphere and the guide). Absent where the shell has none. */
+  onZen?: () => void
+  /** Zen is on: its button hides, the shell shows its own way out. */
+  zen?: boolean
   onClose: () => void
 }
 
 const WHY = ['diaphragm', 'pace', 'exhale', 'nose', 'time'] as const
 
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/** The sphere while a voice guides: a slow, neutral swell (12 s) that asks for no particular pace. */
+const SWELL_MS = 12000
+const swell = (ms: number) => 0.3 + 0.35 * (0.5 - Math.cos((2 * Math.PI * ms) / SWELL_MS) / 2)
+
 
 /** Guided diaphragmatic breathing: follow the sphere (or the square), nothing to press or score. */
-export default function BreathGame({ remaining, ended = false, mode = false, onClose }: Props) {
-  const t = useT()
+export default function BreathGame({ remaining, ended = false, mode = false, onZen, zen = false, onClose }: Props) {
+  const { t, lang } = useI18n()
+  const guide = useGuided(lang)
+  // A voice is guiding: the 4-6 pacer (cue, seconds, count) steps aside, the track sets its own natural pace.
+  const voiced = guide.id !== null && guide.state !== 'error'
+  const voicedRef = useLatest(voiced)
   const [breath, setBreath] = useState<Breath>(() => breathAt(0))
   const closeBtn = useRef<HTMLButtonElement>(null)
   const [why, setWhy] = useState(false)
@@ -36,13 +52,19 @@ export default function BreathGame({ remaining, ended = false, mode = false, onC
     if (!mode) closeBtn.current?.focus()
   }, [mode])
 
+  // The break is over: a voice still guiding stops with it.
+  const { stop } = guide
+  useEffect(() => {
+    if (ended) stop()
+  }, [ended, stop])
+
   useEffect(() => {
     if (ended) return
     let raf = 0
     const t0 = performance.now()
     const tick = (now: number) => {
       const b = breathAt(now - t0)
-      breathing.size = b.size
+      breathing.size = voicedRef.current ? swell(now - t0) : b.size
       setBreath(b)
       setSphere(breathing.sphere)
       raf = requestAnimationFrame(tick)
@@ -52,7 +74,7 @@ export default function BreathGame({ remaining, ended = false, mode = false, onC
       cancelAnimationFrame(raf)
       breathing.size = null
     }
-  }, [ended])
+  }, [ended, voicedRef])
 
   const whyBody = (
     <>
@@ -102,6 +124,39 @@ export default function BreathGame({ remaining, ended = false, mode = false, onC
           <span className="br-stage" aria-hidden>
             {!sphere && <span className="br-square" style={{ ['--s' as string]: 0.2 + breath.size * 0.8 }} />}
           </span>
+          {voiced ? (
+            <div className="br-cue br-voice">
+              <p>
+                <span className="br-verb br-voice-title">{t(`guided.${guide.id}`)}</span>
+                <span className="br-manner" role="status">
+                  {guide.state === 'loading'
+                    ? t('guided.loading')
+                    : guide.state === 'done'
+                      ? t('guided.done')
+                      : guide.time.total
+                        ? `${mmss(guide.time.at)} / ${mmss(guide.time.total)}`
+                        : mmss(guide.time.at)}
+                </span>
+              </p>
+              <span className="br-voice-bar" aria-hidden>
+                <i style={{ ['--p' as string]: guide.time.total ? guide.time.at / guide.time.total : 0 }} />
+              </span>
+              <span className="br-voice-ctl">
+                {guide.state !== 'done' && (
+                  <button className="br-chip is-main" onClick={guide.toggle} aria-label={guide.state === 'paused' ? t('guided.play') : t('guided.pause')}>
+                    <Icon name={guide.state === 'paused' ? 'play' : 'pause'} />
+                    {guide.state === 'paused' ? t('guided.play') : t('guided.pause')}
+                  </button>
+                )}
+                <button className="br-chip" onClick={guide.stop}>
+                  {t('guided.back')}
+                </button>
+              </span>
+              <a className="br-voice-credit" href={GUIDED_SOURCE} target="_blank" rel="noreferrer">
+                {t('guided.creditShort')}
+              </a>
+            </div>
+          ) : (
           <div className="br-cue">
             <p aria-live="polite">
               <span className="br-verb">{t(breath.phase === 'in' ? 'break.inhale' : 'break.exhale')}</span>
@@ -113,24 +168,59 @@ export default function BreathGame({ remaining, ended = false, mode = false, onC
                 <i key={i} className={i < secs - breath.left + 1 ? 'on' : undefined} />
               ))}
             </span>
+            <div className="br-guided" role="group" aria-label={t('guided.group')}>
+              <span className="br-guided-lbl">{guide.state === 'error' ? t('guided.error') : t('guided.lead')}</span>
+              <span className="br-guided-list">
+                {GUIDED.map((g) => (
+                  <button key={g.id} className="br-chip" onClick={() => guide.start(g.id)}>
+                    {t(`guided.${g.id}`)}{' '}
+                    <small>{t('guided.min', { n: g.min[lang] })}</small>
+                  </button>
+                ))}
+              </span>
+            </div>
           </div>
+          )}
         </div>
       )}
 
       <footer className="br-foot">
-        <div className="br-how">
-          <p className="br-how-lead">{t('break.howLead')}</p>
-          <p className="br-hint">{t('break.how')}</p>
-        </div>
+        {voiced ? (
+          <div className="br-how">
+            <p className="br-how-lead">{t('guided.howLead')}</p>
+            <p className="br-hint">
+              {t('guided.credit')}{' '}
+              <a href={GUIDED_LICENSE} target="_blank" rel="noreferrer">
+                CC BY-NC-ND 4.0
+              </a>
+              . {t('guided.note')}
+            </p>
+          </div>
+        ) : (
+          <div className="br-how">
+            <p className="br-how-lead">{t('break.howLead')}</p>
+            <p className="br-hint">{t('break.how')}</p>
+          </div>
+        )}
         <div className="br-side">
-          <p className="br-score">
-            <b>{breath.count}</b>
-            <span>{t('break.breaths')}</span>
-          </p>
-          <button className="br-why-btn" aria-expanded={why} aria-controls="br-why" onClick={() => setWhy(!why)}>
-            {t('break.why')}
-            <Icon name={phone ? 'next' : why ? 'close' : 'up'} />
-          </button>
+          {!voiced && (
+            <p className="br-score">
+              <b>{breath.count}</b>
+              <span>{t('break.breaths')}</span>
+            </p>
+          )}
+          {onZen && !zen && (
+            <button className="br-why-btn br-zen-btn" onClick={onZen} title={t('guided.zenHint')}>
+              {t('guided.zen')}
+              <Icon name="fullscreen" />
+            </button>
+          )}
+          {!voiced && (
+            <button className="br-why-btn" aria-expanded={why} aria-controls="br-why" onClick={() => setWhy(!why)}>
+              {t('break.why')}
+              <Icon name={phone ? 'next' : why ? 'close' : 'up'} />
+            </button>
+          )}
         </div>
       </footer>
 

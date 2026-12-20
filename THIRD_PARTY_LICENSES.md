@@ -235,6 +235,11 @@ The migraine, frequency and spatial channels are not recordings: [`src/audio/syn
 
 The radio is an official YouTube embed (the IFrame Player API). The streams are not part of this repository and belong to their owners; YouTube's [Terms of Service](https://www.youtube.com/t/terms) apply. Focus/Space does not download, record or redistribute them.
 
+## Guided meditations · Meditaciones guiadas
+
+The voice-guided meditations in the Breathe view are by [UCLA Mindful](https://www.uclahealth.org/programs/marc/free-guided-meditations/guided-meditations) (Mindful Awareness Research Center, UCLA Health): English recorded by Diana Winston, Spanish translations by Eric López, Ph.D. © The Regents of the University of California, licensed [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). They are **not** CC0 and not part of this repository: the app streams them from UCLA's CDN, unmodified, only when the user picks one, and credits them where they play. The NonCommercial term means they must come out if the app is ever monetised.
+*Las meditaciones guiadas por voz de la vista Respirar son de UCLA Mindful (Mindful Awareness Research Center, UCLA Health): en inglés grabadas por Diana Winston, traducciones al español de Eric López, Ph.D. © The Regents of the University of California, con licencia CC BY-NC-ND 4.0. **No** son CC0 ni forman parte del repositorio: la app las reproduce desde el CDN de UCLA, sin modificar, solo cuando el usuario elige una, y las acredita donde suenan. Por el término NoComercial habría que quitarlas si la app llegara a monetizarse.*
+
 ## Logo and name · Logo y nombre
 
 The name, logo and icons are not under FSL: see [TRADEMARK.md](TRADEMARK.md).

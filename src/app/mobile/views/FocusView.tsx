@@ -225,7 +225,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
       {breathe && (
         <div className="m-breath-host">
           <Suspense fallback={null}>
-            <BreathGame mode onClose={() => setBreathe(false)} />
+            <BreathGame mode zen={immersive} onZen={onImmersive} onClose={() => setBreathe(false)} />
           </Suspense>
         </div>
       )}
