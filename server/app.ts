@@ -118,6 +118,8 @@ const isTask = (v: unknown, id: string): boolean =>
  *   DELETE /api/account/tasks/:id   deletes one
  *   GET    /api/account/prefs       the account's preferences (null before the first save)
  *   PUT    /api/account/prefs       replaces them
+ *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
+ *   POST   /api/account/claim       { discard: boolean }: that choice (discard empties tasks and prefs)
  */
 async function accountData(req: Request, url: URL, accounts: Accounts): Promise<Response> {
   const writes = req.method !== 'GET' && req.method !== 'HEAD'
@@ -135,6 +137,16 @@ async function accountData(req: Request, url: URL, accounts: Accounts): Promise<
     if (read instanceof Response) return read
     if (!isObject(read.body)) return json(400, { error: 'invalid' })
     data.savePrefs(userId, read.body)
+    return json(200, { ok: true })
+  }
+
+  if (path === 'claim') {
+    if (req.method === 'GET') return json(200, { pending: data.claimPending(userId) })
+    if (req.method !== 'POST') return json(405, { error: 'method' })
+    const read = await readJson(req, 1000)
+    if (read instanceof Response) return read
+    if (!isObject(read.body) || typeof read.body.discard !== 'boolean') return json(400, { error: 'invalid' })
+    data.resolveClaim(userId, read.body.discard)
     return json(200, { ok: true })
   }
 

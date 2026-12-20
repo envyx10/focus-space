@@ -4,16 +4,18 @@ import type { Database } from 'bun:sqlite'
 import { claimEmail, openAccounts } from './accounts'
 import { createApp } from './app'
 import { openStore } from './store'
-import { MAX_TASK_BYTES } from './userData'
+import { MAX_TASK_BYTES, type UserData } from './userData'
 
 const ORIGIN = 'http://localhost:8080'
 let app: ReturnType<typeof createApp>
 let db: Database
+let data: UserData
 
 beforeAll(async () => {
   const store = openStore(':memory:')
   db = store.db
   const accounts = await openAccounts(store.db, { BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-1234', BETTER_AUTH_URL: ORIGIN })
+  data = accounts!.data
   app = createApp({ store, files: async () => null, accounts })
 })
 
@@ -94,7 +96,7 @@ describe('accounts', () => {
   it('hands an unverified password account to the owner a provider vouches for', async () => {
     const squatter = await signUp('claimed@example.test')
     expect((await call('/api/account/tasks/t1', { method: 'PUT', cookie: squatter, body: task('t1') })).status).toBe(200)
-    claimEmail(db, 'Claimed@Example.test')
+    claimEmail(db, 'Claimed@Example.test', data)
     // The password and the sessions made with it are gone; the address is verified, so the provider links to it.
     expect((await call('/api/account/tasks', { cookie: squatter })).status).toBe(401)
     const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'claimed@example.test', password: 'correct horse' } })
@@ -104,10 +106,47 @@ describe('accounts', () => {
     expect(db.query('SELECT 1 FROM user_task WHERE user_id = ?').all(user!.id)).toHaveLength(1)
   })
 
+  it('asks the owner about a claimed account’s data, and keeps or discards it', async () => {
+    const claim = async (email: string) => {
+      const cookie = await signUp(email)
+      expect((await call('/api/account/tasks/p1', { method: 'PUT', cookie, body: task('p1', 'planted') })).status).toBe(200)
+      expect((await call('/api/account/prefs', { method: 'PUT', cookie, body: { podcastUrl: 'https://example.test' } })).status).toBe(200)
+      claimEmail(db, email, data)
+      return db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get(email)!.id
+    }
+    const kept = await claim('keep@example.test')
+    expect(data.claimPending(kept)).toBe(true)
+    data.resolveClaim(kept, false)
+    expect(data.claimPending(kept)).toBe(false)
+    expect(data.tasks(kept)).toHaveLength(1)
+
+    const wiped = await claim('wipe@example.test')
+    data.resolveClaim(wiped, true)
+    expect(data.claimPending(wiped)).toBe(false)
+    expect(data.tasks(wiped)).toEqual([])
+    expect(data.prefs(wiped)).toBeNull()
+  })
+
+  it('does not ask about a claimed account that held nothing', async () => {
+    await signUp('empty@example.test')
+    claimEmail(db, 'empty@example.test', data)
+    const id = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('empty@example.test')!.id
+    expect(data.claimPending(id)).toBe(false)
+  })
+
+  it('answers the claim question over HTTP for the signed-in user only', async () => {
+    const cookie = await signUp('http-claim@example.test')
+    expect(await (await call('/api/account/claim', { cookie })).json()).toEqual({ pending: false })
+    expect((await call('/api/account/claim', { method: 'POST', cookie, body: { discard: 'yes' } })).status).toBe(400)
+    expect((await call('/api/account/claim', { method: 'POST', cookie, origin: 'https://evil.example', body: { discard: true } })).status).toBe(403)
+    expect((await call('/api/account/claim', { method: 'POST', cookie, body: { discard: false } })).status).toBe(200)
+    expect((await call('/api/account/claim')).status).toBe(401)
+  })
+
   it('leaves a verified account alone', async () => {
     await signUp('verified@example.test')
     db.run(`UPDATE "user" SET emailVerified = 1 WHERE email = 'verified@example.test'`)
-    claimEmail(db, 'verified@example.test')
+    claimEmail(db, 'verified@example.test', data)
     const signIn = await call('/api/auth/sign-in/email', { method: 'POST', body: { email: 'verified@example.test', password: 'correct horse' } })
     expect(signIn.status).toBe(200)
   })

@@ -41,4 +41,9 @@ export const account = {
   'auth.row3Title': 'Mezclas',
   'auth.row3': 'Tus sonidos guardados, listos en cualquier dispositivo.',
   'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar. Sin cuenta, todo sigue funcionando en este navegador.',
+  'claim.title': '¿Conservas estos datos?',
+  'claim.text':
+    'Tu cuenta ya tenía tareas o ajustes de antes, guardados con una contraseña que nadie verificó con tu email. Si los creaste tú, consérvalos. Si no los reconoces, descártalos: la contraseña ya no sirve y la cuenta queda vacía para ti.',
+  'claim.keep': 'Conservar',
+  'claim.discard': 'Descartar',
 }

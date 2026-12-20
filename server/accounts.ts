@@ -12,7 +12,7 @@ import { betterAuth } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { github, google, type GithubOptions, type GoogleOptions } from 'better-auth/social-providers'
 import type { Accounts, Provider } from './app'
-import { openUserData } from './userData'
+import { openUserData, type UserData } from './userData'
 
 type Env = Record<string, string | undefined>
 
@@ -22,7 +22,7 @@ type Env = Record<string, string | undefined>
  * sessions go (whoever set them loses it) and the address becomes verified, so better-auth then links the provider
  * to it and its owner finds its tasks and settings there.
  */
-export function claimEmail(db: Database, email: string): void {
+export function claimEmail(db: Database, email: string, data: Pick<UserData, 'markClaimed'>): void {
   const user = db
     .query<{ id: string }, [string]>('SELECT id FROM "user" WHERE lower(email) = ? AND emailVerified = 0')
     .get(email.toLowerCase())
@@ -31,31 +31,33 @@ export function claimEmail(db: Database, email: string): void {
     db.run(`DELETE FROM "account" WHERE userId = ? AND providerId = 'credential'`, [user.id])
     db.run('DELETE FROM "session" WHERE userId = ?', [user.id])
     db.run('UPDATE "user" SET emailVerified = 1 WHERE id = ?', [user.id])
+    // Whoever set the password may have put tasks, mixes or a link there: the owner decides whether to keep them.
+    data.markClaimed(user.id)
   })()
 }
 
 /** The provider's user info as it came, after claimEmail for the address it says it verified. */
-function claimed<T extends { user: { email?: string | null; emailVerified: boolean } } | null>(db: Database, info: T): T {
-  if (info?.user.email && info.user.emailVerified) claimEmail(db, info.user.email)
+function claimed<T extends { user: { email?: string | null; emailVerified: boolean } } | null>(db: Database, data: UserData, info: T): T {
+  if (info?.user.email && info.user.emailVerified) claimEmail(db, info.user.email, data)
   return info
 }
 
-function socialProviders(db: Database, env: Env) {
+function socialProviders(db: Database, data: UserData, env: Env) {
   const out: { github?: GithubOptions; google?: GoogleOptions } = {}
   if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
     const keys = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }
     const own = github(keys)
-    out.github = { ...keys, getUserInfo: async (token) => claimed(db, await own.getUserInfo(token)) }
+    out.github = { ...keys, getUserInfo: async (token) => claimed(db, data, await own.getUserInfo(token)) }
   }
   if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
     const keys = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
     const own = google(keys)
-    out.google = { ...keys, getUserInfo: async (token) => claimed(db, await own.getUserInfo(token)) }
+    out.google = { ...keys, getUserInfo: async (token) => claimed(db, data, await own.getUserInfo(token)) }
   }
   return out
 }
 
-export function authOptions(db: Database, env: Env) {
+export function authOptions(db: Database, env: Env, data: UserData) {
   const baseURL = (env.BETTER_AUTH_URL || 'http://localhost:8080').replace(/\/+$/, '')
   return {
     database: db,
@@ -65,7 +67,7 @@ export function authOptions(db: Database, env: Env) {
     // which reads ?account=error&error=<code>, instead of better-auth's own error page.
     onAPIError: { errorURL: `${baseURL}/?account=error` },
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
-    socialProviders: socialProviders(db, env),
+    socialProviders: socialProviders(db, data, env),
     // An address someone signed up for with a password but never proved is not linked to a GitHub/Google sign-in
     // with the same email (the better-auth default, kept explicit): otherwise registering someone else's address
     // first would hand over their account.
@@ -82,12 +84,12 @@ export function authOptions(db: Database, env: Env) {
 /** Accounts, or null when BETTER_AUTH_SECRET is not set (the server then runs as before, local-only). */
 export async function openAccounts(db: Database, env: Env = process.env): Promise<Accounts | null> {
   if (!env.BETTER_AUTH_SECRET) return null
-  const options = authOptions(db, env)
+  const data = openUserData(db)
+  const options = authOptions(db, env, data)
   // Creates (or extends) better-auth's tables on start: there is no separate migration step to run.
   const { runMigrations } = await getMigrations(options)
   await runMigrations()
   const auth = betterAuth(options)
-  const data = openUserData(db)
   return {
     origin: new URL(options.baseURL).origin,
     providers: Object.keys(options.socialProviders) as Provider[],
