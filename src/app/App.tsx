@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import AuthPage from '@/features/auth/AuthPage'
+import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import XmasNotice from '@/features/notices/XmasNotice'
@@ -14,6 +16,7 @@ import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
 
 // The phone shell is its own chunk: desktop never downloads it, phones fetch it right after the first paint.
 const MobileApp = lazy(() => import('./mobile/MobileApp'))
+const Scene3D = lazy(() => import('@/features/visual/Scene3D'))
 
 // A home-screen shortcut (manifest.webmanifest) opens straight on a tab: /?tab=tasks. Otherwise a reload (an
 // automatic update while the phone was in another app) comes back to the tab it left.
@@ -36,8 +39,18 @@ export default function App() {
   const app = useAppState()
   const { ambient, prefs, timer, immersive } = app
   const mobile = useMediaQuery(MOBILE_QUERY)
+  // The sign-in page shows the sphere only beside its card (two columns), not on phones or small windows.
+  const loginWide = useMediaQuery('(min-width: 861px)')
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const login = useLoginRoute(app.session.returnError)
+  const { user } = app.session
+  const closeLogin = login.close
+  const showLogin = login.open && app.session.available && !user
+  // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
+  useEffect(() => {
+    if (user && login.open) closeLogin()
+  }, [user, login.open, closeLogin])
   useEffect(() => {
     try {
       sessionStorage.setItem(TAB_KEY, mobileTab)
@@ -72,10 +85,24 @@ export default function App() {
     <>
       {mobile ? (
         <Suspense fallback={null}>
-          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
+          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin} />
         </Suspense>
       ) : (
-        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
+        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} sceneAway={showLogin} />
+      )}
+      {showLogin && (
+        <AuthPage
+          session={app.session}
+          onClose={closeLogin}
+          visual={
+            !prefs.calm &&
+            loginWide && (
+              <Suspense fallback={null}>
+                <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
+              </Suspense>
+            )
+          }
+          style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
       )}
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
