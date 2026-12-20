@@ -21,6 +21,8 @@ type Props = {
   app: AppState
   tab: MobileTab
   onTab: (tab: MobileTab) => void
+  /** Another view (the sign-in page) shows the sphere: this one rests meanwhile. */
+  sceneAway?: boolean
 }
 
 /**
@@ -28,7 +30,7 @@ type Props = {
  * the running Pomodoro in sight from the other tabs, and sheets for everything secondary. Every tab stays mounted, so
  * each keeps its scroll and drafts, like a native tab bar. All state comes from App's hooks, shared with desktop.
  */
-export default function MobileApp({ app, tab, onTab }: Props) {
+export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props) {
   const t = useT()
   const shell = useRef<HTMLDivElement>(null)
   const keyboard = useKeyboard(shell)
@@ -58,7 +60,7 @@ export default function MobileApp({ app, tab, onTab }: Props) {
   const scene = !prefs.calm && (
     <Suspense fallback={null}>
       {/* paused off the Focus tab: no 60 fps simulation nobody sees */}
-      <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={tab !== 'focus'} />
+      <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={tab !== 'focus' || sceneAway} />
     </Suspense>
   )
 

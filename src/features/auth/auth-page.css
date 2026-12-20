@@ -63,18 +63,15 @@
   justify-content: center;
 }
 
-/* The sphere sits behind the clock, bleeding off towards the top right like the app's. */
+/* The app's own 3D sphere, behind the clock. Its canvas fills this box, which follows the pointer like in the app. */
 .auth-orb {
   position: absolute;
   z-index: -1;
-  top: 50%;
-  left: 58%;
-  width: min(620px, 52vw);
+  top: 46%;
+  left: 92%;
+  width: min(680px, 54vw);
   aspect-ratio: 1;
-  translate: -50% -56%;
-  opacity: 0.9;
-  pointer-events: none;
-  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  translate: -50% -50%;
 }
 
 .auth-kicker {
@@ -194,8 +191,9 @@
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--bg) 82%, var(--fg) 3%);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .auth-tabs {
@@ -361,10 +359,9 @@
   .auth-orb {
     top: 0;
     left: auto;
-    right: -30%;
-    width: 340px;
-    translate: 0 -30%;
-    opacity: 0.5;
+    right: -35%;
+    width: 420px;
+    translate: 0 -32%;
   }
 
   .auth-clock {

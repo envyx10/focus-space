@@ -16,6 +16,7 @@ import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
 
 // The phone shell is its own chunk: desktop never downloads it, phones fetch it right after the first paint.
 const MobileApp = lazy(() => import('./mobile/MobileApp'))
+const Scene3D = lazy(() => import('@/features/visual/Scene3D'))
 
 // A home-screen shortcut (manifest.webmanifest) opens straight on a tab: /?tab=tasks. Otherwise a reload (an
 // automatic update while the phone was in another app) comes back to the tab it left.
@@ -43,6 +44,7 @@ export default function App() {
   const login = useLoginRoute(app.session.returnError)
   const { user } = app.session
   const closeLogin = login.close
+  const showLogin = login.open && app.session.available && !user
   // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
   useEffect(() => {
     if (user && login.open) closeLogin()
@@ -81,13 +83,23 @@ export default function App() {
     <>
       {mobile ? (
         <Suspense fallback={null}>
-          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} />
+          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin} />
         </Suspense>
       ) : (
-        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} />
+        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} sceneAway={showLogin} />
       )}
-      {login.open && app.session.available && !user && (
-        <AuthPage session={app.session} onClose={closeLogin} style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
+      {showLogin && (
+        <AuthPage
+          session={app.session}
+          onClose={closeLogin}
+          visual={
+            !prefs.calm && (
+              <Suspense fallback={null}>
+                <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
+              </Suspense>
+            )
+          }
+          style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
       )}
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />

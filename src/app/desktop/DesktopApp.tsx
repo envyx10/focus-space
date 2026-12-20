@@ -32,10 +32,12 @@ type Props = {
   app: AppState
   settingsOpen: boolean
   onSettingsOpen: (open: boolean) => void
+  /** Another view (the sign-in page) shows the sphere: this one rests meanwhile. */
+  sceneAway?: boolean
 }
 
 /** The desktop grid: header, tasks, the clock panel, the mixer and the lofi player. */
-export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props) {
+export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAway = false }: Props) {
   const { t, lang } = useI18n()
   const { ambient, prefs, timer, tasks, now, immersive, lofi } = app
   const activeTask = tasks.tasks.find((k) => k.active)
@@ -162,7 +164,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen }: Props)
         >
           {!prefs.calm && (
             <Suspense fallback={null}>
-              <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
+              <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={sceneAway} />
             </Suspense>
           )}
         </FocusPanel>
