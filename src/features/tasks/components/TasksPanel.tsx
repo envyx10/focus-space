@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useT } from '@/i18n'
+import { openLogin } from '@/features/auth/loginRoute'
 import Icon from '@/shared/ui/Icon'
 import { isTypingTarget } from '@/shared/hooks/useShortcuts'
 import ExportMenu from './ExportMenu'
@@ -210,11 +211,19 @@ export default function TasksPanel({ tasks, synced, canSignIn = false, saveError
       <div className="tasks-head">
         <div>
           <div className="num">01</div>
-          <div className="lbl">
-            {t('tasks.pending', { n: pending })}
-            {/* Where the tasks live, beside the count (the phone says it the same way). */}
-            {!synced && <span className="tasks-where">{t(canSignIn ? 'tasks.localOnly' : 'tasks.savedHere')}</span>}
-          </div>
+          <div className="lbl">{t('tasks.pending', { n: pending })}</div>
+          {/* Where the tasks live, on a quieter line of its own under the title, and the way to sync them as a real link. */}
+          {!synced && (
+            <p className="tasks-where">
+              {t('tasks.savedHere')}
+              {canSignIn && (
+                <button className="tasks-sync" onClick={openLogin}>
+                  {t('tasks.signInToSync')}
+                  <Icon name="out" />
+                </button>
+              )}
+            </p>
+          )}
         </div>
         {describe && (
           <button className="tasks-expand" aria-label={t('tasks.focus.open')} title={t('tasks.focus.open')} onClick={() => {
