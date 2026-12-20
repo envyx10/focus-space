@@ -74,7 +74,7 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
       data-mini={showMini || undefined}
       data-calm={prefs.calm || undefined}
     >
-      {!prefs.calm && prefs.xmas && isChristmasSeason() && <Snow layer={-1} />}
+      {!prefs.calm && prefs.xmas && isChristmasSeason() && <Snow layer={-1} quiet={timer.running && !timer.inBreak} />}
       <div className="m-views">
         {MOBILE_TABS.map((id) => (
           <section key={id} className={`m-view m-view-${id}`} data-view={id} data-active={tab === id || undefined} inert={tab !== id} aria-label={t(TAB_LABEL[id])}>

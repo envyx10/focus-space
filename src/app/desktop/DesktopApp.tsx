@@ -228,7 +228,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
       {!prefs.calm && <Grain />}
       {!prefs.calm && prefs.xmas && isChristmasSeason() && (
         <>
-          <Snow />
+          <Snow quiet={timer.running && !timer.inBreak} />
           <ChristmasTree />
         </>
       )}
