@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { sessionEnded } from '@/features/auth/api'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { isRecord, readJSON, writeJSON } from '@/shared/lib/storage'
-import { accountPrefs, mergeScenes, parsePrefs, type Prefs } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, mergeScenes, parsePrefs, type Prefs } from './prefs'
 
 const URL_PREFS = '/api/account/prefs'
 /** The last account this browser's prefs were folded into: after that first time, the account's prefs win as they are. */
@@ -11,6 +12,7 @@ const DEBOUNCE_MS = 1000
 
 const put = (body: string, keepalive = false) =>
   fetch(URL_PREFS, { method: 'PUT', headers: { 'content-type': 'application/json' }, body, keepalive }).then((r) => {
+    if (r.status === 401) sessionEnded()
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
   })
 
@@ -28,6 +30,19 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   // The user whose prefs have been reconciled: uploads start only then, so the first one can't overwrite the account.
   const [readyFor, setReadyFor] = useState<string | null>(null)
   const sent = useRef<string | null>(null)
+  // The account signed in so far: when it signs out, its settings, mixes and link leave this browser (it may be shared).
+  const lastUser = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (userId) {
+      lastUser.current = userId
+      return
+    }
+    if (lastUser.current === null) return
+    lastUser.current = null
+    localStorage.removeItem(PREFS_SYNCED_KEY)
+    adoptRef.current(DEFAULT_PREFS)
+  }, [userId, adoptRef])
 
   useEffect(() => {
     if (!userId) return
