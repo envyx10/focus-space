@@ -42,7 +42,7 @@ export const account = {
   'auth.row3': 'Your saved sounds, ready on any device.',
   'claim.title': 'Keep this data?',
   'claim.text':
-    'Your account already held tasks or settings, saved with a password nobody verified against your email. If you made them, keep them. If you don’t recognise them, discard them: that password no longer works and the account starts empty for you.',
+    'Your account already held tasks or settings, saved with a password nobody verified against your email. If you made them, keep them. If you don’t recognise them, discard them: only that goes, what’s in this browser is saved, and that password no longer works.',
   'claim.keep': 'Keep',
   'claim.discard': 'Discard',
   'auth.note': 'What you already have here is saved to your account when you sign in. Without one, everything keeps working in this browser.',

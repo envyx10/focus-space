@@ -11,11 +11,23 @@ async function ok(res: Response): Promise<Response> {
   return res
 }
 
+/** How a repo meets an ended session (401): `keep` the change in this browser, or `fail` like any other error. */
+export type OnEnded = 'keep' | 'fail'
+
 /**
  * The signed-in account's tasks on the self-hosted server (server/app.ts). The session cookie says whose they are;
- * `userId` names it for the changes kept in this browser when that session has ended.
+ * `userId` names it for the changes kept in this browser when that session has ended. The tab's own repo keeps them
+ * (`keep`): what was typed meanwhile isn't lost, so it's no failure to report. The sign-in fold-in must `fail`
+ * instead: it removes each task from the browser once the account holds it, which a kept change never got to.
  */
-export function serverRepo(userId: string): TaskRepo {
+export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo {
+  // On a 401 the tab falls back to the browser's list, and the change is replayed at this account's next sign-in.
+  async function ended(res: Response, keepLocally: () => Promise<void>, kind: 'saved' | 'removed', id: string) {
+    if (res.status !== 401 || onEnded !== 'keep') return ok(res)
+    await keepLocally()
+    notePending(userId, kind, id)
+    sessionEnded()
+  }
   return {
     async list() {
       const data = (await (await ok(await fetch(BASE))).json()) as { tasks?: unknown }
@@ -23,26 +35,11 @@ export function serverRepo(userId: string): TaskRepo {
     },
     async save(t) {
       const res = await fetch(`${BASE}/${encodeURIComponent(t.id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) })
-      // The session ended: keep the task in this browser, which the tab falls back to (and folds into the account at
-      // the next sign-in), so what was typed meanwhile is not lost. It is saved, so this is no failure to report.
-      if (res.status === 401) {
-        await localRepo.save(t)
-        notePending(userId, 'saved', t.id)
-        sessionEnded()
-        return
-      }
-      await ok(res)
+      await ended(res, () => localRepo.save(t), 'saved', t.id)
     },
     async remove(id) {
       const res = await fetch(`${BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' })
-      // Same for a deletion: the browser's list drops it too, and the account does at the next sign-in.
-      if (res.status === 401) {
-        await localRepo.remove(id)
-        notePending(userId, 'removed', id)
-        sessionEnded()
-        return
-      }
-      await ok(res)
+      await ended(res, () => localRepo.remove(id), 'removed', id)
     },
     // Another device may have changed the tasks: read them again whenever this tab comes back to the front.
     subscribe(onChange) {

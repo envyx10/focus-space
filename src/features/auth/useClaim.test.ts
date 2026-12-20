@@ -95,4 +95,19 @@ describe('useClaimGate', () => {
     expect(result.current.tasks.synced).toBe(false)
     expect((await localRepo.list()).map((x) => x.id)).toEqual(['mine'])
   })
+
+  it('asks again once back online instead of staying unsynced', async () => {
+    let online = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => (online ? new Response('{"pending":false}') : Promise.reject(new Error('offline')))),
+    )
+    const { result } = renderHook(() => useClaimGate(user))
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    expect(result.current.claim.status).toBe('checking')
+    online = true
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(result.current.claim.status).toBe('clear'))
+    expect(result.current.syncUser).toBe(user)
+  })
 })

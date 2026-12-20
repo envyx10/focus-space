@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Task, TaskRepo } from '@/features/tasks/types'
 import { localRepo } from './localRepo'
-import { notePending, readPending } from './pending'
+import { notePending, PENDING_KEY, readPending } from './pending'
+import { serverRepo } from './serverRepo'
 import { moveLocalIntoRemote } from './sync'
 
 const t = (id: string, text = id): Task => ({ id, text, done: false, active: false, createdAt: '2026-10-30T09:00:00.000Z' })
@@ -111,4 +112,41 @@ describe('moveLocalIntoRemote', () => {
     expect(browser.all.map((x) => x.id)).toEqual(['edited'])
     expect(readPending('u1')).toEqual({ saved: ['edited'], removed: [] })
   })
+
+  it('a session that ends during the fold-in fails it and keeps the task in the browser with its mark', async () => {
+    await localRepo.save(t('edited', 'new text'))
+    notePending('u1', 'saved', 'edited')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        init?.method === 'PUT' ? new Response('{"error":"signed-out"}', { status: 401 }) : new Response('{"tasks":[]}'),
+      ),
+    )
+    await expect(moveLocalIntoRemote(localRepo, serverRepo('u1', 'fail'), 'u1')).rejects.toThrow('HTTP 401')
+    expect((await localRepo.list()).map((x) => x.id)).toEqual(['edited'])
+    expect(readPending('u1').saved).toEqual(['edited'])
+  })
+
+  it('a task another account’s sign-in took from this browser is not deleted from the first account', async () => {
+    // A's session ended while saving x: x stays in the browser, marked for A. Then B signs in here and takes it.
+    await localRepo.save(t('x', 'newer'))
+    notePending('a', 'saved', 'x')
+    const accountB = memoryRepo()
+    await moveLocalIntoRemote(localRepo, accountB, 'b')
+    expect(accountB.all.map((x) => x.id)).toEqual(['x'])
+    // A signs in again: x isn't in the browser, but it went to B, not to the bin.
+    const accountA = memoryRepo([t('x', 'older')])
+    await moveLocalIntoRemote(localRepo, accountA, 'a')
+    expect(accountA.all).toEqual([t('x', 'older')])
+  })
+
+  it('files the single list from before (no account named) under the next account to sign in', async () => {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ saved: [], removed: ['gone'] }))
+    const remote = memoryRepo([t('gone'), t('kept')])
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
+    expect(remote.all.map((x) => x.id)).toEqual(['kept'])
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull()
+  })
 })
+
+afterEach(() => vi.unstubAllGlobals())

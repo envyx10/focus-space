@@ -119,7 +119,7 @@ const isTask = (v: unknown, id: string): boolean =>
  *   GET    /api/account/prefs       the account's preferences (null before the first save)
  *   PUT    /api/account/prefs       replaces them
  *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
- *   POST   /api/account/claim       { discard: boolean }: that choice (discard empties tasks and prefs)
+ *   POST   /api/account/claim       { discard: boolean }: that choice (discard deletes what the account held when claimed)
  */
 async function accountData(req: Request, url: URL, accounts: Accounts): Promise<Response> {
   const writes = req.method !== 'GET' && req.method !== 'HEAD'
