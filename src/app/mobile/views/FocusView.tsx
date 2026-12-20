@@ -14,7 +14,7 @@ import { startLabel } from '@/features/timer/labels'
 import type { TimerMode } from '@/features/timer/timer'
 import type { Timer } from '@/features/timer/useTimer'
 import { sky, type Now } from '@/features/weather/api'
-import { useI18n } from '@/i18n'
+import { LANGS, useI18n } from '@/i18n'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatDay, formatTime, pad2 } from '@/shared/lib/format'
 import Icon from '@/shared/ui/Icon'
@@ -47,7 +47,7 @@ type Props = {
 }
 
 export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, onOpenTasks }: Props) {
-  const { t, lang } = useI18n()
+  const { t, lang, setLang } = useI18n()
   const { state, running, status, remainingMs } = timer
   const mode = state.mode
   // Opens on the timer: on a phone the app is opened to start a session (the local time is one tap away, "Hora").
@@ -142,6 +142,15 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
           {weather && ` · ${weather.temp}° ${t(`weather.${sky(weather.code)}`)}`}
         </p>
         <div className="m-focus-tools">
+          {/* Two languages: one tap swaps them; the label shows the one in use. */}
+          <button
+            className="m-tool"
+            lang={lang}
+            aria-label={`${t('settings.language')}: ${t(`lang.${lang}`)}`}
+            onClick={() => setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length])}
+          >
+            {lang.toUpperCase()}
+          </button>
           <button className={`m-tool${muted ? ' is-on' : ''}`} onClick={onMute} aria-label={muted ? t('mute.on') : t('mute.off')} aria-pressed={muted}>
             <Icon name={muted ? 'muted' : 'sound'} />
           </button>
