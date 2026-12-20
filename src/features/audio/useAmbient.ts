@@ -105,6 +105,12 @@ export function useAmbient() {
 
   const deleteScene = useCallback((name: string) => setPrefs((p) => ({ ...p, scenes: p.scenes.filter((s) => s.name !== name) })), [])
 
+  /** Prefs that came from the account; the live sound (volumes, variants, mute) stays as this device has it. */
+  const adoptPrefs = useCallback(
+    (next: Prefs) => setPrefs((p) => ({ ...next, volumes: p.volumes, variants: p.variants, muted: p.muted })),
+    [],
+  )
+
   const setLofiVolume = useCallback((v: number) => setPrefs((p) => ({ ...p, lofiVolume: v })), [])
   const setFont = useCallback((font: string) => setPrefs((p) => ({ ...p, font })), [])
   const setChimeVolume = useCallback((chimeVolume: number) => setPrefs((p) => ({ ...p, chimeVolume })), [])
@@ -128,6 +134,7 @@ export function useAmbient() {
 
   return {
     prefs,
+    adoptPrefs,
     setVolume,
     setVariant,
     setSlots,

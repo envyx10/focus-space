@@ -1,7 +1,8 @@
 # Despliegue con Docker (Coolify)
 
 Focus/Space se publica como **un solo contenedor**: un servidor Bun pequeño (`server/`) que sirve la app
-compilada (`dist/`) y el endpoint de la encuesta de ideas, con las respuestas en **SQLite** dentro de un volumen.
+compilada (`dist/`), el endpoint de la encuesta de ideas y las **cuentas** (better-auth), con todo en **SQLite**
+dentro de un volumen. Las cuentas se configuran en [SETUP.md](SETUP.md).
 Es el mismo esquema que mitad y Pixela en el servidor Coolify propio (**ARM64**); la ficha del servidor está en
 el repo `infra`, que es privado.
 
@@ -13,6 +14,9 @@ nada: `/api/feedback` solo existe en este servidor.
 | Ruta | Respuesta |
 |---|---|
 | `POST /api/feedback` | Guarda una idea. 403 si el `Origin` no es la propia app, 413 si pasa de 16 000 bytes, 429 si una IP manda más de 10 en 10 minutos, 400 si la idea está vacía o el JSON no vale. El honeypot `website` responde 200 sin guardar. |
+| `GET /api/account/config` | `{ accounts, providers }`: si hay cuentas (hay `BETTER_AUTH_SECRET`) y qué proveedores tienen claves. |
+| `/api/auth/*` | better-auth: alta, entrada y salida con email y contraseña, OAuth de GitHub y Google. Límite de 30 peticiones por minuto e IP (`X-Real-Ip`), más estricto en altas y entradas. |
+| `GET/PUT/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
 | cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). |
 
@@ -22,11 +26,15 @@ Todas las respuestas llevan las cabeceras de seguridad de `server/headers.ts`: l
 La tabla se crea al arrancar (`server/store.ts`): `feedback(id, created_at, idea, uses, lang)`. Sin cuentas ni
 IP: solo lo que la persona escribe. El límite por IP vive en memoria y no se guarda.
 
+Las cuentas, en el mismo archivo: las tablas de better-auth (`user`, `session`, `account`, `verification`, creadas
+o ampliadas al arrancar) y `user_task(user_id, id, data)` y `user_prefs(user_id, data)` (`server/userData.ts`).
+
 ## Imagen
 
 `Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.4.4-slim` (Debian trixie) fijada por digest. La primera
-hace `bun install --frozen-lockfile` y `bun run build:server`; la segunda copia `dist/` y `server/` (sin
-`node_modules`: el servidor no tiene dependencias) y corre como el usuario `bun`.
+hace `bun install --frozen-lockfile`, `bun run build:server` y empaqueta el servidor (con better-auth dentro) en
+un solo `server.js` con `bun build`; la segunda copia `dist/`, `server.js` y `server/` (para `bun server/list.ts`),
+sin `node_modules`, y corre como el usuario `bun`.
 
 | | |
 |---|---|
@@ -37,15 +45,17 @@ hace `bun install --frozen-lockfile` y `bun run build:server`; la segunda copia 
 
 ### Variables de entorno (todas opcionales)
 
+Las de las cuentas (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_*`, `GOOGLE_*`) están en
+[SETUP.md](SETUP.md#variables). Sin `BETTER_AUTH_SECRET` el servidor arranca igual, sin cuentas.
+
 | Variable | Por defecto en la imagen | Para qué |
 |---|---|---|
 | `PORT` | `8080` | Puerto de escucha. Si lo cambias, cambia también *Ports Exposes* en Coolify. |
-| `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite. Tiene que quedar dentro del volumen. |
+| `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite (encuesta y cuentas). Tiene que quedar dentro del volumen. |
 | `DIST_DIR` | `/app/dist` | La app compilada. No hace falta tocarla. |
 
 No hay variables de build que pasar: `bun run build:server` compila en modo `server`, y `.env.server` (en el
-repo) activa la encuesta, que el build de Netlify deja oculta porque allí no hay backend. `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` no se pasan: la app va en modo
-solo local (las tareas viven en el navegador).
+repo) activa la encuesta y las cuentas, que el build de Netlify deja ocultas porque allí no hay backend.
 
 ### Probarla en local
 
@@ -73,7 +83,8 @@ y `bun run feedback:local` para leerla.
 4. **Persistent Storage → + Add → Volume Mount**: *Name* `focus-space-data`, *Destination Path* `/data`.
    Un volumen, no un *Bind Mount*: el volumen nuevo hereda de la imagen que `/data` es del usuario `bun`; un
    directorio del host sería de root y SQLite no podría escribir.
-5. **Environment Variables:** ninguna.
+5. **Environment Variables:** las de las cuentas ([SETUP.md](SETUP.md#variables)), como *secret*. Sin ellas la
+   app funciona en modo solo local.
 6. **Healthcheck:** no hace falta activarlo en Coolify; usa el `HEALTHCHECK` de la imagen. Si lo activas:
    path `/api/health`, puerto `8080`.
 7. **Advanced:** deja activada la compresión gzip (Traefik comprime; el servidor no).
@@ -117,4 +128,5 @@ bun run feedback -- --json > feedback-$(date +%F).json
 ## Despliegues siguientes
 
 Automáticos al hacer push a la rama elegida (si *Auto Deploy* está activado) o con **Deploy** en el panel. El
-volumen se conserva entre despliegues; la tabla solo se crea si no existe.
+volumen se conserva entre despliegues; las tablas solo se crean si no existen. Las cuentas también viven en ese
+volumen: su copia diaria es la del disco de Hetzner.

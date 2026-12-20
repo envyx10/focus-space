@@ -4,4 +4,4 @@ dist/
 .env
 .env.local
 dist-landing/
-data/
+/data/

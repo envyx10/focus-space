@@ -41,7 +41,7 @@ export const mobile = {
   'm.mixes': 'Mezclas guardadas',
   'm.mixesEmpty': 'Ajusta los sonidos y guarda la mezcla para recuperarla con un toque.',
   'm.saveMix': 'Guardar mezcla actual',
-  'm.accountPitch': 'Inicia sesión para sincronizar tus tareas entre dispositivos.',
+  'm.accountPitch': 'Entra para tener tus tareas, ajustes y mezclas en todos tus dispositivos.',
   'm.less': 'Menos {what}',
   'm.more': 'Más {what}',
   'm.calmHint': 'Sin esfera ni animaciones: menos estímulos y menos batería',

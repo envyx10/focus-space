@@ -1,5 +1,6 @@
 import { type Feedback, parseFeedback } from './feedback'
 import { SECURITY_HEADERS } from './headers'
+import type { UserData } from './userData'
 
 /** Largest survey answer accepted, in bytes (an idea is at most IDEA_MAX characters, well below this). */
 export const BODY_MAX = 16_000
@@ -9,6 +10,24 @@ export type Store = { save(fb: Feedback): void; ping(): void }
 
 /** A built file by its URL path ("/assets/x.js"), or null when there is none. */
 export type Files = (path: string) => Promise<Response | null>
+
+export type Provider = 'github' | 'google'
+
+/** Sign-in (better-auth) and what each account keeps; absent when the server runs without accounts. */
+export type Accounts = {
+  /** The OAuth providers whose keys are set. */
+  providers: Provider[]
+  /** better-auth's own endpoints, under /api/auth/. */
+  handler(req: Request): Promise<Response>
+  /** The signed-in user of a request, from its session cookie. */
+  userId(req: Request): Promise<string | null>
+  data: UserData
+}
+
+/** Largest task accepted: a description is capped at 20,000 characters in the app, plus room for the rest. */
+export const TASK_MAX = 128_000
+/** Largest preferences object accepted (eight saved mixes included). */
+export const PREFS_MAX = 32_000
 
 export type Limiter = { take(key: string, now?: number): boolean }
 
@@ -63,6 +82,86 @@ async function readCapped(req: Request, max: number): Promise<string | null> {
     at += c.byteLength
   }
   return new TextDecoder().decode(all)
+}
+
+const sameOrigin = (req: Request, url: URL) => req.headers.get('origin') === publicOrigin(req, url)
+
+/** JSON body of at most `max` bytes, or the response that refuses it. */
+async function readJson(req: Request, max: number): Promise<{ body: unknown } | Response> {
+  if (Number(req.headers.get('content-length') ?? 0) > max) return json(413, { error: 'size' })
+  try {
+    const text = await readCapped(req, max)
+    if (text === null) return json(413, { error: 'size' })
+    return { body: JSON.parse(text) }
+  } catch {
+    return json(400, { error: 'invalid' })
+  }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** The fields every version of the app writes; anything else in the task is kept as it came. */
+const isTask = (v: unknown, id: string): boolean =>
+  isObject(v) &&
+  v.id === id &&
+  typeof v.text === 'string' &&
+  typeof v.done === 'boolean' &&
+  typeof v.active === 'boolean' &&
+  typeof v.createdAt === 'string'
+
+/**
+ * The signed-in user's data. Every query is scoped to the user of the session cookie, never to an id sent by the page.
+ *   GET    /api/account/tasks       the account's tasks
+ *   PUT    /api/account/tasks/:id   creates or replaces one task
+ *   DELETE /api/account/tasks/:id   deletes one
+ *   GET    /api/account/prefs       the account's preferences (null before the first save)
+ *   PUT    /api/account/prefs       replaces them
+ */
+async function accountData(req: Request, url: URL, accounts: Accounts): Promise<Response> {
+  const writes = req.method !== 'GET' && req.method !== 'HEAD'
+  // Cookies go along with requests from any site: only the app's own pages may change data.
+  if (writes && !sameOrigin(req, url)) return json(403, { error: 'origin' })
+  const userId = await accounts.userId(req)
+  if (!userId) return json(401, { error: 'signed-out' })
+  const { data } = accounts
+  const path = url.pathname.slice('/api/account/'.length)
+
+  if (path === 'prefs') {
+    if (req.method === 'GET') return json(200, { prefs: data.prefs(userId) })
+    if (req.method !== 'PUT') return json(405, { error: 'method' })
+    const read = await readJson(req, PREFS_MAX)
+    if (read instanceof Response) return read
+    if (!isObject(read.body)) return json(400, { error: 'invalid' })
+    data.savePrefs(userId, read.body)
+    return json(200, { ok: true })
+  }
+
+  if (path === 'tasks') {
+    if (req.method !== 'GET') return json(405, { error: 'method' })
+    return json(200, { tasks: data.tasks(userId) })
+  }
+
+  if (path.startsWith('tasks/')) {
+    let id: string
+    try {
+      id = decodeURIComponent(path.slice('tasks/'.length))
+    } catch {
+      return json(400, { error: 'invalid' })
+    }
+    if (!id || id.length > 100) return json(400, { error: 'invalid' })
+    if (req.method === 'DELETE') {
+      data.removeTask(userId, id)
+      return json(200, { ok: true })
+    }
+    if (req.method !== 'PUT') return json(405, { error: 'method' })
+    const read = await readJson(req, TASK_MAX)
+    if (read instanceof Response) return read
+    if (!isTask(read.body, id)) return json(400, { error: 'invalid' })
+    if (!data.saveTask(userId, id, read.body)) return json(507, { error: 'full' })
+    return json(200, { ok: true })
+  }
+
+  return json(404, { error: 'not-found' })
 }
 
 async function feedback(req: Request, url: URL, ip: string, store: Store, limiter: Limiter): Promise<Response> {
@@ -128,13 +227,29 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
 /**
  * The whole server: the built app from `files`, plus
  *   POST /api/feedback  stores an answer to the ideas survey;
+ *   GET  /api/account/config  whether accounts are on, and which sign-in providers;
+ *   /api/auth/*, /api/account/*  sign-in and the account's data, when `accounts` is given;
  *   GET  /api/health    answers 200 while the database responds (the Docker healthcheck).
  * `ip` only feeds the in-memory rate limit.
  */
-export function createApp({ store, files, limiter = rateLimiter() }: { store: Store; files: Files; limiter?: Limiter }) {
+export function createApp({
+  store,
+  files,
+  limiter = rateLimiter(),
+  accounts = null,
+}: {
+  store: Store
+  files: Files
+  limiter?: Limiter
+  accounts?: Accounts | null
+}) {
   async function route(req: Request, ip: string): Promise<Response> {
     const url = new URL(req.url)
     if (url.pathname === '/api/feedback') return feedback(req, url, ip, store, limiter)
+    // What the page offers: accounts and which providers. Asked at run time, so keys set later need no new build.
+    if (url.pathname === '/api/account/config') return json(200, { accounts: accounts !== null, providers: accounts?.providers ?? [] })
+    if (accounts && url.pathname.startsWith('/api/auth/')) return accounts.handler(req)
+    if (accounts && url.pathname.startsWith('/api/account/')) return accountData(req, url, accounts)
     if (url.pathname === '/api/health') {
       try {
         store.ping()
