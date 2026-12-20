@@ -22,7 +22,7 @@ type Env = Record<string, string | undefined>
  * sessions go (whoever set them loses it) and the address becomes verified, so better-auth then links the provider
  * to it and its owner finds its tasks and settings there.
  */
-export function claimEmail(db: Database, email: string, data: Pick<UserData, 'markClaimed'>): void {
+export function claimEmail(db: Database, data: Pick<UserData, 'markClaimed'>, email: string): void {
   const user = db
     .query<{ id: string }, [string]>('SELECT id FROM "user" WHERE lower(email) = ? AND emailVerified = 0')
     .get(email.toLowerCase())
@@ -38,7 +38,7 @@ export function claimEmail(db: Database, email: string, data: Pick<UserData, 'ma
 
 /** The provider's user info as it came, after claimEmail for the address it says it verified. */
 function claimed<T extends { user: { email?: string | null; emailVerified: boolean } } | null>(db: Database, data: UserData, info: T): T {
-  if (info?.user.email && info.user.emailVerified) claimEmail(db, info.user.email, data)
+  if (info?.user.email && info.user.emailVerified) claimEmail(db, data, info.user.email)
   return info
 }
 
@@ -57,7 +57,7 @@ function socialProviders(db: Database, data: UserData, env: Env) {
   return out
 }
 
-export function authOptions(db: Database, env: Env, data: UserData) {
+export function authOptions(db: Database, data: UserData, env: Env) {
   const baseURL = (env.BETTER_AUTH_URL || 'http://localhost:8080').replace(/\/+$/, '')
   return {
     database: db,
@@ -85,7 +85,7 @@ export function authOptions(db: Database, env: Env, data: UserData) {
 export async function openAccounts(db: Database, env: Env = process.env): Promise<Accounts | null> {
   if (!env.BETTER_AUTH_SECRET) return null
   const data = openUserData(db)
-  const options = authOptions(db, env, data)
+  const options = authOptions(db, data, env)
   // Creates (or extends) better-auth's tables on start: there is no separate migration step to run.
   const { runMigrations } = await getMigrations(options)
   await runMigrations()

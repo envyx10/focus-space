@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
+import { useClaimGate } from '@/features/auth/useClaim'
 import { useSession } from '@/features/auth/useSession'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
@@ -36,8 +37,10 @@ export function useAppState() {
   })
   const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
   const session = useSession()
-  const { repo, synced } = useTaskRepo(session.user)
-  usePrefsSync(session.user?.id ?? null, prefs, ambient.adoptPrefs)
+  // The account only syncs once there's no question about its data pending (useClaim).
+  const { claim, syncUser } = useClaimGate(session.user)
+  const { repo, synced } = useTaskRepo(syncUser)
+  usePrefsSync(syncUser?.id ?? null, prefs, ambient.adoptPrefs)
   const tasks = useTasks(repo)
   // Pasted images whose description was deleted or edited away are cleared once the list is in: a complete list only,
   // so never before the session is known, nor from the browser's own list where an account's tasks have been.
@@ -78,6 +81,7 @@ export function useAppState() {
     lofi,
     selectStation,
     session,
+    claim,
     tasks,
     synced,
     immersive,

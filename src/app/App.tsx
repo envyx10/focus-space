@@ -5,7 +5,6 @@ import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import XmasNotice from '@/features/notices/XmasNotice'
 import ClaimNotice from '@/features/auth/ClaimNotice'
-import { DEFAULT_PREFS } from '@/features/prefs/prefs'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
@@ -82,6 +81,9 @@ export default function App() {
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
   })
 
+  // Theme and text size for what lives in document.body, above both shells.
+  const noticeStyle = { ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties
+
   // The ideas dialog lives above both shells: crossing the breakpoint (a tablet turning) must not close it and lose the text.
   return (
     <>
@@ -104,16 +106,12 @@ export default function App() {
               </Suspense>
             )
           }
-          style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
+          style={noticeStyle} />
       )}
       <AutoUpdate busy={busy} />
-      <SurveyHost themeStyle={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
-      <XmasNotice style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties} />
-      <ClaimNotice
-        userId={user?.id ?? null}
-        onDiscard={() => ambient.adoptPrefs(DEFAULT_PREFS)}
-        style={{ ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties}
-      />
+      <SurveyHost themeStyle={noticeStyle} />
+      <XmasNotice style={noticeStyle} />
+      <ClaimNotice claim={app.claim} style={noticeStyle} />
     </>
   )
 }

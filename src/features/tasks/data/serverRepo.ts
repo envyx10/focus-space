@@ -4,8 +4,6 @@ import { isTask, localRepo } from './localRepo'
 import { notePending } from './pending'
 
 const BASE = '/api/account/tasks'
-/** Fired when the account's tasks changed outside this tab's own edits (e.g. a claimed account's data discarded). */
-export const TASKS_CHANGED_EVENT = 'focus-space:tasks-changed'
 
 async function ok(res: Response): Promise<Response> {
   if (res.status === 401) sessionEnded()
@@ -13,8 +11,11 @@ async function ok(res: Response): Promise<Response> {
   return res
 }
 
-/** The signed-in account's tasks on the self-hosted server (server/app.ts). The session cookie says whose they are. */
-export function serverRepo(): TaskRepo {
+/**
+ * The signed-in account's tasks on the self-hosted server (server/app.ts). The session cookie says whose they are;
+ * `userId` names it for the changes kept in this browser when that session has ended.
+ */
+export function serverRepo(userId: string): TaskRepo {
   return {
     async list() {
       const data = (await (await ok(await fetch(BASE))).json()) as { tasks?: unknown }
@@ -26,7 +27,7 @@ export function serverRepo(): TaskRepo {
       // the next sign-in), so what was typed meanwhile is not lost. It is saved, so this is no failure to report.
       if (res.status === 401) {
         await localRepo.save(t)
-        notePending('saved', t.id)
+        notePending(userId, 'saved', t.id)
         sessionEnded()
         return
       }
@@ -37,7 +38,7 @@ export function serverRepo(): TaskRepo {
       // Same for a deletion: the browser's list drops it too, and the account does at the next sign-in.
       if (res.status === 401) {
         await localRepo.remove(id)
-        notePending('removed', id)
+        notePending(userId, 'removed', id)
         sessionEnded()
         return
       }
@@ -47,11 +48,7 @@ export function serverRepo(): TaskRepo {
     subscribe(onChange) {
       const onVisible = () => document.visibilityState === 'visible' && onChange()
       document.addEventListener('visibilitychange', onVisible)
-      addEventListener(TASKS_CHANGED_EVENT, onChange)
-      return () => {
-        document.removeEventListener('visibilitychange', onVisible)
-        removeEventListener(TASKS_CHANGED_EVENT, onChange)
-      }
+      return () => document.removeEventListener('visibilitychange', onVisible)
     },
   }
 }
