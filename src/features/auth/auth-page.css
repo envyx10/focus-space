@@ -63,16 +63,26 @@
   justify-content: center;
 }
 
-/* The app's own 3D sphere, centred behind the clock as in the app. Its canvas fills this box. */
+/*
+ * The app's own 3D sphere, behind the clock. On desktop Scene3D draws it at 68% of its box's width and ~72% of its
+ * height (beside the clock, as in the app), so the box is wide (16:10) for the whole sphere to fit, and is shifted so
+ * that point lands on the middle of this column. Below 1024px Scene3D centres it, and so does the box.
+ */
 .auth-orb {
   position: absolute;
   z-index: -1;
   top: 44%;
   left: 50%;
-  /* Within the left column: it never reaches the card. */
-  width: min(100%, 560px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
+  height: min(680px, 54vw);
+  aspect-ratio: 16 / 10;
+  translate: -68% -50%;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .auth-orb {
+    translate: -50% -50%;
+  }
 }
 
 .auth-kicker {
@@ -361,7 +371,8 @@
     top: 0;
     left: auto;
     right: -35%;
-    width: 420px;
+    height: 420px;
+    aspect-ratio: 1;
     translate: 0 -32%;
   }
 
