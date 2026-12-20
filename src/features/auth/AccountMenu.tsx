@@ -18,7 +18,8 @@ export default function AccountMenu({ session }: { session: Session }) {
   if (!session.user) {
     return (
       <div className="acct">
-        <button className="acct-btn" onClick={openLogin}>
+        {/* The bar's one call to action: filled, after the quiet utilities. Signed in, "Account" goes back to plain text. */}
+        <button className="acct-btn acct-cta" onClick={openLogin}>
           {t('account.guest')}
           <Icon name="out" />
         </button>

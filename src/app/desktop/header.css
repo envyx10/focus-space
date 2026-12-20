@@ -21,19 +21,27 @@
   grid-column: span 3;
 }
 
+/* The date is short; the controls take the room it leaves, so "Entrar" never squeezes them. */
 .hd-date {
-  grid-column: span 3;
+  grid-column: span 2;
 }
 
 .hd-account {
-  grid-column: span 3;
-  text-align: right;
-}
-
-.hd-account {
+  grid-column: span 4;
   display: flex;
   justify-content: flex-end;
-  gap: 18px;
+  align-items: center;
+  /* the extra column gives the controls room to breathe; below 1280 px they close up again */
+  gap: 24px;
+}
+
+/* Signed out, the account button closes the bar after a hairline: the utilities on one side, the call to action on the other. */
+.hd-account > .acct:has(.acct-cta) {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -2px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
 }
 
 .hd-idle {
@@ -94,5 +102,14 @@
 @media (max-width: 1279px) {
   .hd-account {
     gap: 8px;
+  }
+
+  /* two columns are tight here: less side padding keeps the weather beside the date */
+  .hd > .hd-date {
+    padding: 0 6px;
+  }
+
+  .hd-account > .acct:has(.acct-cta) {
+    padding-left: 10px;
   }
 }
