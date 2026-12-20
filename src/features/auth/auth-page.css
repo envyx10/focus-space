@@ -367,14 +367,6 @@
     gap: 28px;
   }
 
-  .auth-orb {
-    top: 0;
-    left: auto;
-    right: -35%;
-    height: 420px;
-    aspect-ratio: 1;
-    translate: 0 -32%;
-  }
 
   .auth-clock {
     margin-bottom: 18px;

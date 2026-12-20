@@ -39,6 +39,8 @@ export default function App() {
   const app = useAppState()
   const { ambient, prefs, timer, immersive } = app
   const mobile = useMediaQuery(MOBILE_QUERY)
+  // The sign-in page shows the sphere only beside its card (two columns), not on phones or small windows.
+  const loginWide = useMediaQuery('(min-width: 861px)')
   const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const login = useLoginRoute(app.session.returnError)
@@ -93,7 +95,8 @@ export default function App() {
           session={app.session}
           onClose={closeLogin}
           visual={
-            !prefs.calm && (
+            !prefs.calm &&
+            loginWide && (
               <Suspense fallback={null}>
                 <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
               </Suspense>
