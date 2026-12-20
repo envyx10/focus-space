@@ -254,6 +254,13 @@
   color: var(--accent);
 }
 
+/* The pill clips anything outside it, and the global accent ring would vanish on the accent block: an inset ring in
+   the button's own text colour shows on either half. */
+.pl-groups > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
 @media (hover: hover) {
   .pl-groups > button[aria-pressed='false']:hover,
   .pl-groups > button[aria-pressed='false']:focus-visible {
