@@ -10,27 +10,45 @@ export const PENDING_KEY = 'focus-space:tasks:pending'
 
 export type Pending = { saved: string[]; removed: string[] }
 
+/**
+ * Before they were kept per account (#84), this browser had one list, `{ saved, removed }`, with no account named:
+ * it is filed under this key and goes to the next account that signs in here, almost always the one that left it.
+ */
+const UNNAMED = ''
+
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+const asPending = (p: Record<string, unknown>): Pending => ({ saved: ids(p.saved), removed: ids(p.removed) })
+const union = (a: string[], b: string[]) => [...new Set([...a, ...b])]
 
 function readAll(): Record<string, Pending> {
   const raw = readJSON(PENDING_KEY)
   if (!isRecord(raw)) return {}
+  if (Array.isArray(raw.saved) || Array.isArray(raw.removed)) return { [UNNAMED]: asPending(raw) }
   const out: Record<string, Pending> = {}
-  for (const [user, p] of Object.entries(raw)) if (isRecord(p)) out[user] = { saved: ids(p.saved), removed: ids(p.removed) }
+  for (const [user, p] of Object.entries(raw)) if (isRecord(p)) out[user] = asPending(p)
   return out
 }
 
-export function readPending(userId: string): Pending {
-  return readAll()[userId] ?? { saved: [], removed: [] }
-}
-
-/** Replaces this account's list; an empty one is dropped. */
-export function writePending(userId: string, p: Pending): void {
-  const all = readAll()
-  if (p.saved.length || p.removed.length) all[userId] = p
-  else delete all[userId]
+function writeAll(all: Record<string, Pending>): void {
+  for (const [user, p] of Object.entries(all)) if (!p.saved.length && !p.removed.length) delete all[user]
   if (Object.keys(all).length) writeJSON(PENDING_KEY, all)
   else localStorage.removeItem(PENDING_KEY)
+}
+
+/** This account's list, with the unnamed one from before folded in (writePending then files it under this account). */
+export function readPending(userId: string): Pending {
+  const all = readAll()
+  const own = all[userId] ?? { saved: [], removed: [] }
+  const old = all[UNNAMED]
+  return old ? { saved: union(own.saved, old.saved), removed: union(own.removed, old.removed) } : own
+}
+
+/** Replaces this account's list (an empty one is dropped); the unnamed list, read into it, goes. */
+export function writePending(userId: string, p: Pending): void {
+  const all = readAll()
+  delete all[UNNAMED]
+  all[userId] = p
+  writeAll(all)
 }
 
 /** `saved`: the browser's copy of this task wins at the next sign-in. `removed`: the task is deleted from the account then. */
@@ -40,4 +58,15 @@ export function notePending(userId: string, kind: keyof Pending, id: string): vo
   p[other] = p[other].filter((x) => x !== id)
   if (!p[kind].includes(id)) p[kind].push(id)
   writePending(userId, p)
+}
+
+/**
+ * Tasks this browser just moved into `userId`'s account no longer belong to anyone else's list here: drop the other
+ * accounts' marks for them, so another account's next sign-in doesn't take their absence for a deletion.
+ */
+export function forgetMovedElsewhere(userId: string, moved: Iterable<string>): void {
+  const gone = new Set(moved)
+  const all = readAll()
+  for (const [other, p] of Object.entries(all)) if (other !== userId) all[other] = { ...p, saved: p.saved.filter((id) => !gone.has(id)) }
+  writeAll(all)
 }
