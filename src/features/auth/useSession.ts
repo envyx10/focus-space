@@ -47,6 +47,13 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     setReady(true)
   }, [])
 
+  // A 401 from the account's data: ask the server again, which signs this tab out if the session is really gone.
+  useEffect(() => {
+    const onEnded = () => void refresh()
+    addEventListener(api.SIGNED_OUT_EVENT, onEnded)
+    return () => removeEventListener(api.SIGNED_OUT_EVENT, onEnded)
+  }, [refresh])
+
   useEffect(() => {
     if (!SIGN_IN_ON) return
     let cancelled = false

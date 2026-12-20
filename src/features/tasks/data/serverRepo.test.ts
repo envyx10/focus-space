@@ -1,0 +1,30 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SIGNED_OUT_EVENT } from '@/features/auth/api'
+import type { Task } from '@/features/tasks/types'
+import { localRepo } from './localRepo'
+import { serverRepo } from './serverRepo'
+
+const task: Task = { id: 't1', text: 'Escrita tras cerrar sesión', done: false, active: false, createdAt: '2026-12-20T10:00:00.000Z' }
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
+
+describe('serverRepo', () => {
+  it('keeps a task in this browser and reports the ended session when the account answers 401', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed-out"}', { status: 401 })))
+    const ended = vi.fn()
+    addEventListener(SIGNED_OUT_EVENT, ended)
+    await expect(serverRepo().save(task)).rejects.toThrow('HTTP 401')
+    removeEventListener(SIGNED_OUT_EVENT, ended)
+    expect(ended).toHaveBeenCalled()
+    expect((await localRepo.list()).map((t) => t.id)).toEqual(['t1'])
+  })
+
+  it('keeps nothing locally when the account saves it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"ok":true}')))
+    await serverRepo().save(task)
+    expect(await localRepo.list()).toEqual([])
+  })
+})
