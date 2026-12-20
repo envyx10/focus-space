@@ -69,7 +69,8 @@ export async function signInWithProvider(provider: Provider): Promise<void> {
   const data = (await send('/api/auth/sign-in/social', {
     provider,
     callbackURL: home,
-    errorCallbackURL: `${home}?${OAUTH_ERROR_PARAM}=error`,
+    // A refusal comes back to the sign-in page, which says why.
+    errorCallbackURL: `${location.origin}/login?${OAUTH_ERROR_PARAM}=error`,
   })) as { url?: unknown } | null
   if (typeof data?.url !== 'string') throw new AuthError('NO_REDIRECT')
   location.assign(data.url)
