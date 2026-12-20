@@ -10,7 +10,7 @@ export const ACCOUNT_USED_KEY = 'focus-space:account-used'
 export const accountUsedHere = (): boolean => readJSON(ACCOUNT_USED_KEY) === true
 
 /** Local repo while signed out; on sign-in, folds the browser's tasks into the account and switches to the server. */
-export function useTaskRepo(user: { id: string } | null, makeRemote: () => TaskRepo = serverRepo): { repo: TaskRepo; synced: boolean } {
+export function useTaskRepo(user: { id: string } | null, makeRemote: (userId: string) => TaskRepo = serverRepo): { repo: TaskRepo; synced: boolean } {
   // The account's repo once the browser's tasks are safely in it, for the user it was made for.
   const [remote, setRemote] = useState<{ userId: string; repo: TaskRepo } | null>(null)
   const userId = user?.id ?? null
@@ -18,8 +18,8 @@ export function useTaskRepo(user: { id: string } | null, makeRemote: () => TaskR
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    const repo = makeRemote()
-    moveLocalIntoRemote(localRepo, repo).then(
+    const repo = makeRemote(userId)
+    moveLocalIntoRemote(localRepo, repo, userId).then(
       () => {
         if (cancelled) return
         writeJSON(ACCOUNT_USED_KEY, true)
