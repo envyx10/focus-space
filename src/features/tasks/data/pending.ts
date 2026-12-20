@@ -11,8 +11,11 @@ export const PENDING_KEY = 'focus-space:tasks:pending'
 export type Pending = { saved: string[]; removed: string[] }
 
 /**
- * Before they were kept per account (#84), this browser had one list, `{ saved, removed }`, with no account named:
- * it is filed under this key and goes to the next account that signs in here, almost always the one that left it.
+ * #84 kept one list per browser, `{ saved, removed }`, with no account named; lists per account came with #86. That
+ * old list is filed under this key and goes to the next account that signs in here, almost always the one that left
+ * it. Even when it is someone else's, that is harmless: task ids are random UUIDs, so replaying a deletion in another
+ * account matches nothing, and a `saved` mark only applies to a task still in this browser, which that account's
+ * sign-in takes in anyway.
  */
 const UNNAMED = ''
 
