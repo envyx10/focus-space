@@ -23,10 +23,12 @@ export function serverRepo(): TaskRepo {
     async save(t) {
       const res = await fetch(`${BASE}/${encodeURIComponent(t.id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) })
       // The session ended: keep the task in this browser, which the tab falls back to (and folds into the account at
-      // the next sign-in), so what was typed meanwhile is not lost.
+      // the next sign-in), so what was typed meanwhile is not lost. It is saved, so this is no failure to report.
       if (res.status === 401) {
         await localRepo.save(t)
         notePending('saved', t.id)
+        sessionEnded()
+        return
       }
       await ok(res)
     },
@@ -36,6 +38,8 @@ export function serverRepo(): TaskRepo {
       if (res.status === 401) {
         await localRepo.remove(id)
         notePending('removed', id)
+        sessionEnded()
+        return
       }
       await ok(res)
     },
