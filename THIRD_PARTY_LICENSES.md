@@ -183,6 +183,29 @@ The landing is a separate build (`bun run build:landing`). Besides React and thr
 GSAP is free to use, including commercially; its license is not an open-source one and it is not part of the app's own bundle.
 *GSAP es de uso gratuito, también comercial; su licencia no es de código abierto y no forma parte del paquete de la app.*
 
+## Self-hosted server (`server/`) · Servidor propio
+
+The Docker image's server (accounts, through better-auth) bundles these 15 packages into `server.js`. All are MIT. None of them reaches the browser: the app talks to the server with plain `fetch`. Telemetry is switched off in `server/accounts.ts`.
+*El servidor de la imagen Docker (las cuentas, con better-auth) empaqueta estos 15 paquetes en `server.js`. Todos son MIT. Ninguno llega al navegador: la app habla con el servidor con `fetch`. La telemetría está desactivada en `server/accounts.ts`.*
+
+| Package | Version | License |
+|---|---|---|
+| [@better-auth/core](https://github.com/better-auth/better-auth) | 1.7.31 | MIT |
+| [@better-auth/kysely-adapter](https://github.com/better-auth/better-auth) | 1.7.31 | MIT |
+| [@better-auth/memory-adapter](https://github.com/better-auth/better-auth) | 1.7.31 | MIT |
+| [@better-auth/telemetry](https://github.com/better-auth/better-auth) | 1.7.31 | MIT |
+| [@better-auth/utils](https://github.com/better-auth/utils) | 0.5.3 | MIT |
+| [@better-fetch/fetch](https://github.com/bekacru/better-fetch) | 1.3.3 | MIT |
+| [@noble/ciphers](https://github.com/paulmillr/noble-ciphers) | 2.5.0 | MIT |
+| [@noble/hashes](https://github.com/paulmillr/noble-hashes) | 2.5.1 | MIT |
+| [better-auth](https://github.com/better-auth/better-auth) | 1.7.31 | MIT |
+| [better-call](https://github.com/bekacru/better-call) | 1.4.6 | MIT |
+| [defu](https://github.com/unjs/defu) | 6.1.7 | MIT |
+| [jose](https://github.com/panva/jose) | 6.3.1 | MIT |
+| [kysely](https://github.com/kysely-org/kysely) | 0.29.10 | MIT |
+| [rou3](https://github.com/h3js/rou3) | 0.9.2 | MIT |
+| [zod](https://github.com/colinhacks/zod) | 4.6.7 | MIT |
+
 ## Development tools (not shipped) · Herramientas de desarrollo (no se publican)
 
 `@testing-library/*`, `@types/*`, `@vitejs/plugin-react`, `jsdom`, `oxlint`, `vite` and `vitest` are MIT. `typescript` is Apache-2.0. They are only used to build and test the project.

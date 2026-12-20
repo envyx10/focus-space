@@ -1,12 +1,14 @@
 /**
- * Production server (the Dockerfile's CMD; locally `bun run dev:server`): serves dist/ and the survey endpoint.
+ * Production server (the Dockerfile's CMD; locally `bun run dev:server`): serves dist/, the survey endpoint and, when
+ * BETTER_AUTH_SECRET is set, accounts (see server/accounts.ts for their variables).
  *
  *   PORT           port to listen on (8080)
- *   DATABASE_PATH  SQLite file with the survey answers (data/feedback.db; /data/feedback.db in the image)
+ *   DATABASE_PATH  SQLite file with the survey answers and the accounts (data/feedback.db; /data/feedback.db in the image)
  *   DIST_DIR       the built app (dist)
  */
 import { stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
+import { openAccounts } from './accounts'
 import { createApp, type Files } from './app'
 import { openStore } from './store'
 
@@ -22,17 +24,28 @@ const files: Files = async (path) => {
 }
 
 const store = openStore(DATABASE_PATH)
-const app = createApp({ store, files })
+// A broken accounts setup (a bad variable, a refused migration) must not take the app down: it runs local-only.
+const accounts = await openAccounts(store.db).catch((err: unknown) => {
+  console.error('accounts: could not start, running without them', err)
+  return null
+})
+const app = createApp({ store, files, accounts })
 
 const server = Bun.serve({
   port: PORT,
   hostname: '0.0.0.0',
-  // Far above BODY_MAX: the endpoint answers 413 itself, this only stops huge uploads early.
-  maxRequestBodySize: 64 * 1024,
+  // Above TASK_MAX (the largest body any endpoint takes): they answer 413 themselves, this only stops huge uploads early.
+  maxRequestBodySize: 256 * 1024,
   fetch(req, srv) {
     // Traefik sets X-Real-Ip to the client it saw (and appends it last to X-Forwarded-For).
     const forwarded = req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
     const ip = req.headers.get('x-real-ip') ?? forwarded ?? srv.requestIP(req)?.address ?? ''
+    // better-auth's rate limit reads X-Real-Ip: without a proxy in front (local runs) it is the socket's address.
+    if (!req.headers.has('x-real-ip') && ip) {
+      const headers = new Headers(req.headers)
+      headers.set('x-real-ip', ip)
+      req = new Request(req, { headers })
+    }
     return app(req, ip)
   },
   error(err) {
@@ -41,7 +54,7 @@ const server = Bun.serve({
   },
 })
 
-console.log(`focus-space: http://localhost:${server.port} · dist ${DIST} · db ${DATABASE_PATH}`)
+console.log(`focus-space: http://localhost:${server.port} · dist ${DIST} · db ${DATABASE_PATH} · accounts ${accounts ? `on (${accounts.providers.join(', ') || 'email only'})` : 'off'}`)
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {

@@ -1,0 +1,80 @@
+/**
+ * The account endpoints of the self-hosted server (server/app.ts, better-auth under /api/auth/). Plain fetch: the
+ * session is an HttpOnly cookie on this origin, so there is no token to keep here.
+ */
+export type Provider = 'google' | 'github'
+export type AccountUser = { id: string; email: string }
+export type AccountConfig = { accounts: boolean; providers: Provider[] }
+
+/** A refused sign-in or sign-up, with better-auth's error code (USER_ALREADY_EXISTS, INVALID_EMAIL_OR_PASSWORD…). */
+export class AuthError extends Error {
+  code: string
+  constructor(code: string) {
+    super(code)
+    this.name = 'AuthError'
+    this.code = code
+  }
+}
+
+const OFF: AccountConfig = { accounts: false, providers: [] }
+
+async function send(path: string, body: unknown): Promise<unknown> {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const data: unknown = await res.json().catch(() => null)
+  if (!res.ok) {
+    const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : `HTTP_${res.status}`
+    throw new AuthError(code)
+  }
+  return data
+}
+
+const PROVIDERS: readonly Provider[] = ['google', 'github']
+
+/** Whether this server has accounts, and which providers; off when it can't say (no server behind the page). */
+export async function fetchConfig(): Promise<AccountConfig> {
+  try {
+    const res = await fetch('/api/account/config')
+    if (!res.ok) return OFF
+    const data = (await res.json()) as Partial<AccountConfig>
+    if (data.accounts !== true) return OFF
+    return { accounts: true, providers: PROVIDERS.filter((p) => data.providers?.includes(p)) }
+  } catch {
+    return OFF
+  }
+}
+
+/** The signed-in user, or null. Throws when the server can't be reached (so a network blip doesn't sign anyone out). */
+export async function fetchUser(): Promise<AccountUser | null> {
+  const res = await fetch('/api/auth/get-session')
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data = (await res.json()) as { user?: { id?: unknown; email?: unknown } } | null
+  const u = data?.user
+  return u && typeof u.id === 'string' && typeof u.email === 'string' ? { id: u.id, email: u.email } : null
+}
+
+export async function signIn(email: string, password: string): Promise<void> {
+  await send('/api/auth/sign-in/email', { email, password, rememberMe: true })
+}
+
+export async function signUp(email: string, password: string): Promise<void> {
+  await send('/api/auth/sign-up/email', { email, password, name: email.split('@')[0] })
+}
+
+/** Where the provider sends the browser back to; a failure comes back as ?account=error&error=<code>. */
+export const OAUTH_ERROR_PARAM = 'account'
+
+/** Leaves for the provider's consent page. */
+export async function signInWithProvider(provider: Provider): Promise<void> {
+  const home = location.origin + '/'
+  const data = (await send('/api/auth/sign-in/social', {
+    provider,
+    callbackURL: home,
+    errorCallbackURL: `${home}?${OAUTH_ERROR_PARAM}=error`,
+  })) as { url?: unknown } | null
+  if (typeof data?.url !== 'string') throw new AuthError('NO_REDIRECT')
+  location.assign(data.url)
+}
+
+export async function signOut(): Promise<void> {
+  await send('/api/auth/sign-out', {})
+}

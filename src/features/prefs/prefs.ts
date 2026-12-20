@@ -136,7 +136,11 @@ function parseAccent(accent: unknown, v: unknown): string {
 }
 
 export function loadPrefs(): Prefs {
-  const raw = readJSON(PREFS_KEY)
+  return parsePrefs(readJSON(PREFS_KEY))
+}
+
+/** Stored prefs (this browser's, or an account's) checked field by field: anything missing or wrong gets the default. */
+export function parsePrefs(raw: unknown): Prefs {
   const r = isRecord(raw) ? raw : {}
   return {
     v: 2,
@@ -161,4 +165,19 @@ export function loadPrefs(): Prefs {
 
 export function savePrefs(p: Prefs): void {
   writeJSON(PREFS_KEY, p)
+}
+
+/** What plays right now stays with each device: an account carries settings and saved mixes, not the live sound. */
+export const DEVICE_ONLY = ['volumes', 'variants', 'muted'] as const
+
+/** Prefs as an account keeps them: everything but the live sound. */
+export function accountPrefs(p: Prefs): Omit<Prefs, (typeof DEVICE_ONLY)[number]> {
+  const { volumes: _v, variants: _w, muted: _m, ...rest } = p
+  return rest
+}
+
+/** The account's mixes first, then this browser's that it lacks (by name), up to MAX_SCENES: no saved mix is lost. */
+export function mergeScenes(account: Scene[], local: Scene[]): Scene[] {
+  const names = new Set(account.map((s) => s.name))
+  return [...account, ...local.filter((s) => !names.has(s.name))].slice(0, MAX_SCENES)
 }

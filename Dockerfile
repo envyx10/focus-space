@@ -10,6 +10,9 @@
 #   así que sirve igual en el servidor (ARM64) que en un PC x86.
 # - Sin variables de build que pasar: --mode server lee .env.server, que activa la encuesta (sin Supabase, la
 #   app va en modo solo local).
+# - Las cuentas (better-auth) y los datos de cada cuenta van en el mismo SQLite. Se activan con BETTER_AUTH_SECRET
+#   (y BETTER_AUTH_URL, GITHUB_*/GOOGLE_*) en las variables de entorno de Coolify: ver docs/DEPLOY.md. Sin ellas, la
+#   app arranca igual que antes, en modo solo local.
 # - Las ideas viven en /data/feedback.db. En Coolify, /data es un «Volume Mount» (no un bind mount: el
 #   volumen nuevo hereda de la imagen que /data es del usuario `bun`, y un directorio del host sería de root).
 
@@ -23,6 +26,8 @@ RUN bun install --frozen-lockfile
 COPY . .
 # --mode server (.env.server) turns the ideas survey on: this image is where its backend lives.
 RUN bun run build:server
+# El servidor, con better-auth dentro, en un solo archivo: la imagen final no necesita node_modules.
+RUN bun build ./server/index.ts --target=bun --outfile=/app/server-bundle/index.js
 
 
 FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
@@ -37,9 +42,11 @@ ENV NODE_ENV=production \
 # de root, de solo lectura para el proceso.
 RUN mkdir -p /data && chown bun:bun /data
 
-# El servidor no tiene dependencias (solo bun:sqlite y node:*): basta con su código y la app compilada.
+# El servidor empaquetado y la app compilada. El código de server/ va también para `bun server/list.ts` (las
+# respuestas de la encuesta), que no tiene dependencias.
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
+COPY --from=build /app/server-bundle/index.js ./server.js
 
 USER bun
 EXPOSE 8080
@@ -48,4 +55,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD bun -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["bun", "server/index.ts"]
+CMD ["bun", "server.js"]

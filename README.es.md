@@ -263,19 +263,18 @@ Abre <http://localhost:5173>. Eso es todo: tareas y preferencias viven en tu nav
 
 ### Cuentas y sincronización (opcional)
 
-Para sincronizar tareas entre dispositivos necesitas un proyecto gratuito de [Supabase](https://supabase.com):
+Las cuentas viven en el servidor propio (`server/`, Bun + SQLite, [better-auth](https://www.better-auth.com)): email y contraseña, y GitHub y Google en cuanto tienen sus claves. Las tareas, los ajustes y las mezclas guardadas se sincronizan entre dispositivos; lo que alguien ya tiene en el navegador se guarda en su cuenta al crearla o al entrar. Sin cuenta todo sigue en el navegador, como antes.
 
-1. Ejecuta [`supabase/schema.sql`](supabase/schema.sql) en el editor SQL de Supabase.
-2. Copia `.env.example` a `.env.local` y rellena la URL de tu proyecto y la clave `anon`:
+1. Crea un `.env` (ignorado por git; Bun lo carga solo) con un secreto:
 
    ```env
-   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon-public-key>
+   BETTER_AUTH_SECRET=<openssl rand -base64 32>
+   BETTER_AUTH_URL=http://localhost:8080
    ```
 
-3. Reinicia `bun run dev`. El menú **Cuenta** ya te dejará iniciar sesión.
+2. `bun run dev:server` y abre <http://localhost:8080>. Ya aparece el menú **Entrar**.
 
-Sin estas variables la app funciona en *modo solo local*. La guía completa (email, Google, GitHub y despliegue en Netlify) está en [docs/SETUP.md](docs/SETUP.md). Autoalojada con Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
+El build de Netlify (`bun run build`) no tiene servidor, así que nunca muestra cuentas. Entrar con GitHub y Google, y las variables de producción: [docs/SETUP.md](docs/SETUP.md). Autoalojada con Docker (Coolify): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Scripts
 
@@ -300,7 +299,7 @@ src/
 │   └── mobile/     La app de móvil: pestañas, vistas, hojas y componentes táctiles
 ├── features/       Una carpeta por dominio, cada una con sus componentes, hooks y lógica
 │   ├── timer/      Pomodoro y temporizador libre: máquina de estados pura, persistencia, avisos
-│   ├── tasks/      Lista de tareas: repos local y de Supabase, orden, importar y exportar, el editor de descripciones
+│   ├── tasks/      Lista de tareas: repos local y del servidor, orden, importar y exportar, el editor de descripciones
 │   ├── notices/    Aviso de versión nueva y la encuesta de ideas
 │   ├── audio/      Motor Web Audio, mezclador, canales y análisis de niveles
 │   ├── lofi/       Reproductor de radio de YouTube con cambio de emisora
@@ -308,7 +307,7 @@ src/
 │   ├── break/      Invitación y juego de respiración para los descansos
 │   ├── settings/   Panel de ajustes, sus opciones y controles
 │   ├── stats/      Tiempo de foco por día y rachas
-│   ├── auth/       Sesión de Supabase, acciones de acceso y menú de cuenta
+│   ├── auth/       Sesión de la cuenta, acciones de acceso y menú de cuenta
 │   ├── prefs/      Volúmenes, mezclas, color de resalte y opciones de pantalla, guardados en el navegador
 │   └── weather/    El tiempo local para la cabecera
 ├── shared/         Código sin dominio: primitivas de UI, hooks y utilidades de formato
@@ -332,7 +331,9 @@ Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la
 
 ## Privacidad
 
-La app no pone cookies propias ni te sigue entre webs. La instancia pública cuenta las visitas de forma anónima en su alojamiento, para saber cuánta gente la usa (país, navegador y página, sin compartirlas con nadie); este código no recoge ninguna, así que una copia alojada por tu cuenta no guarda estadísticas de visitas. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que configures Supabase e inicies sesión. La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio es un embed oficial de **YouTube**, que puede poner sus propias cookies cuando le das al play. Un enlace que pegues en la tarjeta de enlace suena en el reproductor de ese servicio (**YouTube**, **Spotify** o **Apple Podcasts**), también con sus cookies.
+La política de la instancia pública está en [focuspace.es/privacy](https://focuspace.es/privacy) (`public/privacy.html`).
+
+La app no te sigue entre webs ni pone cookies propias, salvo la cookie de sesión de una cuenta cuando entras. La instancia pública cuenta las visitas de forma anónima en su alojamiento, para saber cuánta gente la usa (país, navegador y página, sin compartirlas con nadie); este código no recoge ninguna, así que una copia alojada por tu cuenta no guarda estadísticas de visitas. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que crees una cuenta en un servidor que las tenga: entonces tu email, tus tareas, ajustes y mezclas guardadas se guardan en ese servidor, y cada sesión anota la IP y el navegador desde los que se abrió (better-auth los usa para limitar intentos). La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Dos cosas se cargan de terceros, como en cualquier web que las use: las tipografías del reloj vienen de **Google Fonts** y la radio es un embed oficial de **YouTube**, que puede poner sus propias cookies cuando le das al play. Un enlace que pegues en la tarjeta de enlace suena en el reproductor de ese servicio (**YouTube**, **Spotify** o **Apple Podcasts**), también con sus cookies.
 
 ## Contribuir
 

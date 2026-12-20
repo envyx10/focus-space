@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
-import { supabase } from '@/features/auth/supabase'
 import { useSession } from '@/features/auth/useSession'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
+import { usePrefsSync } from '@/features/prefs/usePrefsSync'
 import { addFocus, loadStats, saveStats } from '@/features/stats/stats'
-import { useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
+import { accountUsedHere, useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
 import { todayKey } from '@/features/timer/timerStore'
@@ -35,11 +35,13 @@ export function useAppState() {
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
   const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
-  const session = useSession(supabase)
-  const { repo, synced } = useTaskRepo(supabase, session.user)
+  const session = useSession()
+  const { repo, synced } = useTaskRepo(session.user)
+  usePrefsSync(session.user?.id ?? null, prefs, ambient.adoptPrefs)
   const tasks = useTasks(repo)
-  // Pasted images whose description was deleted or edited away are cleared once the list is in.
-  usePruneImages(tasks.tasks, tasks.loaded)
+  // Pasted images whose description was deleted or edited away are cleared once the list is in: a complete list only,
+  // so never before the session is known, nor from the browser's own list where an account's tasks have been.
+  usePruneImages(tasks.tasks, tasks.loaded && session.ready && (synced || !accountUsedHere()))
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.
