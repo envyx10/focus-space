@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { BODY_MAX, createApp, type Files, rateLimiter } from './app'
+import { BODY_MAX, createApp, type Files, rateLimiter, SURVEY_META } from './app'
 import type { Feedback } from './feedback'
 
 const ORIGIN = 'https://focus.example'
@@ -16,7 +16,7 @@ const files: Files = async (path) => (path in built ? new Response(built[path]) 
 
 beforeEach(() => {
   saved = []
-  app = createApp({ store: { save: (fb) => void saved.push(fb), ping() {} }, files })
+  app = createApp({ store: { save: (fb) => void saved.push(fb), ping() {} }, files, survey: true })
 })
 
 const post = (body: unknown, headers: Record<string, string> = {}) =>
@@ -92,10 +92,40 @@ describe('POST /api/feedback', () => {
   })
 
   it('rate-limits one IP', async () => {
-    app = createApp({ store: { save() {}, ping() {} }, files, limiter: rateLimiter(2) })
+    app = createApp({ survey: true, store: { save() {}, ping() {} }, files, limiter: rateLimiter(2) })
     expect((await post({ idea: 'a' })).status).toBe(200)
     expect((await post({ idea: 'b' })).status).toBe(200)
     expect((await post({ idea: 'c' })).status).toBe(429)
+  })
+})
+
+describe('the survey switch', () => {
+  const page: Files = async (path) =>
+    path === '/index.html' ? new Response('<head></head>app', { headers: { etag: 'W/"v1"' } }) : path in built ? new Response(built[path]) : null
+  const serve = (survey?: boolean) => createApp({ store: { save: (fb) => void saved.push(fb), ping() {} }, files: page, survey })
+
+  it('is off unless asked for: no tag in the page, and answers are refused', async () => {
+    app = serve()
+    expect(await (await app(new Request('http://focus.example/'))).text()).toBe('<head></head>app')
+    expect((await post({ idea: 'x' })).status).toBe(404)
+    expect(saved).toEqual([])
+  })
+
+  it('on, tags the page on every route, and only the page', async () => {
+    app = serve(true)
+    for (const path of ['/', '/index.html', '/tasks/42']) {
+      const res = await app(new Request(`http://focus.example${path}`))
+      expect(await res.text()).toBe(`<head>${SURVEY_META}</head>app`)
+      expect(res.headers.get('content-type')).toContain('text/html')
+    }
+    expect(await (await app(new Request('http://focus.example/privacy'))).text()).toBe('<!doctype html>privacy')
+  })
+
+  it('changes the ETag of the page, so a browser that has the other version gets this one', async () => {
+    app = serve(true)
+    const ask = (etag: string) => app(new Request('http://focus.example/', { headers: { 'if-none-match': etag } }))
+    expect((await ask('W/"v1"')).status).toBe(200)
+    expect((await ask('W/"v1-survey"')).status).toBe(304)
   })
 })
 

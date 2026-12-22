@@ -51,10 +51,10 @@ export function takeInvite(now = Date.now(), usedEarlier = returning): boolean {
 }
 
 /**
- * Whether the survey's backend exists where this build runs: only the self-hosted build (`--mode server`, see
- * .env.server, used by the Dockerfile) has /api/feedback, plus dev. Elsewhere (Netlify) the survey stays hidden.
+ * Whether the survey shows: in dev, and where the server says it takes answers (SURVEY=1 there puts this tag in
+ * index.html, see server/app.ts). Netlify and a self-hosted copy that didn't ask for it stay without it.
  */
-export const FEEDBACK_ON = import.meta.env.DEV || import.meta.env.VITE_FEEDBACK === '1'
+export const FEEDBACK_ON = import.meta.env.DEV || document.querySelector('meta[name="focus-space-survey"]') !== null
 
 let first: boolean | undefined
 /** takeInvite, once per page load (StrictMode and remounts must not count as a second visit). */

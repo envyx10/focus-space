@@ -223,6 +223,23 @@ function sendFile(req: Request, file: Response, cache: string): Response {
   return match ? new Response(null, { status: 304, headers: { etag, 'cache-control': cache } }) : file
 }
 
+/** Tells the page that this server takes survey answers (src/features/notices/survey.ts looks for it). */
+export const SURVEY_META = '<meta name="focus-space-survey" content="on" />'
+
+/** `files`, with SURVEY_META in index.html. Its ETag changes too, or turning the survey on would not reach open browsers. */
+function withSurvey(files: Files): Files {
+  return async (path) => {
+    const file = await files(path)
+    if (!file || path !== '/index.html') return file
+    const headers = new Headers(file.headers)
+    headers.delete('content-length')
+    headers.set('content-type', 'text/html;charset=utf-8')
+    const etag = headers.get('etag')
+    if (etag) headers.set('etag', etag.replace(/"$/, '-survey"'))
+    return new Response((await file.text()).replace('</head>', `${SURVEY_META}</head>`), { headers })
+  }
+}
+
 async function staticFile(req: Request, url: URL, files: Files): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
@@ -252,7 +269,7 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
 
 /**
  * The whole server: the built app from `files`, plus
- *   POST /api/feedback  stores an answer to the ideas survey;
+ *   POST /api/feedback  stores an answer to the ideas survey, when `survey` is on;
  *   GET  /api/account/config  whether accounts are on, and which sign-in providers;
  *   /api/auth/*, /api/account/*  sign-in and the account's data, when `accounts` is given;
  *   GET  /api/health    answers 200 while the database responds (the Docker healthcheck).
@@ -263,15 +280,19 @@ export function createApp({
   files,
   limiter = rateLimiter(),
   accounts = null,
+  survey = false,
 }: {
   store: Store
   files: Files
   limiter?: Limiter
   accounts?: Accounts | null
+  /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
+  survey?: boolean
 }) {
+  const pages = survey ? withSurvey(files) : files
   async function route(req: Request, ip: string): Promise<Response> {
     const url = new URL(req.url)
-    if (url.pathname === '/api/feedback') return feedback(req, url, ip, store, limiter)
+    if (survey && url.pathname === '/api/feedback') return feedback(req, url, ip, store, limiter)
     // What the page offers: accounts and which providers. Asked at run time, so keys set later need no new build.
     // Off on any other host the app answers on (the sslip.io address): sign-in would fail there.
     if (url.pathname === '/api/account/config') {
@@ -289,7 +310,7 @@ export function createApp({
       }
     }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not-found' })
-    return staticFile(req, url, files)
+    return staticFile(req, url, pages)
   }
 
   return async function handle(req: Request, ip = ''): Promise<Response> {

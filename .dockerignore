@@ -8,7 +8,7 @@ data
 .env
 .env.*
 !.env.example
-# Turns the ideas survey on in the image (vite build --mode server); no secrets in it.
+# Turns accounts on in the image (vite build --mode server); no secrets in it.
 !.env.server
 *.local
 .claude

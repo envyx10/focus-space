@@ -5,6 +5,7 @@
  *   PORT           port to listen on (8080)
  *   DATABASE_PATH  SQLite file with the survey answers and the accounts (data/feedback.db; /data/feedback.db in the image)
  *   DIST_DIR       the built app (dist)
+ *   SURVEY         1 to show the ideas survey and store its answers (off)
  */
 import { stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
@@ -44,7 +45,8 @@ const accounts = await openAccounts(store.db).catch((err: unknown) => {
   console.error('accounts: could not start, running without them', err)
   return null
 })
-const app = createApp({ store, files, accounts })
+const survey = process.env.SURVEY === '1'
+const app = createApp({ store, files, accounts, survey })
 
 const server = Bun.serve({
   port: PORT,
@@ -69,7 +71,7 @@ const server = Bun.serve({
   },
 })
 
-console.log(`focus-space: http://localhost:${server.port} · dist ${DIST} · db ${DATABASE_PATH} · accounts ${accounts ? `on (${accounts.providers.join(', ') || 'email only'})` : 'off'}`)
+console.log(`focus-space: http://localhost:${server.port} · dist ${DIST} · db ${DATABASE_PATH} · accounts ${accounts ? `on (${accounts.providers.join(', ') || 'email only'})` : 'off'} · survey ${survey ? 'on' : 'off'}`)
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
