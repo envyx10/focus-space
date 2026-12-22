@@ -96,7 +96,8 @@ type YTPlayer = {
   cueVideoById(id: string): void
   loadVideoById(id: string): void
   setVolume(v: number): void
-  destroy(): void
+  /** Missing, like the rest, until the player is ready. */
+  destroy?(): void
 }
 
 type YTNamespace = {
@@ -157,6 +158,8 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
   const [station, setStation] = useState(() =>
     initialStation >= STATIONS.length ? REGULAR[0] : STATIONS[initialStation].xmas && !isXmasSeason() ? lastRegular() : initialStation,
   )
+  // Only once it is ready: until then YouTube's object has none of its methods, and calling one threw inside an effect,
+  // which took the whole app down (an account's volume arriving right after signing in).
   const player = useRef<YTPlayer | null>(null)
   const volumeRef = useLatest(muted ? 0 : volume)
   const stationRef = useLatest(station)
@@ -171,6 +174,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
 
   useEffect(() => {
     let cancelled = false
+    let made: YTPlayer | undefined
     const host = document.createElement('div')
     // Offscreen player: only the audio matters. YouTube won't initialise players smaller than 200×200.
     host.setAttribute('aria-hidden', 'true')
@@ -186,8 +190,9 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     loadApi()
       .then((YT) => {
         if (cancelled) return
-        player.current = new YT.Player(mount, {
-          videoId: STATIONS[stationRef.current].id,
+        const first = stationRef.current
+        made = new YT.Player(mount, {
+          videoId: STATIONS[first].id,
           width: 200,
           height: 200,
           // youtube-nocookie.com: no tracking cookies until the user presses play.
@@ -197,7 +202,10 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
             onReady: () => {
               if (cancelled) return
               clearTimeout(timeout)
+              player.current = made ?? null
               player.current?.setVolume(Math.round(volumeRef.current * 100))
+              // Changed while it was loading: it was made with the station before.
+              if (stationRef.current !== first) player.current?.cueVideoById(STATIONS[stationRef.current].id)
               setStatus('ready')
             },
             // An ended or embed-blocked stream errors after onReady: fall through to the next one.
@@ -238,7 +246,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
       cancelled = true
       clearTimeout(timeout)
       clearTimeout(retry.current)
-      player.current?.destroy()
+      made?.destroy?.()
       player.current = null
       host.remove()
     }
