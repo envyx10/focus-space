@@ -10,6 +10,9 @@ export function useTasks(repo: TaskRepo) {
   // The repo whose list is on screen: switching repos (signing in or out) is "not loaded" until its list arrives.
   const [loadedRepo, setLoadedRepo] = useState<TaskRepo | null>(null)
   const loaded = loadedRepo === repo
+  // "loaded" also comes after a failed read, with whatever was on screen before; this one, only once the list was read.
+  const [readRepo, setReadRepo] = useState<TaskRepo | null>(null)
+  const read = readRepo === repo
   const [error, setError] = useState(false)
   // The browser itself refused to store (not a network failure): what's on screen is the only copy until a retry works.
   const [localError, setLocalError] = useState(false)
@@ -32,6 +35,7 @@ export function useTasks(repo: TaskRepo) {
     if (gen !== generation.current) return
     show(list)
     setLoadedRepo(repo)
+    setReadRepo(repo)
   }, [repo])
 
   useEffect(() => {
@@ -185,7 +189,7 @@ export function useTasks(repo: TaskRepo) {
     [commit],
   )
 
-  return { tasks, loaded, error, localError, reload, add, toggle, edit, describe, move, prioritize, sortByPriority, remove, setActive, restore, clearDone, addMany }
+  return { tasks, loaded, read, error, localError, reload, add, toggle, edit, describe, move, prioritize, sortByPriority, remove, setActive, restore, clearDone, addMany }
 }
 
 export type TasksApi = ReturnType<typeof useTasks>

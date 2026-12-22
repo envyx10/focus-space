@@ -98,7 +98,7 @@ export function useAppState() {
   usePruneImages(tasks.tasks, complete)
   /** Whose tasks are on screen: an account's, or null for the browser's own. */
   const owner = synced ? (syncUser?.id ?? null) : null
-  usePruneBoards(tasks.tasks, complete, owner)
+  usePruneBoards(tasks.tasks, complete && tasks.read, owner)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.

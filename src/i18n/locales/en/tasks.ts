@@ -52,6 +52,7 @@ export const tasks = {
   'board.file': 'focus-space-whiteboard',
   'board.loading': 'Loading…',
   'board.unsaved': 'Could not save. It will try again with the next change.',
+  'board.closeUnsaved': 'Could not save. Close again and you will lose the latest changes.',
   'board.failed': 'The whiteboard could not be opened. Reload the page and try again.',
   'board.attach': 'Add to task',
   'board.attachHint': 'Adds a picture of the whiteboard to the task description',

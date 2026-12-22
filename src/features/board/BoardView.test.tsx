@@ -8,11 +8,11 @@ import type { BoardHandle, BoardStatus } from './BoardCanvas'
 import BoardView from './BoardView'
 
 // Excalidraw needs a real canvas: the header is tested around a stand-in for it.
-const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), status: 'saved' as BoardStatus }))
+const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), save: vi.fn<() => Promise<boolean>>(), status: 'saved' as BoardStatus }))
 vi.mock('./BoardCanvas', () => ({
   default: function Canvas({ handleRef, onStatus }: { handleRef: { current: BoardHandle | null }; onStatus: (s: BoardStatus) => void }) {
     useEffect(() => {
-      handleRef.current = { picture: canvas.picture }
+      handleRef.current = { picture: canvas.picture, save: canvas.save }
       onStatus(canvas.status)
     }, [handleRef, onStatus])
     return <div data-testid="canvas" />
@@ -31,6 +31,7 @@ const attach = () => screen.findByRole('button', { name: 'Añadir a la tarea' })
 beforeEach(() => {
   canvas.status = 'saved'
   canvas.picture.mockReset().mockResolvedValue('fs-img:1')
+  canvas.save.mockReset().mockResolvedValue(true)
 })
 
 describe('whiteboard', () => {
@@ -79,6 +80,18 @@ describe('whiteboard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido abrir')
     expect(screen.queryByTestId('canvas')).not.toBeInTheDocument()
     expect(await attach()).toBeDisabled()
+  })
+
+  it('warns before closing over a drawing the browser refused to store', async () => {
+    canvas.save.mockResolvedValue(false)
+    const f = await setup()
+    await screen.findByTestId('canvas')
+    const close = screen.getByRole('button', { name: /cerrar/i })
+    await userEvent.click(close)
+    expect(f.onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('perderás')
+    await userEvent.click(close)
+    expect(f.onClose).toHaveBeenCalledOnce()
   })
 
   it('opens and closes from anywhere', () => {
