@@ -6,6 +6,15 @@ export const sound = {
   'tabs.mixer': 'Sounds',
   'tabs.lofi': 'Radio',
 
+  // sleep timer
+  'sleep.title': 'Sleep timer',
+  'sleep.off': 'Off',
+  'sleep.option': '{n} minutes',
+  'sleep.short': '{n} min',
+  'sleep.left': 'Turns off in {n} min',
+  'sleep.fading': 'Fading out…',
+  'sleep.note': 'The ambient sounds and the radio fade to silence. Your mix stays as it is.',
+
   // lofi
   'lofi.play': 'Play the radio',
   'lofi.pauseLabel': 'Pause the radio',
@@ -25,6 +34,26 @@ export const sound = {
   'lofi.xmasHint': 'Christmas special: 24/7 Christmas stations',
   'lofi.volume': 'Radio volume',
   'lofi.vol': 'Vol {n}',
+
+  // the saved mixes, beside the mixer
+  'mix.mine': 'My mixes',
+  'mix.mineEmpty': 'Save what is playing here to come back to it with one click.',
+  'mix.saveEmpty': 'Turn a sound up to save the mix.',
+
+  // sharing a mix by link
+  'mix.share': 'Share mix',
+  'mix.shareNow': 'Share current mix',
+  'mix.shareNamed': 'Share mix {name}',
+  'mix.shareEmpty': 'Turn a sound up to share the mix',
+  'mix.copied': 'Link copied',
+  'mix.copyFailed': 'The link could not be copied',
+  'mix.received': 'A mix was shared with you',
+  'mix.unnamed': 'Shared mix',
+  'mix.apply': 'Apply',
+  'mix.applied': 'Now playing.',
+  'mix.save': 'Save',
+  'mix.saved': 'Saved to your mixes.',
+  'mix.full': 'You already have {n} saved mixes. Delete one to save this one.',
 
   // your own link: a YouTube video or playlist, or Spotify (songs, albums, playlists, artists, podcasts) or Apple Podcasts
   'podcast.label': 'Your link',

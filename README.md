@@ -112,7 +112,7 @@ A large clock is the centre of the screen. Switch it between three modes with on
 
 ## Your own background, mixed by hand
 
-Five squares you can layer, each holding the channel you pick from 17 (nature, places, noise, frequencies and more), most with several real recordings. Click a channel name to swap it. Next to them, a radio with its own volume.
+Five squares you can layer, each holding the channel you pick from 18 (nature, places, noise, frequencies, meditation and more), most with several real recordings. Click a channel name to swap it. Next to them, a radio with its own volume.
 
 <div align="center">
 <img src="docs/media/mixer-en.webp" alt="The full screen with the mixer channel picker open over the first square: rain, fire, café, wind, keyboard, water, night, birds, thunder, noise, travel, drone, paper, ASMR, migraine, frequencies and spatial" width="100%" />
@@ -127,15 +127,17 @@ Five squares you can layer, each holding the channel you pick from 17 (nature, p
       <ul>
         <li><b>Rain</b> (soft, window, storm, tent), <b>fire</b> (campfire, fireplace), <b>café</b> (coffee shop, library), <b>wind</b> (soft, forest) and <b>keyboard</b> typing recorded on Cherry MX Blue, Brown and Red switches.</li>
         <li><b>Generated in the browser</b>: soft, dark sounds for headaches (deep noise, slow swell, warm hum), <b>frequencies</b> (alpha, theta, delta and beta binaural beats, 432 and 528 Hz) and <b>spatial</b> sounds that move around your head (orbit, chimes, sway). Binaural and spatial sounds need headphones. They are for comfort, not a medical treatment.</li>
+        <li><b>Meditation</b>: a recorded Tibetan bowl, plus a gong, tingsha and small bells generated in the browser, struck now and then with silence in between.</li>
         <li>Mix with a click, a drag, the mouse wheel or the arrow keys.</li>
-        <li><b>Save mixes</b> by name and switch between them.</li>
+        <li><b>Save mixes</b> by name and switch between them from the star beside the mixer, or <b>share one with a link</b>: whoever opens it can apply it or save it.</li>
         <li><b>Mute everything</b> with <kbd>M</kbd>. The header shows when sound is off.</li>
+        <li><b>Sleep timer</b>: after 15 to 90 minutes, the ambient sounds and the radio fade to silence. Your mix stays as it was.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <b>Radio</b>
       <ul>
-        <li><b>Thirteen live stations</b>: late-night study beats, jazzy coffee-shop lofi, rainy café, gaming lofi, Disney piano, 80s city pop, chill R&amp;B and synthwave.</li>
+        <li><b>Sixteen live stations</b>: late-night study beats, jazzy coffee-shop lofi, rainy café, gaming lofi, Disney piano, 80s city pop, chill R&amp;B, synthwave, rap and zen music for meditation and yoga.</li>
         <li>Its own volume, separate from the ambient mix.</li>
         <li>If a stream goes down, the radio skips to the next station by itself.</li>
       </ul>

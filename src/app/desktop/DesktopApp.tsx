@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
+import SleepMenu from '@/features/audio/SleepMenu'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
@@ -66,6 +67,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
               <Icon name={prefs.muted ? 'muted' : 'sound'} />
             </button>
           }
+          sleepSlot={<SleepMenu sleep={app.sleep} />}
           settingsSlot={
             <SettingsMenu
               prefs={prefs}
@@ -211,7 +213,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
       </div>
 
       <section className="region-mixer" data-region="mixer">
-        <MixerBar prefs={prefs} onVolume={ambient.setVolume} onVariant={ambient.setVariant} onSlots={ambient.setSlots} />
+        <MixerBar prefs={prefs} onVolume={ambient.setVolume} onVariant={ambient.setVariant} onSlots={ambient.setSlots} onSaveScene={ambient.saveScene} onApplyScene={ambient.applyScene} onDeleteScene={ambient.deleteScene} />
       </section>
 
       <section className="region-lofi" data-region="lofi">

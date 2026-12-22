@@ -38,7 +38,6 @@ export const mobile = {
   'm.prevStation': 'Previous station',
   'm.ambient': 'Ambience',
   'm.moreSounds': 'More sounds / {n}',
-  'm.mixes': 'Saved mixes',
   'm.mixesEmpty': 'Set the sounds the way you like and save the mix to bring it back with one tap.',
   'm.saveMix': 'Save current mix',
   'm.accountPitch': 'Sign in to keep your tasks, settings and mixes on every device.',
@@ -130,4 +129,9 @@ export const mobile = {
   'variant.spatial.orbita': 'Orbit',
   'variant.spatial.campanas': 'Chimes',
   'variant.spatial.vaiven': 'Sway',
+  'channel.zen': 'Meditation',
+  'variant.zen.cuenco': 'Tibetan bowl',
+  'variant.zen.gong': 'Gong',
+  'variant.zen.tingsha': 'Tingsha',
+  'variant.zen.campanitas': 'Small bells',
 }

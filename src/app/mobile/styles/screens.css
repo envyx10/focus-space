@@ -73,10 +73,6 @@
   bottom: 2px;
 }
 
-.m-bar .m-pill.m-bar-end {
-  right: 16px;
-}
-
 .m-scroll {
   flex: 1;
   min-height: 0;
@@ -99,4 +95,15 @@
 
 .m-large .lbl {
   margin: 0;
+}
+
+/* The micro labels grow with the text size, like everything around them. */
+.m-large .num,
+.m-large .lbl {
+  font-size: var(--fs-s);
+}
+
+/* A screen with no line under its title: the title's own space is enough. */
+.m-large + .m-group {
+  margin-top: 0;
 }

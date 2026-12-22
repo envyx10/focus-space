@@ -122,6 +122,20 @@ a.set-act {
   opacity: 0.5;
 }
 
+.set-x:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.set-share-msg {
+  margin: 0;
+  font-size: 12px;
+}
+
+.set-share-msg:not(:empty) {
+  padding: 10px 0;
+}
+
 .set-list {
   margin: 0;
 }

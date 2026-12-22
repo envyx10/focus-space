@@ -31,6 +31,8 @@ export const STATIONS: Station[] = [
   // Added 2026-12-17: live and embeddable when checked. Regular stations, appended after the Christmas ones.
   { id: 'AhVevKf9amE', name: 'Rap Radio', title: 'us rap /\nunderground hip hop' },
   { id: '2vvDuMdk6LA', name: 'Krypton Urban', title: 'rap español /\ntrap, drill & boom bap' },
+  // Added 2026-12-22: on air since 2024-08, live and embeddable when checked (isLiveNow, playableInEmbed).
+  { id: '5_1OOKcawd8', name: 'Yellow Brick Cinema', title: 'zen music /\nmeditation & yoga' },
 ]
 // The two groups, by the flag and not by position: stations are only ever appended, so a regular one added after
 // the Christmas ones still belongs to the regular radio.

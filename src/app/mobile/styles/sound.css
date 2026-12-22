@@ -45,18 +45,18 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: 999px;
-  overflow: hidden;
 }
 
 .m-radio-groups > button {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 44px;
   font-size: var(--fs-s);
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .m-radio-groups > button + button {
@@ -138,6 +138,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The link form and player (features/podcast) with the phone's sizes and square corners. */
+.m-group .pod {
+  font-size: var(--fs-s);
+}
+
+.m-group .pod-form input,
+.m-group .pod-form button,
+.m-group .pod-actions button {
+  min-height: 44px;
+}
+
+.m-group .pod-form button {
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.m-group .pod-frame {
+  border-radius: 0;
+}
+
 .m-group {
   margin-top: 28px;
 }
@@ -156,6 +176,21 @@
   color: var(--muted);
   font-size: var(--fs-m);
   line-height: 1.45;
+}
+
+/* Sleep timer: the five lengths share the width, "Off" takes what its word needs. */
+.m-sleep {
+  grid-auto-flow: row;
+  grid-template-columns: auto repeat(5, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+
+.m-sleep-note {
+  margin: 8px 0 0;
+}
+
+.m-sleep-note.is-on {
+  color: var(--accent);
 }
 
 .m-ch {
@@ -281,4 +316,21 @@
   width: 40px;
   border-left: 1px solid var(--line-strong);
   color: var(--muted);
+}
+
+.m-mix-x:disabled {
+  opacity: 0.35;
+}
+
+.m-share {
+  margin-top: 8px;
+}
+
+.m-share-msg {
+  margin: 0;
+  color: var(--fg);
+}
+
+.m-share-msg:not(:empty) {
+  margin-top: 12px;
 }

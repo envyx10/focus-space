@@ -58,6 +58,14 @@ describe('synth', () => {
     }
   })
 
+  it.each(['zen-gong', 'zen-tingsha', 'zen-campanitas'])('%s is strikes with quiet between them, the first within a second', (name) => {
+    const [l] = rendered[name]
+    const loud = Array.from({ length: LOOP_S * 2 }, (_, i) => rms(l.subarray((i * SR) / 2, ((i + 1) * SR) / 2)))
+    const top = Math.max(...loud)
+    expect(Math.max(...loud.slice(0, 2))).toBeGreaterThan(top * 0.3)
+    expect(Math.min(...loud)).toBeLessThan(top * 0.1)
+  })
+
   it('renders the same sound every time', () => {
     expect(synthesize(`${SYNTH_PREFIX}migraine-oleaje`, SR)[0]).toEqual(rendered['migraine-oleaje'][0])
   })

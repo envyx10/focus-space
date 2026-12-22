@@ -18,6 +18,7 @@ export const TEXT_ZOOM: Record<'desktop' | 'mobile', Record<TextScale, number>> 
 /** A named ambient mix the user can come back to. */
 export type Scene = { name: string; volumes: Record<ChannelId, number>; variants: Record<ChannelId, string> }
 export const MAX_SCENES = 8
+export const SCENE_NAME_MAX = 24
 
 /** The mixer shows a fixed number of squares; the user picks which channel sits in each. */
 export const SLOT_COUNT = 5
@@ -119,7 +120,7 @@ function parseScenes(raw: unknown): Scene[] {
   const out: Scene[] = []
   for (const s of raw) {
     if (!isRecord(s) || typeof s.name !== 'string' || !s.name.trim()) continue
-    out.push({ name: s.name.trim().slice(0, 24), ...parseMix(s.volumes, s.variants) })
+    out.push({ name: s.name.trim().slice(0, SCENE_NAME_MAX), ...parseMix(s.volumes, s.variants) })
     if (out.length >= MAX_SCENES) break
   }
   return out
