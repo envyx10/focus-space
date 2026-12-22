@@ -3,6 +3,7 @@ import Sphere from '~/field/Sphere'
 import { ScrollTrigger, setupReveals } from '~/motion/gsap'
 import { useScenes } from '~/motion/useScenes'
 import Breathe from '~/sections/Breathe'
+import Desktop from '~/sections/Desktop'
 import Details from '~/sections/Details'
 import Faq from '~/sections/Faq'
 import Rhythm from '~/sections/Rhythm'
@@ -37,6 +38,7 @@ export default function App() {
         <Features scene={scene} />
         <Rhythm />
         <Breathe />
+        <Desktop />
         <Details />
         <Faq />
         <Enter />
