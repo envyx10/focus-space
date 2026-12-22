@@ -28,6 +28,8 @@ export type Accounts = {
 
 /** Largest task accepted: a description is capped at 20,000 characters in the app, plus room for the rest. */
 export const TASK_MAX = 128_000
+/** Largest sign-in or sign-up request accepted: an address, a password and the pages to come back to. */
+export const AUTH_MAX = 4_000
 /** Largest preferences object accepted (eight saved mixes included). */
 export const PREFS_MAX = 32_000
 
@@ -100,6 +102,19 @@ async function readJson(req: Request, max: number): Promise<{ body: unknown } | 
   }
 }
 
+/** The request with its body checked: better-auth sets no limit, and keeps part of what it gets before anyone signs in. */
+async function authRequest(req: Request): Promise<Request | Response> {
+  if (!req.body) return req
+  if (Number(req.headers.get('content-length') ?? 0) > AUTH_MAX) return json(413, { error: 'size' })
+  const body = await readCapped(req, AUTH_MAX)
+  return body === null ? json(413, { error: 'size' }) : new Request(req.url, { method: req.method, headers: req.headers, body })
+}
+
+/** Requests an account may make per minute. Writes come one per task: signing in or importing sends hundreds at once. */
+export const READS_PER_MINUTE = 120
+export const WRITES_PER_MINUTE = 6_000
+type AccountLimits = { reads: Limiter; writes: Limiter }
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** The fields every version of the app writes; anything else in the task is kept as it came. */
@@ -121,12 +136,13 @@ const isTask = (v: unknown, id: string): boolean =>
  *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
  *   POST   /api/account/claim       { discard: boolean }: that choice (discard deletes what the account held when claimed)
  */
-async function accountData(req: Request, url: URL, accounts: Accounts): Promise<Response> {
+async function accountData(req: Request, url: URL, accounts: Accounts, limits: AccountLimits): Promise<Response> {
   const writes = req.method !== 'GET' && req.method !== 'HEAD'
   // Cookies go along with requests from any site: only the app's own pages may change data.
   if (writes && !sameOrigin(req, url)) return json(403, { error: 'origin' })
   const userId = await accounts.userId(req)
   if (!userId) return json(401, { error: 'signed-out' })
+  if (!(writes ? limits.writes : limits.reads).take(userId)) return json(429, { error: 'rate' })
   const { data } = accounts
   const path = url.pathname.slice('/api/account/'.length)
 
@@ -136,7 +152,7 @@ async function accountData(req: Request, url: URL, accounts: Accounts): Promise<
     const read = await readJson(req, PREFS_MAX)
     if (read instanceof Response) return read
     if (!isObject(read.body)) return json(400, { error: 'invalid' })
-    data.savePrefs(userId, read.body)
+    if (!data.savePrefs(userId, read.body)) return json(507, { error: 'full' })
     return json(200, { ok: true })
   }
 
@@ -152,7 +168,7 @@ async function accountData(req: Request, url: URL, accounts: Accounts): Promise<
 
   if (path === 'tasks') {
     if (req.method !== 'GET') return json(405, { error: 'method' })
-    return json(200, { tasks: data.tasks(userId) })
+    return new Response(`{"tasks":${data.tasksJson(userId)}}`, { headers: { 'content-type': 'application/json' } })
   }
 
   if (path.startsWith('tasks/')) {
@@ -281,6 +297,7 @@ export function createApp({
   limiter = rateLimiter(),
   accounts = null,
   survey = false,
+  limits = { reads: rateLimiter(READS_PER_MINUTE, 60_000), writes: rateLimiter(WRITES_PER_MINUTE, 60_000) },
 }: {
   store: Store
   files: Files
@@ -288,6 +305,7 @@ export function createApp({
   accounts?: Accounts | null
   /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
   survey?: boolean
+  limits?: AccountLimits
 }) {
   const pages = survey ? withSurvey(files) : files
   async function route(req: Request, ip: string): Promise<Response> {
@@ -299,8 +317,11 @@ export function createApp({
       const on = accounts !== null && publicOrigin(req, url) === accounts.origin
       return json(200, { accounts: on, providers: on ? accounts.providers : [] })
     }
-    if (accounts && url.pathname.startsWith('/api/auth/')) return accounts.handler(req)
-    if (accounts && url.pathname.startsWith('/api/account/')) return accountData(req, url, accounts)
+    if (accounts && url.pathname.startsWith('/api/auth/')) {
+      const checked = await authRequest(req)
+      return checked instanceof Response ? checked : accounts.handler(checked)
+    }
+    if (accounts && url.pathname.startsWith('/api/account/')) return accountData(req, url, accounts, limits)
     if (url.pathname === '/api/health') {
       try {
         store.ping()
@@ -315,6 +336,8 @@ export function createApp({
 
   return async function handle(req: Request, ip = ''): Promise<Response> {
     const res = await route(req, ip)
+    // Someone's session, tasks and settings: no browser or proxy keeps a copy.
+    if (new URL(req.url).pathname.startsWith('/api/')) res.headers.set('cache-control', 'no-store')
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.headers.set(name, value)
     return res
   }

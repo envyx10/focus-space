@@ -8,7 +8,7 @@
  *   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET   "Continue with Google", only when both are set
  */
 import type { Database } from 'bun:sqlite'
-import { betterAuth } from 'better-auth'
+import { betterAuth, type BetterAuthOptions } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { github, google, type GithubOptions, type GoogleOptions } from 'better-auth/social-providers'
 import type { Accounts, Provider } from './app'
@@ -17,10 +17,10 @@ import { openUserData, type UserData } from './userData'
 type Env = Record<string, string | undefined>
 
 /**
- * A provider has just proved that someone owns `email`. Password sign-ups prove nothing (no email is sent), so an
- * account made with a password under that address may belong to anyone: it is handed to the owner. Its password and
- * sessions go (whoever set them loses it) and the address becomes verified, so better-auth then links the provider
- * to it and its owner finds its tasks and settings there.
+ * A provider has just proved that someone owns `email`. An account whose address was never proved (a password sign-up,
+ * which sends no email, or a provider that didn't vouch for it) may belong to anyone: it is handed to the owner. Every
+ * way into it and its sessions go (whoever had them loses it) and the address becomes verified, so better-auth then
+ * links the provider to it and its owner finds its tasks and settings there.
  */
 export function claimEmail(db: Database, data: Pick<UserData, 'markClaimed'>, email: string): void {
   const user = db
@@ -28,10 +28,10 @@ export function claimEmail(db: Database, data: Pick<UserData, 'markClaimed'>, em
     .get(email.toLowerCase())
   if (!user) return
   db.transaction(() => {
-    db.run(`DELETE FROM "account" WHERE userId = ? AND providerId = 'credential'`, [user.id])
+    db.run('DELETE FROM "account" WHERE userId = ?', [user.id])
     db.run('DELETE FROM "session" WHERE userId = ?', [user.id])
     db.run('UPDATE "user" SET emailVerified = 1 WHERE id = ?', [user.id])
-    // Whoever set the password may have put tasks, mixes or a link there: the owner decides whether to keep them.
+    // Whoever had the account may have put tasks, mixes or a link there: the owner decides whether to keep them.
     data.markClaimed(user.id)
   })()
 }
@@ -57,6 +57,16 @@ function socialProviders(db: Database, data: UserData, env: Env) {
   return out
 }
 
+/** The provider tokens better-auth would keep. Only the sign-in itself needs them, so none is stored. */
+const NO_TOKENS = { accessToken: null, refreshToken: null, idToken: null, accessTokenExpiresAt: null, refreshTokenExpiresAt: null }
+
+/** Deletes sign-ins that were started and never finished, and expired sessions: better-auth leaves them there. */
+export function sweep(db: Database, now = new Date()): void {
+  db.run('DELETE FROM "verification" WHERE expiresAt < ?', [now.toISOString()])
+  db.run('DELETE FROM "session" WHERE expiresAt < ?', [now.toISOString()])
+}
+const SWEEP_MS = 60 * 60_000
+
 export function authOptions(db: Database, data: UserData, env: Env) {
   const baseURL = (env.BETTER_AUTH_URL || 'http://localhost:8080').replace(/\/+$/, '')
   return {
@@ -68,6 +78,25 @@ export function authOptions(db: Database, data: UserData, env: Env) {
     onAPIError: { errorURL: `${baseURL}/?account=error` },
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
     socialProviders: socialProviders(db, data, env),
+    user: {
+      // An address the provider doesn't vouch for may be someone else's: no account is made, linked or opened with it.
+      validateUserInfo: ({ user, source }) =>
+        source.method === 'oauth' && user.emailVerified !== true ? { error: 'email_not_verified' } : undefined,
+    },
+    databaseHooks: {
+      account: {
+        create: { before: async () => ({ data: NO_TOKENS }) },
+        update: { before: async () => ({ data: NO_TOKENS }) },
+      },
+      session: {
+        create: {
+          // claimEmail may have removed the password while it was being checked: that sign-in must not get in after it.
+          before: async (session, ctx) =>
+            ctx?.path !== '/sign-in/email' ||
+            db.query(`SELECT 1 FROM "account" WHERE userId = ? AND providerId = 'credential'`).get(session.userId) !== null,
+        },
+      },
+    },
     // An address someone signed up for with a password but never proved is not linked to a GitHub/Google sign-in
     // with the same email (the better-auth default, kept explicit): otherwise registering someone else's address
     // first would hand over their account.
@@ -78,7 +107,7 @@ export function authOptions(db: Database, data: UserData, env: Env) {
     // Sign-ups need no email proof, so each one is cheap: a few per address and hour (a household shares one).
     rateLimit: { enabled: true, window: 60, max: 30, customRules: { '/sign-up/email': { window: 60 * 60, max: 5 } } },
     telemetry: { enabled: false },
-  }
+  } satisfies BetterAuthOptions
 }
 
 /** Accounts, or null when BETTER_AUTH_SECRET is not set (the server then runs as before, local-only). */
@@ -89,6 +118,10 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
   // Creates (or extends) better-auth's tables on start: there is no separate migration step to run.
   const { runMigrations } = await getMigrations(options)
   await runMigrations()
+  // Tokens stored by earlier versions.
+  db.run('UPDATE "account" SET accessToken = NULL, refreshToken = NULL, idToken = NULL')
+  sweep(db)
+  setInterval(() => sweep(db), SWEEP_MS).unref()
   const auth = betterAuth(options)
   return {
     origin: new URL(options.baseURL).origin,

@@ -42,13 +42,22 @@ export const MAX_TASKS = 5000
  */
 export const MAX_TASK_BYTES = 8 * 1024 * 1024
 
+/**
+ * Most bytes the whole database may take. Accounts are free to make, so their own limits don't add up to one: past
+ * this, what is stored can still be read, edited down and deleted, but not grow (the disk is shared with other apps).
+ */
+export const MAX_DB_BYTES = 2 * 1024 ** 3
+
 export type UserData = {
   tasks(userId: string): unknown[]
-  /** False when the account already holds MAX_TASKS and this would be a new one, or it would pass MAX_TASK_BYTES. */
+  /** The same list as a JSON array, as it is stored: parsing megabytes to write them again would hold up everyone. */
+  tasksJson(userId: string): string
+  /** False when the account already holds MAX_TASKS and this would be a new one, or it would pass MAX_TASK_BYTES or MAX_DB_BYTES. */
   saveTask(userId: string, id: string, task: unknown): boolean
   removeTask(userId: string, id: string): void
   prefs(userId: string): unknown
-  savePrefs(userId: string, prefs: unknown): void
+  /** False when it would grow the database past MAX_DB_BYTES. */
+  savePrefs(userId: string, prefs: unknown): boolean
   /** The account was claimed (markClaimed) and its owner hasn't said yet whether to keep its data. */
   claimPending(userId: string): boolean
   /** Flags the account for the owner's choice, when it holds tasks or prefs. */
@@ -68,7 +77,7 @@ const DROP_UNRECORDED_CLAIMS = `
 DELETE FROM user_claim
 WHERE user_id NOT IN (SELECT user_id FROM user_claim_task) AND user_id NOT IN (SELECT user_id FROM user_claim_prefs)`
 
-export function openUserData(db: Database): UserData {
+export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData {
   db.exec(DATA_SCHEMA)
   db.exec(DROP_UNRECORDED_CLAIMS)
   const list = db.prepare<{ data: string }, [string]>('SELECT data FROM user_task WHERE user_id = ? ORDER BY rowid')
@@ -77,7 +86,13 @@ export function openUserData(db: Database): UserData {
   const othersBytes = db.prepare<{ n: number }, [string, string]>(
     'SELECT COALESCE(SUM(length(CAST(data AS BLOB))), 0) AS n FROM user_task WHERE user_id = ? AND id <> ?',
   )
-  const exists = db.prepare<{ one: number }, [string, string]>('SELECT 1 AS one FROM user_task WHERE user_id = ? AND id = ?')
+  const held = db.prepare<{ n: number }, [string, string]>('SELECT length(CAST(data AS BLOB)) AS n FROM user_task WHERE user_id = ? AND id = ?')
+  const heldPrefs = db.prepare<{ n: number }, [string]>('SELECT length(CAST(data AS BLOB)) AS n FROM user_prefs WHERE user_id = ?')
+  // Pages freed by deletions are used again before the file grows.
+  const usedBytes = db.prepare<{ n: number }, []>(
+    'SELECT (page_count - freelist_count) * page_size AS n FROM pragma_page_count, pragma_freelist_count, pragma_page_size',
+  )
+  const mayGrow = (from: number, to: number) => to <= from || (usedBytes.get()?.n ?? 0) + (to - from) <= maxDbBytes
   const upsert = db.prepare(
     `INSERT INTO user_task (user_id, id, data) VALUES (?, ?, ?)
      ON CONFLICT (user_id, id) DO UPDATE SET data = excluded.data, updated_at = datetime('now')`,
@@ -128,10 +143,13 @@ export function openUserData(db: Database): UserData {
     markClaimed: (userId) => void markClaim(userId),
     resolveClaim: (userId, discard) => void resolve(userId, discard),
     tasks: (userId) => list.all(userId).map((r) => JSON.parse(r.data) as unknown),
+    tasksJson: (userId) => `[${list.all(userId).map((r) => r.data).join(',')}]`,
     saveTask(userId, id, task) {
-      if (!exists.get(userId, id) && (count.get(userId)?.n ?? 0) >= MAX_TASKS) return false
+      const before = held.get(userId, id)?.n
+      if (before === undefined && (count.get(userId)?.n ?? 0) >= MAX_TASKS) return false
       const data = JSON.stringify(task)
-      if ((othersBytes.get(userId, id)?.n ?? 0) + Buffer.byteLength(data) > MAX_TASK_BYTES) return false
+      const bytes = Buffer.byteLength(data)
+      if ((othersBytes.get(userId, id)?.n ?? 0) + bytes > MAX_TASK_BYTES || !mayGrow(before ?? 0, bytes)) return false
       upsert.run(userId, id, data)
       return true
     },
@@ -140,6 +158,11 @@ export function openUserData(db: Database): UserData {
       const row = getPrefs.get(userId)
       return row ? (JSON.parse(row.data) as unknown) : null
     },
-    savePrefs: (userId, prefs) => void putPrefs.run(userId, JSON.stringify(prefs)),
+    savePrefs(userId, prefs) {
+      const data = JSON.stringify(prefs)
+      if (!mayGrow(heldPrefs.get(userId)?.n ?? 0, Buffer.byteLength(data))) return false
+      putPrefs.run(userId, data)
+      return true
+    },
   }
 }
