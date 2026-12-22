@@ -49,6 +49,23 @@ describe('a shared mix link', () => {
     expect(card).not.toBeInTheDocument()
   })
 
+  it('Space right after opening the link does not apply it: it stays the timer’s key', async () => {
+    open(LINK)
+    await userEvent.keyboard(' ')
+    expect(loadPrefs().volumes).toEqual({ ...DEFAULT_PREFS.volumes, wind: 0.6 })
+    expect(screen.queryByRole('button', { name: 'Iniciar' })).not.toBeInTheDocument()
+  })
+
+  it('works with the keyboard alone: the focus stays in the card after Apply', async () => {
+    const card = open(LINK)
+    await userEvent.keyboard('{Tab}{Enter}')
+    expect(loadPrefs().volumes.rain).toBe(0.45)
+    await userEvent.keyboard('{Tab}')
+    expect(within(card!).getByRole('button', { name: 'Guardar' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(card).not.toBeInTheDocument()
+  })
+
   it('Save keeps a mix of yours with the same name, and does not touch what plays', async () => {
     store({ volumes: { wind: 0.6 }, scenes: [scene('Lluvia y fuego')] })
     open(LINK)
