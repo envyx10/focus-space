@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import type { Database } from 'bun:sqlite'
 import { claimEmail, MAX_SESSIONS, openAccounts, sweep, unlinkOldClaims } from './accounts'
 import { AUTH_MAX, createApp, rateLimiter } from './app'
+import { openMedia, UNUSED_MS, type Media } from './media'
+import { MEDIA_MAX } from './mediaRules'
 import { openStore } from './store'
 import { MAX_TASK_BYTES, openUserData, type UserData } from './userData'
 
@@ -10,12 +12,14 @@ const ORIGIN = 'http://localhost:8080'
 let app: ReturnType<typeof createApp>
 let db: Database
 let data: UserData
+let media: Media
 
 beforeAll(async () => {
   const store = openStore(':memory:')
   db = store.db
   const accounts = await openAccounts(store.db, { BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-1234', BETTER_AUTH_URL: ORIGIN })
   data = accounts!.data
+  media = accounts!.media
   app = createApp({ store, files: async () => null, accounts })
 })
 
@@ -465,6 +469,106 @@ describe('limits', () => {
     expect(JSON.parse(tight.tasksJson('u'))).toEqual([task('t', 'short')])
     tight.removeTask('u', 't')
     expect(tight.tasksJson('u')).toBe('[]')
+  })
+
+  describe('images and whiteboards', () => {
+    const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+    const board = (...ids: string[]) => new TextEncoder().encode(JSON.stringify({ elements: ids.map((id) => ({ id })), files: {} }))
+    const img = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+    const send = (path: string, cookie: string, body: Uint8Array | ReadableStream, rev = 0, origin = ORIGIN) =>
+      app(new Request(`${ORIGIN}/api/account/media/${path}`, { method: 'PUT', headers: { cookie, origin, 'x-rev': String(rev) }, body: body as Uint8Array<ArrayBuffer> }))
+    const read = (path: string, cookie: string) => call(`/api/account/media/${path}`, { cookie })
+    const userOf = (email: string) => db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get(email)!.id
+
+    it('keeps them per account, and never serves them as a page', async () => {
+      const a = await signUp('m1@example.test')
+      const b = await signUp('m2@example.test')
+      expect((await send(`image/${img(1)}`, a, PNG)).status).toBe(200)
+      const res = await read(`image/${img(1)}`, a)
+      expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG)
+      expect(res.headers.get('content-type')).toBe('application/octet-stream')
+      expect(res.headers.get('content-disposition')).toBe('attachment')
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+      expect((await read(`image/${img(1)}`, b)).status).toBe(404)
+      expect(await (await call('/api/account/media', { cookie: a })).json()).toEqual({ media: [{ kind: 'image', id: img(1), rev: 1 }] })
+      expect((await read(`image/${img(1)}`, '')).status).toBe(401)
+    })
+
+    it('takes only what is an image or a board, from the app and not too big', async () => {
+      const c = await signUp('m3@example.test')
+      const text = (t: string) => new TextEncoder().encode(t)
+      expect((await send(`image/${img(1)}`, c, text('<svg onload=alert(1)>'))).status).toBe(400)
+      expect((await send('board/t', c, text('{"elements":1,"files":{}}'))).status).toBe(400)
+      expect((await send('board/t', c, text('not json'))).status).toBe(400)
+      expect((await send('image/not-an-id', c, PNG)).status).toBe(400)
+      expect((await send('board/t', c, board('x'), 0, 'https://evil.example')).status).toBe(403)
+      const long = new ReadableStream({ start: (o) => (o.enqueue(new Uint8Array(MEDIA_MAX)), o.enqueue(new Uint8Array(9)), o.close()) })
+      expect((await send('board/t', c, long)).status).toBe(413)
+      expect(media.list(userOf('m3@example.test'))).toEqual([])
+    })
+
+    it('refuses a board drawn over an older version, and says which one it has', async () => {
+      const c = await signUp('m4@example.test')
+      expect(await (await send('board/t', c, board('a'))).json()).toEqual({ rev: 1 })
+      expect(await (await send('board/t', c, board('a', 'b'), 1)).json()).toEqual({ rev: 2 })
+      const late = await send('board/t', c, board('a', 'c'), 1)
+      expect([late.status, await late.json()]).toEqual([409, { error: 'rev', rev: 2 }])
+      expect((await read('board/t?have=2', c)).status).toBe(204)
+      const now = await read('board/t?have=1', c)
+      expect([now.headers.get('x-rev'), ((await now.json()) as { elements: unknown[] }).elements.length]).toEqual(['2', 2])
+      // One this server no longer has: the sender starts over.
+      expect(await (await send('board/gone', c, board('a'), 7)).json()).toEqual({ error: 'rev', rev: 0 })
+    })
+
+    it('has a limit per account and one for all, which still let anyone make room', () => {
+      const m = openMedia(':memory:', { account: 100, total: 1024 ** 3 })
+      expect(m.save('u', 'board', 'a', new Uint8Array(80), 0)).toEqual({ rev: 1 })
+      expect(m.save('u', 'board', 'b', new Uint8Array(30), 0)).toBe('account-full')
+      expect(m.save('other', 'board', 'b', new Uint8Array(30), 0)).toEqual({ rev: 1 })
+      expect(m.save('u', 'board', 'a', new Uint8Array(20), 1)).toEqual({ rev: 2 })
+      expect(m.save('u', 'board', 'b', new Uint8Array(30), 0)).toEqual({ rev: 1 })
+      expect(openMedia(':memory:', { account: 100, total: 1 }).save('u', 'board', 'a', new Uint8Array(5), 0)).toBe('full')
+    })
+
+    it('deletes what no task has used for a week, and not what is back in use', () => {
+      const m = openMedia(':memory:')
+      for (const id of ['kept', 'undone', 'gone']) m.save('u', 'board', id, board(id), 0)
+      const using = (...ids: string[]) => ({ boards: new Set(ids), images: new Set<string>() })
+      m.sweep('u', using('kept'), UNUSED_MS, 1000)
+      m.sweep('u', using('kept', 'undone'), UNUSED_MS, 2000)
+      expect(m.list('u')).toHaveLength(3)
+      m.sweep('u', using('kept'), UNUSED_MS, 1000 + UNUSED_MS)
+      expect(m.list('u').map((x) => x.id)).toEqual(['kept', 'undone'])
+    })
+
+    it('go in the copy of someone’s data, and away with the account', async () => {
+      const c = await signUp('m5@example.test')
+      const id = userOf('m5@example.test')
+      await call('/api/account/tasks/t', { method: 'PUT', body: task('t'), cookie: c })
+      await send(`image/${img(5)}`, c, PNG)
+      await send('board/t', c, board('a'))
+      const copy = (await (await call('/api/account/export', { cookie: c })).json()) as { tasks: unknown[]; media: unknown[] }
+      expect(copy.tasks).toHaveLength(1)
+      expect(copy.media).toEqual([
+        { kind: 'image', id: img(5), data: Buffer.from(PNG).toString('base64') },
+        { kind: 'board', id: 't', data: { elements: [{ id: 'a' }], files: {} } },
+      ])
+      expect((await call('/api/account/me', { method: 'DELETE', cookie: c, body: { email: 'm5@example.test' } })).status).toBe(200)
+      expect(media.list(id)).toEqual([])
+    })
+
+    it('are discarded with the tasks of a claimed account', async () => {
+      const c = await signUp('m6@example.test')
+      const id = userOf('m6@example.test')
+      await call('/api/account/tasks/planted', { method: 'PUT', body: task('planted', `x`), cookie: c })
+      await send('board/planted', c, board('a'))
+      await send(`image/${img(6)}`, c, PNG)
+      data.markClaimed(id)
+      await call('/api/account/tasks/mine', { method: 'PUT', body: task('mine'), cookie: c })
+      await send('board/mine', c, board('b'))
+      await call('/api/account/claim', { method: 'POST', body: { discard: true }, cookie: c })
+      expect(media.list(id).map((x) => x.id)).toEqual(['mine'])
+    })
   })
 
   it('tells browsers and proxies to keep no copy of an answer', async () => {

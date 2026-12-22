@@ -29,7 +29,7 @@ export const account = {
   'account.passwordSaved': 'Contraseña cambiada. Las demás sesiones se han cerrado.',
   'account.signOutAll': 'Cerrar sesión en todos los dispositivos',
   'account.delete': 'Borrar la cuenta',
-  'account.deleteHint': 'Se borran la cuenta y todo lo que guarda: tareas, ajustes y mezclas. También las pizarras e imágenes de esas tareas en este navegador. No se puede deshacer.',
+  'account.deleteHint': 'Se borran la cuenta y todo lo que guarda: tareas, pizarras, imágenes, ajustes y mezclas, también en este navegador. No se puede deshacer.',
   'account.deleteConfirm': 'Escribe tu email para confirmar',
   'account.deleteForever': 'Borrar para siempre',
   'account.badCurrent': 'La contraseña actual no es correcta.',
@@ -58,7 +58,7 @@ export const account = {
   'auth.row2': 'Temporizador, color y tipografía te siguen a todas partes.',
   'auth.row3Title': 'Mezclas',
   'auth.row3': 'Tus sonidos guardados, listos en cualquier dispositivo.',
-  'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar, menos las pizarras y las imágenes, que se quedan en cada navegador. Sin cuenta, todo sigue funcionando en este navegador.',
+  'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar, con sus pizarras e imágenes. Sin cuenta, todo sigue funcionando en este navegador.',
   'claim.title': '¿Conservas estos datos?',
   'claim.text':
     'Tu cuenta ya tenía tareas o ajustes de antes, guardados con una contraseña que nadie verificó con tu email. Si los creaste tú, consérvalos. Si no los reconoces, descártalos: se borra solo eso, lo de este navegador se guarda, y aquella contraseña ya no sirve.',

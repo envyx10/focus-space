@@ -38,8 +38,8 @@ export async function backUp(path: string, dir: string, days: number, now = new 
 }
 
 /** A copy a day while the server runs. A failed one (no space) is reported and tried again; it never stops the app. */
-export function startBackups(path: string, days: number): void {
-  const dir = join(dirname(path), 'backups')
+export function startBackups(path: string, days: number, folder = 'backups'): void {
+  const dir = join(dirname(path), folder)
   if (!(days > 0) && !existsSync(dir)) return
   let copying = false
   const run = async () => {

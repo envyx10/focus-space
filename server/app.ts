@@ -1,5 +1,7 @@
 import { type Feedback, parseFeedback } from './feedback'
 import { SECURITY_HEADERS } from './headers'
+import type { Media } from './media'
+import { isBoard, isImage, MEDIA_MAX, type Kind, type Used } from './mediaRules'
 import type { UserData } from './userData'
 
 /** Largest survey answer accepted, in bytes (an idea is at most IDEA_MAX characters, well below this). */
@@ -24,6 +26,8 @@ export type Accounts = {
   /** The signed-in user of a request, from its session cookie. */
   userId(req: Request): Promise<string | null>
   data: UserData
+  /** Its images and whiteboards. */
+  media: Media
   /** Who the account is, for the copy of their data. */
   profile(userId: string): { email: string; name: string; createdAt: string } | null
   /** Deletes the account and everything in it. */
@@ -67,9 +71,9 @@ function publicOrigin(req: Request, url: URL): string {
   return `${proto}://${url.host}`
 }
 
-/** The body as text, or null past `max` bytes: counted as it streams in, so a body without a length can't grow. */
-async function readCapped(req: Request, max: number): Promise<string | null> {
-  if (!req.body) return ''
+/** The body, or null past `max` bytes: counted as it streams in, so a body without a length can't grow. */
+async function readBytes(req: Request, max: number): Promise<Uint8Array | null> {
+  if (!req.body) return new Uint8Array()
   const reader = req.body.getReader()
   const chunks: Uint8Array[] = []
   let size = 0
@@ -89,7 +93,13 @@ async function readCapped(req: Request, max: number): Promise<string | null> {
     all.set(c, at)
     at += c.byteLength
   }
-  return new TextDecoder().decode(all)
+  return all
+}
+
+/** The same, as text. */
+async function readCapped(req: Request, max: number): Promise<string | null> {
+  const bytes = await readBytes(req, max)
+  return bytes && new TextDecoder().decode(bytes)
 }
 
 const sameOrigin = (req: Request, url: URL) => req.headers.get('origin') === publicOrigin(req, url)
@@ -117,7 +127,31 @@ async function authRequest(req: Request): Promise<Request | Response> {
 /** Requests an account may make per minute. Writes come one per task: signing in or importing sends hundreds at once. */
 export const READS_PER_MINUTE = 120
 export const WRITES_PER_MINUTE = 6_000
-type AccountLimits = { reads: Limiter; writes: Limiter }
+/** Images and boards apart: up to MEDIA_MAX each way, but a page of notes may ask for dozens of images at once. */
+export const MEDIA_READS_PER_MINUTE = 600
+export const MEDIA_WRITES_PER_MINUTE = 120
+type AccountLimits = { reads: Limiter; writes: Limiter; mediaReads?: Limiter; mediaWrites?: Limiter }
+
+/** Uploads being received at once, whose bodies are held in memory: a few per account, and not too many in all. */
+const UPLOADS_PER_ACCOUNT = 4
+const UPLOADS = 24
+const uploading = new Map<string, number>()
+
+const IMAGE_ID = /^[0-9a-f-]{36}$/
+/** What an account's tasks use. */
+function inUse(data: UserData, userId: string): Used {
+  return { boards: new Set(data.taskIds(userId)), images: new Set([...data.tasksJson(userId).matchAll(/fs-img:([0-9a-f-]{36})/g)].map((m) => m[1]!)) }
+}
+/** When each account's unused media was last looked for: now and then is enough. */
+const swept = new Map<string, number>()
+const SWEEP_EVERY_MS = 60 * 60_000
+function sweepMedia({ data, media }: Accounts, userId: string): void {
+  const now = Date.now()
+  if (now - (swept.get(userId) ?? 0) < SWEEP_EVERY_MS) return
+  if (swept.size > 10_000) swept.clear()
+  swept.set(userId, now)
+  media.sweep(userId, inUse(data, userId))
+}
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -131,6 +165,81 @@ const isTask = (v: unknown, id: string): boolean =>
   typeof v.createdAt === 'string'
 
 /**
+ * The copy of someone's data with their images (as base64) and boards at the end, written one by one: together they may
+ * be tens of megabytes, too much to build at once while others wait.
+ */
+function exportStream(head: string, userId: string, media: Media): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder()
+  const items = media.list(userId)
+  let next = 0
+  return new ReadableStream({
+    start: (out) => out.enqueue(encoder.encode(`${head.slice(0, head.lastIndexOf('}')).trimEnd()},\n  "media": [`)),
+    async pull(out) {
+      await Bun.sleep(0) // lets the others in between two of them
+      const it = items[next++]
+      if (!it) {
+        out.enqueue(encoder.encode('\n  ]\n}\n'))
+        return out.close()
+      }
+      const row = media.get(userId, it.kind, it.id)
+      if (!row) return out.enqueue(new Uint8Array())
+      const content = it.kind === 'board' ? new TextDecoder().decode(row.data) : JSON.stringify(Buffer.from(row.data).toString('base64'))
+      out.enqueue(encoder.encode(`${next > 1 ? ',' : ''}\n    { "kind": "${it.kind}", "id": ${JSON.stringify(it.id)}, "data": ${content} }`))
+    },
+  })
+}
+
+/** One image or board of the account's. */
+async function mediaItem(req: Request, url: URL, accounts: Accounts, userId: string, kind: Kind, rawId: string): Promise<Response> {
+  let id: string
+  try {
+    id = decodeURIComponent(rawId)
+  } catch {
+    return json(400, { error: 'invalid' })
+  }
+  if (id.length > 100 || (kind === 'image' && !IMAGE_ID.test(id))) return json(400, { error: 'invalid' })
+  const { media } = accounts
+
+  if (req.method === 'GET') {
+    const row = media.get(userId, kind, id)
+    if (!row) return json(404, { error: 'not-found' })
+    const headers = {
+      'x-rev': String(row.rev),
+      // Never as something a browser would open: it may have been put there by someone who had the account before.
+      'content-type': 'application/octet-stream',
+      'content-disposition': 'attachment',
+    }
+    if (url.searchParams.get('have') === String(row.rev)) return new Response(null, { status: 204, headers: { 'x-rev': headers['x-rev'] } })
+    return new Response(row.data as Uint8Array<ArrayBuffer>, { headers })
+  }
+
+  if (req.method !== 'PUT') return json(405, { error: 'method' })
+  const base = req.headers.get('x-rev') ?? '0'
+  if (!/^\d{1,9}$/.test(base)) return json(400, { error: 'invalid' })
+  if (Number(req.headers.get('content-length') ?? 0) > MEDIA_MAX) return json(413, { error: 'size' })
+  const mine = uploading.get(userId) ?? 0
+  if (mine >= UPLOADS_PER_ACCOUNT || [...uploading.values()].reduce((a, b) => a + b, 0) >= UPLOADS) return json(429, { error: 'busy' })
+  uploading.set(userId, mine + 1)
+  let bytes: Uint8Array | null
+  try {
+    bytes = await readBytes(req, MEDIA_MAX)
+  } catch {
+    return json(400, { error: 'invalid' })
+  } finally {
+    const left = (uploading.get(userId) ?? 1) - 1
+    if (left) uploading.set(userId, left)
+    else uploading.delete(userId)
+  }
+  if (bytes === null) return json(413, { error: 'size' })
+  if (!(kind === 'image' ? isImage(bytes) : isBoard(bytes))) return json(400, { error: 'invalid' })
+  // The body may have taken its time: the session must still be theirs. Nothing waits between here and the save.
+  if ((await accounts.userId(req)) !== userId) return json(401, { error: 'signed-out' })
+  const saved = media.save(userId, kind, id, bytes, Number(base))
+  if (typeof saved === 'string') return json(507, { error: saved })
+  return 'conflict' in saved ? json(409, { error: 'rev', rev: saved.conflict }) : json(200, { rev: saved.rev })
+}
+
+/**
  * The signed-in user's data. Every query is scoped to the user of the session cookie, never to an id sent by the page.
  *   GET    /api/account/tasks       the account's tasks
  *   PUT    /api/account/tasks/:id   creates or replaces one task
@@ -139,6 +248,9 @@ const isTask = (v: unknown, id: string): boolean =>
  * X-Account, when sent, is the account the page believes it is on: another one signed in since gets a 409, not its data mixed.
  *   GET    /api/account/prefs       the account's preferences (null before the first save)
  *   PUT    /api/account/prefs       replaces them
+ *   GET    /api/account/media               its images and boards: { kind, id, rev }
+ *   GET    /api/account/media/:kind/:id     one, with its version in X-Rev (204 when `?have=` says the sender has it)
+ *   PUT    /api/account/media/:kind/:id     stores one; X-Rev is the version it comes from (409 if another came since)
  *   GET    /api/account/export      a copy of everything the account keeps, as a file
  *   DELETE /api/account/me          { email }: deletes the account; its own address confirms it
  *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
@@ -150,7 +262,9 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
   if (writes && !sameOrigin(req, url)) return json(403, { error: 'origin' })
   const userId = await accounts.userId(req)
   if (!userId) return json(401, { error: 'signed-out' })
-  if (!(writes ? limits.writes : limits.reads).take(userId)) return json(429, { error: 'rate' })
+  const path = url.pathname.slice('/api/account/'.length)
+  const own = path.startsWith('media/') ? (writes ? limits.mediaWrites : limits.mediaReads) : undefined
+  if (!(own ?? (writes ? limits.writes : limits.reads)).take(userId)) return json(429, { error: 'rate' })
   const believed = req.headers.get('x-account')
   if (believed && believed !== userId) return json(409, { error: 'account' })
   const { data } = accounts
@@ -159,7 +273,6 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
     const read = await readJson(req, max)
     return (await accounts.userId(req)) === userId ? read : json(401, { error: 'signed-out' })
   }
-  const path = url.pathname.slice('/api/account/'.length)
 
   if (path === 'prefs') {
     if (req.method === 'GET') return json(200, { prefs: data.prefs(userId) })
@@ -178,13 +291,15 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
     if (read instanceof Response) return read
     if (!isObject(read.body) || typeof read.body.discard !== 'boolean') return json(400, { error: 'invalid' })
     data.resolveClaim(userId, read.body.discard)
+    // Images and boards came with the tasks: discarding those discards theirs, now and not a week later.
+    if (read.body.discard) accounts.media.sweep(userId, inUse(data, userId), 0)
     return json(200, { ok: true })
   }
 
   if (path === 'export') {
     if (req.method !== 'GET') return json(405, { error: 'method' })
     const copy = { app: 'focus-space', account: accounts.profile(userId), prefs: data.prefs(userId), tasks: data.tasks(userId) }
-    return new Response(JSON.stringify(copy, null, 2), {
+    return new Response(exportStream(JSON.stringify(copy, null, 2), userId, accounts.media), {
       headers: { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="focus-space.json"' },
     })
   }
@@ -198,6 +313,15 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
     accounts.delete(userId)
     return json(200, { ok: true })
   }
+
+  if (path === 'media') {
+    if (req.method !== 'GET') return json(405, { error: 'method' })
+    sweepMedia(accounts, userId)
+    return json(200, { media: accounts.media.list(userId) })
+  }
+
+  const item = /^media\/(image|board)\/([^/]+)$/.exec(path)
+  if (item) return mediaItem(req, url, accounts, userId, item[1] as Kind, item[2]!)
 
   if (path === 'tasks') {
     if (req.method !== 'GET') return json(405, { error: 'method' })
@@ -340,7 +464,12 @@ export function createApp({
   accounts = null,
   survey = false,
   accountsFailed = false,
-  limits = { reads: rateLimiter(READS_PER_MINUTE, 60_000), writes: rateLimiter(WRITES_PER_MINUTE, 60_000) },
+  limits = {
+    reads: rateLimiter(READS_PER_MINUTE, 60_000),
+    writes: rateLimiter(WRITES_PER_MINUTE, 60_000),
+    mediaReads: rateLimiter(MEDIA_READS_PER_MINUTE, 60_000),
+    mediaWrites: rateLimiter(MEDIA_WRITES_PER_MINUTE, 60_000),
+  },
 }: {
   store: Store
   files: Files

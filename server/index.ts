@@ -4,22 +4,26 @@
  *
  *   PORT           port to listen on (8080)
  *   DATABASE_PATH  SQLite file with the survey answers and the accounts (data/feedback.db; /data/feedback.db in the image)
+ *                  (the accounts' images and whiteboards go in media.db, next to it)
  *   DIST_DIR       the built app (dist)
  *   BACKUP_DAYS    daily copies of the database to keep next to it (7; 0 for none)
  *   TRUST_PROXY    0 when no proxy is in front, so nobody makes up their own address (1)
  *   SURVEY         1 to show the ideas survey and store its answers (off)
  */
 import { stat } from 'node:fs/promises'
-import { resolve, sep } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { openAccounts } from './accounts'
 import { createApp, type Files } from './app'
 import { startBackups } from './backup'
+import { openMedia } from './media'
+import { MEDIA_MAX } from './mediaRules'
 import { openStore } from './store'
 
 const PORT = Number(process.env.PORT ?? 8080)
 const DIST = resolve(process.env.DIST_DIR ?? 'dist')
 const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const DATABASE_PATH = process.env.DATABASE_PATH ?? 'data/feedback.db'
+const BACKUP_DAYS = Number(process.env.BACKUP_DAYS ?? 7)
 
 // ETags by content, so a deploy that leaves a sound as it was does not make anyone download it again (its mtime does
 // change). Each file is hashed once, on its first request. Weak: the proxy may gzip the body.
@@ -46,20 +50,25 @@ const files: Files = async (path) => {
 const store = openStore(DATABASE_PATH)
 // A broken accounts setup (a bad variable, a refused migration) must not take the app down: it runs local-only.
 let accountsFailed = false
-const accounts = await openAccounts(store.db).catch((err: unknown) => {
+const MEDIA_PATH = DATABASE_PATH === ':memory:' ? ':memory:' : join(dirname(DATABASE_PATH), 'media.db')
+let media: ReturnType<typeof openMedia> | null = null
+const open = async () => (process.env.BETTER_AUTH_SECRET ? openAccounts(store.db, process.env, (media = openMedia(MEDIA_PATH))) : null)
+const accounts = await open().catch((err: unknown) => {
   accountsFailed = true
   console.error('accounts: could not start, running without them', err)
   return null
 })
 const survey = process.env.SURVEY === '1'
 const app = createApp({ store, files, accounts, survey, accountsFailed })
-if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, Number(process.env.BACKUP_DAYS ?? 7))
+if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, BACKUP_DAYS)
+// Two copies are enough of these, which weigh far more.
+if (media && MEDIA_PATH !== ':memory:') startBackups(MEDIA_PATH, Math.min(BACKUP_DAYS, 2), 'backups-media')
 
 const server = Bun.serve({
   port: PORT,
   hostname: '0.0.0.0',
-  // Above TASK_MAX (the largest body any endpoint takes): they answer 413 themselves, this only stops huge uploads early.
-  maxRequestBodySize: 256 * 1024,
+  // Above MEDIA_MAX (the largest body any endpoint takes): they answer 413 themselves, this only stops huge uploads early.
+  maxRequestBodySize: MEDIA_MAX + 64 * 1024,
   fetch(req, srv) {
     // Traefik sets X-Real-Ip to the client it saw (and appends it last to X-Forwarded-For).
     const direct = srv.requestIP(req)?.address ?? ''
@@ -85,6 +94,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     void server.stop().then(() => {
       store.close()
+      media?.close()
       process.exit(0)
     })
   })

@@ -22,6 +22,7 @@ dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por 
 | `GET /api/account/config` | `{ accounts, providers }`: si hay cuentas (hay `BETTER_AUTH_SECRET`) y qué proveedores tienen claves. |
 | `/api/auth/*` | better-auth: alta, entrada y salida con email y contraseña, OAuth de GitHub y Google. Límite de 30 peticiones por minuto e IP (`X-Real-Ip`), más estricto en altas y entradas. |
 | `GET/PUT/PATCH/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. `PATCH` cambia solo los campos que recibe. |
+| `GET /api/account/media`, `GET/PUT /api/account/media/{image,board}/:id` | Las imágenes y pizarras de la cuenta. Hasta 10 MB cada una y 50 MB por cuenta (413 y 507 si se pasa). Solo entran PNG, JPEG, WebP y pizarras. `X-Rev` es la versión de la que parte quien escribe: si otra llegó antes, 409, y la app junta las dos. Lo que ninguna tarea usa se borra a los 7 días. |
 | `GET /api/account/export`, `DELETE /api/account/me` | Copia de todo lo que guarda la cuenta, y borrado de la cuenta con todo (el cuerpo lleva su email para confirmarlo). |
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
@@ -37,6 +38,9 @@ IP: solo lo que la persona escribe. El límite por IP vive en memoria y no se gu
 Las cuentas, en el mismo archivo: las tablas de better-auth (`user`, `session`, `account`, `verification`, creadas
 o ampliadas al arrancar) y `user_task(user_id, id, data)` y `user_prefs(user_id, data)` (`server/userData.ts`).
 
+Las imágenes y pizarras van aparte, en `media.db`, al lado (`server/media.ts`): pesan mucho más y tienen su propio tope,
+1 GB entre todas las cuentas. Si se llena, no entran más, pero las tareas y los ajustes siguen guardándose.
+
 ## Imagen
 
 `Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.5.0-slim` (Debian trixie) fijada por digest. La primera
@@ -47,7 +51,7 @@ sin `node_modules`, y corre como el usuario `bun`.
 | | |
 |---|---|
 | Puerto | `8080` |
-| Volumen | `/data` (el archivo es `/data/feedback.db`, más `-wal` y `-shm`) |
+| Volumen | `/data` (los archivos son `/data/feedback.db` y `/data/media.db`, más `-wal` y `-shm`) |
 | Healthcheck | `GET /api/health` con el `fetch` de Bun (la imagen no trae curl ni wget) |
 | Arquitecturas | `linux/arm64` y `linux/amd64` |
 
@@ -135,6 +139,9 @@ las últimas 7 (`BACKUP_DAYS`; con `0` no hace ninguna). Se hacen con `VACUUM IN
 parar la app. Están en el mismo volumen, así que protegen de un error o de un archivo dañado, no de perder el disco:
 para eso está el backup diario del disco de Hetzner. Quien borra su cuenta desaparece de ellas en 7 días.
 
+De `media.db` se guardan las 2 últimas, en `/data/backups-media`. En el peor caso, con todo lleno, el volumen ocuparía
+unos 19 GB: 2 GB de cuentas más sus 7 copias, y 1 GB de imágenes y pizarras más sus 2 copias.
+
 Para restaurar una, con la app **parada** en Coolify y desde el servidor:
 
 ```bash
@@ -143,7 +150,7 @@ docker run --rm -v $V:/data oven/bun:1.5.0-slim sh -c \
   'cd /data && rm -f feedback.db-wal feedback.db-shm && cp backups/AAAA-MM-DD.db feedback.db && chown bun:bun feedback.db'
 ```
 
-y arrancarla de nuevo. Para sacar una del servidor, `docker cp <contenedor>:/data/backups/AAAA-MM-DD.db .`
+y arrancarla de nuevo. Para `media.db` es igual, con `backups-media/` y sus propios nombres. Para sacar una del servidor, `docker cp <contenedor>:/data/backups/AAAA-MM-DD.db .`
 
 ## Despliegues siguientes
 

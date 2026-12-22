@@ -64,7 +64,7 @@ describe('whiteboards in IndexedDB', () => {
   })
 
   it('puts the two drawings side by side when both tasks have one', async () => {
-    const at = (id: string, x: number): Board => ({ elements: [{ id, type: 'rectangle', x, y: 0, width: 100 }], files: { [id]: 1 } })
+    const at = (id: string, x: number): Board => ({ elements: [{ id, type: 'image', fileId: id, x, y: 0, width: 100 }], files: { [id]: 1 } })
     await saveBoard(A, at('local', 50), null)
     await saveBoard(B, at('account', 0), 'ana')
     await moveBoard(A, B, 'ana')

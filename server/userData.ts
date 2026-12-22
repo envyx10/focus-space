@@ -52,6 +52,8 @@ export type UserData = {
   tasks(userId: string): unknown[]
   /** The same list as a JSON array, as it is stored: parsing megabytes to write them again would hold up everyone. */
   tasksJson(userId: string): string
+  /** The ids of its tasks. */
+  taskIds(userId: string): string[]
   /** False when the account already holds MAX_TASKS and this would be a new one, or it would pass MAX_TASK_BYTES or MAX_DB_BYTES. */
   saveTask(userId: string, id: string, task: unknown): boolean
   /** One task as stored, or null. */
@@ -85,6 +87,7 @@ export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData 
   db.exec(DATA_SCHEMA)
   db.exec(DROP_UNRECORDED_CLAIMS)
   const list = db.prepare<{ data: string }, [string]>('SELECT data FROM user_task WHERE user_id = ? ORDER BY rowid')
+  const ids = db.prepare<{ id: string }, [string]>('SELECT id FROM user_task WHERE user_id = ?')
   const count = db.prepare<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM user_task WHERE user_id = ?')
   // Bytes of the account's other tasks (the one being replaced doesn't count twice).
   const othersBytes = db.prepare<{ n: number }, [string, string]>(
@@ -152,6 +155,7 @@ export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData 
     resolveClaim: (userId, discard) => void resolve(userId, discard),
     tasks: (userId) => list.all(userId).map((r) => JSON.parse(r.data) as unknown),
     tasksJson: (userId) => `[${list.all(userId).map((r) => r.data).join(',')}]`,
+    taskIds: (userId) => ids.all(userId).map((r) => r.id),
     saveTask(userId, id, task) {
       const before = held.get(userId, id)?.n
       if (before === undefined && (count.get(userId)?.n ?? 0) >= MAX_TASKS) return false

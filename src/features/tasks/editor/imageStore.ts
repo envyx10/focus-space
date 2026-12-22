@@ -1,9 +1,11 @@
 import { newId } from '@/shared/lib/id'
+import { mediaUrl, sendMedia, type Refused } from './mediaApi'
 
 /**
  * Images pasted or dropped into a task description. They live in this browser's IndexedDB, not in the description:
  * the description (Markdown, kept in localStorage and capped at MAX_DESC) only holds `fs-img:<id>`, so a few
  * screenshots never fill the storage the tasks share. Each image is scaled down and re-encoded first.
+ * An account's also go to the server, and come from there to the browsers that don't have them.
  */
 
 export const IMAGE_SCHEME = 'fs-img:'
@@ -63,22 +65,60 @@ export const setImageOwner = (id: string | null): void => void (owner = id)
 export async function saveImage(file: Blob): Promise<string> {
   const id = newId()
   const blob = await shrink(file).catch(() => file)
-  await run('readwrite', (images, owners) => (images.put(blob, id), owners.put(owner, id)))
+  const whose = owner
+  await run('readwrite', (images, owners) => (images.put(blob, id), owners.put(whose, id)))
+  // Not waited for. If it doesn't get there now, useMediaSync sends it later.
+  if (whose !== null) void sendImage(whose, id).catch(() => {})
   return `${IMAGE_SCHEME}${id}`
+}
+
+/** The ids of the images kept here. */
+export const storedImages = async (): Promise<string[]> => (await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())).map(String)
+
+/** Sends an image to its owner's account. Says why if the server won't keep it; throws when it can't be reached. */
+export async function sendImage(who: string, id: string): Promise<'synced' | Refused> {
+  const blob = await run<Blob | undefined>('readonly', (s) => s.get(id))
+  if (!blob) return 'synced'
+  const res = await sendMedia(who, mediaUrl('image', id), blob)
+  // 400: a kind of image this browser could not turn into one the server keeps.
+  if (res.status === 413 || res.status === 400) return 'size'
+  if (res.status === 507) return 'full'
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return 'synced'
+}
+
+const TYPES: [string, string][] = [['\x89PNG', 'image/png'], ['\xff\xd8\xff', 'image/jpeg'], ['RIFF', 'image/webp']]
+
+/** An image of the account's this browser doesn't have, from the server; kept here for the next time. */
+async function fetchImage(id: string): Promise<Blob | undefined> {
+  const who = owner
+  if (who === null) return undefined
+  const res = await sendMedia(who, mediaUrl('image', id))
+  if (!res.ok) return undefined
+  const bytes = await res.arrayBuffer()
+  const start = String.fromCharCode(...new Uint8Array(bytes.slice(0, 4)))
+  const type = TYPES.find(([magic]) => start.startsWith(magic))?.[1]
+  if (!type) return undefined
+  const blob = new Blob([bytes], { type })
+  // A full disk only means it is asked for again.
+  await run('readwrite', (images, owners) => (images.put(blob, id), owners.put(who, id))).catch(() => {})
+  return blob
 }
 
 const cache = new Map<string, Promise<string | null>>()
 
 /**
  * What an `<img>` can show for a description image: a data: URL (the CSP allows data: images, not blob:), or null
- * when this browser doesn't have it (stored on another device, or its site data was cleared). Other addresses
+ * when neither this browser nor the account has it, or the server can't be reached. Other addresses
  * (https images in Markdown) are returned as they are.
  */
 export function resolveImage(src: string): Promise<string | null> {
   if (!src.startsWith(IMAGE_SCHEME)) return Promise.resolve(src)
   let hit = cache.get(src)
   if (!hit) {
-    hit = run<Blob | undefined>('readonly', (s) => s.get(src.slice(IMAGE_SCHEME.length)))
+    const id = src.slice(IMAGE_SCHEME.length)
+    hit = run<Blob | undefined>('readonly', (s) => s.get(id))
+      .then((blob) => blob ?? fetchImage(id))
       .then(
         (blob) =>
           blob
@@ -103,9 +143,10 @@ const IDS = /fs-img:([0-9a-f-]{36})/g
 export const imageIds = (text: string): string[] => [...text.matchAll(IDS)].map((m) => m[1]!)
 
 /**
- * Deletes the stored images no description mentions any more (taken out of a description, or their task deleted).
+ * Deletes from this browser the images no description mentions any more (taken out of one, or their task deleted); the
+ * server clears its own copies, later.
  * Run once the task list of `who` has loaded, with every description in it; ids still in use are never touched, nor
- * another account's images: they are only in this browser. One of unknown owner is only deleted signed out.
+ * another account's images, which may not have been sent yet. One of unknown owner is only deleted signed out.
  */
 export async function pruneImages(descriptions: string[], who: string | null = null): Promise<void> {
   const used = new Set(descriptions.flatMap(imageIds))

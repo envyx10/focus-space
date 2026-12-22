@@ -29,7 +29,7 @@ export const account = {
   'account.passwordSaved': 'Password changed. Every other session has been closed.',
   'account.signOutAll': 'Sign out on every device',
   'account.delete': 'Delete account',
-  'account.deleteHint': 'The account and everything it keeps are deleted: tasks, settings and mixes. So are the whiteboards and images of those tasks in this browser. This cannot be undone.',
+  'account.deleteHint': 'The account and everything it keeps are deleted: tasks, whiteboards, images, settings and mixes, in this browser too. This cannot be undone.',
   'account.deleteConfirm': 'Type your email to confirm',
   'account.deleteForever': 'Delete for good',
   'account.badCurrent': 'The current password is not right.',
@@ -63,5 +63,5 @@ export const account = {
     'Your account already held tasks or settings, saved with a password nobody verified against your email. If you made them, keep them. If you don’t recognise them, discard them: only that goes, what’s in this browser is saved, and that password no longer works.',
   'claim.keep': 'Keep',
   'claim.discard': 'Discard',
-  'auth.note': 'What you already have here is saved to your account when you sign in, except whiteboards and images, which stay in each browser. Without one, everything keeps working in this browser.',
+  'auth.note': 'What you already have here is saved to your account when you sign in, whiteboards and images included. Without one, everything keeps working in this browser.',
 }

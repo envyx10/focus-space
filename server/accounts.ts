@@ -12,6 +12,7 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { github, google, type GithubOptions, type GoogleOptions } from 'better-auth/social-providers'
 import type { Accounts, Provider } from './app'
+import { openMedia, type Media } from './media'
 import { openUserData, type UserData } from './userData'
 
 type Env = Record<string, string | undefined>
@@ -159,7 +160,7 @@ export function deleteAccount(db: Database, data: Pick<UserData, 'deleteAll'>, u
 }
 
 /** Accounts, or null when BETTER_AUTH_SECRET is not set (the server then runs as before, local-only). */
-export async function openAccounts(db: Database, env: Env = process.env): Promise<Accounts | null> {
+export async function openAccounts(db: Database, env: Env = process.env, media: Media = openMedia(':memory:')): Promise<Accounts | null> {
   if (!env.BETTER_AUTH_SECRET) return null
   const data = openUserData(db)
   const options = authOptions(db, data, env)
@@ -182,7 +183,12 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
     },
     profile: (userId) =>
       db.query<{ email: string; name: string; createdAt: string }, [string]>('SELECT email, name, createdAt FROM "user" WHERE id = ?').get(userId),
-    delete: (userId) => deleteAccount(db, data, userId),
+    delete(userId) {
+      // First: if it failed, the account would still be there to try again.
+      media.deleteAll(userId)
+      deleteAccount(db, data, userId)
+    },
     data,
+    media,
   }
 }

@@ -16,7 +16,7 @@ export function storedText(): string[] {
 
 /**
  * As soon as the task list has loaded, deletes the pasted images nothing mentions any more.
- * Careful on purpose, since a deleted image can't come back:
+ * Careful on purpose, since one that never reached an account can't come back:
  * - never with an empty list (a failed or unreadable load also ends "loaded" and empty);
  * - an image counts as used if any description, or any value in localStorage (raw task data, rescue copies), names it;
  * - at start, before anything is edited, so an image just pasted and not saved yet can't be taken for an orphan.

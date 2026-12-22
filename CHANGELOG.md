@@ -6,7 +6,7 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 
 - Closing the app with the timer on: the block under way counts and its break runs, but the next block waits until you are back.
 - Opening a task that starts with a picture no longer leaves it selected, where the first key typed replaced it.
-- The whiteboard says it is saved in this browser: whiteboards and images do not travel with the account yet.
+- Whiteboards and pasted images travel with the account, up to 50 MB. Drawing the same board on two devices keeps both drawings, and what is drawn offline is sent later. They are also in the copy of your data and go away with the account. If you run your own copy: they are kept in `media.db`, next to the database (see `docs/DEPLOY.md`).
 - The Santa hat no longer covers the Reset button; small buttons are easier to hit and greys easier to read.
 - The radio's YouTube video is in sight while it plays: under the tasks, beside the clock in focus mode, and in the Sounds tab on a phone. Pausing takes it away.
 
