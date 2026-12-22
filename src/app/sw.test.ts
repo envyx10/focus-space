@@ -55,6 +55,12 @@ describe('service worker', () => {
     expect(sw.stored.size).toBe(0)
   })
 
+  it("leaves the desktop app's installers to the browser: a copy of each would fill its storage", async () => {
+    const sw = worker()
+    for (const path of ['/descargar/focus-space-setup.exe', '/descargar/windows']) expect(await sw.get(path)).toBeUndefined()
+    expect(sw.stored.size).toBe(0)
+  })
+
   it('still opens the last-seen app offline', async () => {
     const sw = worker()
     expect(await sw.get('/')).toBe('fresh')

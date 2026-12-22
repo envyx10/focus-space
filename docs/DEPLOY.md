@@ -26,6 +26,7 @@ dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por 
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
 | `GET /conoce` | La landing (`landing/`), que `build:server` compila en `dist/conoce`. |
+| `GET /descargar/<instalador>` | Los instaladores de la app de escritorio que haya en `DOWNLOADS_DIR`: `focus-space-setup.exe`, `focus-space.AppImage` y `focus-space.deb` (404 si no está). Admite `Range`, para seguir una descarga cortada. `/descargar/windows` lleva al `.exe`; `/descargar` y `/descargar/linux`, a la sección de la landing. |
 | cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). Cada archivo lleva un `ETag` de su contenido: si el navegador ya lo tiene, la respuesta es un 304 sin cuerpo (los sonidos no se vuelven a descargar). |
 
 Todas las respuestas llevan las cabeceras de seguridad de `server/headers.ts`: las mismas que `netlify.toml`
@@ -61,6 +62,7 @@ Las de las cuentas (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_*`, `GOOGLE
 | `PORT` | `8080` | Puerto de escucha. Si lo cambias, cambia también *Ports Exposes* en Coolify. |
 | `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite (encuesta y cuentas). Tiene que quedar dentro del volumen. |
 | `DIST_DIR` | `/app/dist` | La app compilada. No hace falta tocarla. |
+| `DOWNLOADS_DIR` | `/data/downloads` | Carpeta con los instaladores de la app de escritorio. Vacía o sin crear, no se ofrece ninguna descarga. |
 | `BACKUP_DAYS` | `7` | Cuántas copias diarias de la base de datos se conservan en `/data/backups`. `0`: ninguna. |
 | `TRUST_PROXY` | `1` | La IP de quien llama sale de `X-Real-Ip`, que pone el proxy (Traefik). Sin proxy delante, `0`: si no, cualquiera la inventa y se salta los límites. |
 | `SURVEY` | apagada | Con `1`, la app enseña la encuesta de ideas y el servidor guarda las respuestas. **focuspace.es la necesita**: sin ella, la encuesta desaparece. |
@@ -127,6 +129,23 @@ FOCUS_SPACE_APP_UUID=<uuid de la app en Coolify>
 ```
 
 El contenedor se busca por el uuid de la app, porque su nombre cambia en cada despliegue (`<uuid>-<timestamp>`).
+
+## Subir los instaladores de la app de escritorio
+
+La app de escritorio vive en otro repo, privado, cuyo CI deja los instaladores como artefactos. Con los dos valores de
+`.env.local` de arriba:
+
+```bash
+gh run download <id> -R envyx10/focus-space-desktop -D instaladores
+bun run desktop:upload instaladores
+```
+
+Los deja en `/data/downloads`, dentro del volumen, con nombres que no cambian de una versión a otra; aparecen al
+momento, sin desplegar ni reiniciar. Mientras se sube uno, el anterior sigue disponible. Para retirar una descarga, basta con
+borrar su archivo.
+
+La landing se entera por una etiqueta que el servidor añade a su página,
+`<meta name="focus-space-downloads" content="focus-space-setup.exe 28032028, …">`: qué instaladores hay y cuántos bytes ocupan.
 
 ## Copias
 
