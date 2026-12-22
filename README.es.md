@@ -399,13 +399,13 @@ Todo lo que hay en este repositorio es libre de leer y usar, pero no todo tiene 
 
 **¿Qué tengo que compartir?** Si le das una copia a alguien, o tienes en marcha una versión modificada que otras personas usan por red, tienes que ofrecerles el código de tu versión bajo AGPL-3.0. Alojarla sin cambios no exige nada más, siempre que el enlace al código que hay en Ajustes siga a la vista.
 
-**¿Puedo hacer un fork y publicarlo?** Sí. Mantén la licencia y los avisos de copyright, ofrece tu código y usa tu propio nombre y logo.
+**¿Puedo hacer un fork y publicarlo?** Sí. Mantén la licencia y los avisos de copyright, usa tu propio nombre y logo, y ofrece el código de tu versión: cambia el enlace de Ajustes (`REPO_URL` en `src/features/settings/options.ts`) y el de `licenses-plugin.ts` para que lleven a él.
 
 **¿Puedo venderla u ofrecerla como servicio de pago?** Sí, con las mismas condiciones: quien use tu versión puede obtener su código. Si necesitas mantener cerrados tus cambios, escríbeme para una licencia aparte.
 
 **¿Y si alguien la rehace sin usar este código?** La licencia cubre el código, no la idea ni el aspecto. Por eso el nombre, el logo y la identidad visual se protegen aparte.
 
-**¿Qué licencia tienen las versiones anteriores?** La que tenían al publicarse. Hasta el commit `f79c394` (3 de noviembre de 2026) es MIT. Desde ahí hasta el cambio a AGPL-3.0 (diciembre de 2026) es FSL-1.1-MIT, y cada una de esas versiones pasa además a MIT a los dos años de su fecha. Esas concesiones no se pueden retirar.
+**¿Qué licencia tienen las versiones anteriores?** La que tenían al publicarse. Antes del commit «Relicense future versions from MIT to FSL-1.1-MIT» (3 de noviembre de 2026) es MIT. Desde ese commit hasta el cambio a AGPL-3.0 (diciembre de 2026) es FSL-1.1-MIT, y cada una de esas versiones pasa además a MIT a los dos años de su fecha. Esas concesiones no se pueden retirar.
 
 Esta sección es un resumen para entender la licencia. Si difiere, prevalece el texto de [LICENSE](LICENSE). No es asesoramiento legal.
 

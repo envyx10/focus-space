@@ -399,13 +399,13 @@ Everything in this repository is free to read and use, but not everything is und
 
 **What do I have to share?** If you give a copy to someone, or run a modified version that other people use over a network, you must offer those people the source of your version under AGPL-3.0. Running it unmodified needs nothing more, as long as the source link in Settings stays where people can find it.
 
-**Can I fork it and publish it?** Yes. Keep the license and copyright notices, offer your source, and use your own name and logo.
+**Can I fork it and publish it?** Yes. Keep the license and copyright notices, use your own name and logo, and offer the source of your version: change the link in Settings (`REPO_URL` in `src/features/settings/options.ts`) and in `licenses-plugin.ts` so they lead to it.
 
 **Can I sell it or offer it as a paid service?** Yes, under the same terms: whoever uses your version can get its source. If you need to keep your changes closed, write to me about a separate licence.
 
 **What about someone who rebuilds it without using this code?** The license covers the code, not the idea or how it looks. That is why the name, the logo and the visual identity are protected separately.
 
-**What license do earlier versions have?** The one they were published with. Up to commit `f79c394` (3 November 2026) it is MIT. From there until the change to AGPL-3.0 (December 2026) it is FSL-1.1-MIT, and each of those versions also becomes MIT two years after its date. Those grants cannot be withdrawn.
+**What license do earlier versions have?** The one they were published with. Before the commit "Relicense future versions from MIT to FSL-1.1-MIT" (3 November 2026) it is MIT. From that commit until the change to AGPL-3.0 (December 2026) it is FSL-1.1-MIT, and each of those versions also becomes MIT two years after its date. Those grants cannot be withdrawn.
 
 This section is a summary to help you read the license. If they differ, the [LICENSE](LICENSE) text prevails. It is not legal advice.
 
