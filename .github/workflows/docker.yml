@@ -17,7 +17,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A published image has passed the tests.
+  ci:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
   image:
+    needs: ci
+    if: ${{ !cancelled() && needs.ci.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

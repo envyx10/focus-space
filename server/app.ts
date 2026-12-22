@@ -338,6 +338,7 @@ export function createApp({
   limiter = rateLimiter(),
   accounts = null,
   survey = false,
+  accountsFailed = false,
   limits = { reads: rateLimiter(READS_PER_MINUTE, 60_000), writes: rateLimiter(WRITES_PER_MINUTE, 60_000) },
 }: {
   store: Store
@@ -346,6 +347,8 @@ export function createApp({
   accounts?: Accounts | null
   /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
   survey?: boolean
+  /** Accounts were asked for and could not start: the health check says so, though the app goes on without them. */
+  accountsFailed?: boolean
   limits?: AccountLimits
 }) {
   const pages = survey ? withSurvey(files) : files
@@ -366,7 +369,7 @@ export function createApp({
     if (url.pathname === '/api/health') {
       try {
         store.ping()
-        return json(200, { ok: true })
+        return json(200, accountsFailed ? { ok: true, accounts: 'failed' } : { ok: true })
       } catch {
         return json(503, { ok: false })
       }

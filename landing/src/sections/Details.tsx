@@ -5,6 +5,7 @@ import { Split } from '~/ui/Split'
 const KEYS: { k: string; match: string[]; label: string }[] = [
   { k: 'Espacio', match: [' '], label: 'Iniciar / pausar el temporizador' },
   { k: 'N', match: ['n', 'N'], label: 'Nueva tarea' },
+  { k: 'D', match: ['d', 'D'], label: 'Pizarra de la tarea' },
   { k: 'M', match: ['m', 'M'], label: 'Silenciar todo' },
   { k: 'C', match: ['c', 'C'], label: 'Modo calma: la esfera y el grano se apartan' },
   { k: 'F', match: ['f', 'F'], label: 'Modo focus · Esc para salir' },
@@ -13,9 +14,9 @@ const KEYS: { k: string; match: string[]; label: string }[] = [
 
 const NOTES = [
   ['A prueba de recargas', 'La fase en marcha se guarda con su hora de fin. Cerrar la pestaña no la pierde y en segundo plano no se desfasa.'],
-  ['Respira en los descansos', 'Una invitación discreta a una guía de respiración: 4 segundos dentro, 6 fuera. La esfera se llena y se vacía contigo.'],
-  ['65.536 partículas', 'Detrás del reloj (32.400 en equipos de 4 núcleos o menos), simuladas en la GPU. Siguen cada canal y el ritmo de la radio.'],
-  ['Sin cuenta, sin rastro', 'Funciona al momento y guarda en tu navegador; la cuenta solo añade sincronización. Sin cookies propias ni seguimiento; las visitas solo se cuentan de forma anónima.'],
+  ['Respira en los descansos', 'Una invitación discreta a una guía de respiración, con cinco técnicas para elegir. La esfera se llena y se vacía contigo.'],
+  ['65.536 partículas', 'Detrás del reloj (32.400 en móviles y en equipos de 4 núcleos o menos), simuladas en la GPU. Siguen cada sonido de tu mezcla.'],
+  ['Sin cuenta, sin rastro', 'Funciona al momento y guarda en tu navegador; la cuenta solo añade sincronización. Sin seguimiento y sin más cookie propia que la de tu sesión, si entras; las visitas solo se cuentan de forma anónima.'],
   ['Accesible', 'Roles y etiquetas reales, deslizadores con teclado y un temporizador legible por lectores de pantalla.'],
   ['Español e inglés', 'Empieza en el idioma de tu navegador y lo recuerda. Código abierto AGPL-3.0, sonidos CC0.'],
 ]

@@ -90,9 +90,14 @@ export default function Enter() {
         <div className="footer__cell">
           <p className="lbl">[ Tus datos ]</p>
           <ul className="footer__list">
-            <li>Sin cookies propias ni seguimiento</li>
+            <li>Sin anuncios ni seguimiento</li>
             <li>Visitas contadas de forma anónima</li>
             <li>Tus datos, en tu navegador</li>
+            <li>
+              <a className="link" href={`${APP_URL}/privacy`}>
+                Privacidad ↗
+              </a>
+            </li>
             <li>Español · English</li>
           </ul>
         </div>

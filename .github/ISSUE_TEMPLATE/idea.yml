@@ -1,0 +1,10 @@
+name: Idea
+description: Algo que te gustaría que hiciera · Something you would like it to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué te gustaría y para qué · What you would like, and what for
+    validations:
+      required: true

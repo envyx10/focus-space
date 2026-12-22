@@ -5,28 +5,17 @@ Focus/Space's own code is under [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (env
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
-These 202 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 190 are MIT, 5 OFL-1.1 (the typefaces), 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
-*Estos 202 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 190 son MIT, 5 OFL-1.1 (las tipografías), 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
+These 194 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 182 are MIT, 5 OFL-1.1 (the typefaces), 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
+*Estos 194 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 182 son MIT, 5 OFL-1.1 (las tipografías), 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
 
 ### App and sync · App y sincronización
 
-The Supabase client and its dependencies are only bundled when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set; without them the app is local-only and the build leaves them out.
-*El cliente de Supabase y sus dependencias solo entran en el paquete si están definidas `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`; sin ellas la app funciona solo en local y el build las deja fuera.*
-
 | Package | Version | License |
 |---|---|---|
-| [@supabase/auth-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [@supabase/functions-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [@supabase/phoenix](https://github.com/supabase/phoenix) | 0.4.5 | MIT |
-| [@supabase/postgrest-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [@supabase/realtime-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [@supabase/storage-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | 2.118.0 | MIT |
-| [iceberg-js](https://github.com/supabase/iceberg-js) | 0.8.1 | MIT |
 | [react](https://github.com/facebook/react) | 19.3.1 | MIT |
 | [react-dom](https://github.com/facebook/react) | 19.3.1 | MIT |
 | [scheduler](https://github.com/facebook/react) | 0.28.0 | MIT |
-| [three](https://github.com/mrdoob/three.js) | 0.186.1 | MIT |
+| [three](https://github.com/mrdoob/three.js) | 0.187.0 | MIT |
 | [tslib](https://github.com/microsoft/tslib) | 2.8.1 | 0BSD |
 
 ### Markdown in task descriptions · Markdown en las descripciones de tareas
@@ -124,9 +113,9 @@ TipTap and the ProseMirror packages it is built on, plus Floating UI for its men
 
 | Package | Version | License |
 |---|---|---|
-| [@floating-ui/core](https://github.com/floating-ui/floating-ui) | 1.8.0 | MIT |
-| [@floating-ui/dom](https://github.com/floating-ui/floating-ui) | 1.8.0 | MIT |
-| [@floating-ui/utils](https://github.com/floating-ui/floating-ui) | 0.2.12 | MIT |
+| [@floating-ui/core](https://github.com/floating-ui/floating-ui) | 1.8.1 | MIT |
+| [@floating-ui/dom](https://github.com/floating-ui/floating-ui) | 1.8.1 | MIT |
+| [@floating-ui/utils](https://github.com/floating-ui/floating-ui) | 0.2.13 | MIT |
 | [@tiptap/core](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-blockquote](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-bold](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
@@ -222,7 +211,7 @@ TipTap and the ProseMirror packages it is built on, plus Floating UI for its men
 | [jotai-scope](https://github.com/jotaijs/jotai-scope) | 0.7.2 | MIT |
 | [lodash.debounce](https://github.com/lodash/lodash) | 4.0.8 | MIT |
 | [lodash.throttle](https://github.com/lodash/lodash) | 4.1.1 | MIT |
-| [nanoid](https://github.com/ai/nanoid) | 3.3.3 | MIT |
+| [nanoid](https://github.com/ai/nanoid) | 3.3.20 | MIT |
 | [open-color](https://github.com/yeun/open-color) | 1.9.1 | MIT |
 | [pako](https://github.com/nodeca/pako) | 2.0.3 | MIT AND Zlib |
 | [path-data-parser](https://github.com/pshihn/path-data-parser) | 0.1.0 | MIT |
@@ -315,8 +304,8 @@ The whiteboard's typefaces come inside the Excalidraw package and are served by 
 
 All ambient sounds, the keyboard recordings and the end-of-phase chime are **CC0 1.0** recordings from [Freesound](https://freesound.org) (public domain: no attribution is required). Each file, its author and its URL are in [public/sounds/CREDITS.md](public/sounds/CREDITS.md). The keyboard files are trimmed excerpts, mixed down to mono, level-matched and looped with a short crossfade.
 
-The migraine, frequency and spatial channels are not recordings: [`src/audio/synth.ts`](src/audio/synth.ts) generates them in the browser, so they are part of the code and under its license.
-*Los canales de migraña, frecuencias y espacial no son grabaciones: [`src/audio/synth.ts`](src/audio/synth.ts) los genera en el navegador, así que forman parte del código y de su licencia.*
+The migraine, frequency and spatial channels are not recordings: [`src/features/audio/synth.ts`](src/features/audio/synth.ts) generates them in the browser, so they are part of the code and under its license.
+*Los canales de migraña, frecuencias y espacial no son grabaciones: [`src/features/audio/synth.ts`](src/features/audio/synth.ts) los genera en el navegador, así que forman parte del código y de su licencia.*
 
 ## Lofi radio · Radio lofi
 
@@ -338,4 +327,4 @@ The name, logo and icons are not under the AGPL: see [TRADEMARK.md](TRADEMARK.md
 
 ## Trademarks · Marcas
 
-"Cherry MX" is a trademark of Cherry GmbH, used only to describe the recorded switches. "Pomodoro Technique" is a registered trademark of Francesco Cirillo. React, Three.js, Supabase, Vite, TypeScript, YouTube, Google Fonts and the rest are trademarks of their owners and appear only to name the technologies used. Focus/Space is independent and not affiliated with or endorsed by any of them.
+"Cherry MX" is a trademark of Cherry GmbH, used only to describe the recorded switches. "Pomodoro Technique" is a registered trademark of Francesco Cirillo. React, Three.js, Vite, TypeScript, YouTube, Google Fonts and the rest are trademarks of their owners and appear only to name the technologies used. Focus/Space is independent and not affiliated with or endorsed by any of them.

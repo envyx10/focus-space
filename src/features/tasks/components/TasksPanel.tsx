@@ -14,7 +14,6 @@ import { useDragSort } from '@/features/tasks/hooks/useDragSort'
 import '@/features/tasks/styles/list.css'
 import { pad2 } from '@/shared/lib/format'
 
-// Matches the CHECK on tasks.text in supabase/schema.sql.
 const focusNewTask = () => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus()
 
 type Props = {

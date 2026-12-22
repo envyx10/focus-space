@@ -166,7 +166,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 <img src="docs/media/focus-en.webp" alt="Focus mode: a huge 24:39 countdown fills the screen with the particle sphere behind it and a read-only list of four pending tasks on the right" width="100%" />
 </div>
 
-**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on devices with 4 cores or fewer) is simulated entirely on the GPU. It follows the live level of each ambient channel, so the screen breathes with the sounds you mix. The radio plays inside a YouTube player whose audio can't be analysed, so it doesn't drive the sphere. Run the pointer (or a finger) over it and the particles part around it like water, lit in your accent colour, then settle back.
+**The sphere.** Behind the clock, a Three.js sphere of 65,536 particles (32,400 on touch devices and on computers with 4 cores or fewer) is simulated entirely on the GPU. It follows the live level of each ambient channel, so the screen breathes with the sounds you mix. The radio plays inside a YouTube player whose audio can't be analysed, so it doesn't drive the sphere. Run the pointer (or a finger) over it and the particles part around it like water, lit in your accent colour, then settle back.
 
 <br />
 
@@ -199,10 +199,10 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 <ul>
   <li><b>Pomodoro rhythm</b>: presets or your own focus, break and long-break lengths.</li>
   <li><b>Alerts</b>: chime volume and browser notifications.</li>
-  <li><b>Display</b>: language, calm mode, three text sizes and the accent colour.</li>
+  <li><b>Display</b>: language, calm mode, the weather, three text sizes and the accent colour.</li>
   <li><b>Sound</b>: mute everything and manage your saved mixes.</li>
   <li><b>Statistics</b>: today, the last 7 days and your streak.</li>
-  <li><b>Shortcuts</b>: a reminder of every key.</li>
+  <li><b>Shortcuts</b>: a reminder of every key, and a switch to turn the single-key ones off.</li>
 </ul>
 <sub>Everything is remembered in your browser.</sub>
 
@@ -212,7 +212,7 @@ Press <kbd>F</kbd> and the interface steps back. The clock grows to fill the scr
 
 ## On your phone too
 
-Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and radio, with full-width controls and touch-sized targets. It ships a web app manifest, so you can add it to your home screen.
+Below 1024&nbsp;px the app becomes four tabs (focus, tasks, sounds and settings), with full-width controls and touch-sized targets. It ships a web app manifest, so you can add it to your home screen.
 
 <div align="center">
 <img src="docs/media/phones-en.webp" alt="Focus/Space on a phone in three screens: the running Pomodoro over the sphere, the task list, and the sounds tab with the lofi radio and the mixer" width="100%" />
@@ -223,6 +223,10 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 <a id="the-details"></a>
 
 ## The details
+
+**Breathe.** Guided breathing for a break or on its own: five techniques, sessions with an end, a tone to follow with your eyes closed, and guided practices in Spanish and English.
+
+**Your link.** Paste a YouTube, Spotify or Apple Podcasts link and it plays on the same screen.
 
 **English and Spanish.** Choose the language in Settings. It starts in your browser's language and is remembered.
 
@@ -362,7 +366,7 @@ src/
 ├── shared/         Code with no domain: UI primitives, hooks and formatting helpers
 ├── i18n/           Dictionaries (es, en) split by area, provider and language detection
 └── styles/         Design tokens and the global stylesheet
-server/             The self-hosted server (Bun + SQLite): serves the app and stores survey answers
+server/             The self-hosted server (Bun + SQLite): serves the app, keeps the accounts and their data, and stores survey answers
 ```
 
 Imports go through the `@/` alias (`@/features/tasks/...`); only files in the same folder use relative paths.
@@ -371,18 +375,18 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 - **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed, so the radio doesn't drive it: with only the radio on, the sphere keeps its slow idle breathing.
 - **Three.js is lazy-loaded** after the first paint, so the clock and tasks show up instantly. So is the description editor, when a task is opened.
 - **Descriptions are Markdown** under a [TipTap](https://tiptap.dev) editor, so sync, import and export read them as before. Pasted images are shrunk and kept in the browser's IndexedDB; the description only holds a reference to them.
-- **Tasks are local-first.** On your first sign-in your browser tasks are merged into your account (the remote copy wins conflicts and duplicates are dropped).
+- **Tasks are local-first.** On sign-in your browser's tasks are merged into your account (its copy wins conflicts; true duplicates are dropped). A change the server can't take is kept in the browser and sent again, and only what changed is sent, so two devices don't overwrite each other.
 - **Translations are plain objects.** `src/i18n/locales/es/` is the source; `locales/en/` must have every key (the compiler and a test enforce it).
 
 ## Tech stack
 
-[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Excalidraw](https://excalidraw.com) · [Supabase](https://supabase.com) (Auth + Postgres with RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite on the server) · Docker on [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
+[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Excalidraw](https://excalidraw.com) · [better-auth](https://www.better-auth.com) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite on the server) · Docker on [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
 
 ## Privacy
 
 The public instance's policy is at [focuspace.es/privacy](https://focuspace.es/privacy) (`public/privacy.html`).
 
-The app does no tracking across sites and sets no cookies of its own, except the session cookie of an account once you sign in. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you create an account on a server that has them: then your email, your tasks, settings and saved mixes are kept on that server, and each session records the IP address and browser it was opened from (better-auth uses them for sign-in limits). The ideas survey, if you answer it, stores only what you type: no account, no IP. Two things load from third parties, as in any site that uses them: the clock typefaces come from **Google Fonts**, and the radio is an official **YouTube** embed, which may set YouTube's own cookies once you press play. A link you paste in the link card plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too. The guided practices in Breathe load only when you pick one: the Spanish ones in **SoundCloud**'s official player, with its cookies, and the English ones from **UCLA Mindful**'s server.
+The app does no tracking across sites and sets no cookies of its own, except the session cookie of an account once you sign in. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you create an account on a server that has them: then your email, your tasks, settings and saved mixes are kept on that server, and each session records the IP address and browser it was opened from (better-auth uses them for sign-in limits). The ideas survey, if you answer it, stores only what you type: no account, no IP. Someone with an account can download or delete everything in it from **Account → Manage account**. Opening the app asks nothing of third parties. Only what you use does: the radio loads an official **YouTube** player the first time you press play, with YouTube's cookies; a link you paste plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too; the guided practices in Breathe come from **SoundCloud** or **UCLA Mindful** when you pick one; and the weather, off until you turn it on, sends your location rounded to about 1 km to **Open-Meteo**.
 
 ## Contributing
 
@@ -408,8 +412,8 @@ Everything in this repository is free to read and use, but not everything is und
 | **Logo and icons** | **All rights reserved**, not under the AGPL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`, plus the link cards that show them (`public/og.png` and `docs/media/social-preview.png`). See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
 | **Ambient and keyboard sounds**, chime | **CC0 1.0** (public domain) | Real recordings by [Freesound](https://freesound.org) authors. No attribution is required, but every file and author is listed in [public/sounds/CREDITS.md](public/sounds/CREDITS.md). The keyboard clips are trimmed, looped and level-matched. |
 | **Screenshots** (`docs/media`) | AGPL-3.0, like the code | Captures of this app, taken for this README. |
-| **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, loaded from [Google Fonts](https://fonts.google.com) at run time. They are not bundled here. The whiteboard has its own, served by the app: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
-| **Dependencies** | MIT (189), Apache-2.0 (2), ISC, BSD-3-Clause, 0BSD, CC0-1.0 and MIT with Zlib (1 each) in the shipped bundle | React, Three.js, Supabase's client and the Markdown renderer, among others. Their full license texts are served at `/licenses.txt`. Full list with versions in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, as [Fontsource](https://fontsource.org) packages served by the app. The whiteboard has its own: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Dependencies** | MIT (182), SIL OFL 1.1 (5), Apache-2.0 (2), ISC, BSD-3-Clause, 0BSD, CC0-1.0 and MIT with Zlib (1 each) in the shipped bundle | React, Three.js, TipTap, Excalidraw and the Markdown renderer, among others. Their full license texts are served at `/licenses.txt`. Full list with versions in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Lofi radio** | Not part of this repository | An official YouTube embed. The streams belong to their owners and YouTube's terms apply. Focus/Space does not download, record or redistribute them. |
 
 **Name and branding.** The name *Focus/Space*, its logo and its visual identity are not licensed. You may fork the code under the license above, but not present your fork as the original or reuse the name or logo. The rules, with examples, are in [TRADEMARK.md](TRADEMARK.md).
@@ -430,7 +434,7 @@ Everything in this repository is free to read and use, but not everything is und
 
 This section is a summary to help you read the license. If they differ, the [LICENSE](LICENSE) text prevails. It is not legal advice.
 
-**Trademarks.** *Cherry MX* is a trademark of Cherry GmbH and is used here only to describe the keyboard switches that were recorded. *Pomodoro Technique* is a registered trademark of Francesco Cirillo. React, Three.js, Supabase, Vite, TypeScript, YouTube and the other names and logos in the badges belong to their owners. Focus/Space is an independent project, not affiliated with or endorsed by any of them.
+**Trademarks.** *Cherry MX* is a trademark of Cherry GmbH and is used here only to describe the keyboard switches that were recorded. *Pomodoro Technique* is a registered trademark of Francesco Cirillo. React, Three.js, Vite, TypeScript, YouTube and the other names and logos in the badges belong to their owners. Focus/Space is an independent project, not affiliated with or endorsed by any of them.
 
 <br />
 

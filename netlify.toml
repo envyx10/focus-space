@@ -5,19 +5,19 @@
   publish = "dist"
 
 [build.environment]
-  BUN_VERSION = "1.4.2"
+  BUN_VERSION = "1.5.0"
 
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
 
-# Security headers. The CSP allows only what the app loads: its own bundle, the YouTube player,
-# Google Fonts and the Supabase project. Frames: YouTube, plus the Spotify and Apple Podcasts embeds of a pasted podcast link. Images may come from any https site: task descriptions are Markdown and can embed them. Media may be a blob: the Settings preview of a generated sound is a WAV made in memory. 'unsafe-inline' is for styles only (React style attributes).
+# Security headers. The CSP allows only what the app loads: its own bundle, the YouTube and
+# SoundCloud players and the weather. Frames: YouTube, plus the Spotify and Apple Podcasts embeds of a pasted podcast link. Images may come from any https site: task descriptions are Markdown and can embed them. Media may be a blob: the Settings preview of a generated sound is a WAV made in memory. 'unsafe-inline' is for styles only (React style attributes).
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.youtube.com https://w.soundcloud.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https://d1cy5zxxhbcbkk.cloudfront.net; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://embed.podcasts.apple.com https://w.soundcloud.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.youtube.com https://w.soundcloud.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https://d1cy5zxxhbcbkk.cloudfront.net; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://embed.podcasts.apple.com https://w.soundcloud.com; connect-src 'self' https://api.open-meteo.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"

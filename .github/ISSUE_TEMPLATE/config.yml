@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Seguridad · Security
+    url: https://github.com/envyx10/focus-space/security/advisories/new
+    about: Avísame en privado de un fallo de seguridad. · Tell me about a security problem in private.

@@ -5,16 +5,20 @@
  *   PORT           port to listen on (8080)
  *   DATABASE_PATH  SQLite file with the survey answers and the accounts (data/feedback.db; /data/feedback.db in the image)
  *   DIST_DIR       the built app (dist)
+ *   BACKUP_DAYS    daily copies of the database to keep next to it (7; 0 for none)
+ *   TRUST_PROXY    0 when no proxy is in front, so nobody makes up their own address (1)
  *   SURVEY         1 to show the ideas survey and store its answers (off)
  */
 import { stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { openAccounts } from './accounts'
 import { createApp, type Files } from './app'
+import { startBackups } from './backup'
 import { openStore } from './store'
 
 const PORT = Number(process.env.PORT ?? 8080)
 const DIST = resolve(process.env.DIST_DIR ?? 'dist')
+const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const DATABASE_PATH = process.env.DATABASE_PATH ?? 'data/feedback.db'
 
 // ETags by content, so a deploy that leaves a sound as it was does not make anyone download it again (its mtime does
@@ -41,12 +45,15 @@ const files: Files = async (path) => {
 
 const store = openStore(DATABASE_PATH)
 // A broken accounts setup (a bad variable, a refused migration) must not take the app down: it runs local-only.
+let accountsFailed = false
 const accounts = await openAccounts(store.db).catch((err: unknown) => {
+  accountsFailed = true
   console.error('accounts: could not start, running without them', err)
   return null
 })
 const survey = process.env.SURVEY === '1'
-const app = createApp({ store, files, accounts, survey })
+const app = createApp({ store, files, accounts, survey, accountsFailed })
+if (DATABASE_PATH !== ':memory:') startBackups(store.db, DATABASE_PATH, Number(process.env.BACKUP_DAYS ?? 7))
 
 const server = Bun.serve({
   port: PORT,
@@ -55,10 +62,11 @@ const server = Bun.serve({
   maxRequestBodySize: 256 * 1024,
   fetch(req, srv) {
     // Traefik sets X-Real-Ip to the client it saw (and appends it last to X-Forwarded-For).
+    const direct = srv.requestIP(req)?.address ?? ''
     const forwarded = req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
-    const ip = req.headers.get('x-real-ip') ?? forwarded ?? srv.requestIP(req)?.address ?? ''
-    // better-auth's rate limit reads X-Real-Ip: without a proxy in front (local runs) it is the socket's address.
-    if (!req.headers.has('x-real-ip') && ip) {
+    const ip = TRUST_PROXY ? (req.headers.get('x-real-ip') ?? forwarded ?? direct) : direct
+    // better-auth's rate limit reads X-Real-Ip: without a proxy in front it is the socket's address.
+    if (ip && req.headers.get('x-real-ip') !== ip) {
       const headers = new Headers(req.headers)
       headers.set('x-real-ip', ip)
       req = new Request(req, { headers })
