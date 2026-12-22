@@ -1,13 +1,42 @@
 // Network first, cache as fallback: always fresh online, the last-seen app still opens offline.
-const CACHE = 'focus-space-v1'
+// v2: v1 also kept the account's answers (session, tasks, settings), so only the rest moves on.
+const CACHE = 'focus-space-v2'
+
+// The app itself moves to the new cache: without it, it would not open offline until the next visit online. The
+// account's answers go first, and the old cache goes whatever happens (no space left, say).
+async function moveOn(name) {
+  const [old, now] = await Promise.all([caches.open(name), caches.open(CACHE)])
+  const all = await old.keys()
+  const isApi = (req) => new URL(req.url).pathname.startsWith('/api/')
+  await Promise.all(all.filter(isApi).map((req) => old.delete(req)))
+  try {
+    for (const req of all.filter((r) => !isApi(r))) {
+      const res = await old.match(req)
+      if (res && !(await now.match(req))) await now.put(req, res)
+      await old.delete(req) // one at a time: never two copies of everything
+    }
+  } catch {
+    // what is missing is stored again on the next visit online
+  }
+  await caches.delete(name)
+}
 
 self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map(moveOn)))
+      .then(() => self.clients.claim()),
+  ),
+)
 
 self.addEventListener('fetch', (e) => {
   const req = e.request
-  // Only our own GETs; Supabase, YouTube and fonts stay untouched.
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
+  const url = new URL(req.url)
+  // Only our own GETs: YouTube and fonts stay untouched. Never the API: a stored answer would show the last person's
+  // tasks after they signed out, or pass for today's list when offline.
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
   e.respondWith(
     fetch(req)
       .then((res) => {

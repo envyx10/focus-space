@@ -17,9 +17,13 @@ de Netlify no tiene servidor y no las muestra.
   descripciones siguen en el navegador donde se pegaron.
 - Con sesión, cada cambio se guarda en el servidor. Lo que suena en ese momento (volúmenes, variantes, silencio)
   es de cada dispositivo y no se sincroniza.
-- Un email registrado con contraseña **no** se une a un acceso con GitHub/Google del mismo email (sin verificar el
-  email, registrar la dirección de otro primero le quitaría la cuenta). Esa persona tiene que entrar con su
-  contraseña; la app se lo dice.
+- Entrar con GitHub/Google demuestra de quién es un email. Si ya había una cuenta con esa dirección sin demostrar
+  (hecha con contraseña, por ejemplo), pasa a su dueño: se borran la contraseña y las sesiones que tuviera, y la app
+  le pregunta si conserva lo que había dentro.
+- Si GitHub/Google dice que el email **no** está verificado, no se entra: podría ser el de otra persona.
+- No se guardan los tokens de GitHub/Google: solo hacen falta durante la entrada.
+- Límites por cuenta: 5000 tareas y 8 MB. La base de datos entera no pasa de 2 GB (`MAX_DB_BYTES` en
+  `server/userData.ts`): a partir de ahí se puede leer y borrar, pero no añadir.
 
 ## Variables
 

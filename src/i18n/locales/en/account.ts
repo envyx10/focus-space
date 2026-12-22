@@ -14,6 +14,7 @@ export const account = {
   'account.wrongPassword': 'Wrong email or password.',
   'account.exists': 'There is already an account with that email. Sign in with your password.',
   'account.notLinked': 'That email already has an account with a password: sign in with it.',
+  'account.unverified': 'That account has not verified its email: verify it there first, then sign in here.',
   'account.providerFailed': "Couldn't sign in with that service. Try again.",
   'account.tooMany': 'Too many attempts. Wait a minute.',
   'account.offline': "Couldn't connect. Try again.",

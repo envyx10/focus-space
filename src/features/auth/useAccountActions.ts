@@ -21,6 +21,7 @@ export function errorKey(code: string | null): Key {
   if (c === 'INVALID_EMAIL') return 'account.invalidEmail'
   // A GitHub/Google sign-in whose email already has an account made with a password.
   if (c === 'ACCOUNT_NOT_LINKED') return 'account.notLinked'
+  if (c === 'EMAIL_NOT_VERIFIED') return 'account.unverified'
   if (c === 'HTTP_429') return 'account.tooMany'
   return 'account.offline'
 }
