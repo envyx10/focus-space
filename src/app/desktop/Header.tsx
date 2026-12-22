@@ -6,9 +6,9 @@ import type { Now } from '@/features/weather/api'
 import './header.css'
 import { formatDay, pad2 } from '@/shared/lib/format'
 
-type Props = { sessionNumber: number; now: Date; weather?: Now | null; status?: TimerStatus; muteSlot?: ReactNode; settingsSlot?: ReactNode; accountSlot: ReactNode; updateSlot?: ReactNode }
+type Props = { sessionNumber: number; now: Date; weather?: Now | null; status?: TimerStatus; muteSlot?: ReactNode; sleepSlot?: ReactNode; settingsSlot?: ReactNode; accountSlot: ReactNode; updateSlot?: ReactNode }
 
-export default function Header({ sessionNumber, now, weather = null, status = 'idle', muteSlot, settingsSlot, accountSlot, updateSlot }: Props) {
+export default function Header({ sessionNumber, now, weather = null, status = 'idle', muteSlot, sleepSlot, settingsSlot, accountSlot, updateSlot }: Props) {
   const { t, lang, setLang } = useI18n()
   return (
     <div className="hd">
@@ -32,6 +32,7 @@ export default function Header({ sessionNumber, now, weather = null, status = 'i
           ))}
         </span>
         {muteSlot}
+        {sleepSlot}
         {settingsSlot}
         {accountSlot}
       </span>

@@ -188,6 +188,17 @@ describe('mobile shell', () => {
     expect(tasks.getByText('Dos')).toBeInTheDocument()
   })
 
+  it('sets and cancels the sleep timer from the Sound tab', async () => {
+    phone()
+    await renderPhone()
+    await userEvent.click(tab('Sonidos'))
+    const group = within(within(view('sound') as HTMLElement).getByRole('group', { name: 'Temporizador de apagado' }))
+    await userEvent.click(group.getByRole('button', { name: '45 minutos' }))
+    expect(screen.getByText('Se apaga en 45 min')).toBeInTheDocument()
+    await userEvent.click(group.getByRole('button', { name: 'Apagado' }))
+    expect(screen.queryByText(/Se apaga en/)).not.toBeInTheDocument()
+  })
+
   it('the text size setting scales the phone UI', async () => {
     phone()
     const { container } = await renderPhone()
