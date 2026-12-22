@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { tick } from '@/shared/lib/tick'
 import { sleepGain } from './sleep'
 
 const TICK_MS = 1000
@@ -23,15 +24,14 @@ export function useSleepTimer(onEnd: () => void) {
 
   useEffect(() => {
     if (!run) return
-    const tick = () => {
+    const stop = tick(() => {
       const t = Date.now()
       if (t < run.endsAt) return setNow(t)
-      clearInterval(id)
+      stop()
       setRun(null)
       onEndRef.current()
-    }
-    const id = setInterval(tick, TICK_MS)
-    return () => clearInterval(id)
+    }, TICK_MS)
+    return stop
   }, [run, onEndRef])
 
   const remainingMs = run ? Math.max(0, run.endsAt - now) : null
