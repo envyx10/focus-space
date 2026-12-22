@@ -1,5 +1,5 @@
-import { moveBoard } from '@/features/board/boardStore'
 import { useEffect, useState } from 'react'
+import { moveBoard } from '@/features/board/boardStore'
 import { localRepo } from '@/features/tasks/data/localRepo'
 import { serverRepo, type OnEnded } from '@/features/tasks/data/serverRepo'
 import { moveLocalIntoRemote } from '@/features/tasks/data/sync'
