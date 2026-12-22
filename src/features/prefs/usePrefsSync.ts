@@ -9,15 +9,16 @@ const URL_PREFS = '/api/account/prefs'
 /** The last account this browser's prefs were folded into: after that first time, the account's prefs win as they are. */
 export const PREFS_SYNCED_KEY = 'focus-space:prefs-synced'
 /**
- * A change made here that may not have reached its account: whose, and the account's prefs it was made over. At the next
- * load it goes up if the account still holds those; if it holds others, either it did arrive or a later one did.
+ * A change made here that may not have reached its account: whose, and the prefs the account may hold if it didn't (the
+ * last known, and one still on its way). At the next load it goes up if the account does hold one of those; if it holds
+ * others, it did arrive or another device wrote later: those win, and only the mixes made here since are added.
  */
 export const PREFS_UNSENT_KEY = 'focus-space:prefs-unsent'
 /** Sliders write prefs on every step: the account gets them once they settle. */
 const DEBOUNCE_MS = 1000
 
 const headers = (userId: string) => ({ 'content-type': 'application/json', 'x-account': userId })
-const put = async (userId: string, body: string, over: string | null, keepalive = false) => {
+const put = async (userId: string, body: string, over: (string | null)[], keepalive = false) => {
   writeJSON(PREFS_UNSENT_KEY, { userId, over })
   const r = await fetch(URL_PREFS, { method: 'PUT', headers: headers(userId), body, keepalive })
   if (r.status === 401 || r.status === 409) sessionEnded()
@@ -79,17 +80,22 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
         // The last change made here never got there: it goes up now, with the mixes added on other devices.
         const now = JSON.stringify(accountPrefs(account))
         const unsent = readJSON(PREFS_UNSENT_KEY)
-        if (!first && isRecord(unsent) && unsent.userId === userId && unsent.over === now) {
+        const over = isRecord(unsent) && unsent.userId === userId && Array.isArray(unsent.over) ? unsent.over.filter((x): x is string => typeof x === 'string') : []
+        if (!first && isRecord(unsent) && unsent.userId === userId && over.includes(now)) {
           next = { ...local, scenes: mergeScenes(local.scenes, account.scenes) }
           if (next.scenes.length !== local.scenes.length) adoptRef.current(next)
           known.current = next.scenes
           const body = JSON.stringify(accountPrefs(next))
-          await put(userId, body, now)
+          await put(userId, body, [now])
           sent.current = held.current = body
           if (!cancelled) setReadyFor(userId)
           return
         }
         let scenes = first ? mergeScenes(account.scenes, local.scenes.filter((s) => !isNew(s))) : account.scenes
+        // Mixes made here that never got there.
+        const before = new Set(over.flatMap((b) => parsePrefs(JSON.parse(b)).scenes.map((s) => s.name)))
+        const lost = over.length && !first ? local.scenes.filter((s) => !before.has(s.name) && !isNew(s) && !scenes.some((x) => x.name === s.name)) : []
+        scenes = [...scenes, ...lost].slice(0, MAX_SCENES)
         for (const s of local.scenes.filter(isNew)) {
           if (scenes.length < MAX_SCENES) scenes = [...scenes, { ...s, name: freeName(s.name, scenes) }]
         }
@@ -103,7 +109,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       if (changed) {
         // Not in step until this arrives: if it doesn't, the next load merges again instead of dropping the new mixes.
         localStorage.removeItem(PREFS_SYNCED_KEY)
-        await put(userId, body, isRecord(stored) ? JSON.stringify(accountPrefs(parsePrefs(stored))) : null)
+        await put(userId, body, [isRecord(stored) ? JSON.stringify(accountPrefs(parsePrefs(stored))) : null])
       }
       localStorage.removeItem(PREFS_UNSENT_KEY)
       writeJSON(PREFS_SYNCED_KEY, userId)
@@ -151,7 +157,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       sent.current = body
       return
     }
-    const over = sent.current ?? held.current
+    const over = [...new Set([held.current, sent.current])]
     writeJSON(PREFS_UNSENT_KEY, { userId, over })
     const send = (keepalive = false) => {
       if (sent.current === body) return
