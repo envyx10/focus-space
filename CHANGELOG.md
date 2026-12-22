@@ -34,4 +34,4 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 
 ## 1.1.0 and 1.0.0
 
-See [the releases](https://github.com/envyx10/focus-space/releases).
+Published before this file existed: the Pomodoro, tasks, the mixer, the radio, the sphere and the Christmas decorations.

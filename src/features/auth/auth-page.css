@@ -193,7 +193,7 @@
 .auth-note {
   max-width: 460px;
   margin: 18px 0 0;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }

@@ -55,14 +55,14 @@
 /* ES / EN: the chosen language at full strength, the other one dimmed until hovered. */
 .hd-lang {
   display: inline-flex;
-  gap: 6px;
+  gap: 10px;
 }
 
 .hd-lang button {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 11px;
-  opacity: 0.45;
+  opacity: 0.55;
   transition: opacity 0.15s;
 }
 

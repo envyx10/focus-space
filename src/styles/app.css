@@ -229,6 +229,37 @@ button {
   height: 16px;
 }
 
+/* Small on screen, not to the pointer: these take clicks a few pixels around them (at least 24 × 24). */
+.hd-lang button,
+.hd-mute,
+.slp-btn,
+.set-btn,
+.tasks-expand,
+.tasks-tools button,
+.tk-box,
+.tk-act button,
+.mx-name .pk-trigger {
+  position: relative;
+}
+
+.hd-lang button::after,
+.hd-mute::after,
+.slp-btn::after,
+.set-btn::after,
+.tasks-expand::after,
+.tasks-tools button::after,
+.tk-box::after,
+.tk-act button::after,
+.mx-name .pk-trigger::after {
+  content: '';
+  position: absolute;
+  inset: -7px -6px;
+}
+
+.mx-name .pk-trigger::after {
+  inset: -9px -6px -3px;
+}
+
 /* Muted: the header button turns accent, and the sound controls dim so it reads at a glance. */
 .app[data-muted] .hd-mute {
   color: var(--accent);

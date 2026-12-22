@@ -420,7 +420,7 @@
 
 .sv-optional {
   margin-left: auto;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 /* What they use: tiles with the feature's icon, ticked in the corner. */
@@ -546,7 +546,7 @@
 }
 
 .sv-idea::placeholder {
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .sv-idea-foot {
@@ -554,7 +554,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px 10px;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 11px;
 }
 

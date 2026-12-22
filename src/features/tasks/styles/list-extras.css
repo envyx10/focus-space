@@ -39,7 +39,7 @@
 /* Dimmed by colour, not opacity, so the separator below keeps its own tone when a button lights up. */
 .tasks-tools button {
   position: relative;
-  color: color-mix(in srgb, var(--fg) 45%, transparent);
+  color: color-mix(in srgb, var(--fg) 58%, transparent);
 }
 
 /* A "·" between the actions, so the row reads as separate links and not as one sentence. */

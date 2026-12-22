@@ -5,7 +5,7 @@
   --line: #262626;
   --line-strong: #3a3a3a; /* outlines of controls */
   --muted: #8a8984; /* secondary text */
-  --faint: #5b5a56; /* the clock's seconds */
+  --faint: #64635f; /* the clock's seconds */
   --accent: #a78bfa; /* the user can change it: App sets --accent and --on-accent on .app */
   --on-accent: #0b0b0b; /* text on top of the accent */
   --font: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
