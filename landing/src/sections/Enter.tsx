@@ -99,7 +99,7 @@ export default function Enter() {
         <div className="footer__base lbl">
           <span>© 2026 Pablo Gil Diaz</span>
           <a className="link" href={`${REPO_URL}/blob/main/LICENSE`}>
-            Código FSL-1.1-MIT
+            Código AGPL-3.0
           </a>
           <a className="link" href="#top">
             Volver arriba ↑
