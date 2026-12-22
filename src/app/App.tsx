@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react'
 import SharedMixNotice from '@/features/audio/SharedMixNotice'
+import AccountDialog from '@/features/auth/AccountDialog'
+import { onManageAccount } from '@/features/auth/accountDialogBus'
 import AuthPage from '@/features/auth/AuthPage'
 import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
@@ -51,6 +53,9 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const login = useLoginRoute(app.session.returnError)
   const { user } = app.session
+  const [managing, setManaging] = useState(false)
+  useEffect(() => onManageAccount(() => setManaging(true)), [])
+  const stopManaging = useCallback(() => setManaging(false), [])
   const closeLogin = login.close
   const boardId = useOpenBoard()
   const boardTask = app.tasks.tasks.find((k) => k.id === boardId)
@@ -159,6 +164,7 @@ export default function App() {
         onSave={ambient.addScene}
         style={noticeStyle}
       />
+      {managing && user && <AccountDialog session={app.session} onClose={stopManaging} style={noticeStyle} />}
       <ClaimNotice claim={app.claim} style={noticeStyle} />
     </>
   )

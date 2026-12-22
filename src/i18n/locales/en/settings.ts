@@ -159,6 +159,8 @@ export const settings = {
   'settings.day': '{n} day',
   'settings.days': '{n} days',
   'settings.shortcuts': 'Shortcuts',
+  'settings.weather': 'Show the weather',
+  'settings.weatherHint': 'Uses your approximate location (1 km) and sends it to Open-Meteo.',
   'settings.keys': 'Single-key shortcuts',
   'settings.keysHint': 'Turn them off if you dictate by voice or press them by accident.',
   'broken.part': 'This part could not be loaded. There may be a new version, or no connection. Your tasks are safe.',

@@ -1,11 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sky } from './api'
 import { useWeather } from './useWeather'
 import Weather from './Weather'
 
 // As App wires it: the hook once, the label wherever it is shown.
-const Live = () => <Weather now={useWeather()} />
+const Live = () => <Weather now={useWeather(true).now} />
 
 describe('sky', () => {
   it('buckets WMO codes', () => {
@@ -43,5 +43,25 @@ describe('Weather', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(container).toBeEmptyDOMElement()
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('asks for no location until it is turned on, unless this browser had already allowed it', async () => {
+    const getCurrentPosition = vi.fn()
+    let state = 'prompt'
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition }, permissions: { query: async () => ({ state }) } })
+    const Shown = ({ wanted }: { wanted: boolean | null }) => <>{String(useWeather(wanted).on)}</>
+    const { rerender, unmount } = render(<Shown wanted={null} />)
+    await act(async () => {})
+    expect(getCurrentPosition).not.toHaveBeenCalled()
+    rerender(<Shown wanted />)
+    expect(getCurrentPosition).toHaveBeenCalledOnce()
+    unmount()
+    state = 'granted'
+    render(<Shown wanted={null} />)
+    await waitFor(() => expect(getCurrentPosition).toHaveBeenCalledTimes(2))
+    cleanup()
+    render(<Shown wanted={false} />)
+    await act(async () => {})
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2)
   })
 })

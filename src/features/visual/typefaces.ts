@@ -4,7 +4,6 @@ export type Typeface = {
   label: string
   family: string
   weight: number
-  italic?: boolean
   /** tracking tuned per face so digits neither touch nor drift apart */
   letterSpacing: string
   /** size factor so every face spans roughly the same width (measured "25:00" + colon + MIN) */
@@ -20,9 +19,13 @@ export const TYPEFACES: Typeface[] = [
   { id: 'unbounded', label: 'Unbounded', family: 'Unbounded', weight: 600, letterSpacing: '-0.04em', scale: 0.85, fallback: 'sans-serif' },
 ]
 
-export function fontHref(t: Typeface): string {
-  const axis = t.italic ? 'ital@1' : `wght@${t.weight}`
-  return `https://fonts.googleapis.com/css2?family=${t.family.replace(/ /g, '+')}:${axis}&display=swap`
+/** Each face comes with the app, in its own small file: asking a font service for it would tell it who opens the page. */
+export const FACE_FILES: Record<string, () => Promise<unknown>> = {
+  suiza: () => import('@fontsource/inter-tight/700.css'),
+  grotesk: () => import('@fontsource/space-grotesk/600.css'),
+  syne: () => import('@fontsource/syne/700.css'),
+  mono: () => import('@fontsource/jetbrains-mono/700.css'),
+  unbounded: () => import('@fontsource/unbounded/600.css'),
 }
 
 export function typeface(id: string): Typeface {

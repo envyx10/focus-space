@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useT } from '@/i18n'
 import { useDismiss } from '@/shared/hooks/useDismiss'
 import Icon from '@/shared/ui/Icon'
+import { manageAccount } from './accountDialogBus'
 import { openLogin } from './loginRoute'
 import { useAccountActions } from './useAccountActions'
 import type { Session } from './useSession'
@@ -39,6 +40,15 @@ export default function AccountMenu({ session }: { session: Session }) {
           <div className="lbl">{t('account.title')}</div>
           <p className="acct-row">{session.user.email}</p>
           <p className="acct-row acct-dim">{t('account.syncing')}</p>
+          <button
+            className="acct-row acct-act"
+            onClick={() => {
+              setOpen(false)
+              manageAccount()
+            }}
+          >
+            {t('account.manage')}
+          </button>
           <button className="acct-row acct-act" onClick={account.signOut}>
             {t('account.signOut')}
           </button>

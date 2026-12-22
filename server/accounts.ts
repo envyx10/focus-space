@@ -148,6 +148,16 @@ export function authOptions(db: Database, data: UserData, env: Env) {
   } satisfies BetterAuthOptions
 }
 
+/** Deletes a person's account: the ways into it, its sessions and all it kept. */
+export function deleteAccount(db: Database, data: Pick<UserData, 'deleteAll'>, userId: string): void {
+  db.transaction(() => {
+    data.deleteAll(userId)
+    db.run('DELETE FROM "session" WHERE userId = ?', [userId])
+    db.run('DELETE FROM "account" WHERE userId = ?', [userId])
+    db.run('DELETE FROM "user" WHERE id = ?', [userId])
+  })()
+}
+
 /** Accounts, or null when BETTER_AUTH_SECRET is not set (the server then runs as before, local-only). */
 export async function openAccounts(db: Database, env: Env = process.env): Promise<Accounts | null> {
   if (!env.BETTER_AUTH_SECRET) return null
@@ -170,6 +180,9 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
       const session = await auth.api.getSession({ headers: req.headers })
       return session?.user.id ?? null
     },
+    profile: (userId) =>
+      db.query<{ email: string; name: string; createdAt: string }, [string]>('SELECT email, name, createdAt FROM "user" WHERE id = ?').get(userId),
+    delete: (userId) => deleteAccount(db, data, userId),
     data,
   }
 }

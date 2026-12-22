@@ -5,8 +5,8 @@ Focus/Space's own code is under [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (env
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
-These 197 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 190 are MIT, 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
-*Estos 197 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 190 son MIT, 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
+These 202 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 190 are MIT, 5 OFL-1.1 (the typefaces), 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
+*Estos 202 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 190 son MIT, 5 OFL-1.1 (las tipografías), 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
 
 ### App and sync · App y sincronización
 
@@ -287,7 +287,16 @@ The Docker image's server (accounts, through better-auth) bundles these 15 packa
 
 ## Typefaces · Tipografías
 
-The clock typefaces are **not** in this repository. The browser downloads them from [Google Fonts](https://fonts.google.com) when they are needed. All are under the [SIL Open Font License 1.1](https://openfontlicense.org), which allows free use, including commercial.
+The typefaces come as npm packages from [Fontsource](https://fontsource.org) and are served by the app itself: no font service is asked for anything. All are under the [SIL Open Font License 1.1](https://openfontlicense.org), which allows free use, including commercial.
+*Las tipografías llegan como paquetes npm de [Fontsource](https://fontsource.org) y las sirve la propia app: no se pide nada a ningún servicio de fuentes. Todas tienen la SIL Open Font License 1.1, que permite el uso libre, también comercial.*
+
+| Package | Version | License |
+|---|---|---|
+| [@fontsource/inter-tight](https://github.com/fontsource/font-files) | 5.3.1 | OFL-1.1 |
+| [@fontsource/jetbrains-mono](https://github.com/fontsource/font-files) | 5.3.1 | OFL-1.1 |
+| [@fontsource/space-grotesk](https://github.com/fontsource/font-files) | 5.3.1 | OFL-1.1 |
+| [@fontsource/syne](https://github.com/fontsource/font-files) | 5.3.1 | OFL-1.1 |
+| [@fontsource/unbounded](https://github.com/fontsource/font-files) | 5.3.1 | OFL-1.1 |
 
 | Typeface | Used for |
 |---|---|

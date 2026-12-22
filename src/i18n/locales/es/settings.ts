@@ -159,6 +159,8 @@ export const settings = {
   'settings.day': '{n} día',
   'settings.days': '{n} días',
   'settings.shortcuts': 'Atajos',
+  'settings.weather': 'Mostrar el tiempo',
+  'settings.weatherHint': 'Usa tu ubicación aproximada (1 km) y la envía a Open-Meteo.',
   'settings.keys': 'Atajos de una tecla',
   'settings.keysHint': 'Apágalos si dictas por voz o los pulsas sin querer.',
   'broken.part': 'No se ha podido cargar esta parte. Puede que haya una versión nueva o que no haya conexión. Tus tareas están guardadas.',

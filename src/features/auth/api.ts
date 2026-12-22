@@ -80,6 +80,30 @@ export async function signInWithProvider(provider: Provider): Promise<void> {
   location.assign(data.url)
 }
 
+/** Whether the account has a password: one made with Google or GitHub doesn't. */
+export async function hasPassword(): Promise<boolean> {
+  const res = await fetch('/api/auth/list-accounts')
+  if (!res.ok) throw new AuthError(`HTTP_${res.status}`)
+  const list: unknown = await res.json()
+  return Array.isArray(list) && list.some((a: { providerId?: unknown }) => a.providerId === 'credential')
+}
+
+/** Changes the password and closes every other session. */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await send('/api/auth/change-password', { currentPassword, newPassword, revokeOtherSessions: true })
+}
+
+/** Closes every session of the account, this one included. */
+export async function signOutEverywhere(): Promise<void> {
+  await send('/api/auth/revoke-sessions', {})
+}
+
+/** Deletes the account and all it keeps; its own address confirms it. */
+export async function deleteAccount(email: string): Promise<void> {
+  const res = await fetch('/api/account/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) })
+  if (!res.ok) throw new AuthError(`HTTP_${res.status}`)
+}
+
 export async function signOut(): Promise<void> {
   await send('/api/auth/sign-out', {})
 }

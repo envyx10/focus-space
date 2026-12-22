@@ -28,6 +28,11 @@
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
+    "@fontsource/inter-tight": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/space-grotesk": "5.3.1",
+    "@fontsource/syne": "5.3.1",
+    "@fontsource/unbounded": "5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "@tiptap/extension-code-block-lowlight": "3.35.3",
     "@tiptap/extension-image": "3.35.3",

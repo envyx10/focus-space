@@ -157,6 +157,7 @@ export function useAmbient() {
         variants: p.variants,
         muted: p.muted,
         notify: p.notify,
+        weather: p.weather,
       }))
     },
     [prefsRef],
@@ -167,6 +168,7 @@ export function useAmbient() {
   const setChimeVolume = useCallback((chimeVolume: number) => setPrefs((p) => ({ ...p, chimeVolume })), [])
   const setChimeSound = useCallback((chimeSound: Chime) => setPrefs((p) => ({ ...p, chimeSound })), [])
   const setNotify = useCallback((notify: boolean) => setPrefs((p) => ({ ...p, notify })), [])
+  const setWeather = useCallback((weather: boolean) => setPrefs((p) => ({ ...p, weather })), [])
   const setKeys = useCallback((keys: boolean) => setPrefs((p) => ({ ...p, keys })), [])
   const setBreakGame = useCallback((breakGame: boolean) => setPrefs((p) => ({ ...p, breakGame })), [])
   const setBreath = useCallback((patch: Partial<BreathPrefs>) => setPrefs((p) => ({ ...p, breath: { ...p.breath, ...patch } })), [])
@@ -213,6 +215,7 @@ export function useAmbient() {
     setXmas,
     setBreakGame,
     setKeys,
+    setWeather,
     setBreath,
     audio,
     setTextScale,

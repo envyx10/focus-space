@@ -36,6 +36,8 @@ type Props = {
   onXmas: (on: boolean) => void
   onBreakGame: (on: boolean) => void
   onKeys: (on: boolean) => void
+  weatherOn: boolean
+  onWeather: (on: boolean) => void
   onMuted: (on: boolean) => void
   onTextScale: (s: TextScale) => void
   onAccent: (hex: string) => void
@@ -167,6 +169,7 @@ export default function SettingsMenu(p: Props) {
               </span>
             </div>
             <Switch label={t('settings.calm')} checked={prefs.calm} onChange={p.onCalm} />
+            <Switch label={t('settings.weather')} hint={t('settings.weatherHint')} checked={p.weatherOn} onChange={p.onWeather} />
             {isChristmasSeason() && <Switch label={t('settings.xmas')} checked={prefs.xmas} onChange={p.onXmas} />}
             <div className="set-row">
               <span>{t('settings.textSize')}</span>
@@ -271,6 +274,9 @@ export default function SettingsMenu(p: Props) {
 
           <Group title={t('settings.about')}>
             <p className="set-note">{t('settings.aboutNote')}</p>
+            <a className="set-act" href="/privacy" target="_blank" rel="noopener">
+              {t('auth.privacy')}
+            </a>
             <a className="set-act" href="/licenses.txt" target="_blank" rel="noopener">
               {t('settings.aboutLicenses')}
             </a>

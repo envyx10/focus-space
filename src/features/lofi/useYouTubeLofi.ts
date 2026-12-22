@@ -148,11 +148,14 @@ function loadApi(): Promise<YTNamespace> {
 }
 
 /**
+ * YouTube is only loaded when play is pressed for the first time: its script alone leaves cookies that last months, and
+ * nobody has asked for the radio by opening the app.
+ *
  * `onStation` hears every station change the radio makes by itself (a stream failing, the Christmas group dropping back
  * to the regular radio), so the saved station follows and a reload doesn't start on a dead stream again.
  */
 export function useYouTubeLofi(volume: number, initialStation = 0, muted = false, onStation?: (i: number) => void) {
-  const [status, setStatus] = useState<LofiStatus>('loading')
+  const [status, setStatus] = useState<LofiStatus>('ready')
   const [playing, setPlaying] = useState(false)
   // A Christmas station saved last season starts on the regular radio once the season is over.
   const [station, setStation] = useState(() =>
@@ -174,12 +177,13 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
   const silent = muted || Math.round(volume * 100) === 0
   const silentRef = useLatest(silent)
   const pausedByMute = useRef(false)
-  // Bumped to try again after the player couldn't be loaded.
+  // 0 until play is pressed; bumped to try again after the player couldn't be loaded.
   const [attempt, setAttempt] = useState(0)
   // The user asked for sound: a stream that dies while playing hands over to the next one playing, not paused.
   const wanted = useRef(false)
 
   useEffect(() => {
+    if (!attempt) return
     let cancelled = false
     let made: YTPlayer | undefined
     const again = () => {
@@ -196,7 +200,12 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     host.appendChild(mount)
     document.body.appendChild(host)
 
-    const timeout = setTimeout(() => !cancelled && setStatus((s) => (s === 'loading' ? 'unavailable' : s)), READY_TIMEOUT_MS)
+    // Too late to start by itself: whoever pressed play has moved on.
+    const giveUp = () => {
+      wanted.current = false
+      setStatus('unavailable')
+    }
+    const timeout = setTimeout(giveUp, READY_TIMEOUT_MS)
 
     loadApi()
       .then((YT) => {
@@ -218,6 +227,9 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
               // Changed while it was loading: it was made with the station before.
               if (stationRef.current !== first) player.current?.cueVideoById(STATIONS[stationRef.current].id)
               setStatus('ready')
+              if (!wanted.current) return
+              pausedByMute.current = silentRef.current
+              if (!silentRef.current) player.current?.playVideo()
             },
             // An ended or embed-blocked stream errors after onReady: fall through to the next one.
             onError: () => {
@@ -259,8 +271,9 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
       })
       .catch(() => {
         if (cancelled) return
-        setStatus('unavailable')
-        // Opened offline, or YouTube out of reach for a moment.
+        clearTimeout(timeout)
+        giveUp()
+        // Offline, or YouTube out of reach for a moment.
         retry.current = setTimeout(again, RETRY_MS)
         addEventListener('online', again)
       })
@@ -294,7 +307,12 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
 
   const toggle = useCallback(() => {
     const p = player.current
-    if (!p) return
+    if (!p) {
+      wanted.current = true
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+      return
+    }
     if (playing) {
       pausedByMute.current = false
       wanted.current = false

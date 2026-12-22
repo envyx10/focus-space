@@ -104,6 +104,7 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
             {id === 'sound' && <SoundView ambient={ambient} lofi={app.lofi} sleep={app.sleep} onStation={app.selectStation} />}
             {id === 'settings' && (
               <SettingsView
+                weatherOn={app.weatherOn}
                 ambient={ambient}
                 config={timer.config}
                 onConfig={timer.setConfig}

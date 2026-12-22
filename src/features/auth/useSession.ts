@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { forgetDraft } from '@/features/tasks/hooks/useTaskDraft'
 import * as api from './api'
+import { forgetAccount } from './forgetAccount'
 import { SIGN_IN_ON } from './flags'
 
 export type Provider = api.Provider
@@ -19,6 +20,10 @@ export type Session = {
   signUp(email: string, password: string): Promise<void>
   signInWithProvider(p: Provider): Promise<void>
   signOut(): Promise<void>
+  /** Closes every session of the account. */
+  signOutEverywhere(): Promise<void>
+  /** Deletes the account, and what this browser alone kept of it. */
+  deleteAccount(email: string): Promise<void>
 }
 
 /** Reads (and takes off the address) the error a provider's sign-in came back with. */
@@ -91,6 +96,21 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     setUser(null)
   }, [])
 
+  const signOutEverywhere = useCallback(async () => {
+    await api.signOutEverywhere()
+    forgetDraft()
+    setUser(null)
+  }, [])
+  const userId = user?.id
+  const deleteAccount = useCallback(
+    async (email: string) => {
+      await api.deleteAccount(email)
+      if (userId) await forgetAccount(userId)
+      setUser(null)
+    },
+    [userId],
+  )
+
   return {
     user,
     available: config.accounts,
@@ -101,6 +121,8 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     signUp,
     signInWithProvider: api.signInWithProvider,
     signOut,
+    signOutEverywhere,
+    deleteAccount,
   }
 }
 

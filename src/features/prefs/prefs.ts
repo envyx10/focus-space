@@ -54,6 +54,8 @@ export type Prefs = {
   chimeSound: Chime
   /** Browser notification when a phase ends (asks permission only when switched on). */
   notify: boolean
+  /** Shows the weather, which needs the location; null: never said (see useWeather). */
+  weather: boolean | null
   /** The single-key shortcuts; off, a voice dictated or a stray key does nothing. */
   keys: boolean
   /** Offers the breathing game during Pomodoro breaks. */
@@ -86,6 +88,7 @@ export const DEFAULT_PREFS: Prefs = {
   chimeVolume: 0.4,
   chimeSound: 'campana',
   notify: false,
+  weather: null,
   keys: true,
   breakGame: true,
   breath: DEFAULT_BREATH,
@@ -158,6 +161,7 @@ export function parsePrefs(raw: unknown): Prefs {
     chimeVolume: isVolume(r.chimeVolume) ? r.chimeVolume : DEFAULT_PREFS.chimeVolume,
     chimeSound: CHIMES.includes(r.chimeSound as Chime) ? (r.chimeSound as Chime) : DEFAULT_PREFS.chimeSound,
     notify: r.notify === true,
+    weather: typeof r.weather === 'boolean' ? r.weather : null,
     keys: r.keys !== false,
     breakGame: r.breakGame !== false,
     breath: parseBreath(r.breath),
@@ -178,14 +182,15 @@ export function savePrefs(p: Prefs): void {
 }
 
 /**
- * What stays with each device: what plays right now, and the notifications, whose permission each browser gives. An
+ * What stays with each device: what plays right now, and what needs a permission each browser gives (notifications,
+ * location). An
  * account carries the other settings and the saved mixes.
  */
-export const DEVICE_ONLY = ['volumes', 'variants', 'muted', 'notify'] as const
+export const DEVICE_ONLY = ['volumes', 'variants', 'muted', 'notify', 'weather'] as const
 
 /** Prefs as an account keeps them: everything but what stays with the device. */
 export function accountPrefs(p: Prefs): Omit<Prefs, (typeof DEVICE_ONLY)[number]> {
-  const { volumes: _v, variants: _w, muted: _m, notify: _n, ...rest } = p
+  const { volumes: _v, variants: _w, muted: _m, notify: _n, weather: _l, ...rest } = p
   return rest
 }
 
