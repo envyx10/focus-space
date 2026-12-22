@@ -62,6 +62,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           now={now}
           weather={app.weather}
           status={timer.status}
+          resting={timer.inBreak}
           muteSlot={
             // The label flips with the state, so no aria-pressed; aria-label keeps a name where the label is hidden.
             <button className="hd-mute" aria-label={prefs.muted ? t('mute.on') : t('mute.off')} title={t('mute.hint')} onClick={() => ambient.setMuted(!prefs.muted)}>

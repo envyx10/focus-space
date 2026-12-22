@@ -61,6 +61,14 @@ describe('RichEditor', () => {
     expect(out).toContain('después!')
   })
 
+  it.each(['![captura](fs-img:abc)', '![captura](fs-img:abc)\n\ntexto'])('opening on a picture (%s), what is typed does not replace it', (md) => {
+    const { editor, onChange } = setup(md)
+    expect(onChange).not.toHaveBeenCalled()
+    act(() => void editor.view.dispatch(editor.state.tr.insertText('hola')))
+    expect(onChange.mock.lastCall![0]).toContain('![captura](fs-img:abc)')
+    expect(onChange.mock.lastCall![0]).toMatch(/hola$/)
+  })
+
   it('focusing a text that ends in a list is not writing in it', () => {
     const { editor, onChange } = setup('antes\n\n- uno\n- dos')
     act(() => void editor.commands.focus('end'))

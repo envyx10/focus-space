@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '@/i18n'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { tick } from '@/shared/lib/tick'
@@ -29,6 +29,8 @@ export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) 
   // A phase ended and the next waits for the user (auto-start off).
   const [awaiting, setAwaiting] = useState(false)
   const stateRef = useLatest(state)
+  // The first look at a timer that was running when the app was closed.
+  const closed = useRef(state.endsAt !== null)
   const opts = useLatest({ chimeVolume, chimeSound, notify, onFocus })
 
   useEffect(() => saveTimerStore({ ...store, timer: state }), [store, state])
@@ -39,7 +41,8 @@ export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) 
       const t = Date.now()
       setNow(t)
       const s = stateRef.current
-      const r = advance(s, t)
+      const r = advance(s, t, closed.current)
+      closed.current = false
       if (r.phasesEnded === 0) return
       const o = opts.current
       chime(o.chimeVolume, o.chimeSound)

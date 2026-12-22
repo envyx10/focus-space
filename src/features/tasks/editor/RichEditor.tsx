@@ -4,6 +4,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
 import { Markdown } from '@tiptap/markdown'
+import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type NodeViewProps } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
@@ -256,6 +257,13 @@ export default function RichEditor({ value, onChange, onBlur, onImageFailed, lab
 
   useLayoutEffect(() => {
     opened.current = editor?.getMarkdown().trim() ?? null
+    // A text that starts with a picture opens with it selected, and the first key typed would replace it: the cursor
+    // goes to the end, on a line of its own if there is none.
+    // (TipTap can hand over an editor it has already thrown away; the one that replaces it comes through here too.)
+    if (!editor || editor.isDestroyed || !(editor.state.selection instanceof NodeSelection)) return
+    const end = editor.state.doc.content.size
+    if (!editor.state.doc.lastChild?.isTextblock) editor.commands.insertContentAt(end, { type: 'paragraph' }, { updateSelection: false })
+    editor.commands.setTextSelection(editor.state.doc.content.size)
   }, [editor])
 
   // The menu is fixed to the window: when the page scrolls or the window resizes, it follows the cursor.

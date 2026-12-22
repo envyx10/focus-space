@@ -23,6 +23,22 @@ describe('useTimer', () => {
     expect(result.current.sessionNumber).toBe(1)
   })
 
+  it('closed for an hour, it counts the block that was on and waits; left open, it goes on', () => {
+    const first = renderHook(() => useTimer(options))
+    act(() => first.result.current.start())
+    first.unmount()
+    vi.setSystemTime(Date.now() + 60 * MIN)
+    const onFocus = vi.fn()
+    const { result } = renderHook(() => useTimer({ ...options, onFocus }))
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onFocus.mock.calls[0].slice(0, 2)).toEqual([25 * MIN, 1])
+    expect(result.current).toMatchObject({ status: 'waiting', running: false })
+    act(() => result.current.start())
+    act(() => void vi.advanceTimersByTime(31 * MIN))
+    expect(result.current).toMatchObject({ running: true, state: { phase: 'work' } })
+  })
+
   it('changing the free length keeps a session under way, and is there for the next', () => {
     const { result } = renderHook(() => useTimer(options))
     act(() => result.current.setMode('free'))

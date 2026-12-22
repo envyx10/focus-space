@@ -108,7 +108,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     }
   }
 
-  const state = { loading: t('board.loading'), failed: '', saved: t('tasks.focus.saved'), saving: t('tasks.focus.saving'), unsaved: t('board.unsaved') }[status]
+  const state = { loading: t('board.loading'), failed: '', saved: t('board.saved'), saving: t('tasks.focus.saving'), unsaved: t('board.unsaved') }[status]
 
   return createPortal(
     <div ref={root} className="wb" role="dialog" aria-modal="true" aria-label={t('board.label', { text: task.text })} tabIndex={-1} data-block-shortcuts style={style}>
