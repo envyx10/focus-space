@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
 import MixerBar from '@/features/audio/MixerBar'
+import SleepMenu from '@/features/audio/SleepMenu'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
@@ -66,6 +67,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
               <Icon name={prefs.muted ? 'muted' : 'sound'} />
             </button>
           }
+          sleepSlot={<SleepMenu sleep={app.sleep} />}
           settingsSlot={
             <SettingsMenu
               prefs={prefs}

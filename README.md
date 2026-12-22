@@ -130,6 +130,7 @@ Five squares you can layer, each holding the channel you pick from 17 (nature, p
         <li>Mix with a click, a drag, the mouse wheel or the arrow keys.</li>
         <li><b>Save mixes</b> by name and switch between them.</li>
         <li><b>Mute everything</b> with <kbd>M</kbd>. The header shows when sound is off.</li>
+        <li><b>Sleep timer</b>: after 15 to 90 minutes, the ambient sounds and the radio fade to silence. Your mix stays as it was.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
