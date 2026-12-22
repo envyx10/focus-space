@@ -24,7 +24,7 @@ All on one screen. No account, no setup.
 
 **English** · [Español](README.es.md)
 
-<sub>[The idea](#the-idea) · [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Contributing](#contributing)</sub>
+<sub>[The idea](#the-idea) · [Features](#features) · [Alternatives](#alternatives) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Contributing](#contributing)</sub>
 
 <br />
 
@@ -238,6 +238,29 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 
 <br />
 
+## Alternatives
+
+Looking for a Noisli, Moodist or Flocus alternative? They are good at different things, and one of them may suit you better.
+
+| | Focus/Space | [Noisli](https://www.noisli.com) | [Moodist](https://moodist.mvze.net) | [Flocus](https://flocus.com) |
+|---|---|---|---|---|
+| **Price** | Free | Free plan (1.5 hours a day) and paid plans | Free | Free plan and a paid one |
+| **Code** | Source-available (FSL-1.1-MIT), can be self-hosted | – | Open source (MIT), can be self-hosted | – |
+| **Ambient sounds** | 18 channels, most with several sounds | 28 (16 on the free plan) | 84 | Yes, a few on the free plan |
+| **Timer** | Pomodoro and countdown | Yes | Pomodoro and countdown | Pomodoro, countdown and stopwatch |
+| **Tasks** | Yes, with rich notes | Text editor only | To-do list and notepad | Yes, up to 3 at a time on the free plan |
+| **Music** | Live lofi radio, or your own YouTube, Spotify or Apple Podcasts link | Noise playlists | – | Playlists; your own services on the paid plan |
+| **Beyond the browser tab** | Installable web app | Chrome extension, iOS and Android apps | Installable web app, works offline | – |
+
+- **Pick Moodist** for the largest free sound library, or if you need an open source licence.
+- **Pick Noisli** for phone apps or a browser extension.
+- **Pick Flocus** for a dashboard you decorate with themes.
+- **Pick Focus/Space** to have the timer, the tasks, the mix and the radio on one quiet screen.
+
+<sub>Taken from each product's own site in December 2026; "–" means the site doesn't mention it. Out of date? [Open an issue](https://github.com/envyx10/focus-space/issues).</sub>
+
+<br />
+
 ---
 
 <br />
@@ -360,7 +383,7 @@ Everything in this repository is free to read and use, but not everything is und
 | What | License | Details |
 |---|---|---|
 | **Source code** | [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Use it, modify it and self-host it for any purpose except a **competing commercial product or service**. Each version turns into plain MIT two years after the date it was published. Versions published before commit `f79c394` (3 November 2026) remain under MIT. |
-| **Logo and icons** | **All rights reserved**, not under FSL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`. See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
+| **Logo and icons** | **All rights reserved**, not under FSL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`, plus the link cards that show them (`public/og.png` and `docs/media/social-preview.png`). See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
 | **Ambient and keyboard sounds**, chime | **CC0 1.0** (public domain) | Real recordings by [Freesound](https://freesound.org) authors. No attribution is required, but every file and author is listed in [public/sounds/CREDITS.md](public/sounds/CREDITS.md). The keyboard clips are trimmed, looped and level-matched. |
 | **Screenshots** (`docs/media`) | FSL-1.1-MIT, like the code | Captures of this app, taken for this README. |
 | **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, loaded from [Google Fonts](https://fonts.google.com) at run time. They are not bundled here. |

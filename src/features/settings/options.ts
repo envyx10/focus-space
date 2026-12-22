@@ -4,6 +4,8 @@ import type { Key } from '@/i18n'
 
 export const MIN = 60_000
 
+export const REPO_URL = 'https://github.com/envyx10/focus-space'
+
 export const PRESETS: { label: string; cfg: Pick<TimerConfig, 'work' | 'short' | 'long'> }[] = [
   { label: '25 / 5', cfg: { work: 25 * MIN, short: 5 * MIN, long: 15 * MIN } },
   { label: '50 / 10', cfg: { work: 50 * MIN, short: 10 * MIN, long: 20 * MIN } },
