@@ -1,3 +1,4 @@
+import { download, type Downloads, DOWNLOADS_META, listDownloads } from './downloads'
 import { type Feedback, parseFeedback } from './feedback'
 import { SECURITY_HEADERS } from './headers'
 import type { UserData } from './userData'
@@ -284,17 +285,31 @@ function sendFile(req: Request, file: Response, cache: string): Response {
 /** Tells the page that this server takes survey answers (src/features/notices/survey.ts looks for it). */
 export const SURVEY_META = '<meta name="focus-space-survey" content="on" />'
 
-/** `files`, with SURVEY_META in index.html. Its ETag changes too, or turning the survey on would not reach open browsers. */
+/** `file` with a tag added to its head. Its ETag changes too, or a change in the tag would not reach open browsers. */
+async function withMeta(file: Response, meta: string, mark: string): Promise<Response> {
+  const headers = new Headers(file.headers)
+  headers.delete('content-length')
+  headers.set('content-type', 'text/html;charset=utf-8')
+  const etag = headers.get('etag')
+  if (etag) headers.set('etag', etag.replace(/"$/, `-${mark}"`))
+  return new Response((await file.text()).replace('</head>', `${meta}</head>`), { headers })
+}
+
+/** `files`, with SURVEY_META in index.html. */
 function withSurvey(files: Files): Files {
   return async (path) => {
     const file = await files(path)
-    if (!file || path !== '/index.html') return file
-    const headers = new Headers(file.headers)
-    headers.delete('content-length')
-    headers.set('content-type', 'text/html;charset=utf-8')
-    const etag = headers.get('etag')
-    if (etag) headers.set('etag', etag.replace(/"$/, '-survey"'))
-    return new Response((await file.text()).replace('</head>', `${SURVEY_META}</head>`), { headers })
+    return file && path === '/index.html' ? withMeta(file, SURVEY_META, 'survey') : file
+  }
+}
+
+/** `files`, with what there is to download in the landing. Asked every time: installers are uploaded with the server on. */
+function withDownloads(files: Files, downloads: Downloads): Files {
+  return async (path) => {
+    const file = await files(path)
+    if (!file || path !== '/conoce/index.html') return file
+    const list = await listDownloads(downloads)
+    return list ? withMeta(file, `<meta name="${DOWNLOADS_META}" content="${list}" />`, list.replace(/[^\w.]+/g, '-')) : file
   }
 }
 
@@ -330,6 +345,7 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
  *   POST /api/feedback  stores an answer to the ideas survey, when `survey` is on;
  *   GET  /api/account/config  whether accounts are on, and which sign-in providers;
  *   /api/auth/*, /api/account/*  sign-in and the account's data, when `accounts` is given;
+ *   GET  /descargar/*   the desktop app's installers, when `downloads` is given;
  *   GET  /api/health    answers 200 while the database responds (the Docker healthcheck).
  * `ip` only feeds the in-memory rate limit.
  */
@@ -339,6 +355,7 @@ export function createApp({
   limiter = rateLimiter(),
   accounts = null,
   survey = false,
+  downloads = null,
   accountsFailed = false,
   limits = { reads: rateLimiter(READS_PER_MINUTE, 60_000), writes: rateLimiter(WRITES_PER_MINUTE, 60_000) },
 }: {
@@ -348,11 +365,13 @@ export function createApp({
   accounts?: Accounts | null
   /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
   survey?: boolean
+  downloads?: Downloads | null
   /** Accounts were asked for and could not start: the health check says so, though the app goes on without them. */
   accountsFailed?: boolean
   limits?: AccountLimits
 }) {
-  const pages = survey ? withSurvey(files) : files
+  const surveyed = survey ? withSurvey(files) : files
+  const pages = downloads ? withDownloads(surveyed, downloads) : surveyed
   async function route(req: Request, ip: string): Promise<Response> {
     const url = new URL(req.url)
     if (survey && url.pathname === '/api/feedback') return feedback(req, url, ip, store, limiter)
@@ -376,7 +395,8 @@ export function createApp({
       }
     }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not-found' })
-    return staticFile(req, url, pages)
+    const installer = downloads && (await download(req, url.pathname, downloads))
+    return installer || staticFile(req, url, pages)
   }
 
   return async function handle(req: Request, ip = ''): Promise<Response> {
