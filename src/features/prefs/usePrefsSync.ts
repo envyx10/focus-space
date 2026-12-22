@@ -26,7 +26,9 @@ const put = async (userId: string, body: string, over: (string | null)[], keepal
   const r = await fetch(URL_PREFS, { method: 'PUT', headers: headers(userId), body, keepalive })
   if (r.status === 401 || r.status === 409) sessionEnded()
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  localStorage.removeItem(PREFS_UNSENT_KEY)
+  // Signed out while it was on its way, and maybe someone else in: the mark there now is not this one.
+  const mark = readJSON(PREFS_UNSENT_KEY)
+  if (isRecord(mark) && mark.userId === userId) localStorage.removeItem(PREFS_UNSENT_KEY)
 }
 
 /**
@@ -75,6 +77,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     let cancelled = false
     const stop = keepTrying(async () => {
       const res = await fetch(URL_PREFS, { headers: headers(userId) })
+      if (res.status === 401 || res.status === 409) sessionEnded()
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const { prefs: stored } = (await res.json()) as { prefs?: unknown }
       if (cancelled) return
@@ -90,11 +93,12 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
         const unsent = readJSON(PREFS_UNSENT_KEY)
         const over = isRecord(unsent) && unsent.userId === userId && Array.isArray(unsent.over) ? unsent.over.filter((x): x is string => typeof x === 'string') : []
         if (!first && isRecord(unsent) && unsent.userId === userId && over.includes(now)) {
-          next = { ...local, scenes: mergeScenes(local.scenes, account.scenes) }
-          if (next.scenes.length !== local.scenes.length) adoptRef.current(next)
+          // Nobody else has written since, so this browser's are the latest, a mix deleted here included.
+          next = local
           known.current = next.scenes
           const body = JSON.stringify(accountPrefs(next))
           await put(userId, body, [now])
+          if (cancelled) return // signed out meanwhile: nothing of the account is written down here any more
           sent.current = body
           nowHolds(body)
           if (!cancelled) setReadyFor(userId)
@@ -119,6 +123,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
         // Not in step until this arrives: if it doesn't, the next load merges again instead of dropping the new mixes.
         localStorage.removeItem(PREFS_SYNCED_KEY)
         await put(userId, body, [isRecord(stored) ? JSON.stringify(accountPrefs(parsePrefs(stored))) : null])
+        if (cancelled) return
       }
       localStorage.removeItem(PREFS_UNSENT_KEY)
       writeJSON(PREFS_SYNCED_KEY, userId)
@@ -143,7 +148,8 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     if (!ready) return
     const onVisible = async () => {
       const mine = bodyRef.current
-      if (document.visibilityState !== 'visible' || mine !== sent.current) return
+      // Another tab may have a change on its way: what the account says now would undo it.
+      if (document.visibilityState !== 'visible' || mine !== sent.current || readJSON(PREFS_UNSENT_KEY) !== null) return
       const res = await fetch(URL_PREFS, { headers: headers(userId) })
       const { prefs: stored } = (res.ok ? await res.json() : {}) as { prefs?: unknown }
       if (!isRecord(stored) || bodyRef.current !== mine || sent.current !== mine) return
@@ -178,42 +184,54 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     }
     const over = [...new Set([held.current, sent.current])]
     writeJSON(PREFS_UNSENT_KEY, { userId, over })
-    let started = false
-    const upload = (what: string, keepalive = false) => {
-      sent.current = what
-      return put(userId, what, over, keepalive).then(
-        () => nowHolds(what),
-        () => void (sent.current = null),
-      )
+    let done = false
+    let stop = () => {}
+    const upload = async (keepalive = false) => {
+      sent.current = body
+      try {
+        await put(userId, body, over, keepalive)
+      } catch (e) {
+        sent.current = null
+        throw e
+      }
+      if (!done || keepalive) nowHolds(body)
     }
     const send = async () => {
-      if (started) return
-      // Another device may have changed the account since this tab last looked: its changes stay, with this one on top.
-      const res = await fetch(URL_PREFS, { headers: headers(userId) }).catch(() => null)
-      const { prefs: stored } = ((res?.ok && (await res.json().catch(() => null))) || {}) as { prefs?: unknown }
+      // Another device may have changed the account since this browser last looked: its changes stay, this one on top.
+      const res = await fetch(URL_PREFS, { headers: headers(userId) })
+      if (res.status === 401 || res.status === 409) sessionEnded()
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { prefs: stored } = (await res.json()) as { prefs?: unknown }
       // Closed, or changed again here meanwhile: that one is the one to send.
-      if (started || bodyRef.current !== body) return
-      started = true
-      const theirs = isRecord(stored) ? parsePrefs(stored) : null
-      const base = held.current
-      if (!theirs || base === null || [base, body].includes(JSON.stringify(accountPrefs(theirs)))) return upload(body)
-      const next = mergePrefs(parsePrefs(JSON.parse(base)), parsePrefs(JSON.parse(body)), theirs)
+      if (done || bodyRef.current !== body) return
+      const theirs = isRecord(stored) ? JSON.stringify(accountPrefs(parsePrefs(stored))) : null
+      // What any tab here last heard: this one may have taken in changes that another one sent.
+      const heard = readJSON(PREFS_HELD_KEY)
+      const base = typeof heard === 'string' ? heard : held.current
+      if (theirs === null || base === null || theirs === base || theirs === body) return upload()
+      const next = mergePrefs(parsePrefs(JSON.parse(base)), parsePrefs(JSON.parse(body)), parsePrefs(stored))
+      nowHolds(theirs)
+      if (JSON.stringify(accountPrefs(next)) === body) return upload()
+      // Shown here first; being a change over what the account holds now, it is sent like any other.
+      sent.current = theirs
       known.current = next.scenes
-      const sending = upload(JSON.stringify(accountPrefs(next)))
       adoptRef.current(next)
-      return sending
     }
-    const timer = setTimeout(() => void send(), DEBOUNCE_MS)
+    const timer = setTimeout(() => (stop = keepTrying(send)), DEBOUNCE_MS)
+    const finish = () => {
+      done = true
+      clearTimeout(timer)
+      stop()
+    }
     // Closing the tab inside the debounce still saves the last change.
     const onHide = () => {
-      clearTimeout(timer)
-      if (started) return
-      started = true
-      void upload(body, true)
+      if (done || sent.current === body) return
+      finish()
+      void upload(true).catch(() => {})
     }
     addEventListener('pagehide', onHide)
     return () => {
-      clearTimeout(timer)
+      finish()
       removeEventListener('pagehide', onHide)
     }
   }, [ready, userId, body, fromTab, bodyRef, adoptRef, nowHolds])

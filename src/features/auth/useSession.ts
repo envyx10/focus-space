@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { forgetDraft } from '@/features/tasks/hooks/useTaskDraft'
 import { keepTrying } from '@/shared/lib/keepTrying'
 import * as api from './api'
@@ -45,9 +45,13 @@ export function useSession(): Session & { user: api.AccountUser | null } {
   const [ready, setReady] = useState(!SIGN_IN_ON)
   const [returnError] = useState(() => (SIGN_IN_ON ? takeReturnError() : null))
 
+  // Asked again since (signing in by hand): an older, slower answer says nothing any more.
+  const asked = useRef(0)
   const refresh = useCallback(async () => {
+    const mine = ++asked.current
     try {
-      setUser(await api.fetchUser())
+      const found = await api.fetchUser()
+      if (mine === asked.current) setUser(found)
     } catch {
       // unreachable: keep whoever was signed in
     }
@@ -69,7 +73,11 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     return keepTrying(async () => {
       const found = await api.fetchConfig()
       setConfig(found)
-      if (found.accounts) setUser(await api.fetchUser())
+      if (found.accounts) {
+        const mine = ++asked.current
+        const who = await api.fetchUser()
+        if (mine === asked.current) setUser(who)
+      }
       setReady(true)
     })
   }, [])
