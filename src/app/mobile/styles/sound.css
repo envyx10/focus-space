@@ -297,3 +297,20 @@
   border-left: 1px solid var(--line-strong);
   color: var(--muted);
 }
+
+.m-mix-x:disabled {
+  opacity: 0.35;
+}
+
+.m-share {
+  margin-top: 8px;
+}
+
+.m-share-msg {
+  margin: 0;
+  color: var(--fg);
+}
+
+.m-share-msg:not(:empty) {
+  margin-top: 12px;
+}

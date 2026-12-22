@@ -4,9 +4,11 @@ import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import { haptic } from '@/app/mobile/platform'
 import { channel, CHANNEL_IDS, nextVariant, type ChannelId } from '@/features/audio/channels'
+import { playing } from '@/features/audio/mixLink'
 import SleepOptions from '@/features/audio/SleepOptions'
 import type { Ambient } from '@/features/audio/useAmbient'
 import type { SleepTimer } from '@/features/audio/useSleepTimer'
+import { useShareMix } from '@/features/audio/useShareMix'
 import { GROUP_SIZE, isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type Lofi } from '@/features/lofi/useYouTubeLofi'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import { useT } from '@/i18n'
@@ -65,6 +67,7 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
   const [saving, setSaving] = useState(false)
   const [name, setName] = useState('')
   const { compact, onScroll } = useLargeTitle()
+  const { share, message: shareMessage } = useShareMix()
   const others = CHANNEL_IDS.filter((id) => !prefs.slots.includes(id))
   // A saved mix can play a sound that isn't a favourite: those stay listed under the favourites while they play.
   const playingOthers = others.filter((id) => prefs.volumes[id] > 0)
@@ -203,6 +206,9 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
                 <button className="m-mix-apply" onClick={() => (haptic(), ambient.applyScene(s.name))} aria-label={`${t('settings.mixApply')}: ${s.name}`}>
                   {s.name}
                 </button>
+                <button className="m-mix-x" disabled={playing(s).length === 0} onClick={() => (haptic(), void share(s, s.name))} aria-label={t('mix.shareNamed', { name: s.name })}>
+                  <Icon name="share" />
+                </button>
                 <button className="m-mix-x" onClick={() => ambient.deleteScene(s.name)} aria-label={t('settings.mixDelete', { name: s.name })}>
                   <Icon name="close" />
                 </button>
@@ -213,6 +219,13 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
             <Icon name="plus" />
             {t('m.saveMix')}
           </button>
+          <button className="m-btn is-wide m-share" disabled={playing(prefs).length === 0} onClick={() => (haptic(), void share(prefs))}>
+            <Icon name="share" />
+            {t('mix.shareNow')}
+          </button>
+          <p className="m-group-note m-share-msg" role="status">
+            {shareMessage}
+          </p>
         </section>
       </div>
 

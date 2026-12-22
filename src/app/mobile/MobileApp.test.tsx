@@ -188,6 +188,20 @@ describe('mobile shell', () => {
     expect(tasks.getByText('Dos')).toBeInTheDocument()
   })
 
+  it('shares the current mix and a saved one from the Sound tab', async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, calm: true, volumes: { rain: 0.5 }, scenes: [{ name: 'Noche', volumes: { night: 0.4 }, variants: {} }] }))
+    phone()
+    const user = userEvent.setup()
+    await renderPhone()
+    await user.click(tab('Sonidos'))
+    const sound = within(view('sound') as HTMLElement)
+    await user.click(sound.getByRole('button', { name: 'Compartir mezcla actual' }))
+    expect(await sound.findByText('Enlace copiado')).toBeInTheDocument()
+    expect(await navigator.clipboard.readText()).toContain('/?mix=rain.suave:50')
+    await user.click(sound.getByRole('button', { name: 'Compartir mezcla Noche' }))
+    expect(await navigator.clipboard.readText()).toContain('/?mix=night.grillos:40&name=Noche')
+  })
+
   it('sets and cancels the sleep timer from the Sound tab', async () => {
     phone()
     await renderPhone()

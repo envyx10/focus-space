@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { cameWithMix } from '@/features/audio/mixLink'
 import { useT } from '@/i18n'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
@@ -11,10 +12,10 @@ import './xmas-notice.css'
 const KEY = 'focus-space:xmas-notice'
 
 /**
- * Whether this season's greeting was not shown yet in this browser. Someone who came through the ?survey link gets the
- * survey alone: the greeting waits for their next visit instead of opening on top of it.
+ * Whether this season's greeting was not shown yet in this browser. Someone who came through the ?survey link or a shared
+ * mix gets that alone: the greeting waits for their next visit instead of opening on top of it.
  */
-const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear() && !cameForSurvey()
+const pending = () => isChristmasSeason() && readJSON(KEY) !== seasonYear() && !cameForSurvey() && !cameWithMix()
 
 /**
  * A one-time Christmas greeting each season: what the Christmas mode is, how the music mode works and where to
