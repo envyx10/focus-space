@@ -104,7 +104,7 @@ export default function Enter() {
         <div className="footer__base lbl">
           <span>© 2026 Pablo Gil Diaz</span>
           <a className="link" href={`${REPO_URL}/blob/main/LICENSE`}>
-            Código AGPL-3.0
+            Licencia del código
           </a>
           <a className="link" href="#top">
             Volver arriba ↑

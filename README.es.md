@@ -13,7 +13,7 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 <br />
 
-[![Licencia: AGPL-3.0](https://img.shields.io/badge/c%C3%B3digo-AGPL--3.0-ff4b1f?style=flat-square)](#créditos-y-licencias)
+[![Licencia: PolyForm Strict](https://img.shields.io/badge/c%C3%B3digo-PolyForm%20Strict-ff4b1f?style=flat-square)](#créditos-y-licencias)
 [![Sonidos: CC0](https://img.shields.io/badge/sonidos-CC0-ff4b1f?style=flat-square)](public/sounds/CREDITS.md)
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tecnologías)
 [![Imagen Docker en GHCR](https://img.shields.io/badge/docker-ghcr.io%2Fenvyx10%2Ffocus--space-ff4b1f?style=flat-square&logo=docker&logoColor=white)](https://github.com/envyx10/focus-space/pkgs/container/focus-space)
@@ -25,7 +25,7 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 [English](README.md) · **Español**
 
-<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Alternativas](#alternativas) · [Autoalojar](#autoalojar) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
+<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Alternativas](#alternativas) · [Autoalojar](#autoalojar) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Opiniones](#opiniones)</sub>
 
 <br />
 
@@ -257,7 +257,7 @@ Por debajo de 1024&nbsp;px la app se organiza en cuatro pestañas (foco, tareas,
 | | Focus/Space | [Noisli](https://www.noisli.com) | [Moodist](https://moodist.mvze.net) | [Flocus](https://flocus.com) |
 |---|---|---|---|---|
 | **Precio** | Gratis | Plan gratuito (1,5 horas al día) y planes de pago | Gratis | Plan gratuito y uno de pago |
-| **Código** | Código abierto (AGPL-3.0), se puede alojar | – | Código abierto (MIT), se puede alojar | – |
+| **Código** | Público para leerlo (no es código abierto), se puede alojar para uso no comercial | – | Código abierto (MIT), se puede alojar | – |
 | **Sonidos ambientales** | 20 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
 | **Temporizador** | Pomodoro y cuenta atrás | Sí | Pomodoro y cuenta atrás | Pomodoro, cuenta atrás y cronómetro |
 | **Tareas** | Sí, con notas enriquecidas | Solo editor de texto | Lista de tareas y bloc de notas | Sí, hasta 3 a la vez en el plan gratuito |
@@ -287,7 +287,7 @@ Por debajo de 1024&nbsp;px la app se organiza en cuatro pestañas (foco, tareas,
 
 ## Autoalojar
 
-Con Docker, en amd64 o arm64:
+Para tu uso no comercial ([licencia](#créditos-y-licencias)). Con Docker, en amd64 o arm64:
 
 ```bash
 curl -O https://raw.githubusercontent.com/envyx10/focus-space/main/docker-compose.yml
@@ -388,49 +388,41 @@ La política de la instancia pública está en [focuspace.es/privacy](https://fo
 
 La app no te sigue entre webs ni pone cookies propias, salvo la cookie de sesión de una cuenta cuando entras. La instancia pública cuenta las visitas de forma anónima en su alojamiento, para saber cuánta gente la usa (país, navegador y página, sin compartirlas con nadie); este código no recoge ninguna, así que una copia alojada por tu cuenta no guarda estadísticas de visitas. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que crees una cuenta en un servidor que las tenga: entonces tu email, tus tareas, ajustes y mezclas guardadas se guardan en ese servidor, y cada sesión anota la IP y el navegador desde los que se abrió (better-auth los usa para limitar intentos). La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Quien tiene cuenta puede descargar o borrar todo lo que hay en ella desde **Cuenta → Gestionar cuenta**. Al abrir la app no se pide nada a terceros. Solo lo que usas: la radio carga un reproductor oficial de **YouTube** la primera vez que le das al play, con las cookies de YouTube; un enlace que pegues suena en el reproductor de ese servicio (**YouTube**, **Spotify** o **Apple Podcasts**), también con sus cookies; las prácticas guiadas de Respirar llegan de **SoundCloud** o **UCLA Mindful** cuando eliges una; y el tiempo, apagado hasta que lo activas, envía tu ubicación redondeada a 1 km a **Open-Meteo**.
 
-## Contribuir
+## Opiniones
 
-Es un proyecto pequeño y las contribuciones son bienvenidas: sonidos ambientales, tipografías, traducciones o correcciones.
-
-1. Haz un fork y crea una rama: `git checkout -b feat/mi-idea`
-2. Haz tu cambio y mantén `bun run test` y `bun run lint` en verde.
-3. Abre una pull request explicando qué cambia y por qué.
-
-Añadir un idioma consiste en copiar `src/i18n/locales/en/`, traducirlo y registrarlo en `src/i18n/translate.ts`. Los sonidos nuevos deben ser **CC0** (o libres de redistribuir) y constar en [public/sounds/CREDITS.md](public/sounds/CREDITS.md).
-
-Al abrir una pull request aceptas las condiciones de [CONTRIBUTING.md](CONTRIBUTING.md): tu código se publica bajo AGPL-3.0, el autor puede relicenciarlo y tus commits van firmados (`git commit -s`).
-
-¿Ideas o errores? [Abre una issue](https://github.com/envyx10/focus-space/issues).
+Es un proyecto personal y no acepta código de fuera: por favor, no abras pull requests. Los avisos de errores y las ideas sí son muy bienvenidos: [abre una issue](https://github.com/envyx10/focus-space/issues).
 
 ## Créditos y licencias
 
-Todo lo que hay en este repositorio es libre de leer y usar, pero no todo tiene la misma licencia. Esta es la imagen completa.
+El código es público, pero no es código abierto, y no todo lo que hay aquí tiene la misma licencia. Esta es la imagen completa.
 
 | Qué | Licencia | Detalles |
 |---|---|---|
-| **Código fuente** | [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Úsalo, modifícalo, alójalo e incluso véndelo. Si lo distribuyes, o dejas que otros usen por red tu versión modificada, tienes que ofrecerles su código con la misma licencia. Las versiones anteriores conservan la suya (ver abajo). |
-| **Logo e iconos** | **Todos los derechos reservados**, fuera de la AGPL | `docs/media/logo.svg`, `public/favicon.svg` y `public/icon-512.png`, y las tarjetas de enlace que los muestran (`public/og.png` y `docs/media/social-preview.png`). Ver [TRADEMARK.md](TRADEMARK.md). Sustitúyelos en tu fork. |
+| **Código fuente** | [PolyForm Strict 1.0.0](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Puedes leerlo y ponerlo en marcha para ti, con cualquier fin no comercial. No puedes venderlo, modificarlo ni distribuirlo. Las versiones anteriores conservan su licencia (ver abajo). |
+| **Logo e iconos** | **Todos los derechos reservados**, fuera de la licencia del código | `docs/media/logo.svg`, `public/favicon.svg` y `public/icon-512.png`, y las tarjetas de enlace que los muestran (`public/og.png` y `docs/media/social-preview.png`). Ver [TRADEMARK.md](TRADEMARK.md). |
 | **Sonidos ambientales y de teclado**, campanilla | **CC0 1.0** (dominio público) | Grabaciones reales de autores de [Freesound](https://freesound.org). No exigen atribución, pero cada archivo y autor figura en [public/sounds/CREDITS.md](public/sounds/CREDITS.md). Los clips de teclado están recortados, en bucle y con el volumen igualado. |
-| **Capturas** (`docs/media`) | AGPL-3.0, como el código | Capturas de esta app, hechas para este README. |
+| **Capturas** (`docs/media`) | © Pablo Gil Diaz (envyx10) | Capturas de esta app. Puedes usarlas para hablar de ella. |
 | **Tipografías del reloj** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono y Unbounded, como paquetes de [Fontsource](https://fontsource.org) que sirve la propia app. La pizarra tiene las suyas: ver [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Dependencias** | MIT (182), SIL OFL 1.1 (5), Apache-2.0 (2), ISC, BSD-3-Clause, 0BSD, CC0-1.0 y MIT con Zlib (1 de cada) en el paquete que se publica | React, Three.js, TipTap, Excalidraw y el renderizador de Markdown, entre otras. Sus textos de licencia completos se sirven en `/licenses.txt`. Lista completa con versiones en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Radio lofi** | No forma parte de este repositorio | Un embed oficial de YouTube. Los directos pertenecen a sus dueños y se aplican las condiciones de YouTube. Focus/Space no los descarga, graba ni redistribuye. |
 
-**Nombre e imagen.** El nombre *Focus/Space*, su logotipo y su identidad visual no están licenciados. Puedes hacer un fork del código con la licencia de arriba, pero no presentarlo como el original ni reutilizar el nombre o el logo. Las reglas, con ejemplos, están en [TRADEMARK.md](TRADEMARK.md).
+**Nombre e imagen.** El nombre *Focus/Space*, su logotipo y su identidad visual no están licenciados. Las reglas, con ejemplos, están en [TRADEMARK.md](TRADEMARK.md).
 
 ### Preguntas sobre la licencia
 
-**¿Puedo usarla, alojarla yo mismo o modificarla?** Sí, para ti, tu equipo o tu empresa, con o sin fines comerciales. Si solo la usas, o la cambias para ti, no tienes que hacer nada más.
+**¿Puedo usar focuspace.es?** Sí, cualquiera puede, también en el trabajo. Esta licencia trata del código y de tener tu propia copia.
 
-**¿Qué tengo que compartir?** Si le das una copia a alguien, o tienes en marcha una versión modificada que otras personas usan por red, tienes que ofrecerles el código de tu versión bajo AGPL-3.0. Alojarla sin cambios no exige nada más, siempre que el enlace al código que hay en Ajustes siga a la vista.
+**¿Puedo tener mi propia copia?** Sí, con cualquier fin no comercial: en casa, o en un centro educativo, una ONG o una institución pública. No para una empresa.
 
-**¿Puedo hacer un fork y publicarlo?** Sí. Mantén la licencia y los avisos de copyright, usa tu propio nombre y logo, y ofrece el código de tu versión: cambia el enlace de Ajustes (`REPO_URL` en `src/features/settings/options.ts`) y el de `licenses-plugin.ts` para que lleven a él.
+**¿Puedo venderla o ganar dinero con ella?** No. Tampoco ofrecerla como servicio, con anuncios o dentro de algo que cobres.
 
-**¿Puedo venderla u ofrecerla como servicio de pago?** Sí, con las mismas condiciones: quien use tu versión puede obtener su código. Si necesitas mantener cerrados tus cambios, escríbeme para una licencia aparte.
+**¿Puedo modificarla o publicar mi propia versión?** No. Puedes leer el código y ponerlo en marcha tal como viene.
+
+**Necesito otra cosa.** [Abre una issue](https://github.com/envyx10/focus-space/issues) y hablamos de una licencia aparte.
 
 **¿Y si alguien la rehace sin usar este código?** La licencia cubre el código, no la idea ni el aspecto. Por eso el nombre, el logo y la identidad visual se protegen aparte.
 
-**¿Qué licencia tienen las versiones anteriores?** La que tenían al publicarse. Antes del commit «Relicense future versions from MIT to FSL-1.1-MIT» (3 de noviembre de 2026) es MIT. Desde ese commit hasta el cambio a AGPL-3.0 (diciembre de 2026) es FSL-1.1-MIT, y cada una de esas versiones pasa además a MIT a los dos años de su fecha. Esas concesiones no se pueden retirar.
+**¿Qué licencia tienen las versiones anteriores?** La que tenían al publicarse. Antes del commit «Relicense future versions from MIT to FSL-1.1-MIT» (3 de noviembre de 2026) es MIT. Desde ese commit hasta el cambio a AGPL-3.0 (diciembre de 2026) es FSL-1.1-MIT, y cada una de esas versiones pasa además a MIT a los dos años de su fecha. Desde ahí hasta la 1.2.0, incluida, es AGPL-3.0. Esas concesiones no se pueden retirar.
 
 Esta sección es un resumen para entender la licencia. Si difiere, prevalece el texto de [LICENSE](LICENSE). No es asesoramiento legal.
 

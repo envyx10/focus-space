@@ -221,12 +221,12 @@ describe('mobile shell', () => {
     expect(link).toHaveAttribute('href', 'https://github.com/envyx10/focus-space')
   })
 
-  it('says the licence and links to the source, as the AGPL asks of an app used over a network', async () => {
+  it('says the licence and links to the source and to every licence', async () => {
     phone()
     await renderPhone()
     await userEvent.click(tab('Ajustes'))
     const settings = within(view('settings') as HTMLElement)
-    expect(settings.getByText(/AGPL-3\.0/)).toBeInTheDocument()
+    expect(settings.getByText(/PolyForm Strict/)).toBeInTheDocument()
     expect(settings.getByRole('link', { name: /código fuente/i })).toHaveAttribute('href', 'https://github.com/envyx10/focus-space')
     expect(settings.getByRole('link', { name: /licencias/i })).toHaveAttribute('href', '/licenses.txt')
   })

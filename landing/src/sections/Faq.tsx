@@ -13,7 +13,7 @@ const QA: [string, string][] = [
   ['¿Funciona en el móvil?', 'Sí. Por debajo de 1024 px se organiza en cuatro pestañas con controles a todo el ancho, y puedes añadirla a tu pantalla de inicio como una app.'],
   [
     '¿Puedo usarla o alojarla yo?',
-    'Sí, para ti, tu equipo o tu empresa. El código es abierto, con licencia AGPL-3.0: si ofreces a otros una versión modificada, tienes que compartir su código.',
+    'Usarla aquí, sí, también en el trabajo. Y puedes alojar tu propia copia para uso no comercial. El código está a la vista, pero no se puede vender, modificar ni distribuir.',
   ],
   ['¿Qué se carga de fuera?', 'Al abrirla, nada. La radio carga un reproductor oficial de YouTube la primera vez que le das al play, con sus cookies. Si pegas un enlace, suena en el reproductor de ese servicio (YouTube, Spotify o Apple Podcasts), también con las suyas. La app no te sigue y su única cookie es la de tu sesión, si entras; las visitas solo se cuentan de forma anónima.'],
 ]

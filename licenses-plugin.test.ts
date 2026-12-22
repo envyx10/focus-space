@@ -28,7 +28,7 @@ describe('licenses.txt', () => {
 
   it('carries our license and every dependency notice', () => {
     const text = buildLicensesText(root)
-    expect(text).toContain('GNU AFFERO GENERAL PUBLIC LICENSE')
+    expect(text).toContain('PolyForm Strict License 1.0.0')
     for (const pkg of RUNTIME_PACKAGES) expect(text).toContain(pkg)
     expect(text).toContain('Copyright 2026 Pablo Gil Diaz')
     expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1')
