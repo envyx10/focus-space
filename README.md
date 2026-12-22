@@ -16,6 +16,7 @@ All on one screen. No account, no setup.
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/code-FSL--1.1--MIT-ff4b1f?style=flat-square)](#credits-and-licenses)
 [![Sounds: CC0](https://img.shields.io/badge/sounds-CC0-ff4b1f?style=flat-square)](public/sounds/CREDITS.md)
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tech-stack)
+[![Docker image on GHCR](https://img.shields.io/badge/docker-ghcr.io%2Fenvyx10%2Ffocus--space-ff4b1f?style=flat-square&logo=docker&logoColor=white)](https://github.com/envyx10/focus-space/pkgs/container/focus-space)
 [![English and Spanish](https://img.shields.io/badge/EN%20%C2%B7%20ES-bilingual-0b0b0b?style=flat-square)](#the-details)
 
 <a href="https://focuspace.es"><img src="https://img.shields.io/badge/Try_it_now-focuspace.es-a78bfa?style=for-the-badge" alt="Try it now at focuspace.es" /></a>
@@ -24,7 +25,7 @@ All on one screen. No account, no setup.
 
 **English** · [Español](README.es.md)
 
-<sub>[The idea](#the-idea) · [Features](#features) · [Alternatives](#alternatives) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Contributing](#contributing)</sub>
+<sub>[The idea](#the-idea) · [Features](#features) · [Alternatives](#alternatives) · [Self-hosting](#self-hosting) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Contributing](#contributing)</sub>
 
 <br />
 
@@ -222,7 +223,7 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 
 **Always the latest version.** The app stays open for days, so it checks for a new deploy now and then. When there is one, a small **New version** pill appears in the header (a strip above the tab bar on phones): one press reloads, and your tasks and settings stay.
 
-**Tell us what to build.** The self-hosted build asks once what you would like to see next (right after the update if you already used the app, after a day of use if you are new); later the form lives in Settings. Answers are anonymous: only what you type is stored.
+**Tell us what to build.** Where the server has the survey on (`SURVEY=1`), the app asks once what you would like to see next (right after the update if you already used the app, after a day of use if you are new); later the form lives in Settings. Answers are anonymous: only what you type is stored.
 
 **Accessible by design.** Every control has a real role and label, sliders work with the keyboard, and the timer is readable by screen readers.
 
@@ -274,6 +275,19 @@ Looking for a Noisli, Moodist or Flocus alternative? They are good at different 
 
 </div>
 
+## Self-hosting
+
+With Docker, on amd64 or arm64:
+
+```bash
+curl -O https://raw.githubusercontent.com/envyx10/focus-space/main/docker-compose.yml
+docker compose up -d
+```
+
+Open <http://localhost:8080>. Tasks and settings live in each browser; to sync them between devices, turn accounts on by setting `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` ([docs/SETUP.md](docs/SETUP.md)). What the server stores is in the `focus-space-data` volume, so it survives an update: `docker compose pull && docker compose up -d`.
+
+Every variable, and building the image yourself: [docs/DEPLOY.md](docs/DEPLOY.md) (in Spanish).
+
 ## Quick start
 
 You need a recent version of [Bun](https://bun.sh).
@@ -309,8 +323,8 @@ The Netlify build (`bun run build`) has no server, so it never shows accounts. G
 | Command | What it does |
 |---|---|
 | `bun run dev` | Dev server with hot reload |
-| `bun run build` | Type-check and build to `dist/` (survey hidden: the Netlify build) |
-| `bun run build:server` | Same, with the ideas survey on: the self-hosted build (`Dockerfile`) |
+| `bun run build` | Type-check and build to `dist/` (no accounts: the Netlify build) |
+| `bun run build:server` | Same, with accounts available: the self-hosted build (`Dockerfile`) |
 | `bun run preview` | Serve the production build locally |
 | `bun run test` | Run the test suite (Vitest + Testing Library, plus `bun test` for the SQLite store) |
 | `bun run lint` | Lint with oxlint |
