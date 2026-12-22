@@ -19,7 +19,7 @@
     "test": "vitest run && bun test ./server/store.bun.test.ts ./server/accounts.bun.test.ts",
     "preview": "vite preview",
     "start": "bun server/index.ts",
-    "dev:server": "vite build --mode server && bun server/index.ts",
+    "dev:server": "vite build --mode server && SURVEY=1 bun server/index.ts",
     "feedback": "bun scripts/feedback.ts",
     "feedback:local": "bun server/list.ts",
     "dev:landing": "vite --config landing/vite.config.ts",
