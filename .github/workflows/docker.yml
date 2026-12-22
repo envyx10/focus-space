@@ -1,12 +1,13 @@
 # The self-hosted image. A v* tag publishes it to ghcr.io/envyx10/focus-space (X.Y.Z, X.Y and latest); a pull request
-# that touches what goes into it only checks that it builds.
+# only checks that it builds.
 name: Docker image
 
 on:
   push:
     tags: ['v*']
   pull_request:
-    paths: [Dockerfile, .dockerignore, .env.server, package.json, bun.lock, 'server/**', .github/workflows/docker.yml]
+    # The image builds the whole app, so anything but the docs and the landing can break it.
+    paths-ignore: ['**.md', 'docs/**', 'landing/**']
 
 permissions:
   contents: read
