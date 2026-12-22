@@ -92,6 +92,17 @@ describe('prefs added from the beta feedback', () => {
     expect(p.lofiStation).toBe(17)
   })
 
+  it('prefs and mixes from before the city and objects channels keep what they had, and get the new ones silent', () => {
+    const { city: _a, things: _b, ...volumes } = { ...DEFAULT_PREFS.volumes, travel: 0.4 }
+    const { city: _c, things: _d, ...variants } = { ...DEFAULT_PREFS.variants, travel: 'avion' }
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2, volumes, variants, scenes: [{ name: 'Vuelo', volumes, variants }] }))
+    const p = loadPrefs()
+    for (const mix of [p, p.scenes[0]]) {
+      expect(mix.volumes).toEqual({ ...volumes, city: 0, things: 0 })
+      expect(mix.variants).toEqual({ ...variants, city: 'noche', things: 'reloj' })
+    }
+  })
+
   it('breathing: older prefs get the guide as it was, and wrong values fall back one by one', () => {
     localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2 }))
     expect(loadPrefs().breath).toEqual({ technique: 'resonance', minutes: 0, sound: false, vibrate: false })
