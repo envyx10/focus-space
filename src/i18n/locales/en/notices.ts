@@ -42,6 +42,7 @@ export const notices = {
   'notice.xmasDecoText': 'Snow and a tree with presents.',
   'notice.xmasDecoSnow': 'Snow falling behind everything.',
   'notice.xmasDecoHat': 'Snow, a tree with presents and a Santa hat on the radio.',
+  'notice.xmasDecoCalm': 'Not showing now: calm mode hides them.',
   'notice.xmasDecoOff': 'You can also change it in Settings.',
   'notice.xmasRadioTitle': 'Christmas radio',
   'notice.xmasRadioText': 'Press “Carols” on the radio: live Christmas stations, with no AI-generated music.',

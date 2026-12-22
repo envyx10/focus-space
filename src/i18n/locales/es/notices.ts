@@ -42,6 +42,7 @@ export const notices = {
   'notice.xmasDecoText': 'Nieve y un árbol con regalos.',
   'notice.xmasDecoSnow': 'Nieve que cae detrás de todo.',
   'notice.xmasDecoHat': 'Nieve, un árbol con regalos y la radio con gorro de Papá Noel.',
+  'notice.xmasDecoCalm': 'Ahora no se ve: el modo calma la oculta.',
   'notice.xmasDecoOff': 'También puedes cambiarlo en Ajustes.',
   'notice.xmasRadioTitle': 'Radio de Navidad',
   'notice.xmasRadioText': 'Pulsa «Villancicos» en la radio: emisoras navideñas en directo, sin música generada por IA.',
