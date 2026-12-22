@@ -134,3 +134,20 @@ it('the radio played by hand during a guided meditation stays on', async () => {
   act(() => setGuidedSession(false))
   expect(result.current.lofi.playing).toBe(true)
 })
+
+it("the breathing guide's tone turns the radio down and back up, on top of the sleep timer, without touching its volume", async () => {
+  const { result } = await radioOn()
+  act(() => result.current.sleep.cancel())
+  act(() => result.current.breath.onDuck(true))
+  expect(calls.at(-1)).toBe(25)
+  expect(result.current.prefs.lofiVolume).toBe(0.5)
+  expect(result.current.lofi.playing).toBe(true)
+  act(() => result.current.breath.onDuck(false))
+  expect(calls.at(-1)).toBe(50)
+})
+
+it('breathing time goes to the day in the statistics', async () => {
+  const { result } = await radioOn()
+  act(() => result.current.breath.onTime(3 * MIN))
+  expect(result.current.stats[result.current.today].breathMs).toBe(3 * MIN)
+})

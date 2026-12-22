@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadPrefs, MAX_SCENES, savePrefs, SCENE_NAME_MAX, type Prefs, type Scene, type TextScale } from '@/features/prefs/prefs'
+import type { BreathPrefs } from '@/features/break/setup'
 import type { Chime } from '@/features/timer/alerts'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { CHANNEL_IDS, type ChannelId } from './channels'
@@ -151,12 +152,19 @@ export function useAmbient() {
   const setChimeSound = useCallback((chimeSound: Chime) => setPrefs((p) => ({ ...p, chimeSound })), [])
   const setNotify = useCallback((notify: boolean) => setPrefs((p) => ({ ...p, notify })), [])
   const setBreakGame = useCallback((breakGame: boolean) => setPrefs((p) => ({ ...p, breakGame })), [])
+  const setBreath = useCallback((patch: Partial<BreathPrefs>) => setPrefs((p) => ({ ...p, breath: { ...p.breath, ...patch } })), [])
   const setCalm = useCallback((calm: boolean) => setPrefs((p) => ({ ...p, calm })), [])
   const setXmas = useCallback((xmas: boolean) => setPrefs((p) => ({ ...p, xmas })), [])
   const setTextScale = useCallback((textScale: TextScale) => setPrefs((p) => ({ ...p, textScale })), [])
   const setAccent = useCallback((accent: string) => setPrefs((p) => ({ ...p, accent })), [])
   const setLofiStation = useCallback((lofiStation: number) => setPrefs((p) => (p.lofiStation === lofiStation ? p : { ...p, lofiStation })), [])
   const setPodcastUrl = useCallback((podcastUrl: string) => setPrefs((p) => ({ ...p, podcastUrl })), [])
+
+  /** The app's audio context, kept awake by every gesture, for sounds outside the mix (the breathing guide's tone). */
+  const audio = useCallback(() => {
+    playback()
+    return ctxRef.current
+  }, [])
 
   const getLevels = useCallback(() => {
     const engine = engineRef.current
@@ -187,6 +195,8 @@ export function useAmbient() {
     setCalm,
     setXmas,
     setBreakGame,
+    setBreath,
+    audio,
     setTextScale,
     setLofiStation,
     setPodcastUrl,

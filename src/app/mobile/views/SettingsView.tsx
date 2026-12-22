@@ -160,6 +160,10 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
               <dt>{t('settings.streak')}</dt>
               <dd>{t(days === 1 ? 'settings.day' : 'settings.days', { n: days })}</dd>
             </div>
+            <div className="m-stats-row">
+              <dt>{t('settings.breathing')}</dt>
+              <dd>{t('settings.breathingValue', { today: formatDuration(day?.breathMs ?? 0), week: formatDuration(rangeMs(stats, todayKey, 7, 'breathMs')) })}</dd>
+            </div>
           </dl>
         </Group>
 

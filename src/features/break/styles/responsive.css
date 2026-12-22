@@ -60,3 +60,72 @@
     padding-top: 0;
   }
 }
+
+/* The options open over their own button's line, which sits above the two lines of the hint. */
+.br-why.br-set,
+.br.is-mode .br-why.br-set {
+  bottom: 98px;
+  max-height: calc(100% - 118px);
+}
+
+/* Short windows: the options in two columns and without their heading (the foot's button closes them), so the length
+   and the sound are in view next to the techniques. */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .br-why.br-set {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 0 14px;
+    width: min(600px, calc(100% - 40px));
+    padding: 10px 12px;
+  }
+
+  .br-set .br-why-head {
+    display: none;
+  }
+
+  .br-set .br-techs {
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+
+  .br-set .br-tech {
+    padding-block: 1px;
+  }
+
+  .br-set .br-lens {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    align-self: start;
+    margin: 0;
+  }
+
+  .br-set .br-lens button {
+    min-height: 30px;
+  }
+
+  .br-set .br-lens button:nth-child(3) {
+    border-left: 0;
+  }
+
+  .br-set .br-lens button:nth-child(n + 3) {
+    border-top: 1px solid var(--line-strong, #3a3a3a);
+  }
+}
+
+@container focus (max-width: 640px) {
+  .br-why.br-set,
+  .br.is-mode .br-why.br-set {
+    bottom: 74px;
+    max-height: calc(100% - 94px);
+  }
+
+  .br-set .br-tech-for {
+    display: none;
+  }
+
+  .br-set .br-tech {
+    align-content: center;
+    min-height: 26px;
+  }
+}

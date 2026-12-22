@@ -283,3 +283,21 @@
     display: block;
   }
 }
+
+/* A fourth figure under the three: a row of its own, label and value on one line. */
+.m-stats > .m-stats-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+}
+
+.m-stats > .m-stats-row dd {
+  margin: 0;
+  font-size: var(--fs-m);
+}
