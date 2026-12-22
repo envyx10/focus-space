@@ -76,7 +76,11 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       known.current = next.scenes
       const body = JSON.stringify(accountPrefs(next))
       // Upload only what the account doesn't hold yet: its first prefs, or the mixes this browser added to it.
-      if (changed) await put(body)
+      if (changed) {
+        // Not in step until this arrives: if it doesn't, the next load merges again instead of dropping the new mixes.
+        localStorage.removeItem(PREFS_SYNCED_KEY)
+        await put(body)
+      }
       writeJSON(PREFS_SYNCED_KEY, userId)
       sent.current = body
       if (!cancelled) setReadyFor(userId)
