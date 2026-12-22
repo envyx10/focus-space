@@ -2,7 +2,7 @@ import { sessionEnded } from '@/features/auth/api'
 import type { Task, TaskRepo } from '@/features/tasks/types'
 import { withLock } from '@/shared/lib/lock'
 import { isTask } from './localRepo'
-import { getChange, pick, setChange, waitingIds, withChanges, withOutbox, type Change } from './outbox'
+import { getChange, pick, readOutbox, setChange, waitingIds, withChanges, withOutbox, type Change } from './outbox'
 
 const BASE = '/api/account/tasks'
 /** Requests on their way at once: an import would otherwise start thousands. */
@@ -132,6 +132,8 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
   return {
     async list() {
       await Promise.race([Promise.all(waitingIds(userId).map((id) => enqueue(id).catch(() => {}))), new Promise((r) => setTimeout(r, FLUSH_MS))])
+      // Another tab may be sending these right now: they could be neither in the answer nor waiting any more after it.
+      const waiting = readOutbox(userId)
       const delivered: [string, Change][] = []
       readers.add(delivered)
       let list: Task[]
@@ -145,6 +147,7 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
       } finally {
         readers.delete(delivered)
       }
+      list = withChanges(list, waiting)
       // One by one and in order: a task may have changed more than once.
       for (const [id, change] of delivered) list = withChanges(list, { [id]: change })
       known.clear()
