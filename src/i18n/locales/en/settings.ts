@@ -53,7 +53,7 @@ export const settings = {
   'settings.chime': 'Sound when it ends',
   'settings.chimeOff': 'Off',
   'settings.chimeLabel': 'Alert volume',
-  'settings.chimeTest': 'Test sound →',
+  'settings.chimeTest': 'Test sound',
   'settings.chimeSound': 'Tone',
   'chime.campana': 'Bell',
   'chime.cuenco': 'Bowl',
