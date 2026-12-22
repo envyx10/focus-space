@@ -103,6 +103,25 @@ describe('usePrefsSync after the first time', () => {
     expect((adopt.mock.calls[0][0] as Prefs).scenes.map((s) => s.name)).toEqual(['café', 'lluvia'])
   })
 
+  it('a new mix whose upload fails is merged again on the next load, not dropped', async () => {
+    localStorage.setItem('focus-space:prefs-synced', JSON.stringify('u1'))
+    const stored = { ...DEFAULT_PREFS, scenes: [scene('café')] }
+    const fetched = vi.fn(async (_url: string, init?: RequestInit) => (init?.method === 'PUT' ? new Response('', { status: 503 }) : new Response(JSON.stringify({ prefs: stored }))))
+    vi.stubGlobal('fetch', fetched)
+    const adopt = vi.fn()
+    const first = renderHook(({ scenes }) => usePrefsSync('u1', { ...DEFAULT_PREFS, scenes }, adopt), { initialProps: { scenes: [] as Scene[] } })
+    first.rerender({ scenes: [scene('lluvia')] })
+    await waitFor(() => expect(fetched).toHaveBeenCalledTimes(2))
+    first.unmount()
+
+    const puts = server(stored)
+    const again = vi.fn()
+    renderHook(() => usePrefsSync('u1', adopt.mock.calls[0][0] as Prefs, again))
+    await waitFor(() => expect(puts).toHaveLength(1))
+    expect((again.mock.calls[0][0] as Prefs).scenes.map((s) => s.name)).toEqual(['café', 'lluvia'])
+    await waitFor(() => expect(localStorage.getItem('focus-space:prefs-synced')).toBe('"u1"'))
+  })
+
   it('takes the account’s settings out of this browser on sign-out', async () => {
     server({ ...DEFAULT_PREFS, podcastUrl: 'https://open.spotify.com/show/x' })
     const adopt = vi.fn()
