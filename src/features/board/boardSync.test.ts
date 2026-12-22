@@ -156,14 +156,14 @@ describe("an account's boards", () => {
     let n = 0
     for (const [status, why] of [[507, 'full'], [413, 'size']] as const) {
       refuse = status
-      await saveBoard('t', board(el('a', ++n)), 'ana')
-      expect(await pushBoard('t', 'ana')).toBe(why)
+      await saveBoard('big', board(el('a', ++n)), 'ana')
+      expect(await pushBoard('big', 'ana')).toBe(why)
       const sent = vi.spyOn(globalThis, 'fetch')
-      expect(await pushBoard('t', 'ana')).toBe(why)
+      expect(await pushBoard('big', 'ana')).toBe(why)
       expect(sent).not.toHaveBeenCalled()
       sent.mockRestore()
     }
-    expect(await pendingBoard('t')).not.toBeNull()
+    expect(await pendingBoard('big')).not.toBeNull()
   })
 
   it('one the server lost is sent again whole', async () => {
