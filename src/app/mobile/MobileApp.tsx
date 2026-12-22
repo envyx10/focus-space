@@ -87,6 +87,7 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
                 setActive={tasks.setActive}
                 scene={scene}
                 breakGame={prefs.breakGame}
+                breath={app.breath}
                 muted={prefs.muted}
                 onMute={() => ambient.setMuted(!prefs.muted)}
                 immersive={immersive.immersive}

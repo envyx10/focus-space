@@ -137,6 +137,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
                 inBreak={timer.inBreak}
                 breakId={`${timer.sessionNumber}-${timer.state.phase}`}
                 remaining={formatCountdown(timer.remainingMs)}
+                setup={app.breath}
                 fallback={activeTask?.text ?? <span className="focus-dim">{t('focus.noTask')}</span>}
               />
             ) : undefined
@@ -151,6 +152,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           now={now}
           zen={immersive.immersive}
           onZen={immersive.enter}
+          breath={app.breath}
           toggleSignal={app.toggleSignal}
           dateSlot={
             <>

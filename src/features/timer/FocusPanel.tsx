@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
+import type { BreathSetup } from '@/features/break/setup'
 import { useT } from '@/i18n'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatTime } from '@/shared/lib/format'
@@ -40,6 +41,8 @@ type Props = {
   /** Focus mode, offered from the Breathe view as its zen mode. */
   zen?: boolean
   onZen?: () => void
+  /** The Breathe view's settings. */
+  breath?: BreathSetup
   children?: ReactNode
 }
 
@@ -151,7 +154,7 @@ export default function FocusPanel(p: Props) {
       </div>
       {breathe && (
         <Suspense fallback={null}>
-          <BreathGame mode zen={p.zen} onZen={p.onZen} onClose={() => setBreathe(false)} />
+          <BreathGame mode zen={p.zen} onZen={p.onZen} setup={p.breath} onClose={() => setBreathe(false)} />
         </Suspense>
       )}
     </div>

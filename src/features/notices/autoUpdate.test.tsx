@@ -88,6 +88,19 @@ describe('AutoUpdate', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
+  it('waits for a breathing session with an end or a sound, not for free breathing left open', async () => {
+    const guide = document.createElement('div')
+    guide.className = 'br is-mode'
+    guide.dataset.session = 'true'
+    document.body.append(guide)
+    await mount()
+    await idle()
+    expect(reload).not.toHaveBeenCalled()
+    delete guide.dataset.session
+    await idle()
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('reloads at once when the tab goes out of sight', async () => {
     await mount()
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })

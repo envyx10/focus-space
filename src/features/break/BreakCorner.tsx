@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import './styles/index.css'
+import type { BreathSetup } from './setup'
 
 const BreathGame = lazy(() => import('./BreathGame'))
 
@@ -14,12 +15,14 @@ type Props = {
   /** Changes with every break, so dismissing one doesn't hide the next. */
   breakId: string
   remaining: string
+  /** The guide's settings (technique, sound…). */
+  setup?: BreathSetup
   /** What the task line shows when there is no invite: the active task or its placeholder. */
   fallback?: ReactNode
 }
 
 /** During a break: a quiet invite to the breathing game, and the game itself. */
-export default function BreakCorner({ inBreak, breakId, remaining, fallback = null }: Props) {
+export default function BreakCorner({ inBreak, breakId, remaining, setup, fallback = null }: Props) {
   const t = useT()
   const [dismissed, setDismissed] = useState<string | null>(null)
   // The open game, drawn on the whole clock panel (the task line it lives in is too small to hold it).
@@ -37,7 +40,7 @@ export default function BreakCorner({ inBreak, breakId, remaining, fallback = nu
   if (open) {
     const game = (
       <Suspense fallback={null}>
-        <BreathGame remaining={remaining} ended={!inBreak} onClose={close} />
+        <BreathGame remaining={remaining} ended={!inBreak} setup={setup} onClose={close} />
       </Suspense>
     )
     return panel === 'inline' ? game : createPortal(game, panel)
