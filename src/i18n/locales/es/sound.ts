@@ -6,6 +6,15 @@ export const sound = {
   'tabs.mixer': 'Sonidos',
   'tabs.lofi': 'Radio',
 
+  // sleep timer
+  'sleep.title': 'Temporizador de apagado',
+  'sleep.off': 'Apagado',
+  'sleep.option': '{n} minutos',
+  'sleep.short': '{n} min',
+  'sleep.left': 'Se apaga en {n} min',
+  'sleep.fading': 'Bajando el sonido…',
+  'sleep.note': 'El ambiente y la radio bajan poco a poco hasta el silencio. Tu mezcla no cambia.',
+
   // lofi
   'lofi.play': 'Reproducir la radio',
   'lofi.pauseLabel': 'Pausar la radio',

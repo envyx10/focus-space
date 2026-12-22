@@ -158,6 +158,21 @@
   line-height: 1.45;
 }
 
+/* Sleep timer: the five lengths share the width, "Off" takes what its word needs. */
+.m-sleep {
+  grid-auto-flow: row;
+  grid-template-columns: auto repeat(5, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+
+.m-sleep-note {
+  margin: 8px 0 0;
+}
+
+.m-sleep-note.is-on {
+  color: var(--accent);
+}
+
 .m-ch {
   padding: 6px 0 2px;
   border-top: 1px solid var(--line);
