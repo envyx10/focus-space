@@ -37,7 +37,7 @@ o ampliadas al arrancar) y `user_task(user_id, id, data)` y `user_prefs(user_id,
 
 ## Imagen
 
-`Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.4.5-slim` (Debian trixie) fijada por digest. La primera
+`Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.5.0-slim` (Debian trixie) fijada por digest. La primera
 hace `bun install --frozen-lockfile`, `bun run build:server` y empaqueta el servidor (con better-auth dentro) en
 un solo `server.js` con `bun build`; la segunda copia `dist/`, `server.js` y `server/` (para `bun server/list.ts`),
 sin `node_modules`, y corre como el usuario `bun`.
