@@ -145,4 +145,59 @@ describe('useYouTubeLofi', () => {
       expect(() => hook.unmount()).not.toThrow()
     })
   })
+
+  describe('while a stream is buffering', () => {
+    /** Like YouTube: play and load take a moment, during which nothing is playing. */
+    const buffering = () => {
+      const heard: string[] = []
+      let events: { onReady: () => void; onStateChange: (e: { data: number }) => void }
+      class Player {
+        constructor(_el: HTMLElement, opts: { events: typeof events }) {
+          events = opts.events
+          queueMicrotask(() => events.onReady())
+        }
+        playVideo = () => void heard.push('play')
+        pauseVideo = () => (heard.push('pause'), events.onStateChange({ data: PAUSED }))
+        cueVideoById = () => void heard.push('cue')
+        loadVideoById = () => (heard.push('load'), events.onStateChange({ data: 3 }))
+        setVolume() {}
+        destroy() {}
+      }
+      window.YT = { Player, PlayerState: { PLAYING } } as unknown as Window['YT']
+      return { heard, sounds: () => act(() => events.onStateChange({ data: PLAYING })) }
+    }
+
+    it('pressing next twice keeps it going', async () => {
+      const yt = buffering()
+      const hook = await ready()
+      act(() => hook.result.current.toggle())
+      yt.sounds()
+      act(() => hook.result.current.select(1))
+      act(() => hook.result.current.select(2))
+      expect(yt.heard).toEqual(['play', 'load', 'load'])
+    })
+
+    it('muting before it starts keeps it silent until the sound is back', async () => {
+      const yt = buffering()
+      const hook = await ready()
+      act(() => hook.result.current.toggle())
+      hook.rerender({ v: 0.6, m: true })
+      yt.sounds()
+      expect(yt.heard.at(-1)).toBe('pause')
+      expect(hook.result.current.playing).toBe(false)
+      hook.rerender({ v: 0.6, m: false })
+      expect(yt.heard.at(-1)).toBe('play')
+    })
+  })
+
+  it('opened offline, it comes back with the connection', async () => {
+    const YT = window.YT
+    delete window.YT
+    const hook = renderHook(() => useYouTubeLofi(0.6))
+    act(() => document.querySelector('script[src*="iframe_api"]')!.dispatchEvent(new Event('error')))
+    await waitFor(() => expect(hook.result.current.status).toBe('unavailable'))
+    window.YT = YT
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'))
+  })
 })

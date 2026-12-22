@@ -27,10 +27,12 @@ export function isTypingTarget(t: EventTarget | null): boolean {
 
 /**
  * App-wide keys. They never fire while typing, with a modifier held, or (for Space) on a focused
- * button or slider, so a browser shortcut or a normal keyboard activation is never hijacked.
+ * button or slider, so a browser shortcut or a normal keyboard activation is never hijacked. `letters` off leaves only
+ * Space and Escape.
  */
-export function useShortcuts(handlers: ShortcutHandlers): void {
+export function useShortcuts(handlers: ShortcutHandlers, letters = true): void {
   const ref = useLatest(handlers)
+  const lettersRef = useLatest(letters)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -47,6 +49,7 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         e.preventDefault()
         return h.toggleTimer()
       }
+      if (!lettersRef.current) return
       switch (e.key.toLowerCase()) {
         case 'n':
           e.preventDefault()
@@ -66,5 +69,5 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [ref])
+  }, [ref, lettersRef])
 }

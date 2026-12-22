@@ -34,6 +34,16 @@ describe('timer', () => {
     expect(remaining(r.state, (25 + 5 + 10) * MIN)).toBe(15 * MIN)
   })
 
+  it('away for longer than a round: only the phase that was on counts, and the next one waits', () => {
+    const r = advance(start(initialState('pomodoro'), 0), 36 * 60 * MIN)
+    expect(r).toMatchObject({ phasesEnded: 1, focusedMs: 25 * MIN, focusSessions: 1, focusedAt: 25 * MIN })
+    expect(r.state).toMatchObject({ phase: 'short', endsAt: null, completedWork: 1 })
+  })
+
+  it('a phone locked for a couple of hours still counts them', () => {
+    expect(advance(start(initialState('pomodoro'), 0), 120 * MIN)).toMatchObject({ focusSessions: 4, focusedMs: 100 * MIN })
+  })
+
   it('pause keeps remaining', () => {
     const s = pause(start(initialState('pomodoro'), 0), MIN)
     expect(remaining(s, 999_999)).toBe(24 * MIN)

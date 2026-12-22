@@ -59,7 +59,8 @@ export function Stepper({ label, value, limits, onCommit }: StepperProps) {
           aria-label={label}
           onBlur={(e) => {
             const n = Math.round(Number(e.target.value))
-            if (Number.isFinite(n) && n !== value) set(n)
+            // An emptied field is not 0 (which would clamp to the minimum): put the old value back.
+            if (e.target.value.trim() && Number.isFinite(n) && n !== value) set(n)
             else e.target.value = String(value)
           }}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}

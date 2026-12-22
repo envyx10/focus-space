@@ -12,7 +12,7 @@ import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from '
 import ShortcutList from '@/features/settings/ShortcutList'
 import { useNotifyToggle } from '@/features/settings/useNotifyToggle'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
-import { chime, CHIMES, notificationsSupported } from '@/features/timer/alerts'
+import { chime, CHIMES, notificationsAllowed, notificationsSupported } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
 import { HAS_XMAS_RADIO, isChristmasSeason } from '@/features/visual/season'
@@ -137,7 +137,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             {t('settings.chimeTest')}
             <Icon name="play" />
           </button>
-          <Toggle label={t('settings.notify')} hint={notificationsSupported() ? t('settings.notifyNote') : t('settings.notifyNA')} checked={prefs.notify} disabled={!notificationsSupported()} onChange={notify.toggle} />
+          <Toggle label={t('settings.notify')} hint={notificationsSupported() ? t('settings.notifyNote') : t('settings.notifyNA')} checked={prefs.notify && notificationsAllowed()} disabled={!notificationsSupported()} onChange={notify.toggle} />
           {notify.message && (
             <p className="m-rowset m-note is-accent" role="status">
               {notify.message}
@@ -174,6 +174,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
         )}
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
+          <Toggle label={t('settings.keys')} hint={t('settings.keysHint')} checked={prefs.keys} onChange={ambient.setKeys} />
           <ShortcutList className="m-keys" />
         </Group>
 

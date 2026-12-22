@@ -5,7 +5,7 @@ import { useShareMix } from '@/features/audio/useShareMix'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES, type Prefs, type TextScale } from '@/features/prefs/prefs'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
-import { chime, CHIMES, notificationsSupported, type Chime } from '@/features/timer/alerts'
+import { chime, CHIMES, notificationsAllowed, notificationsSupported, type Chime } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
 import FeedbackCard from '@/features/notices/FeedbackCard'
@@ -35,6 +35,7 @@ type Props = {
   onCalm: (on: boolean) => void
   onXmas: (on: boolean) => void
   onBreakGame: (on: boolean) => void
+  onKeys: (on: boolean) => void
   onMuted: (on: boolean) => void
   onTextScale: (s: TextScale) => void
   onAccent: (hex: string) => void
@@ -142,7 +143,7 @@ export default function SettingsMenu(p: Props) {
             <Switch
               label={t('settings.notify')}
               hint={notificationsSupported() ? undefined : t('settings.notifyNA')}
-              checked={prefs.notify}
+              checked={prefs.notify && notificationsAllowed()}
               disabled={!notificationsSupported()}
               onChange={notify.toggle}
             />
@@ -258,6 +259,7 @@ export default function SettingsMenu(p: Props) {
           </Group>
 
           <Group title={t('settings.shortcuts')}>
+            <Switch label={t('settings.keys')} hint={t('settings.keysHint')} checked={prefs.keys} onChange={p.onKeys} />
             <ShortcutList className="set-list set-keys" />
           </Group>
 

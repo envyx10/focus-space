@@ -29,13 +29,13 @@ export default function PodcastPlayer({ url, onUrl }: Props) {
     if (!youtube) return
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== YT_ORIGIN || e.source !== frame.current?.contentWindow || typeof e.data !== 'string') return
-      let data: { event?: string; info?: { playerState?: number } | number }
+      let data: { event?: string; info?: { playerState?: number } | number | null } | null
       try {
         data = JSON.parse(e.data)
       } catch {
         return
       }
-      const state = data.event === 'onStateChange' ? data.info : typeof data.info === 'object' ? data.info.playerState : undefined
+      const state = data?.event === 'onStateChange' ? data.info : typeof data?.info === 'object' ? data.info?.playerState : undefined
       // 1 = playing, 3 = buffering (still "on"); anything else (paused, ended, cued) shows YouTube's UI again.
       if (typeof state === 'number') setYtPlaying(state === 1 || state === 3)
     }

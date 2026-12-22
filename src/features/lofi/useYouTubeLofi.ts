@@ -169,12 +169,23 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
   // Streams that already failed in a row; when every station has failed the radio is unavailable.
   const failed = useRef(0)
   const retry = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // iOS ignores setVolume, so silence (muting everything, or the radio's own volume down to 0) must pause the
+  // stream; bringing the sound back resumes only what the silence paused.
+  const silent = muted || Math.round(volume * 100) === 0
+  const silentRef = useLatest(silent)
+  const pausedByMute = useRef(false)
+  // Bumped to try again after the player couldn't be loaded.
+  const [attempt, setAttempt] = useState(0)
   // The user asked for sound: a stream that dies while playing hands over to the next one playing, not paused.
   const wanted = useRef(false)
 
   useEffect(() => {
     let cancelled = false
     let made: YTPlayer | undefined
+    const again = () => {
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
     const host = document.createElement('div')
     // Offscreen player: only the audio matters. YouTube won't initialise players smaller than 200×200.
     host.setAttribute('aria-hidden', 'true')
@@ -235,32 +246,40 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
             onStateChange: (e) => {
               if (cancelled) return
               if (e.data === YT.PlayerState.PLAYING) failed.current = 0
+              // Silenced while it was still loading its sound: it must not start now.
+              if (e.data === YT.PlayerState.PLAYING && silentRef.current) {
+                pausedByMute.current = true
+                player.current?.pauseVideo()
+                return
+              }
               setPlaying(e.data === YT.PlayerState.PLAYING)
             },
           },
         })
       })
-      .catch(() => !cancelled && setStatus('unavailable'))
+      .catch(() => {
+        if (cancelled) return
+        setStatus('unavailable')
+        // Opened offline, or YouTube out of reach for a moment.
+        retry.current = setTimeout(again, RETRY_MS)
+        addEventListener('online', again)
+      })
 
     return () => {
       cancelled = true
       clearTimeout(timeout)
       clearTimeout(retry.current)
+      removeEventListener('online', again)
       made?.destroy?.()
       player.current = null
       host.remove()
     }
-  }, [stationRef, volumeRef])
+  }, [attempt, stationRef, volumeRef, silentRef])
 
   useEffect(() => {
     player.current?.setVolume(Math.round((muted ? 0 : volume) * 100))
   }, [volume, muted])
 
-  // iOS ignores setVolume, so silence (muting everything, or the radio's own volume down to 0) must pause the
-  // stream; bringing the sound back resumes only what the silence paused.
-  const silent = muted || Math.round(volume * 100) === 0
-  const silentRef = useLatest(silent)
-  const pausedByMute = useRef(false)
   useEffect(() => {
     const p = player.current
     if (!p) return
@@ -295,10 +314,11 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     const next = ((i % STATIONS.length) + STATIONS.length) % STATIONS.length
     failed.current = 0
     setStation(next)
-    // Keep playing if it was playing: loadVideoById starts at once, cueVideoById waits for play.
-    if (playingRef.current) player.current?.loadVideoById(STATIONS[next].id)
+    // Keep playing if it was playing, or about to (still buffering the one before): loadVideoById starts at once,
+    // cueVideoById waits for play.
+    if (playingRef.current || (wanted.current && !silentRef.current)) player.current?.loadVideoById(STATIONS[next].id)
     else player.current?.cueVideoById(STATIONS[next].id)
-  }, [playingRef])
+  }, [playingRef, silentRef])
 
   return { status, playing, toggle, station, select }
 }

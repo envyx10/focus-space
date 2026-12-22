@@ -6,6 +6,7 @@ import type { Priority, Task } from '@/features/tasks/types'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
 import { openFilePicker } from '@/shared/lib/filePicker'
+import Boundary from '@/shared/ui/Boundary'
 import Icon from '@/shared/ui/Icon'
 import PriorityPicker from './PriorityPicker'
 
@@ -125,6 +126,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
           }
         }}
       />
+      <Boundary>
       <Suspense fallback={<div className="tf-desc" />}>
         <RichEditor
           key={version}
@@ -135,6 +137,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
           placeholder={t('tasks.focus.descPlaceholder')}
         />
       </Suspense>
+      </Boundary>
       <footer className="tf-foot">
         <span className="lbl" role="status">
           {footNote}

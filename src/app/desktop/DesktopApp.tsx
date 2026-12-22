@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
+import Boundary from '@/shared/ui/Boundary'
 import MixerBar from '@/features/audio/MixerBar'
 import SleepMenu from '@/features/audio/SleepMenu'
 import AccountMenu from '@/features/auth/AccountMenu'
@@ -83,6 +84,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
               onCalm={ambient.setCalm}
               onXmas={ambient.setXmas}
               onBreakGame={ambient.setBreakGame}
+              onKeys={ambient.setKeys}
               onMuted={ambient.setMuted}
               onTextScale={ambient.setTextScale}
               onAccent={ambient.setAccent}
@@ -169,9 +171,11 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           }
         >
           {!prefs.calm && (
-            <Suspense fallback={null}>
-              <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={sceneAway} />
-            </Suspense>
+            <Boundary fallback={null}>
+              <Suspense fallback={null}>
+                <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={sceneAway} />
+              </Suspense>
+            </Boundary>
           )}
         </FocusPanel>
         {immersive.immersive && (

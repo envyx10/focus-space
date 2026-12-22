@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { AppState } from '@/app/hooks/useAppState'
+import Boundary from '@/shared/ui/Boundary'
 import UpdateBadge from '@/features/notices/UpdateBadge'
 import Snow from '@/features/visual/Snow'
 import { isChristmasSeason } from '@/features/visual/season'
@@ -58,10 +59,12 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
   }
 
   const scene = !prefs.calm && (
-    <Suspense fallback={null}>
-      {/* paused off the Focus tab: no 60 fps simulation nobody sees */}
-      <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={tab !== 'focus' || sceneAway} />
-    </Suspense>
+    <Boundary fallback={null}>
+      <Suspense fallback={null}>
+        {/* paused off the Focus tab: no 60 fps simulation nobody sees */}
+        <Scene3D getLevels={app.getLevels} accent={prefs.accent} paused={tab !== 'focus' || sceneAway} />
+      </Suspense>
+    </Boundary>
   )
 
   return (

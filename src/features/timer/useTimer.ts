@@ -17,7 +17,7 @@ type Options = {
   chimeSound: Chime
   notify: boolean
   /** Focus time completed (Pomodoro work blocks, free sessions), for the stats. */
-  onFocus?: (focusedMs: number, sessions: number) => void
+  onFocus?: (focusedMs: number, sessions: number, day: string) => void
 }
 
 export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) {
@@ -50,9 +50,10 @@ export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) 
           r.state.mode === 'free' ? tt('alert.sessionDone') : tt('alert.next', { phase: phaseLabel(tt, r.state.mode, r.state.phase) }),
         )
       }
-      if (r.focusedMs > 0 || r.focusSessions > 0) o.onFocus?.(r.focusedMs, r.focusSessions)
+      const day = todayKey(new Date(r.focusedAt ?? t))
+      if (r.focusedMs > 0 || r.focusSessions > 0) o.onFocus?.(r.focusedMs, r.focusSessions, day)
       const worked = r.state.completedWork - s.completedWork
-      if (worked > 0) setStore((st) => ({ ...st, day: todayKey(), completedWork: (st.day === todayKey() ? st.completedWork : 0) + worked }))
+      if (worked > 0 && day === todayKey()) setStore((st) => ({ ...st, day: todayKey(), completedWork: (st.day === todayKey() ? st.completedWork : 0) + worked }))
       setAwaiting(r.state.endsAt === null)
       stateRef.current = r.state
       setState(r.state)
@@ -92,7 +93,11 @@ export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) 
   )
   const setFreeMinutes = useCallback((min: number) => {
     setStore((st) => ({ ...st, freeMinutes: min }))
-    setState((s) => (s.mode === 'free' && s.endsAt === null ? initialState('free', min * MIN, s.cfg) : s))
+    setState((s) => {
+      const untouched = s.endsAt === null && (s.pausedRemainingMs === s.durationMs || s.pausedRemainingMs === 0)
+      // One under way, running or paused, keeps its time; the new length is for the next.
+      return s.mode === 'free' && untouched ? initialState('free', min * MIN, s.cfg) : { ...s, freeMs: min * MIN }
+    })
   }, [])
   const setConfig = useCallback((config: TimerConfig) => {
     setStore((st) => ({ ...st, config }))

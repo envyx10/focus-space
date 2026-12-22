@@ -1,0 +1,30 @@
+.broken {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  background: var(--bg, #0b0b0b);
+  color: var(--fg, #ecebe4);
+  pointer-events: auto;
+}
+.broken p {
+  margin: 0;
+  max-width: 46ch;
+}
+.broken.is-whole {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.br-failed {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: var(--bg, #0b0b0b);
+}
