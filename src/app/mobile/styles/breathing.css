@@ -120,6 +120,31 @@
   height: 13px;
 }
 
+/* The guided practices with the phone's own controls: 44 px targets, uppercase labels. */
+.m-app .br-guided-opt {
+  min-height: 44px;
+  font-size: var(--fs-m);
+}
+
+.m-app .br-guided-min,
+.m-app .br-scrub-times,
+.m-app .br-voice-credit {
+  font-size: var(--fs-s);
+}
+
+.m-app .br-chip {
+  min-height: 44px;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.m-app .br-scrub input {
+  height: 44px;
+  margin-block: -11px;
+}
+
 /* "Why like this?" in its sheet */
 .br-why-sheet {
   padding-top: 4px;
