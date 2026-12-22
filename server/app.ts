@@ -198,7 +198,7 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
     let task = read.body
     if (req.method === 'PATCH') {
       const held = data.task(userId, id)
-      if (!isObject(held)) return json(404, { error: 'not-found' })
+      if (!isObject(held)) return json(404, { error: 'no-task' })
       if (!isObject(task)) return json(400, { error: 'invalid' })
       task = { ...held, ...task, id }
     }

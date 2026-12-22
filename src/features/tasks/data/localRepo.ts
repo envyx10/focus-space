@@ -88,12 +88,16 @@ export const localRepo: TaskRepo = {
   async list() {
     return readAll().filter(isTask)
   },
-  async save(t) {
+  save: (t) => localRepo.saveMany!([t]),
+  async saveMany(tasks) {
     const all = readAll()
-    const i = all.findIndex((x) => isRecord(x) && x.id === t.id)
-    // Fields a newer version added survive an edit made here.
-    if (i === -1) all.push(t)
-    else all[i] = { ...(all[i] as object), ...t }
+    const at = new Map(all.map((x, i) => [isRecord(x) ? x.id : undefined, i]))
+    for (const t of tasks) {
+      const i = at.get(t.id)
+      // Fields a newer version added survive an edit made here.
+      if (i === undefined) at.set(t.id, all.push(t) - 1)
+      else all[i] = { ...(all[i] as object), ...t }
+    }
     writeAll(all)
     askPersist()
   },

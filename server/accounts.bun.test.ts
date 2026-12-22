@@ -79,7 +79,8 @@ describe('accounts', () => {
     expect(await (await call('/api/account/tasks', { cookie })).json()).toEqual({ tasks: [{ ...task('t'), description: 'notes', done: true }] })
     expect((await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: 'yes' } })).status).toBe(400)
     await call('/api/account/tasks/t', { method: 'DELETE', cookie })
-    expect((await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: true } })).status).toBe(404)
+    const gone = await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: true } })
+    expect([gone.status, await gone.json()]).toEqual([404, { error: 'no-task' }])
   })
 
   it('refuses a page that thinks it is on another account', async () => {

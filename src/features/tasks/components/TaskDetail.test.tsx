@@ -10,10 +10,10 @@ const title = () => screen.getByRole('textbox', { name: /título/i }) as HTMLTex
 it('takes in what another device wrote while the page is open, and never writes the old text back', async () => {
   const fns = actions()
   const view = render(<TaskDetail task={task} index={0} {...fns} />)
-  await screen.findByText('antes')
+  await screen.findByText('antes', {}, { timeout: 5000 }) // the editor is loaded on demand
   view.rerender(<TaskDetail task={{ ...task, text: 'Portada nueva', description: 'desde el móvil' }} index={0} {...fns} />)
   expect(title().value).toBe('Portada nueva')
-  await waitFor(() => expect(screen.getByText('desde el móvil')).toBeInTheDocument())
+  await waitFor(() => expect(screen.getByText('desde el móvil')).toBeInTheDocument(), { timeout: 5000 })
   fireEvent.focus(title())
   fireEvent.blur(title())
   expect(fns.edit).not.toHaveBeenCalled()

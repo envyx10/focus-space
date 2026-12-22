@@ -18,6 +18,8 @@ export type Task = {
 export interface TaskRepo {
   list(): Promise<Task[]>
   save(t: Task): Promise<void>
+  /** Several at once, where that is cheaper than one by one. */
+  saveMany?(tasks: Task[]): Promise<void>
   remove(id: string): Promise<void>
   /** Whether changes that couldn't be saved are kept to be sent again: they stay on screen instead of being rolled back. */
   unsent?(): boolean
