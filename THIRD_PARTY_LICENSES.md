@@ -1,7 +1,7 @@
 # Third-party licenses · Licencias de terceros
 
-Focus/Space's own code is under [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (envyx10). This file lists what else is in, or loaded by, the app and under which terms.
-*El código propio de Focus/Space está bajo [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (envyx10). Este archivo lista qué más contiene o carga la app y bajo qué condiciones.*
+Focus/Space's own code is under [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (envyx10). This file lists what else is in, or loaded by, the app and under which terms.
+*El código propio de Focus/Space está bajo [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (envyx10). Este archivo lista qué más contiene o carga la app y bajo qué condiciones.*
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
@@ -183,6 +183,9 @@ The landing is a separate build (`bun run build:landing`). Besides React and thr
 GSAP is free to use, including commercially; its license is not an open-source one and it is not part of the app's own bundle.
 *GSAP es de uso gratuito, también comercial; su licencia no es de código abierto y no forma parte del paquete de la app.*
 
+As an additional permission under section 7 of the AGPL-3.0, you may combine the landing page (`landing/`, with the app's code it imports), or a modified version of it, with GSAP and distribute the result; everything other than GSAP stays under the AGPL-3.0.
+*Como permiso adicional según la sección 7 de la AGPL-3.0, puedes combinar la landing (`landing/`, con el código de la app que importa), o una versión modificada, con GSAP y distribuir el resultado; todo lo que no es GSAP sigue bajo la AGPL-3.0.*
+
 ## Self-hosted server (`server/`) · Servidor propio
 
 The Docker image's server (accounts, through better-auth) bundles these 15 packages into `server.js`. All are MIT. None of them reaches the browser: the app talks to the server with plain `fetch`. Telemetry is switched off in `server/accounts.ts`.
@@ -246,8 +249,8 @@ The Breathe view offers three short voice-guided practices per language. None of
 
 ## Logo and name · Logo y nombre
 
-The name, logo and icons are not under FSL: see [TRADEMARK.md](TRADEMARK.md).
-*El nombre, el logo y los iconos no están bajo FSL: ver [TRADEMARK.md](TRADEMARK.md).*
+The name, logo and icons are not under the AGPL: see [TRADEMARK.md](TRADEMARK.md).
+*El nombre, el logo y los iconos no están bajo la AGPL: ver [TRADEMARK.md](TRADEMARK.md).*
 
 ## Trademarks · Marcas
 
