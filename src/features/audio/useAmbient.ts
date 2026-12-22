@@ -124,9 +124,10 @@ export function useAmbient() {
   /** Prefs that came from the account; the live sound (volumes, variants, mute) stays as this device has it. */
   const adoptPrefs = useCallback(
     (next: Prefs) => {
-      // A channel playing here that the account's mixer doesn't show would play on with no slider: it fades out.
-      const { volumes } = prefsRef.current
-      const gone = CHANNEL_IDS.filter((id) => !next.slots.includes(id) && volumes[id] > 0)
+      // A channel that loses its square fades out, as in setSlots. One playing without a square (from a saved or shared
+      // mix) plays on: both shells list it after the squares.
+      const { slots, volumes } = prefsRef.current
+      const gone = slots.filter((id) => !next.slots.includes(id) && volumes[id] > 0)
       for (const id of gone) engineRef.current?.setVolume(id, 0)
       setPrefs((p) => ({
         ...next,
