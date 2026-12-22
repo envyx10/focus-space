@@ -178,6 +178,7 @@ export const settings = {
   // about
   'settings.about': 'Acerca de',
   'settings.aboutNote': 'Código abierto bajo AGPL-3.0: libre para usar, modificar y alojar tú mismo. Si ofreces a otros una versión modificada, tienes que compartir su código. El nombre y el logo no están licenciados.',
+  'settings.landing': 'Qué es Focus/Space',
   'settings.aboutLicenses': 'Licencias →',
   'settings.aboutSource': 'Código fuente →',
   'settings.star': '¿Te gusta? Dale una estrella en GitHub',

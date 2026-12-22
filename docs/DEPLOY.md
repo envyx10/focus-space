@@ -25,6 +25,7 @@ dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por 
 | `GET /api/account/export`, `DELETE /api/account/me` | Copia de todo lo que guarda la cuenta, y borrado de la cuenta con todo (el cuerpo lleva su email para confirmarlo). |
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
+| `GET /conoce` | La landing (`landing/`), que `build:server` compila en `dist/conoce`. |
 | cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). Cada archivo lleva un `ETag` de su contenido: si el navegador ya lo tiene, la respuesta es un 304 sin cuerpo (los sonidos no se vuelven a descargar). |
 
 Todas las respuestas llevan las cabeceras de seguridad de `server/headers.ts`: las mismas que `netlify.toml`

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { LANDING_ON } from '@/features/auth/flags'
 import type { ChannelId } from '@/features/audio/channels'
 import { playing } from '@/features/audio/mixLink'
 import { useShareMix } from '@/features/audio/useShareMix'
@@ -273,6 +274,11 @@ export default function SettingsMenu(p: Props) {
 
           <Group title={t('settings.about')}>
             <p className="set-note">{t('settings.aboutNote')}</p>
+            {LANDING_ON && (
+              <a className="set-act" href="/conoce" target="_blank" rel="noopener">
+                {t('settings.landing')}
+              </a>
+            )}
             <a className="set-act" href="/privacy" target="_blank" rel="noopener">
               {t('auth.privacy')}
             </a>

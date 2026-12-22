@@ -266,8 +266,9 @@ async function feedback(req: Request, url: URL, ip: string, store: Store, limite
 }
 
 /** Hashed bundles never change; everything else (index.html, sw.js, version.json…) is checked on every load. */
+const isBundle = (path: string) => /^\/(conoce\/)?assets\//.test(path)
 const cacheControl = (path: string) =>
-  path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
+  isBundle(path) ? 'public, max-age=31536000, immutable' : 'no-cache'
 
 /** The file, or an empty 304 when the browser already has this version (If-None-Match, compared weakly). */
 function sendFile(req: Request, file: Response, cache: string): Response {
@@ -312,10 +313,10 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
   if (file) return sendFile(req, file, cacheControl(path))
   // A missing bundle file (an old tab asking for a chunk the last deploy replaced) is a real 404: index.html in its
   // place would fail as a module with a confusing MIME-type error.
-  if (path.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-cache' } })
-  // Clean URLs for the few static pages (/privacy -> privacy.html), as Netlify does.
+  if (isBundle(path)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-cache' } })
+  // Clean URLs for the few static pages (/privacy -> privacy.html), as Netlify does, and for the landing (/conoce).
   if (!path.slice(path.lastIndexOf('/')).includes('.')) {
-    const page = await files(`${path}.html`)
+    const page = (await files(`${path}.html`)) ?? (await files(`${path}/index.html`))
     if (page) return sendFile(req, page, 'no-cache')
   }
   // SPA: any other path gets the app, which routes on the client (like the Netlify /* -> /index.html rewrite).

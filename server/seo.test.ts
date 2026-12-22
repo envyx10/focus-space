@@ -23,7 +23,8 @@ describe('what search engines and link previews read', () => {
   it('robots.txt points to a sitemap whose pages exist', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${SITE}/sitemap.xml`)
     const urls = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]!.slice(SITE.length))
-    expect(urls).toEqual(['/', '/privacy'])
+    expect(urls).toEqual(['/', '/conoce', '/privacy'])
+    expect(readFileSync('landing/index.html', 'utf8')).toContain(`<link rel="canonical" href="${SITE}/conoce" />`)
     expect(existsSync('public/privacy.html')).toBe(true)
   })
 })

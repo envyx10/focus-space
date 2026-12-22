@@ -32,7 +32,9 @@ describe('tasks full screen', () => {
     render(<TasksPanel tasks={[task('1', 'Uno')]} synced describe={describe} {...base} />)
     await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
     const editor = await descEditor()
-    act(() => void editor.chain().focus().insertContent('hola').run())
+    // TipTap moves the focus a frame later: without it here already, the click below could come first and leave nothing.
+    act(() => editor.view.dom.focus())
+    act(() => void editor.commands.insertContent('hola'))
     await userEvent.click(screen.getByRole('button', { name: 'Marcar como hecha' }))
     expect(describe).toHaveBeenCalledWith('1', 'hola')
   })
