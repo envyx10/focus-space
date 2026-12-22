@@ -1,10 +1,10 @@
-# The self-hosted image. A v* tag publishes it to ghcr.io/envyx10/focus-space (X.Y.Z, X.Y and latest); a pull request
+# The self-hosted image. A vX.Y.Z tag publishes it to ghcr.io/envyx10/focus-space (X.Y.Z, X.Y and latest); a pull request
 # only checks that it builds.
 name: Docker image
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*.*.*']
   pull_request:
     # The image builds the whole app, so anything but the docs and the landing can break it.
     paths-ignore: ['**.md', 'docs/**', 'landing/**']

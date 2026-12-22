@@ -31,6 +31,7 @@ COPY . .
 RUN bun run build:server
 # El servidor, con better-auth dentro, en un solo archivo: la imagen final no necesita node_modules.
 RUN bun build ./server/index.ts --target=bun --outfile=/app/server-bundle/index.js
+# Se copia abajo como /data con dueño bun: la etapa final no ejecuta nada, así arm64 no necesita emulación.
 RUN mkdir /app/empty
 
 
