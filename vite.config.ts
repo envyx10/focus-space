@@ -29,6 +29,8 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
+    // Small files go inside the CSS by default, but the CSP takes no font from there (font-src 'self').
+    assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
     // Three lazy chunks are big on purpose, not missed splits: three.js (~540 kB), loaded after the first paint, the
     // description editor (TipTap/ProseMirror, ~620 kB, ~195 kB gzip), loaded when a task is opened, and the whiteboard
     // (Excalidraw, ~1,080 kB, ~345 kB gzip), loaded when one is opened.

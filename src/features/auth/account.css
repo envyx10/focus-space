@@ -146,8 +146,15 @@
   color: var(--faint);
   cursor: default;
 }
+/* In sight wherever the dialog is scrolled. */
 .acct-said {
-  min-height: 1.4em;
-  margin: 0;
+  position: sticky;
+  bottom: -28px;
+  margin: 0 -28px -28px;
+  padding: 12px 28px;
+  background: var(--bg);
   font-size: 13px;
+}
+.acct-said:empty {
+  display: none;
 }
