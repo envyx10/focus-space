@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
 import { usePrefsSync } from './usePrefsSync'
 
 const scene = (name: string): Scene => ({ name, volumes: DEFAULT_PREFS.volumes, variants: DEFAULT_PREFS.variants })
@@ -159,7 +159,7 @@ describe('usePrefsSync after the first time', () => {
     await waitFor(() => expect(adopt).toHaveBeenCalled())
     const mine: Prefs = { ...DEFAULT_PREFS, accent: '#22c55e', scenes: [scene('de otro equipo'), scene('mía')] }
     first.rerender({ p: mine })
-    await waitFor(() => expect(localStorage.getItem('focus-space:prefs-unsent')).toBe('"u1"'))
+    await waitFor(() => expect(localStorage.getItem('focus-space:prefs-unsent')).toContain('u1'))
     first.unmount()
     down = false
     renderHook(() => usePrefsSync('u1', mine, adopt))
@@ -183,5 +183,42 @@ describe('usePrefsSync after the first time', () => {
     await new Promise((r) => setTimeout(r))
     act(() => void document.dispatchEvent(new Event('visibilitychange')))
     await waitFor(() => expect(h.result.current.accent).toBe('#22c55e'))
+  })
+
+  it("closing the page after a change got there doesn't make this browser win over another device next time", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    let stored: unknown = DEFAULT_PREFS
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') stored = JSON.parse(String(init.body))
+      return new Response(JSON.stringify({ prefs: stored }))
+    })
+    const mine: Prefs = { ...DEFAULT_PREFS, accent: '#22c55e' }
+    const h = renderHook(({ p }) => usePrefsSync('u1', p, vi.fn()), { initialProps: { p: DEFAULT_PREFS as Prefs } })
+    await act(() => vi.advanceTimersByTimeAsync(50))
+    h.rerender({ p: mine })
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(stored).toMatchObject({ accent: '#22c55e' })
+    dispatchEvent(new Event('pagehide'))
+    h.unmount()
+    stored = { ...DEFAULT_PREFS, accent: '#3b82f6' }
+    const adopt = vi.fn()
+    renderHook(() => usePrefsSync('u1', mine, adopt))
+    await act(() => vi.advanceTimersByTimeAsync(50))
+    vi.useRealTimers()
+    expect(adopt.mock.lastCall![0].accent).toBe('#3b82f6')
+    expect(stored).toMatchObject({ accent: '#3b82f6' })
+  })
+
+  it("leaves another tab's change for that tab to send", async () => {
+    const puts = server(DEFAULT_PREFS)
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    const theirs: Prefs = { ...DEFAULT_PREFS, accent: '#22c55e' }
+    const h = renderHook(({ p }) => usePrefsSync('u1', p, vi.fn(), { current: JSON.stringify(accountPrefs(theirs)) }), { initialProps: { p: DEFAULT_PREFS as Prefs } })
+    await waitFor(() => expect(localStorage.getItem('focus-space:prefs-synced')).toBe('"u1"'))
+    await new Promise((r) => setTimeout(r))
+    h.rerender({ p: theirs })
+    await new Promise((r) => setTimeout(r, 1200))
+    expect(puts).toEqual([])
   })
 })

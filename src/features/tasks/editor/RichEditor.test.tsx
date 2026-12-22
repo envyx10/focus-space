@@ -60,4 +60,12 @@ describe('RichEditor', () => {
     expect(out).toMatch(/\|\s*1\s*\|\s*2\s*\|/)
     expect(out).toContain('después!')
   })
+
+  it('focusing a text that ends in a list is not writing in it', () => {
+    const { editor, onChange } = setup('antes\n\n- uno\n- dos')
+    act(() => void editor.commands.focus('end'))
+    expect(onChange).not.toHaveBeenCalled()
+    act(() => void editor.chain().focus('end').insertContent('más').run())
+    expect(onChange).toHaveBeenCalled()
+  })
 })

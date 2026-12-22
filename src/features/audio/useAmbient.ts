@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadPrefs, MAX_SCENES, PREFS_KEY, samePrefs, savePrefs, SCENE_NAME_MAX, type Prefs, type Scene, type TextScale } from '@/features/prefs/prefs'
+import { accountPrefs, loadPrefs, MAX_SCENES, PREFS_KEY, samePrefs, savePrefs, SCENE_NAME_MAX, type Prefs, type Scene, type TextScale } from '@/features/prefs/prefs'
 import type { BreathPrefs } from '@/features/break/setup'
 import type { Chime } from '@/features/timer/alerts'
 import { useLatest } from '@/shared/hooks/useLatest'
@@ -25,17 +25,26 @@ export function useAmbient() {
   const freq = useRef<Uint8Array<ArrayBuffer> | null>(null)
   const prefsRef = useLatest(prefs)
 
-  useEffect(() => savePrefs(prefs), [prefs])
+  // What came from another tab, and as an account would keep it: that tab stores it and sends it, not this one.
+  const taken = useRef<Prefs | null>(null)
+  const fromTab = useRef<string | null>(null)
+  useEffect(() => {
+    if (prefs !== taken.current) savePrefs(prefs)
+  }, [prefs])
   // Changed in another tab: taken in, or this one's next change would write over it. What sounds stays each tab's own.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== PREFS_KEY || !e.newValue) return
       const theirs = loadPrefs()
-      setPrefs((p) => (samePrefs(p, theirs) ? p : { ...theirs, volumes: p.volumes, variants: p.variants, muted: p.muted }))
+      const p = prefsRef.current
+      if (samePrefs(p, theirs)) return
+      taken.current = { ...theirs, volumes: p.volumes, variants: p.variants, muted: p.muted }
+      fromTab.current = JSON.stringify(accountPrefs(taken.current))
+      setPrefs(taken.current)
     }
     addEventListener('storage', onStorage)
     return () => removeEventListener('storage', onStorage)
-  }, [])
+  }, [prefsRef])
 
   useEffect(() => {
     if (typeof AudioContext === 'undefined') return
@@ -196,6 +205,7 @@ export function useAmbient() {
   return {
     prefs,
     adoptPrefs,
+    fromTab,
     setVolume,
     setVariant,
     setSlots,

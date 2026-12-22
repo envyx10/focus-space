@@ -89,7 +89,7 @@ export function useAppState() {
   // The account only syncs once there's no question about its data pending (useClaim).
   const { claim, syncUser } = useClaimGate(session.user)
   const { repo, synced } = useTaskRepo(syncUser)
-  usePrefsSync(syncUser?.id ?? null, prefs, ambient.adoptPrefs)
+  usePrefsSync(syncUser?.id ?? null, prefs, ambient.adoptPrefs, ambient.fromTab)
   const tasks = useTasks(repo)
   // Pasted images whose description was deleted or edited away are cleared once the list is in: a complete list only,
   // so never before the session is known, nor from the browser's own list where an account's tasks have been.

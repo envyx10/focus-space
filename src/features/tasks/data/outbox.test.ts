@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SIGNED_OUT_EVENT } from '@/features/auth/api'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import type { Task } from '@/features/tasks/types'
-import { OUTBOX_KEY, readOutbox } from './outbox'
+import { readOutbox } from './outbox'
 import { serverRepo } from './serverRepo'
 
 const task = (id: string, more: Partial<Task> = {}): Task => ({ id, text: id, done: false, active: false, createdAt: '2026-12-20T10:00:00.000Z', ...more })
@@ -35,7 +35,7 @@ beforeEach(() => {
     sent.push(`${method} ${id} ${Object.keys(body).sort().join(',')}`)
     if (method === 'DELETE') account.delete(id)
     else if (method === 'PUT') account.set(id, body as Task)
-    else if (!account.has(id)) return new Response('{}', { status: 404 })
+    else if (!account.has(id)) return new Response('{"error":"no-task"}', { status: 404 })
     else account.set(id, { ...account.get(id)!, ...body })
     return new Response('{}')
   })
@@ -65,7 +65,7 @@ describe('what the account could not save', () => {
     await act(() => h.result.current.reload())
     expect(h.result.current.error).toBe(false)
     expect([...account.values()].map((t) => t.description ?? t.text)).toEqual(['long notes', 'new one'])
-    expect(localStorage.getItem(OUTBOX_KEY)).toBeNull()
+    expect(readOutbox('ana')).toEqual({})
   })
 
   it('is sent by the next change that gets through too, and the warning waits for it', async () => {
@@ -141,6 +141,17 @@ describe('two devices', () => {
     expect(account.size).toBe(0)
   })
 
+  it('a 404 from anything but the account itself never discards an edit', async () => {
+    account.set('t', task('t'))
+    const h = await open()
+    down = 404
+    await act(() => h.result.current.describe('t', 'long notes'))
+    expect(h.result.current.error).toBe(true)
+    down = false
+    await act(() => h.result.current.reload())
+    expect(account.get('t')!.description).toBe('long notes')
+  })
+
   it('undoing a deletion brings the whole task back', async () => {
     account.set('t', task('t', { description: 'notes' }))
     const h = await open()
@@ -149,6 +160,46 @@ describe('two devices', () => {
     await act(() => h.result.current.restore(it!))
     expect(account.get('t')).toEqual(task('t', { description: 'notes' }))
   })
+})
+
+describe('two tabs of one account', () => {
+  it("a change in one keeps what the other has waiting, though it hasn't seen it", async () => {
+    account.set('t', task('t', { description: 'before' }))
+    const [a, b] = [await open(serverRepo('ana')), await open(serverRepo('ana'))]
+    down = 'offline'
+    await act(() => a.result.current.describe('t', 'typed in A'))
+    await act(() => b.result.current.toggle('t'))
+    down = false
+    await act(() => b.result.current.reload())
+    expect(account.get('t')).toMatchObject({ description: 'typed in A', done: true })
+    expect(readOutbox('ana')).toEqual({})
+  })
+
+  it('out of reach, it still shows what the other one wrote', async () => {
+    account.set('t', task('t'))
+    const [a, b] = [await open(serverRepo('ana')), await open(serverRepo('ana'))]
+    down = 'offline'
+    await act(() => a.result.current.describe('t', 'typed in A'))
+    await act(() => b.result.current.reload())
+    expect(b.result.current.tasks[0]!.description).toBe('typed in A')
+  })
+})
+
+it('thousands of tasks at once get there, a few requests at a time', async () => {
+  let now = 0
+  let most = 0
+  const real = fetch
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    most = Math.max(most, ++now)
+    await wait()
+    const res = await real(url, init)
+    now--
+    return res
+  })
+  const h = await open()
+  await act(() => h.result.current.addMany(Array.from({ length: 300 }, (_, i) => task(`n${i}`))))
+  expect(account.size).toBe(300)
+  expect(most).toBeLessThanOrEqual(6)
 })
 
 describe('on a slow connection', () => {
