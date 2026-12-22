@@ -19,6 +19,7 @@ export const sound = {
   'lofi.play': 'Play the radio',
   'lofi.pauseLabel': 'Pause the radio',
   'lofi.radio': 'Radio — live',
+  'lofi.video': 'Radio video (YouTube)',
   'lofi.unavailable': 'Unavailable',
   'lofi.loading': 'Loading…',
   'lofi.playing': 'Playing',

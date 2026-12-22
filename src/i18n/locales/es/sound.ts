@@ -19,6 +19,7 @@ export const sound = {
   'lofi.play': 'Reproducir la radio',
   'lofi.pauseLabel': 'Pausar la radio',
   'lofi.radio': 'Radio — en directo',
+  'lofi.video': 'Vídeo de la radio (YouTube)',
   'lofi.unavailable': 'No disponible',
   'lofi.loading': 'Cargando…',
   'lofi.playing': 'Sonando',

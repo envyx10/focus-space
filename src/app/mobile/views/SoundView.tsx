@@ -10,6 +10,7 @@ import type { Ambient } from '@/features/audio/useAmbient'
 import type { SleepTimer } from '@/features/audio/useSleepTimer'
 import { useShareMix } from '@/features/audio/useShareMix'
 import { GROUP_SIZE, isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type Lofi } from '@/features/lofi/useYouTubeLofi'
+import RadioVideo from '@/features/lofi/RadioVideo'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import { useT } from '@/i18n'
 import { pad2 } from '@/shared/lib/format'
@@ -122,6 +123,7 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
           <p className="m-radio-station">
             {station.name} · {group.pos + 1}/{group.count}
           </p>
+          <RadioVideo lofi={lofi} />
           {/* Both groups in sight, each with its size; out of season it stays while a Christmas station plays, as the way back. */}
           {(isXmasSeason() || station.xmas) && (
             <div className="m-radio-groups" role="group" aria-label={t('lofi.groups')}>

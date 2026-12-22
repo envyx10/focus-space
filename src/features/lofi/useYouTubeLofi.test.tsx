@@ -1,9 +1,16 @@
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook as render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STATIONS, useYouTubeLofi } from './useYouTubeLofi'
 
 const PLAYING = 1
 const PAUSED = 2
+
+/** With a place for the video, as both shells give it. */
+const renderHook: typeof render = (callback, options) => {
+  const hook = render(callback, options)
+  act(() => (hook.result.current as { slot: (el: HTMLElement) => void }).slot(document.body.appendChild(document.createElement('div'))))
+  return hook
+}
 
 /** A stand-in for YouTube's player that, like iOS, ignores setVolume: only play and pause change what is heard. */
 function fakeYouTube() {
@@ -181,7 +188,8 @@ describe('useYouTubeLofi', () => {
         playVideo = () => void heard.push('play')
         pauseVideo = () => (heard.push('pause'), events.onStateChange({ data: PAUSED }))
         cueVideoById = () => void heard.push('cue')
-        loadVideoById = () => (heard.push('load'), events.onStateChange({ data: 3 }))
+        // As the real one does: it says "paused" before the new stream starts.
+        loadVideoById = () => (heard.push('load'), [PAUSED, -1, 3].forEach((data) => events.onStateChange({ data })))
         setVolume() {}
         destroy() {}
       }
@@ -204,6 +212,7 @@ describe('useYouTubeLofi', () => {
       act(() => hook.result.current.select(1))
       act(() => hook.result.current.select(2))
       expect(yt.heard).toEqual(['play', 'load', 'load'])
+      expect(hook.result.current.shown).toBe(true)
     })
 
     it('muting before it starts keeps it silent until the sound is back', async () => {
@@ -216,6 +225,35 @@ describe('useYouTubeLofi', () => {
       hook.rerender({ v: 0.6, m: false })
       expect(yt.heard.at(-1)).toBe('play')
     })
+  })
+
+  it('shows the video from play until it is paused, and not while muted', async () => {
+    const hook = renderHook(({ m }) => useYouTubeLofi(0.6, 0, m), { initialProps: { m: false } })
+    expect(hook.result.current.shown).toBe(false)
+    act(() => hook.result.current.toggle())
+    expect(hook.result.current.shown).toBe(true)
+    await waitFor(() => expect(hook.result.current.playing).toBe(true))
+    act(() => hook.result.current.select(1))
+    expect(hook.result.current.shown).toBe(true)
+    hook.rerender({ m: true })
+    expect(hook.result.current.shown).toBe(false)
+    hook.rerender({ m: false })
+    expect(hook.result.current.shown).toBe(true)
+    act(() => hook.result.current.toggle())
+    expect(hook.result.current.shown).toBe(false)
+  })
+
+  it('plays on when the other shell takes over, in its own place', async () => {
+    const hook = await ready()
+    act(() => hook.result.current.toggle())
+    act(() => hook.result.current.slot(null))
+    expect(hook.result.current.playing).toBe(false)
+    calls.length = 0
+    const other = document.createElement('div')
+    act(() => hook.result.current.slot(other))
+    await waitFor(() => expect(hook.result.current.playing).toBe(true))
+    expect(calls).toContain('play')
+    expect(other.childElementCount).toBe(1)
   })
 
   it('pressed offline, it comes back with the connection', async () => {
