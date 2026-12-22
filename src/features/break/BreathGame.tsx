@@ -113,7 +113,6 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
   const { breath, ms, done, sphere, again } = useBreathSession({
     technique,
     minutes,
-    inBreak: !mode,
     voiced,
     voicePlaying: guide.state === 'playing',
     ended,
@@ -167,6 +166,14 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
   useEffect(() => {
     if (ended) stop()
   }, [ended, stop])
+
+  // A voice and zen take away the foot, and with it the button that closes the open panel: the panel goes too.
+  const bare = voiced || zen
+  const [wasBare, setWasBare] = useState(bare)
+  if (wasBare !== bare) {
+    setWasBare(bare)
+    if (bare) setPanel(null)
+  }
 
   // The end takes away what was under the cue, and "Again" takes away itself: the focus follows, as above.
   const againBtn = useRef<HTMLButtonElement>(null)

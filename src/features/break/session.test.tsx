@@ -128,6 +128,13 @@ describe('breathing session', () => {
     expect(time - before).toBeLessThan(10_000)
   })
 
+  it('nor is a paused break left open in a hidden tab', () => {
+    render(<Guide mode={false} remaining="4:00" />)
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    pass(3600)
+    expect(time).toBe(0)
+  })
+
   it('free under another view of the phone shell is not counted either', () => {
     render(
       <div className="m-view">
@@ -146,6 +153,31 @@ describe('breathing session', () => {
     rerender(<Guide mode={false} prefs={{ minutes: 1 }} remaining="0:00" ended />)
     expect(screen.getByRole('status')).toHaveTextContent('Se acabó el descanso. Vuelta al foco2 min · 12 respiraciones')
     expect(time).toBeGreaterThan(120_000)
+  })
+})
+
+describe('next to a voice practice and zen', () => {
+  const panel = () => document.querySelector('.br-set')
+
+  it('the open options go away with the foot that closes them', () => {
+    const { rerender } = render(<Guide />)
+    press(/^resonancia/i)
+    expect(panel()).toBeInTheDocument()
+    rerender(<Guide zen />)
+    expect(panel()).not.toBeInTheDocument()
+    rerender(<Guide />)
+    press(/^resonancia/i)
+    press(/^tres respiraciones/i)
+    expect(panel()).not.toBeInTheDocument()
+  })
+
+  it('a break that ends under a voice claims no paced breaths', () => {
+    const { rerender } = render(<Guide mode={false} remaining="4:00" />)
+    press(/^tres respiraciones/i)
+    pass(120)
+    rerender(<Guide mode={false} remaining="0:00" ended />)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Se acabó el descanso. Vuelta al foco$/)
+    expect(document.querySelector('.br-score b')).toHaveTextContent('0')
   })
 })
 

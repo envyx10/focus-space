@@ -19,8 +19,6 @@ type Options = {
   technique: Technique
   /** 0: no end of its own. */
   minutes: number
-  /** It has an end even at 0 minutes: the break's. */
-  inBreak: boolean
   /** A recorded voice guides: the pacer waits, and starts over when the voice is left. */
   voiced: boolean
   voicePlaying: boolean
@@ -65,14 +63,16 @@ export function useBreathSession(o: Options): BreathRun & { again: () => void } 
     const tick = (at: number) => {
       const now = Math.max(at, last)
       const ms = Math.min(now - begin, total)
-      const { voicePlaying, sound, inBreak, onScreen } = latest.current
-      // Free breathing left open where nobody looks is not breathing, unless it is followed by ear.
-      const counts = voiced ? voicePlaying : minutes > 0 || inBreak || sound || onScreen()
+      const { voicePlaying, sound, onScreen } = latest.current
+      // With no length of its own (free, or a break that may be paused), left open where nobody looks is not breathing,
+      // unless it is followed by ear.
+      const counts = voiced ? voicePlaying : minutes > 0 || sound || onScreen()
       if (counts) pending += Math.max(0, Math.min(now - last, MAX_GAP_MS, begin + total - last))
       last = now
       const done = ms >= total
       if (done || pending >= FLUSH_MS) flush()
-      const breath = breathAt(ms, technique)
+      // A voice sets its own pace: no breath is counted under it.
+      const breath = breathAt(voiced ? 0 : ms, technique)
       if (breath.step !== step && !voiced && !done) latest.current.onStep()
       step = breath.step
       breathing.size = voiced ? swell(ms) : done ? REST_SIZE * ease(Math.min(1, (now - begin - total) / SETTLE_MS)) : breath.size
