@@ -256,7 +256,7 @@
   max-width: none;
   margin-top: 4px;
   padding: 8px 8px 8px 14px;
-  border-radius: 14px;
+  border-radius: 0;
   animation: none;
 }
 
@@ -275,6 +275,7 @@
 
 .sv-entry-m .sv-entry-go {
   height: 32px;
+  border-radius: 0;
 }
 
 /* Short phones, and phones on their side: height runs out, so only the button stays. */
@@ -853,7 +854,7 @@
 .sv-card-m {
   margin: 0;
   padding: 18px;
-  border-radius: 16px;
+  border-radius: 0;
 }
 
 .sv-card-m .sv-card-title {
@@ -867,6 +868,7 @@
 .sv-card-m .sv-card-go {
   min-height: 46px;
   margin-top: 14px;
+  border-radius: 0;
   font-size: 12px;
 }
 

@@ -1,0 +1,118 @@
+/* Saved mixes: a star in the mixer's rail and a panel that opens over the squares. */
+.mxs {
+  flex: 1;
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.mxs [aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.mxs-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  width: 300px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.mxs-panel:focus {
+  outline: none;
+}
+
+.mxs-list {
+  /* The rest scrolls: with large text on a short screen the panel must not go past the top. */
+  max-height: min(264px, 20vh);
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mxs-list li {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.mxs-apply {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mxs-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  color: var(--muted);
+}
+
+.mxs-x .ico {
+  width: 12px;
+  height: 12px;
+}
+
+.mxs-list button:focus-visible {
+  outline-offset: -2px;
+}
+
+.mxs-form {
+  display: flex;
+  margin-top: 16px;
+  border: 1px solid var(--line-strong);
+}
+
+.mxs-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+}
+
+.mxs-form input:focus-visible {
+  outline-offset: -2px;
+}
+
+.mxs-form button {
+  padding: 8px 12px;
+  border-left: 1px solid var(--line-strong);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mxs-form button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .mxs-panel button:hover:not(:disabled) {
+    color: var(--accent);
+  }
+}
+
+.mxs-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mxs-note:empty {
+  display: none;
+}

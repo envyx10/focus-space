@@ -3,6 +3,9 @@ import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import Picker from '@/shared/ui/Picker'
 import { channel, CHANNEL_IDS, nextVariant, type Channel, type ChannelId } from './channels'
+import MixesMenu from './MixesMenu'
+import { playing } from './mixLink'
+import { useShareMix } from './useShareMix'
 import { replaceSlot, type Prefs } from '@/features/prefs/prefs'
 import './mixer.css'
 import { pad2 } from '@/shared/lib/format'
@@ -13,6 +16,9 @@ type Props = {
   onVariant: (ch: ChannelId, variantId: string) => void
   /** Puts another sound in the squares (swapping if it is already shown). */
   onSlots: (slots: ChannelId[]) => void
+  onSaveScene: (name: string) => void
+  onApplyScene: (name: string) => void
+  onDeleteScene: (name: string) => void
 }
 
 const STEP = 0.05
@@ -105,7 +111,10 @@ function Strip({ ch, volume, variant, onSwap, onVolume, onVariant }: StripProps)
   )
 }
 
-export default function MixerBar({ prefs, onVolume, onVariant, onSlots }: Props) {
+export default function MixerBar({ prefs, onVolume, onVariant, onSlots, onSaveScene, onApplyScene, onDeleteScene }: Props) {
+  const t = useT()
+  const { share, message } = useShareMix()
+  const silent = playing(prefs).length === 0
   // A saved mix may play a channel that has no square; it shows up at the end so it can still be turned down.
   const shown = [...prefs.slots, ...CHANNEL_IDS.filter((id) => !prefs.slots.includes(id) && prefs.volumes[id] > 0)].map(channel)
   return (
@@ -122,6 +131,15 @@ export default function MixerBar({ prefs, onVolume, onVariant, onSlots }: Props)
             onVariant={onVariant}
           />
         ))}
+      </div>
+      <div className="mx-share">
+        <MixesMenu scenes={prefs.scenes} silent={silent} onSave={onSaveScene} onApply={onApplyScene} onDelete={onDeleteScene} />
+        <button className="mx-rail-btn" disabled={silent} aria-label={t('mix.share')} title={silent ? t('mix.shareEmpty') : t('mix.share')} onClick={() => void share(prefs)}>
+          <Icon name="share" />
+        </button>
+        <span className="mx-share-msg" role="status">
+          {message}
+        </span>
       </div>
     </div>
   )

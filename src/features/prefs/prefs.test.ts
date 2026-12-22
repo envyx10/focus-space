@@ -79,4 +79,16 @@ describe('prefs added from the beta feedback', () => {
     expect(p.textScale).toBe('m')
     expect(p.chimeVolume).toBe(0.4)
   })
+
+  it('prefs and mixes from before the meditation channel keep their bowl, and get the new channel silent', () => {
+    const { zen: _v, ...volumes } = { ...DEFAULT_PREFS.volumes, drone: 0.4 }
+    const { zen: _w, ...variants } = { ...DEFAULT_PREFS.variants, drone: 'cuenco' }
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2, volumes, variants, scenes: [{ name: 'Cuenco', volumes, variants }], lofiStation: 17 }))
+    const p = loadPrefs()
+    for (const mix of [p, p.scenes[0]]) {
+      expect(mix.volumes).toEqual({ ...volumes, zen: 0 })
+      expect(mix.variants).toEqual({ ...variants, zen: 'cuenco' })
+    }
+    expect(p.lofiStation).toBe(17)
+  })
 })

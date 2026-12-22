@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
+import { useSleepTimer } from '@/features/audio/useSleepTimer'
 import { useClaimGate } from '@/features/auth/useClaim'
 import { useSession } from '@/features/auth/useSession'
 import { onGuidedSession } from '@/features/break/guided'
@@ -37,28 +38,46 @@ export function useAppState() {
     notify: prefs.notify,
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
-  const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
+  // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
+  const { setMuted, setFade } = ambient
+  const sleep = useSleepTimer(() => setMuted(true))
+  useEffect(() => setFade(sleep.gain), [setFade, sleep.gain])
+  // The radio is YouTube's player, outside our Web Audio graph: the fade goes through its own volume.
+  const player = useYouTubeLofi(prefs.lofiVolume * sleep.gain, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
   // A guided meditation's voice and the radio don't mix: the radio pauses for the session and comes back after, only
   // if it was the session that paused it. Playing the radio by hand meanwhile hands it back to the user.
-  const radio = useLatest(lofi)
+  const radio = useLatest(player)
+  const guided = useRef(false)
   const pausedBySession = useRef(false)
+  const byHand = useRef(false)
   useEffect(() => {
-    if (lofi.playing) pausedBySession.current = false
-  }, [lofi.playing])
+    if (!player.playing) return
+    // It started by itself during a session (it was still loading, or the sound was unmuted): it waits for the end.
+    pausedBySession.current = guided.current && !byHand.current
+    if (pausedBySession.current) radio.current.toggle()
+  }, [player.playing, radio])
   useEffect(
     () =>
       onGuidedSession((on) => {
+        guided.current = on
         const r = radio.current
-        if (on && r.playing) {
+        if (on) {
+          byHand.current = false
+          if (!r.playing) return
           pausedBySession.current = true
           r.toggle()
-        } else if (!on && pausedBySession.current) {
+        } else if (pausedBySession.current) {
           pausedBySession.current = false
           if (!r.playing) r.toggle()
         }
       }),
     [radio],
   )
+  const toggleRadio = useCallback(() => {
+    byHand.current = true
+    radio.current.toggle()
+  }, [radio])
+  const lofi = { ...player, toggle: toggleRadio }
   const session = useSession()
   // The account only syncs once there's no question about its data pending (useClaim).
   const { claim, syncUser } = useClaimGate(session.user)
@@ -102,6 +121,7 @@ export function useAppState() {
     stats,
     timer,
     lofi,
+    sleep,
     selectStation,
     session,
     claim,

@@ -1,6 +1,6 @@
 /**
  * Sounds made in the browser instead of recorded: soft noises and tones for headaches, binaural beats and pure
- * frequencies, and sounds that move around the head. Each recipe renders a stereo loop of LOOP_S seconds that
+ * frequencies, sounds that move around the head, and gongs and small bells. Each recipe renders a stereo loop of LOOP_S seconds that
  * repeats with no seam: tones and movements complete whole cycles in it, and noise is cross-faded into its own start.
  * No file is downloaded and nothing here is a third party's work.
  */
@@ -146,54 +146,142 @@ function place(dry: Buf, sr: number, pos: (t: number) => { x: number; z: number 
   return [l, r]
 }
 
-/** Soft bell strikes placed around the head, written into the loop with wrap-around so none is cut at the seam. */
-function chimes(sr: number, rand: () => number): Stereo {
-  const n = LOOP_S * sr
-  const l = new Float32Array(n)
-  const r = new Float32Array(n)
-  // Pentatonic, low and warm; no strike is sharp: each note swells in over 40 ms.
-  const notes = [196, 220, 261.625, 293.665, 329.625, 392, 440]
-  const partials = [
-    [1, 1],
-    [2.76, 0.35],
-    [5.4, 0.12],
-  ]
-  for (let t = 0.5; t < LOOP_S; t += 1.6 + rand() * 1.6) {
-    const f = notes[Math.floor(rand() * notes.length)]
-    const angle = rand() * TAU
-    const x = Math.sin(angle)
-    const z = Math.cos(angle)
-    const back = Math.max(0, -z) * 0.6
-    const gl = Math.sqrt((1 - x) / 2) * (1 - back * 0.5)
-    const gr = Math.sqrt((1 + x) / 2) * (1 - back * 0.5)
-    const len = Math.floor(5 * sr)
-    const start = Math.floor(t * sr)
-    const amp = 0.5 + rand() * 0.5
-    // Each partial is a recursive sine (two multiplies a sample) with its own exponential decay folded in.
-    const note = new Float32Array(len)
-    for (const [m, a] of partials) {
-      const w = (TAU * f * m) / sr
-      const decay = Math.exp(-(1.1 + m * 0.6) / sr)
-      const c = 2 * Math.cos(w) * decay
-      const d2 = decay * decay
-      let y1 = 0
-      let y2 = (-a * Math.sin(w)) / decay
-      for (let i = 0; i < len; i++) {
-        const y = c * y1 - d2 * y2
-        y2 = y1
-        y1 = y
-        note[i] += y
-      }
-    }
-    const attack = 0.04 * sr
-    for (let i = 0; i < len; i++) {
-      const v = note[i] * Math.min(1, i / attack) * amp
-      const k = (start + i) % n
-      l[k] += v * gl
-      r[k] += v * gr
+type Strike = {
+  /** Seconds into the loop. */
+  at: number
+  hz: number
+  /** Each partial: a multiple of `hz`, how loud it is, and how fast it dies (per second). */
+  partials: [ratio: number, amp: number, decay: number][]
+  amp: number
+  /** Where it sounds: −1…1, left…right. */
+  x: number
+  /** Seconds it takes to swell in. */
+  attack: number
+  /** Seconds it rings. */
+  len: number
+  /** Seconds of fade at the end, for a strike still ringing when `len` is up. */
+  tail?: number
+}
+
+/** Adds one struck note to the loop, wrapping around its end so none is cut at the seam. */
+function strike([l, r]: Stereo, sr: number, { at, hz, partials, amp, x, attack, len, tail = 0 }: Strike): void {
+  const gl = Math.sqrt((1 - x) / 2)
+  const gr = Math.sqrt((1 + x) / 2)
+  const n = Math.floor(len * sr)
+  const start = Math.floor(at * sr)
+  // Each partial is a recursive sine (two multiplies a sample) with its own exponential decay folded in.
+  const note = new Float32Array(n)
+  for (const [ratio, a, rate] of partials) {
+    if (hz * ratio >= sr / 2) continue // too high for this sample rate: it would fold back as a wrong note
+    const w = (TAU * hz * ratio) / sr
+    const decay = Math.exp(-rate / sr)
+    const c = 2 * Math.cos(w) * decay
+    const d2 = decay * decay
+    let y1 = 0
+    let y2 = (-a * Math.sin(w)) / decay
+    for (let i = 0; i < n; i++) {
+      const y = c * y1 - d2 * y2
+      y2 = y1
+      y1 = y
+      note[i] += y
     }
   }
-  return level([l, r], 0.08)
+  for (let i = 0; i < n; i++) {
+    const v = note[i] * Math.min(1, i / (attack * sr), tail ? (n - i) / (tail * sr) : 1) * amp
+    const k = (start + i) % l.length
+    l[k] += v * gl
+    r[k] += v * gr
+  }
+}
+
+const silence = (sr: number): Stereo => [new Float32Array(LOOP_S * sr), new Float32Array(LOOP_S * sr)]
+
+/** Soft bell strikes placed around the head. */
+function chimes(sr: number, rand: () => number): Stereo {
+  const out = silence(sr)
+  // Pentatonic, low and warm; no strike is sharp: each note swells in over 40 ms.
+  const notes = [196, 220, 261.625, 293.665, 329.625, 392, 440]
+  const partials: Strike['partials'] = [
+    [1, 1, 1.7],
+    [2.76, 0.35, 2.756],
+    [5.4, 0.12, 4.34],
+  ]
+  for (let t = 0.5; t < LOOP_S; t += 1.6 + rand() * 1.6) {
+    const hz = notes[Math.floor(rand() * notes.length)]
+    const angle = rand() * TAU
+    // Behind is a little quieter.
+    const back = Math.max(0, -Math.cos(angle)) * 0.3
+    strike(out, sr, { at: t, hz, partials, amp: (0.5 + rand() * 0.5) * (1 - back), x: Math.sin(angle), attack: 0.04, len: 5 })
+  }
+  return level(out, 0.08)
+}
+
+/** A big gong, struck softly every 16 s: a low body, a shimmer that blooms after the strike, and a long tail. */
+function gong(sr: number): Stereo {
+  const out = silence(sr)
+  // Uneven ratios, as in a real gong; the close pairs beat against each other, which is its slow wobble.
+  const body: Strike['partials'] = [
+    [1, 1, 0.28],
+    [1.006, 0.6, 0.3],
+    [1.52, 0.55, 0.4],
+    [2.03, 0.5, 0.45],
+    [2.045, 0.35, 0.45],
+  ]
+  const shimmer: Strike['partials'] = [
+    [2.74, 0.3, 0.6],
+    [3.41, 0.24, 0.7],
+    [3.44, 0.18, 0.7],
+    [4.62, 0.14, 0.9],
+    [5.9, 0.09, 1.1],
+    [7.35, 0.05, 1.4],
+  ]
+  for (const [at, amp, x] of [
+    [0.4, 1, -0.15],
+    [16.4, 0.8, 0.15],
+  ]) {
+    strike(out, sr, { at, hz: 104, partials: body, amp, x, attack: 0.03, len: 15, tail: 4 })
+    strike(out, sr, { at, hz: 104, partials: shimmer, amp, x: -x, attack: 0.5, len: 9, tail: 2 })
+  }
+  return level(out, 0.09)
+}
+
+/** Tingsha: two small cymbals touched together, high and clear, with a long silence before the next. */
+function tingsha(sr: number): Stereo {
+  const out = silence(sr)
+  // The two cymbals are never quite in tune: the few hertz between them are the sound's flutter.
+  const partials: Strike['partials'] = [
+    [1, 1, 0.9],
+    [1.003, 0.8, 0.9],
+    [2.71, 0.16, 2],
+    [2.722, 0.12, 2],
+    [5.1, 0.03, 4],
+  ]
+  for (const [at, amp, x] of [
+    [0.5, 1, 0.2],
+    [11, 0.75, -0.25],
+    [21.5, 0.9, 0.05],
+  ]) strike(out, sr, { at, hz: 2093, partials, amp, x, attack: 0.006, len: 7, tail: 2 })
+  // Quieter than the rest: the ear is far more sensitive up here.
+  return level(out, 0.035)
+}
+
+/** Small bells moved by a breeze: a few light notes together, then calm. */
+function smallBells(sr: number, rand: () => number): Stereo {
+  const out = silence(sr)
+  const notes = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093]
+  const partials: Strike['partials'] = [
+    [1, 1, 1.6],
+    [2.76, 0.22, 3.5],
+    [5.4, 0.05, 6],
+  ]
+  for (let gust = 0.3; gust < LOOP_S - 2; gust += 4.5 + rand() * 3) {
+    let at = gust
+    for (let left = 2 + Math.floor(rand() * 4); left > 0; left--) {
+      strike(out, sr, { at, hz: notes[Math.floor(rand() * notes.length)], partials, amp: 0.35 + rand() * 0.65, x: rand() * 1.4 - 0.7, attack: 0.008, len: 4, tail: 1 })
+      at += 0.12 + rand() * 0.5
+    }
+  }
+  return level(out, 0.04)
 }
 
 const fadeOf = (sr: number) => 2 * sr
@@ -247,6 +335,10 @@ export const RECIPES: Record<string, Recipe> = {
     for (let i = 0; i < n; i++) air[i] = air[i] + hum[i] + fifth[i]
     return level(place(air, sr, (t) => ({ x: Math.sin((TAU * t) / LOOP_S) * 0.9, z: 0.3 })), 0.09)
   },
+  // Monastery sounds: single strikes with silence between them.
+  'zen-gong': gong,
+  'zen-tingsha': tingsha,
+  'zen-campanitas': smallBells,
 }
 
 /** Renders the loop behind a `synth:<channel>-<variant>` source. */

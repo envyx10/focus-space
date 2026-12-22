@@ -91,25 +91,6 @@
   opacity: 0.35;
 }
 
-.m-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  font-size: var(--fs-s);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.m-pill.is-on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
 .m-chip {
   display: inline-flex;
   align-items: center;

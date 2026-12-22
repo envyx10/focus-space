@@ -1,6 +1,6 @@
 import { SYNTH_PREFIX } from './synth'
 
-export type ChannelId = 'rain' | 'fire' | 'cafe' | 'wind' | 'keys' | 'water' | 'night' | 'birds' | 'thunder' | 'noise' | 'travel' | 'drone' | 'paper' | 'asmr' | 'migraine' | 'tones' | 'spatial'
+export type ChannelId = 'rain' | 'fire' | 'cafe' | 'wind' | 'keys' | 'water' | 'night' | 'birds' | 'thunder' | 'noise' | 'travel' | 'drone' | 'paper' | 'asmr' | 'migraine' | 'tones' | 'spatial' | 'zen'
 /** Display names live in the i18n dictionaries: `channel.<id>` and `variant.<channel>.<id>`. */
 export type Variant = { id: string; src: string }
 export type Channel = { id: ChannelId; variants: Variant[] }
@@ -34,6 +34,8 @@ export const CHANNELS: Channel[] = [
   synthOf('migraine', ['oscuro', 'oleaje', 'zumbido']),
   synthOf('tones', ['alfa', 'theta', 'delta', 'beta', '432', '528']),
   synthOf('spatial', ['orbita', 'campanas', 'vaiven']),
+  // The bowl is the drone channel's recording, offered here too: that channel keeps it, so saved mixes don't change.
+  { id: 'zen', variants: [{ id: 'cuenco', src: '/sounds/drone-cuenco.mp3' }, ...synthOf('zen', ['gong', 'tingsha', 'campanitas']).variants] },
 ]
 
 export const CHANNEL_IDS = CHANNELS.map((c) => c.id)

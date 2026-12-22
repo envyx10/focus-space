@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ChannelId } from '@/features/audio/channels'
+import { playing } from '@/features/audio/mixLink'
+import { useShareMix } from '@/features/audio/useShareMix'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES, type Prefs, type TextScale } from '@/features/prefs/prefs'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
@@ -49,6 +51,7 @@ export default function SettingsMenu(p: Props) {
   const [sceneName, setSceneName] = useState('')
   const root = useRef<HTMLDivElement>(null)
   const notify = useNotifyToggle(p.onNotify)
+  const { share, message: shareMessage } = useShareMix()
   useDismiss(root, open, () => onOpenChange(false))
 
   const setMin = (key: 'work' | 'short' | 'long', min: number) => p.onConfig({ ...cfg, [key]: min * MIN })
@@ -133,7 +136,7 @@ export default function SettingsMenu(p: Props) {
               />
             </div>
             <button className="set-act" disabled={prefs.chimeVolume === 0} onClick={() => chime(prefs.chimeVolume, prefs.chimeSound)}>
-              {t('settings.chimeTest')}
+              {t('settings.chimeTest')} →
             </button>
             <Switch
               label={t('settings.notify')}
@@ -213,11 +216,19 @@ export default function SettingsMenu(p: Props) {
                 <button onClick={() => p.onApplyScene(s.name)} title={t('settings.mixApply')}>
                   {s.name}
                 </button>
+                <button className="set-x" disabled={playing(s).length === 0} aria-label={t('mix.shareNamed', { name: s.name })} title={t('mix.share')} onClick={() => void share(s, s.name)}>
+                  <Icon name="share" />
+                </button>
                 <button className="set-x" aria-label={t('settings.mixDelete', { name: s.name })} title={t('tasks.delete')} onClick={() => p.onDeleteScene(s.name)}>
                   <Icon name="close" />
                 </button>
               </div>
             ))}
+            {prefs.scenes.length > 0 && (
+              <p className="set-share-msg" role="status">
+                {shareMessage}
+              </p>
+            )}
           </Group>
 
           <Group title={t('settings.stats')}>

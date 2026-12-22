@@ -123,6 +123,7 @@
 }
 
 .m-sheet .tf-title {
+  margin-top: 10px;
   font-family: var(--font);
   font-size: calc(24px * var(--m-ts));
   font-style: normal;
