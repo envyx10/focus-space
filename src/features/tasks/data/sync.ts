@@ -40,7 +40,19 @@ export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, use
     )
     for (const t of merged) if (before.get(t.id) !== t) await remote.save(t)
     for (const t of browser) {
+      const now = (await local.list()).find((x) => x.id === t.id)
       const twin = ours.has(t.id) ? undefined : twinOf(t, merged)
+      // Deleted here while it was on its way up: from the account too.
+      if (!now) {
+        if (!twin) await remote.remove(t.id)
+        continue
+      }
+      // Edited meanwhile: it stays for the next pass, where this browser's version wins.
+      if (JSON.stringify(now) !== JSON.stringify(t)) {
+        ours.add(t.id)
+        writePending(userId, { saved: [...ours], removed: [] })
+        continue
+      }
       if (twin) await onTwin?.(t.id, twin.id).catch(() => {}) // a board that can't be moved must not stop the tasks
       await local.remove(t.id)
     }

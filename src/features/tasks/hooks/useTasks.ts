@@ -36,6 +36,8 @@ export function useTasks(repo: TaskRepo) {
     show(list)
     setLoadedRepo(repo)
     setReadRepo(repo)
+    // Reading also sends what was waiting: with nothing left, the warning goes.
+    if (repo.unsent && !unsaved.current.size) setError(repo.unsent())
   }, [repo])
 
   useEffect(() => {
@@ -43,14 +45,14 @@ export function useTasks(repo: TaskRepo) {
     reload().catch(() => setLoadedRepo(repo))
   }, [reload, repo])
 
-  // Optimistic: the UI updates first. If the account can't be reached, roll back to what it really holds;
-  // if the browser can't store, never roll back (that would throw away the only copy): keep it and retry.
+  // Optimistic: the UI updates first. A repo that keeps what it couldn't save (the account's) sends it again later, and
+  // one whose browser can't store has its only copy on screen: neither rolls back. Any other goes back to what it holds.
   const persist = useCallback(
     async (work: () => Promise<unknown>, ids: string[] = []) => {
       try {
         await work()
         ids.forEach((id) => unsaved.current.delete(id))
-        if (!unsaved.current.size) {
+        if (!unsaved.current.size && !repo.unsent?.()) {
           setError(false)
           setLocalError(false)
         }
@@ -61,10 +63,10 @@ export function useTasks(repo: TaskRepo) {
           setLocalError(true)
           return
         }
-        await reload().catch(() => {})
+        if (!repo.unsent?.()) await reload().catch(() => {})
       }
     },
-    [reload],
+    [repo, reload],
   )
 
   const commit = useCallback(
@@ -117,6 +119,13 @@ export function useTasks(repo: TaskRepo) {
     const id = setInterval(() => commit(tasksRef.current), RETRY_MS)
     return () => clearInterval(id)
   }, [localError, commit])
+
+  // The account's changes that didn't get through: reading the list sends them again.
+  useEffect(() => {
+    if (!error || localError || !repo.unsent) return
+    const id = setInterval(() => void reload().catch(() => {}), RETRY_MS)
+    return () => clearInterval(id)
+  }, [error, localError, repo, reload])
 
   const describe = useCallback(
     (id: string, description: string) =>

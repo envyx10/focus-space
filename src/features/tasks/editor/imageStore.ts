@@ -7,25 +7,33 @@
 export const IMAGE_SCHEME = 'fs-img:'
 const DB = 'focus-space-images'
 const STORE = 'images'
+/** Whose each image is: an account's id, or null when pasted signed out. None: from before this was kept. */
+const OWNERS = 'owners'
 /** Longest side kept: enough for a screenshot to stay legible in the description column. */
 const MAX_SIDE = 1600
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1)
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE)
+    const req = indexedDB.open(DB, 2)
+    req.onupgradeneeded = (e) => {
+      if (e.oldVersion < 1) req.result.createObjectStore(STORE)
+      req.result.createObjectStore(OWNERS)
+    }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
   })
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function run<T>(mode: IDBTransactionMode, fn: (images: IDBObjectStore, owners: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open()
   try {
     return await new Promise<T>((resolve, reject) => {
-      const req = fn(db.transaction(STORE, mode).objectStore(STORE))
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
+      const tx = db.transaction([STORE, OWNERS], mode)
+      const req = fn(tx.objectStore(STORE), tx.objectStore(OWNERS))
+      // "complete", not the request's success: a full disk fails the transaction after the request went well.
+      tx.oncomplete = () => resolve(req.result)
+      tx.onabort = () => reject(tx.error)
+      tx.onerror = () => reject(tx.error)
     })
   } finally {
     db.close()
@@ -45,11 +53,15 @@ async function shrink(file: Blob): Promise<Blob> {
   return out ?? file
 }
 
+let owner: string | null = null
+/** Whose tasks are on screen: the images pasted from now on are theirs. */
+export const setImageOwner = (id: string | null): void => void (owner = id)
+
 /** Stores an image and returns the `fs-img:` address to put in the description. */
 export async function saveImage(file: Blob): Promise<string> {
   const id = crypto.randomUUID()
   const blob = await shrink(file).catch(() => file)
-  await run('readwrite', (s) => s.put(blob, id))
+  await run('readwrite', (images, owners) => (images.put(blob, id), owners.put(owner, id)))
   return `${IMAGE_SCHEME}${id}`
 }
 
@@ -90,12 +102,21 @@ export const imageIds = (text: string): string[] => [...text.matchAll(IDS)].map(
 
 /**
  * Deletes the stored images no description mentions any more (taken out of a description, or their task deleted).
- * Run once the task list has loaded, with every description in it; ids still in use are never touched.
+ * Run once the task list of `who` has loaded, with every description in it; ids still in use are never touched, nor
+ * another account's images: they are only in this browser. One of unknown owner is only deleted signed out.
  */
-export async function pruneImages(descriptions: string[]): Promise<void> {
+export async function pruneImages(descriptions: string[], who: string | null = null): Promise<void> {
   const used = new Set(descriptions.flatMap(imageIds))
   const keys = await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())
-  for (const key of keys) if (typeof key === 'string' && !used.has(key)) await run('readwrite', (s) => s.delete(key))
+  for (const key of keys) {
+    if (typeof key !== 'string') continue
+    const whose = await run<string | null | undefined>('readonly', (_, owners) => owners.get(key))
+    if (used.has(key)) {
+      if (whose !== who) await run('readwrite', (_, owners) => owners.put(who, key))
+    } else if (whose === who || whose === null || (whose === undefined && who === null)) {
+      await run('readwrite', (images, owners) => (owners.delete(key), images.delete(key)))
+    }
+  }
 }
 
 /**

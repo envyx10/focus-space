@@ -2,7 +2,8 @@ import { MAX_DESC, MAX_TEXT } from '@/features/tasks/constants'
 import { PRIORITIES, type Priority, type Task } from '@/features/tasks/types'
 import { isRecord } from '@/shared/lib/storage'
 
-const MAX_TASKS = 500
+/** As many as an account holds (server/userData.ts), so a whole backup comes back. */
+const MAX_TASKS = 5000
 
 export function serializeTasks(tasks: Task[]): string {
   return JSON.stringify(

@@ -42,6 +42,21 @@ describe('moveLocalIntoRemote', () => {
     expect(await localRepo.list()).toEqual([])
   })
 
+  it('takes in what was edited or deleted while it was on its way up', async () => {
+    for (const id of ['edited', 'deleted']) await localRepo.save(t(id))
+    let once = false
+    const remote = memoryRepo([], async () => {
+      if (once) return
+      once = true
+      await localRepo.save({ ...t('edited'), description: 'typed meanwhile' })
+      await localRepo.remove('deleted')
+    })
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
+    expect(remote.all).toEqual([{ ...t('edited'), description: 'typed meanwhile' }])
+    expect(await localRepo.list()).toEqual([])
+    expect(readPending('u1')).toEqual({ saved: [], removed: [] })
+  })
+
   it('says which account task took the place of a duplicate, before the local one goes', async () => {
     await localRepo.save(t('mine', ' Portada '))
     await localRepo.save(t('other', 'Otra'))
