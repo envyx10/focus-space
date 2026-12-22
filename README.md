@@ -4,6 +4,8 @@
 
 # Focus/Space
 
+<img src="docs/media/demo-en.webp" alt="A 12-second session with sample tasks and a Pomodoro counting down: the particle sphere rests, breaks into waves as rain, fire and keyboard sounds are turned up in the mixer, and then focus mode fills the screen with the clock" width="100%" />
+
 ### A quiet room for deep work, in a browser tab.
 
 Tasks with rich notes, a Pomodoro timer, an ambient sound mixer, a radio and a particle sphere that moves with your ambient sounds.<br />

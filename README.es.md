@@ -4,6 +4,8 @@
 
 # Focus/Space
 
+<img src="docs/media/demo-es.webp" alt="Una sesión de 12 segundos con tareas de ejemplo y un Pomodoro en marcha: la esfera de partículas está en reposo, se deshace en ondas al subir la lluvia, el fuego y el teclado en el mezclador, y después el modo focus llena la pantalla con el reloj" width="100%" />
+
 ### Una sala tranquila para concentrarte, en una pestaña del navegador.
 
 Tareas con notas enriquecidas, temporizador Pomodoro, un mezclador de sonidos ambientales, una radio y una esfera de partículas que se mueve con tus sonidos ambientales.<br />
