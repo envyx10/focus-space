@@ -16,3 +16,15 @@
 .app[data-immersive] > .side-rail > .radio-video {
   border: 0;
 }
+
+/* On a short window the video leaves the task list little room: the Christmas tree and the link card's hint make way. */
+@media (max-height: 800px) {
+  .app:has(.radio-video:not([hidden])) > .xmas-tree,
+  .radio-video:not([hidden]) ~ .pod-card .pod-card-hint {
+    display: none;
+  }
+
+  .app:has(.radio-video:not([hidden])) > .region-tasks {
+    padding-bottom: 0;
+  }
+}
