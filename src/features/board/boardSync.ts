@@ -1,4 +1,4 @@
-import { mediaUrl, sendMedia, type Refused } from '@/features/tasks/editor/mediaApi'
+import { mediaUrl, refusal, refusedLately, sendMedia, type Refused } from '@/features/tasks/editor/mediaApi'
 import { withLock } from '@/shared/lib/lock'
 import { boardArrived, boardLost, boardRev, boardSent, pendingBoard, type Board } from './boardStore'
 
@@ -39,9 +39,13 @@ export const pushBoard = (taskId: string, owner: string): Promise<'synced' | Ref
       const pending = await pendingBoard(taskId)
       if (!pending) return 'synced'
       const { board, sync } = pending
-      const res = await sendMedia(owner, mediaUrl('board', taskId), new Blob([JSON.stringify(board)]), sync.rev)
-      if (res.status === 413) return 'size'
-      if (res.status === 507) return 'full'
+      const body = new Blob([JSON.stringify(board)])
+      const what = `${sync.n}/${body.size}`
+      const before = refusedLately(`${owner} ${taskId}`, what)
+      if (before) return before
+      const res = await sendMedia(owner, mediaUrl('board', taskId), body, sync.rev)
+      const why = await refusal(res, `${owner} ${taskId}`, what)
+      if (why) return why
       if (res.status === 409) await pull(taskId, owner)
       else if (res.ok) await boardSent(taskId, owner, ((await res.json()) as { rev: number }).rev, sync.n)
       else throw new Error(`HTTP ${res.status}`)

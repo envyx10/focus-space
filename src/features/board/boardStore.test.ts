@@ -75,4 +75,13 @@ describe('whiteboards in IndexedDB', () => {
     await pruneBoards([], 'leo')
     expect(await loadBoard(B)).not.toBeNull() // the account's, whoever signs in next
   })
+
+  it('a drawing brought into a task whose board was emptied stays whole', async () => {
+    const at = (id: string, x: number): Board => ({ elements: [{ id, version: 1, x, y: 0, width: 100 }], files: {} })
+    await saveBoard(B, at('old', 0), 'ana')
+    await saveBoard(B, { elements: [], files: {}, gone: { old: 2, x: 9 } }, 'ana')
+    await saveBoard(A, { ...at('x', 50) })
+    await moveBoard(A, B, 'ana')
+    expect((await loadBoard(B))?.elements).toMatchObject([{ id: 'x', x: 50 }])
+  })
 })

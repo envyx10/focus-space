@@ -1,7 +1,7 @@
 import { type Feedback, parseFeedback } from './feedback'
 import { SECURITY_HEADERS } from './headers'
 import type { Media } from './media'
-import { isBoard, isImage, MEDIA_MAX, type Kind, type Used } from './mediaRules'
+import { inUse, isBoard, isImage, MEDIA_MAX, type Kind } from './mediaRules'
 import type { UserData } from './userData'
 
 /** Largest survey answer accepted, in bytes (an idea is at most IDEA_MAX characters, well below this). */
@@ -128,7 +128,7 @@ async function authRequest(req: Request): Promise<Request | Response> {
 export const READS_PER_MINUTE = 120
 export const WRITES_PER_MINUTE = 6_000
 /** Images and boards apart: up to MEDIA_MAX each way, but a page of notes may ask for dozens of images at once. */
-export const MEDIA_READS_PER_MINUTE = 600
+export const MEDIA_READS_PER_MINUTE = 240
 export const MEDIA_WRITES_PER_MINUTE = 120
 type AccountLimits = { reads: Limiter; writes: Limiter; mediaReads?: Limiter; mediaWrites?: Limiter }
 
@@ -138,20 +138,6 @@ const UPLOADS = 24
 const uploading = new Map<string, number>()
 
 const IMAGE_ID = /^[0-9a-f-]{36}$/
-/** What an account's tasks use. */
-function inUse(data: UserData, userId: string): Used {
-  return { boards: new Set(data.taskIds(userId)), images: new Set([...data.tasksJson(userId).matchAll(/fs-img:([0-9a-f-]{36})/g)].map((m) => m[1]!)) }
-}
-/** When each account's unused media was last looked for: now and then is enough. */
-const swept = new Map<string, number>()
-const SWEEP_EVERY_MS = 60 * 60_000
-function sweepMedia({ data, media }: Accounts, userId: string): void {
-  const now = Date.now()
-  if (now - (swept.get(userId) ?? 0) < SWEEP_EVERY_MS) return
-  if (swept.size > 10_000) swept.clear()
-  swept.set(userId, now)
-  media.sweep(userId, inUse(data, userId))
-}
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -234,7 +220,7 @@ async function mediaItem(req: Request, url: URL, accounts: Accounts, userId: str
   if (!(kind === 'image' ? isImage(bytes) : isBoard(bytes))) return json(400, { error: 'invalid' })
   // The body may have taken its time: the session must still be theirs. Nothing waits between here and the save.
   if ((await accounts.userId(req)) !== userId) return json(401, { error: 'signed-out' })
-  const saved = media.save(userId, kind, id, bytes, Number(base))
+  const saved = media.save(userId, kind, id, bytes, Number(base), Date.parse(accounts.profile(userId)?.createdAt ?? ''))
   if (typeof saved === 'string') return json(507, { error: saved })
   return 'conflict' in saved ? json(409, { error: 'rev', rev: saved.conflict }) : json(200, { rev: saved.rev })
 }
@@ -316,7 +302,6 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
 
   if (path === 'media') {
     if (req.method !== 'GET') return json(405, { error: 'method' })
-    sweepMedia(accounts, userId)
     return json(200, { media: accounts.media.list(userId) })
   }
 

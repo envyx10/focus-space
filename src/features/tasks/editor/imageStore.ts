@@ -1,5 +1,5 @@
 import { newId } from '@/shared/lib/id'
-import { mediaUrl, sendMedia, type Refused } from './mediaApi'
+import { mediaUrl, refusal, refusedLately, sendMedia, type Refused } from './mediaApi'
 
 /**
  * Images pasted or dropped into a task description. They live in this browser's IndexedDB, not in the description:
@@ -77,14 +77,31 @@ export const storedImages = async (): Promise<string[]> => (await run<IDBValidKe
 
 /** Sends an image to its owner's account. Says why if the server won't keep it; throws when it can't be reached. */
 export async function sendImage(who: string, id: string): Promise<'synced' | Refused> {
+  const before = refusedLately(`${who} ${id}`)
+  if (before) return before
   const blob = await run<Blob | undefined>('readonly', (s) => s.get(id))
   if (!blob) return 'synced'
   const res = await sendMedia(who, mediaUrl('image', id), blob)
-  // 400: a kind of image this browser could not turn into one the server keeps.
-  if (res.status === 413 || res.status === 400) return 'size'
-  if (res.status === 507) return 'full'
+  const why = await refusal(res, `${who} ${id}`)
+  if (why) return why
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return 'synced'
+}
+
+/** A page of notes may show dozens of images: a few are asked for at a time. */
+const AT_ONCE = 4
+let asking = 0
+const queue: (() => void)[] = []
+async function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  if (asking >= AT_ONCE) await new Promise<void>((go) => queue.push(go))
+  else asking++
+  try {
+    return await work()
+  } finally {
+    const next = queue.shift()
+    if (next) next()
+    else asking--
+  }
 }
 
 const TYPES: [string, string][] = [['\x89PNG', 'image/png'], ['\xff\xd8\xff', 'image/jpeg'], ['RIFF', 'image/webp']]
@@ -93,7 +110,12 @@ const TYPES: [string, string][] = [['\x89PNG', 'image/png'], ['\xff\xd8\xff', 'i
 async function fetchImage(id: string): Promise<Blob | undefined> {
   const who = owner
   if (who === null) return undefined
-  const res = await sendMedia(who, mediaUrl('image', id))
+  let res = await inTurn(() => sendMedia(who, mediaUrl('image', id)))
+  // Too many at once is not "there is none".
+  for (let i = 1; res.status === 429 && i <= 4; i++) {
+    await new Promise((r) => setTimeout(r, i * 5000))
+    res = await inTurn(() => sendMedia(who, mediaUrl('image', id)))
+  }
   if (!res.ok) return undefined
   const bytes = await res.arrayBuffer()
   const start = String.fromCharCode(...new Uint8Array(bytes.slice(0, 4)))

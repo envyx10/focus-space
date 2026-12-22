@@ -22,7 +22,7 @@ dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por 
 | `GET /api/account/config` | `{ accounts, providers }`: si hay cuentas (hay `BETTER_AUTH_SECRET`) y qué proveedores tienen claves. |
 | `/api/auth/*` | better-auth: alta, entrada y salida con email y contraseña, OAuth de GitHub y Google. Límite de 30 peticiones por minuto e IP (`X-Real-Ip`), más estricto en altas y entradas. |
 | `GET/PUT/PATCH/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. `PATCH` cambia solo los campos que recibe. |
-| `GET /api/account/media`, `GET/PUT /api/account/media/{image,board}/:id` | Las imágenes y pizarras de la cuenta. Hasta 10 MB cada una y 50 MB por cuenta (413 y 507 si se pasa). Solo entran PNG, JPEG, WebP y pizarras. `X-Rev` es la versión de la que parte quien escribe: si otra llegó antes, 409, y la app junta las dos. Lo que ninguna tarea usa se borra a los 7 días. |
+| `GET /api/account/media`, `GET/PUT /api/account/media/{image,board}/:id` | Las imágenes y pizarras de la cuenta. Hasta 10 MB cada una y 50 MB por cuenta, 15 MB durante su primera semana (413 y 507 si se pasa). Solo entran PNG, JPEG, WebP y pizarras. `X-Rev` es la versión de la que parte quien escribe: si otra llegó antes, 409, y la app junta las dos. Lo que ninguna tarea usa se borra a los 7 días. |
 | `GET /api/account/export`, `DELETE /api/account/me` | Copia de todo lo que guarda la cuenta, y borrado de la cuenta con todo (el cuerpo lleva su email para confirmarlo). |
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
@@ -39,7 +39,8 @@ Las cuentas, en el mismo archivo: las tablas de better-auth (`user`, `session`, 
 o ampliadas al arrancar) y `user_task(user_id, id, data)` y `user_prefs(user_id, data)` (`server/userData.ts`).
 
 Las imágenes y pizarras van aparte, en `media.db`, al lado (`server/media.ts`): pesan mucho más y tienen su propio tope,
-1 GB entre todas las cuentas. Si se llena, no entran más, pero las tareas y los ajustes siguen guardándose.
+1 GB entre todas las cuentas. Si se llena, no entran más, pero las tareas y los ajustes siguen guardándose; desde
+el 80 % lo avisa en el log. Lo que ninguna tarea usa se busca y se borra cada 6 horas.
 
 ## Imagen
 

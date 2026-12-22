@@ -115,6 +115,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     synced: t('board.synced'),
     waiting: t('board.waiting'),
     size: t('board.tooBig'),
+    'account-full': t('board.accountFull'),
     full: t('board.full'),
     saving: t('tasks.focus.saving'),
     unsaved: t('board.unsaved'),
@@ -127,7 +128,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
           <span className="wb-kind">{t('board.title')}</span>
           <span className="wb-task">{task.text}</span>
         </span>
-        <span className={`wb-status${['unsaved', 'size', 'full'].includes(status) ? ' is-bad' : ''}`} role="status">
+        <span className={`wb-status${['unsaved', 'size', 'account-full', 'full'].includes(status) ? ' is-bad' : ''}`} role="status">
           {note || state}
         </span>
         <span className="wb-tools">

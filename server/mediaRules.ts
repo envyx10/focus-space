@@ -1,4 +1,5 @@
 // What an image or a whiteboard has to be, apart from where they are kept (media.ts, which only runs in Bun).
+import type { UserData } from './userData'
 
 export type Kind = 'image' | 'board'
 
@@ -7,6 +8,11 @@ export const MEDIA_MAX = 10 * 1024 * 1024
 
 /** What the account's tasks use: the ids of the tasks (a board has its task's) and of the images they name. */
 export type Used = { boards: Set<string>; images: Set<string> }
+
+export const inUse = (data: Pick<UserData, 'taskIds' | 'tasksJson'>, userId: string): Used => ({
+  boards: new Set(data.taskIds(userId)),
+  images: new Set([...data.tasksJson(userId).matchAll(/fs-img:([0-9a-f-]{36})/g)].map((m) => m[1]!)),
+})
 
 /** Whether the bytes are an image the app makes or shows: PNG, JPEG or WebP. The sender's word for it is not enough. */
 export function isImage(b: Uint8Array): boolean {

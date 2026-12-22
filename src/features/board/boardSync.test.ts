@@ -111,11 +111,57 @@ describe("an account's boards", () => {
     expect(ids(await onServer('t'))).toEqual(['a', 'late'])
   })
 
-  it('says why the account does not take it, and keeps it here', async () => {
+  it('a stroke stored while the board is being read to send it is never taken for sent', async () => {
     await saveBoard('t', board(el('a')), 'ana')
+    await Promise.all([pushBoard('t', 'ana'), saveBoard('t', board(el('a'), el('late')), 'ana')])
+    if (!(await pendingBoard('t'))) expect(ids(await onServer('t'))).toEqual(['a', 'late'])
+    await other('t', (b) => ({ ...b, elements: [...b.elements, el('theirs')] }))
+    await pullBoard('t', 'ana')
+    await pushBoard('t', 'ana')
+    expect(ids(await onServer('t'))).toEqual(['a', 'late', 'theirs'])
+  })
+
+  it('emptied while its first drawing is on its way, it does not come back', async () => {
+    await saveBoard('t', board(el('a')), 'ana')
+    meanwhile = () => saveBoard('t', { ...board(), gone: { a: 2 } }, 'ana')
+    await pushBoard('t', 'ana')
+    await pullBoard('t', 'ana')
+    expect(ids(await loadBoard('t'))).toEqual([])
+    expect(ids(await onServer('t'))).toEqual([])
+  })
+
+  it('a server put back from an older copy gets what it lost', async () => {
+    await saveBoard('t', board(el('a')), 'ana')
+    await pushBoard('t', 'ana')
+    const old = held.get('board/t')!
+    await saveBoard('t', board(el('a'), el('b')), 'ana')
+    await pushBoard('t', 'ana')
+    held.set('board/t', old)
+    await pullBoard('t', 'ana')
+    expect(ids(await loadBoard('t'))).toEqual(['a', 'b'])
+    await pushBoard('t', 'ana')
+    expect(ids(await onServer('t'))).toEqual(['a', 'b'])
+  })
+
+  it('taking in what is newer there leaves nothing to send', async () => {
+    await saveBoard('t', board(el('a'), el('b')), 'ana')
+    await pushBoard('t', 'ana')
+    await other('t', () => ({ ...board(el('a', 3), el('c')), gone: { b: 2 } }))
+    await pullBoard('t', 'ana')
+    expect(ids(await loadBoard('t'))).toEqual(['a', 'c'])
+    expect(await pendingBoard('t')).toBeNull()
+  })
+
+  it('says why the account does not take it, keeps it here, and does not send the same again and again', async () => {
+    let n = 0
     for (const [status, why] of [[507, 'full'], [413, 'size']] as const) {
       refuse = status
+      await saveBoard('t', board(el('a', ++n)), 'ana')
       expect(await pushBoard('t', 'ana')).toBe(why)
+      const sent = vi.spyOn(globalThis, 'fetch')
+      expect(await pushBoard('t', 'ana')).toBe(why)
+      expect(sent).not.toHaveBeenCalled()
+      sent.mockRestore()
     }
     expect(await pendingBoard('t')).not.toBeNull()
   })

@@ -1,4 +1,4 @@
-import { mergeBoards, type Board } from './boardMerge'
+import { mergeBoards, outlive, sameBoard, type Board } from './boardMerge'
 
 /**
  * The whiteboard of each task, in this browser's IndexedDB and keyed by the task's id: a scene with images can be
@@ -83,8 +83,9 @@ function update(taskId: string, owner: string, change: (board: Board | undefined
     sync.onsuccess = () => {
       const next = change(board.result, sync.result)
       if (!next) return
-      // An empty one is kept while the server has it, or it would come back from there.
-      if (next.board.elements.length || next.sync.rev) {
+      // An empty one is kept if anything was ever drawn on it: the server may have that, or be getting it, and it would
+      // come back from there.
+      if (next.board.elements.length || next.sync.rev || Object.keys(next.board.gone ?? {}).length) {
         boards.put(next.board, taskId)
         owners.put(owner, taskId)
         syncs.put(next.sync, taskId)
@@ -114,8 +115,15 @@ export async function saveBoard(taskId: string, board: Board, owner: Owner = nul
 
 /** What there is to send of a board, or null. */
 export async function pendingBoard(taskId: string): Promise<{ board: Board; sync: Sync } | null> {
-  const board = await loadBoard(taskId)
-  const sync = (await run<Sync | undefined>('readonly', (_, __, syncs) => syncs.get(taskId))) ?? { rev: 0, dirty: true, n: 0 }
+  // Both in one transaction: with a save in between, the old drawing would pass for the new one.
+  let drawn: IDBRequest<Board | undefined> | undefined
+  let stands: IDBRequest<Sync | undefined> | undefined
+  await run<void>('readonly', (boards, _, syncs) => {
+    drawn = boards.get(taskId)
+    stands = syncs.get(taskId)
+  })
+  const board = drawn?.result
+  const sync = stands?.result ?? { rev: 0, dirty: true, n: 0 }
   return board && sync.dirty ? { board, sync } : null
 }
 
@@ -128,11 +136,15 @@ export async function boardRev(taskId: string): Promise<number> {
 export const boardSent = (taskId: string, owner: string, rev: number, n: number): Promise<void> =>
   update(taskId, owner, (board, sync) => board ? { board, sync: { rev, dirty: (sync?.n ?? 0) !== n, n: sync?.n ?? 0 } } : null)
 
-/** Takes in the server's copy: as it is, or put together with what was drawn here and not sent yet. */
+/**
+ * Takes in the server's copy, put together with this one: what was not sent yet stays, and so does what the server had
+ * and lost (a database put back from a copy). It is to be sent again only if the server lacks something of it.
+ */
 export const boardArrived = (taskId: string, owner: string, theirs: Board, rev: number): Promise<void> =>
   update(taskId, owner, (board, sync) => {
-    const mine = board && (sync?.dirty ?? true)
-    return { board: mine ? mergeBoards(theirs, board) : theirs, sync: { rev, dirty: !!mine, n: (sync?.n ?? 0) + 1 } }
+    // Of the two canvas colours, the one not sent yet stays.
+    const joined = !board ? theirs : (sync?.dirty ?? true) ? mergeBoards(theirs, board) : mergeBoards(board, theirs)
+    return { board: joined, sync: { rev, dirty: !sameBoard(joined, theirs), n: (sync?.n ?? 0) + 1 } }
   })
 
 /** The server no longer has it: this copy is to be sent whole. */
@@ -149,7 +161,10 @@ const GAP = 120
 function beside(a: Board, b: Board): Board {
   const left = a.elements as Placed[]
   const have = new Set(left.map((el) => el.id))
-  const right = (b.elements as Placed[]).filter((el) => !have.has(el.id)) // the same drawing twice stays once
+  // The same drawing twice stays once. What was deleted from `a` stays so, but this one is another matter.
+  const right = outlive((b.elements as Placed[]).filter((el) => !have.has(el.id)), a.gone) as Placed[]
+  if (!right.length) return a
+  if (!left.length) return { ...b, elements: right, gone: a.gone }
   const end = Math.max(...left.map((el) => (el.x ?? 0) + (el.width ?? 0)))
   const dx = end + GAP - Math.min(...right.map((el) => el.x ?? 0))
   return { ...a, elements: [...left, ...right.map((el) => ({ ...el, x: (el.x ?? 0) + dx, index: null }))], files: { ...b.files, ...a.files } }

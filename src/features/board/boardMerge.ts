@@ -48,6 +48,20 @@ export function mergeBoards(old: Board, fresh: Board): Board {
   return board
 }
 
+/** Elements that must stay although `gone` has their ids (the same drawing brought in again): as later than their deletion. */
+export const outlive = (elements: readonly unknown[], gone: Record<string, number> = {}): unknown[] =>
+  (elements as El[]).map((el) => {
+    const at = gone[el.id ?? '']
+    return at !== undefined && !el.isDeleted && at >= (el.version ?? 0) ? { ...el, version: at + 1 } : el
+  })
+
+/** Whether two copies hold the same drawing. */
+export function sameBoard(a: Board, b: Board): boolean {
+  const print = (x: Board) =>
+    JSON.stringify([(x.elements as El[]).map((el) => `${el.id} ${el.version} ${el.versionNonce}`).sort(), Object.entries(x.gone ?? {}).sort(), x.background])
+  return print(a) === print(b)
+}
+
 /** What an open canvas (its deleted elements included) shows once it takes in the stored board; null if nothing changes. */
 export function takeIn(scene: readonly unknown[], board: Board): unknown[] | null {
   let changed = false

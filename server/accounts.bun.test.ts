@@ -1,7 +1,7 @@
 // Runs under `bun test` (better-auth on bun:sqlite): sign-up, sign-in and the account's data, end to end.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import type { Database } from 'bun:sqlite'
-import { claimEmail, MAX_SESSIONS, openAccounts, sweep, unlinkOldClaims } from './accounts'
+import { claimEmail, MAX_SESSIONS, openAccounts, sweep, sweepMedia, unlinkOldClaims } from './accounts'
 import { AUTH_MAX, createApp, rateLimiter } from './app'
 import { openMedia, UNUSED_MS, type Media } from './media'
 import { MEDIA_MAX } from './mediaRules'
@@ -521,13 +521,14 @@ describe('limits', () => {
     })
 
     it('has a limit per account and one for all, which still let anyone make room', () => {
-      const m = openMedia(':memory:', { account: 100, total: 1024 ** 3 })
+      const m = openMedia(':memory:', { account: 100, newAccount: 40, total: 1024 ** 3 })
       expect(m.save('u', 'board', 'a', new Uint8Array(80), 0)).toEqual({ rev: 1 })
       expect(m.save('u', 'board', 'b', new Uint8Array(30), 0)).toBe('account-full')
       expect(m.save('other', 'board', 'b', new Uint8Array(30), 0)).toEqual({ rev: 1 })
+      expect(m.save('just made', 'board', 'b', new Uint8Array(50), 0, Date.now())).toBe('account-full')
       expect(m.save('u', 'board', 'a', new Uint8Array(20), 1)).toEqual({ rev: 2 })
       expect(m.save('u', 'board', 'b', new Uint8Array(30), 0)).toEqual({ rev: 1 })
-      expect(openMedia(':memory:', { account: 100, total: 1 }).save('u', 'board', 'a', new Uint8Array(5), 0)).toBe('full')
+      expect(openMedia(':memory:', { account: 100, newAccount: 40, total: 1 }).save('u', 'board', 'a', new Uint8Array(5), 0)).toBe('full')
     })
 
     it('deletes what no task has used for a week, and not what is back in use', () => {
@@ -539,6 +540,27 @@ describe('limits', () => {
       expect(m.list('u')).toHaveLength(3)
       m.sweep('u', using('kept'), UNUSED_MS, 1000 + UNUSED_MS)
       expect(m.list('u').map((x) => x.id)).toEqual(['kept', 'undone'])
+    })
+
+    it('are cleared for everyone, whether or not they come back', async () => {
+      const c = await signUp('m7@example.test')
+      const id = userOf('m7@example.test')
+      await call('/api/account/tasks/t', { method: 'PUT', body: { ...task('t'), description: `![x](fs-img:${img(7)})` }, cookie: c })
+      for (const path of ['board/t', 'board/loose']) await send(path, c, board('a'))
+      for (const n of [7, 8]) await send(`image/${img(n)}`, c, PNG)
+      await sweepMedia(data, media)
+      media.db.run('UPDATE media SET unused_since = unused_since - ?', [UNUSED_MS])
+      await sweepMedia(data, media)
+      expect(media.list(id).map((x) => x.id).sort()).toEqual([img(7), 't'].sort())
+    })
+
+    it('those of no task are gone when the address’s owner claims the account', async () => {
+      const c = await signUp('m8@example.test')
+      const id = userOf('m8@example.test')
+      await send('board/planted', c, board('a'))
+      claimEmail(db, data, 'm8@example.test')
+      expect(media.list(id)).toEqual([])
+      expect(data.claimPending(id)).toBe(false)
     })
 
     it('go in the copy of someone’s data, and away with the account', async () => {

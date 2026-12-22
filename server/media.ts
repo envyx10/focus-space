@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS media (
 /** Most of them one account may keep, in bytes and in number. */
 export const MEDIA_ACCOUNT_MAX = 50 * 1024 * 1024
 export const MEDIA_COUNT_MAX = 3000
+/** Less for an account this new: making many of them must not be a quick way to fill the room everyone shares. */
+export const MEDIA_NEW_ACCOUNT_MAX = 15 * 1024 * 1024
+const NEW_MS = 7 * 24 * 60 * 60_000
 /** Most bytes of everyone's together. Accounts are free to make: past this nothing new is stored, and tasks go on. */
 export const MEDIA_TOTAL_MAX = 1024 ** 3
 /** How long one no task uses is kept: an undone deletion, or a device that was offline, may still need it. */
@@ -34,7 +37,7 @@ export type Saved = { rev: number } | { conflict: number } | 'account-full' | 'f
 
 export type Media = ReturnType<typeof openMedia>
 
-export function openMedia(path: string, limits = { account: MEDIA_ACCOUNT_MAX, total: MEDIA_TOTAL_MAX }) {
+export function openMedia(path: string, limits = { account: MEDIA_ACCOUNT_MAX, newAccount: MEDIA_NEW_ACCOUNT_MAX, total: MEDIA_TOTAL_MAX }) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const db = new Database(path, { create: true, strict: true })
   // secure_delete: what someone deletes is overwritten, not left in the file's free pages.
@@ -53,6 +56,7 @@ export function openMedia(path: string, limits = { account: MEDIA_ACCOUNT_MAX, t
   const marks = db.prepare<{ kind: Kind; id: string; unused_since: number | null }, [string]>('SELECT kind, id, unused_since FROM media WHERE user_id = ?')
   const mark = db.prepare('UPDATE media SET unused_since = ? WHERE user_id = ? AND kind = ? AND id = ?')
   const remove = db.prepare('DELETE FROM media WHERE user_id = ? AND kind = ? AND id = ?')
+  const users = db.prepare<{ user_id: string }, []>('SELECT DISTINCT user_id FROM media')
   const removeAll = db.prepare('DELETE FROM media WHERE user_id = ?')
 
   return {
@@ -60,15 +64,23 @@ export function openMedia(path: string, limits = { account: MEDIA_ACCOUNT_MAX, t
     list: (userId: string) => list.all(userId),
     get: (userId: string, kind: Kind, id: string) => one.get(userId, kind, id),
 
-    /** Stores one; `base` is the version the sender's copy comes from (0 for one it never got from here). */
-    save: db.transaction((userId: string, kind: Kind, id: string, data: Uint8Array, base: number): Saved => {
+    /** Everyone with something here. */
+    users: () => users.all().map((r) => r.user_id),
+    /** How much of the room for all is taken, from 0 to 1. */
+    fill: () => (used.get()?.n ?? 0) / limits.total,
+
+    /**
+     * Stores one; `base` is the version the sender's copy comes from (0 for one it never got from here), and
+     * `accountSince` when the account was made, in ms.
+     */
+    save: db.transaction((userId: string, kind: Kind, id: string, data: Uint8Array, base: number, accountSince = 0): Saved => {
       const before = held.get(userId, kind, id)
       if (kind === 'image' && before) return { rev: before.rev }
       if (base !== (before?.rev ?? 0)) return { conflict: before?.rev ?? 0 }
       const all = sum.get(userId) ?? { bytes: 0, n: 0 }
       const more = data.byteLength - (before?.n ?? 0)
       // Making one smaller always works, or a full account could not make room.
-      if (more > 0 && (all.bytes + more > limits.account || (!before && all.n >= MEDIA_COUNT_MAX))) return 'account-full'
+      if (more > 0 && (all.bytes + more > (Date.now() - accountSince < NEW_MS ? limits.newAccount : limits.account) || (!before && all.n >= MEDIA_COUNT_MAX))) return 'account-full'
       if (more > 0 && (used.get()?.n ?? 0) + more > limits.total) return 'full'
       const rev = base + 1
       put.run(userId, kind, id, data, rev)
