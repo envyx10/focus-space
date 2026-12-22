@@ -12,7 +12,7 @@ describe('MixerBar', () => {
     const { rerender } = render(<MixerBar {...scenes} prefs={DEFAULT_PREFS} onVolume={() => {}} onVariant={onVariant} onSlots={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: /lluvia: .*variante/i }))
     expect(onVariant).toHaveBeenCalledWith('rain', 'ventana')
-    const prefs = { ...DEFAULT_PREFS, variants: { ...DEFAULT_PREFS.variants, rain: 'tienda' } }
+    const prefs = { ...DEFAULT_PREFS, variants: { ...DEFAULT_PREFS.variants, rain: 'chapa' } }
     rerender(<MixerBar {...scenes} prefs={prefs} onVolume={() => {}} onVariant={onVariant} onSlots={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: /lluvia: .*variante/i }))
     expect(onVariant).toHaveBeenLastCalledWith('rain', 'suave')

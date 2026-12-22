@@ -40,6 +40,22 @@ de Freesound. CC0 no exige atribución; se listan igualmente por trazabilidad.
 | asmr-cepillo.mp3 | ASMR Mic Foam Scratching/Brushing | salemaudio | https://freesound.org/people/salemaudio/sounds/803595/ | CC0 1.0 | bucle de ~1 min con fundido cruzado · 1.0 MB |
 | asmr-plastico.mp3 | Soothing Sounds of Plastic: ASMR Recording with Zoom H6 Recorder | Robhog | https://freesound.org/people/Robhog/sounds/685331/ | CC0 1.0 | bucle de ~1 min con fundido cruzado · 1.0 MB |
 | asmr-ronroneo.mp3 | Cat purr.wav | Trautwein | https://freesound.org/people/Trautwein/sounds/260881/ | CC0 1.0 | bucle de ~1 min con fundido cruzado · 0.9 MB |
+| rain-chapa.mp3 | big rain on the metal roof | musmaster | https://freesound.org/people/musmaster/sounds/693095/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| cafe-oficina.mp3 | Office_Ambience_Interior_quiet | joseegn | https://freesound.org/people/joseegn/sounds/752611/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| cafe-cowork.mp3 | Coworking Space Crowd Chatter - Berlin | EpicWizard | https://freesound.org/people/EpicWizard/sounds/447125/ | CC0 1.0 | bucle de 0:53 con fundido cruzado · 0.8 MB |
+| cafe-terraza.mp3 | setting restaurant terrace.wav | bruno.auzet | https://freesound.org/people/bruno.auzet/sounds/529796/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| water-cascada.mp3 | JM_NATURAL ELEMENTS_Waterfall 01 - Medium.wav | Julien_Matthey | https://freesound.org/people/Julien_Matthey/sounds/463265/ | CC0 1.0 | bucle de 0:57 con fundido cruzado · 0.9 MB |
+| night-buhos.mp3 | AMBIANCE nocturne chouette hulotte + insectes (niveau bas) | Chmuche | https://freesound.org/people/Chmuche/sounds/832221/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| night-ranas.mp3 | Frogs at Night - Lots of Them.wav | Traviow | https://freesound.org/people/Traviow/sounds/687212/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| travel-coche.mp3 | Highway drive interior | gecop | https://freesound.org/people/gecop/sounds/521766/ | CC0 1.0 | bucle de 0:46 con fundido cruzado · 0.7 MB |
+| travel-barco.mp3 | Large ship engine running recorded in cabin | timsc | https://freesound.org/people/timsc/sounds/274490/ | CC0 1.0 | bucle de 0:56 con fundido cruzado · 0.9 MB |
+| travel-metro.mp3 | Subway Riding in Vienna | Breviceps | https://freesound.org/people/Breviceps/sounds/462658/ | CC0 1.0 | bucle de 0:56 con fundido cruzado · 0.9 MB |
+| city-noche.mp3 | XY_City hum_Night_River_ambience.wav | softwalls | https://freesound.org/people/softwalls/sounds/385104/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| city-trafico.mp3 | 180912 Night city rumble quiet distant traffic roof urban residential TORONTO.flac | TRP | https://freesound.org/people/TRP/sounds/572530/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| things-reloj.mp3 | Wall clock MKE600 Denoised | Sadiquecat | https://freesound.org/people/Sadiquecat/sounds/816294/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| things-ventilador.mp3 | Electric Fan 01 | unfa | https://freesound.org/people/unfa/sounds/170870/ | CC0 1.0 | bucle de 0:56 con fundido cruzado · 0.9 MB |
+| things-lavadora.mp3 | washing machine centrifugation phase | MeanRaccoon | https://freesound.org/people/MeanRaccoon/sounds/829360/ | CC0 1.0 | bucle de 1:00 con fundido cruzado · 1.0 MB |
+| things-maquina.mp3 | Typewriter Hermes Ambassador | jeromeblum | https://freesound.org/people/jeromeblum/sounds/734000/ | CC0 1.0 | bucle de 0:56 con fundido cruzado · 0.9 MB |
 | noise-blanco.mp3 | Ruido blanco sintetizado | Focus/Space | — | CC0 1.0 (obra propia) | 1:00, generado por código · 1.0 MB |
 | noise-rosa.mp3 | Ruido rosa sintetizado | Focus/Space | — | CC0 1.0 (obra propia) | 1:00, generado por código · 1.0 MB |
 | noise-marron.mp3 | Ruido marron sintetizado | Focus/Space | — | CC0 1.0 (obra propia) | 1:00, generado por código · 1.0 MB |
@@ -47,6 +63,10 @@ de Freesound. CC0 no exige atribución; se listan igualmente por trazabilidad.
 Los clips añadidos con los canales agua, noche, pájaros, truenos, ruido, viaje, drone, papel y ASMR son tramos de
 ~1 min de la previsualización HQ, con 3 s de fundido cruzado entre final y principio para que el bucle no tenga corte,
 y volumen normalizado a −32 LUFS.
+
+Los de tejado de chapa, oficina, cowork, terraza, cascada, búhos, ranas, coche, barco, metro, ciudad y objetos (revisados
+el 2026-12-22) se prepararon igual, con un filtro que quita los graves por debajo de 30–80 Hz (250 Hz en los búhos, para dejar fuera el rumor de fondo). En el reloj y la máquina de escribir el fundido
+es más corto y el corte cae en el compás del tictac o en una pausa del tecleo.
 
 ## Sonidos generados
 
