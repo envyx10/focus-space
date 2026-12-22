@@ -1,7 +1,13 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { boardOpen, closeBoard, openBoard } from '@/features/board/board'
 import { PREFS_KEY } from '@/features/prefs/prefs'
 import App from './App'
+
+// The whiteboard's own code fails to download, as in a tab older than the last deploy.
+vi.mock('@/features/board/BoardCanvas', () => {
+  throw new Error('404')
+})
 
 describe('App', () => {
   it('renders the five grid regions', () => {
@@ -22,5 +28,23 @@ describe('App', () => {
     localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, breakGame: false }))
     render(<App />)
     expect(screen.getByText('Sin tarea activa')).toBeInTheDocument()
+  })
+
+  it('a whiteboard that cannot be downloaded says so, and the app stays', async () => {
+    localStorage.setItem('focus-space:tasks:v1', JSON.stringify([{ id: 't1', text: 'Uno', done: false, active: false, createdAt: '2026-12-22T00:00:00.000Z' }]))
+    const { container } = render(<App />)
+    await screen.findByText('Uno')
+    act(() => openBoard('t1'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido abrir la pizarra')
+    expect(container.querySelector('[data-region="focus"]')).toBeInTheDocument()
+    act(() => closeBoard())
+  })
+
+  it('closes the whiteboard of a task that no longer exists', async () => {
+    localStorage.setItem('focus-space:tasks:v1', JSON.stringify([{ id: 't1', text: 'Uno', done: false, active: false, createdAt: '2026-12-22T00:00:00.000Z' }]))
+    render(<App />)
+    await screen.findByText('Uno')
+    act(() => openBoard('deleted-elsewhere'))
+    await waitFor(() => expect(boardOpen()).toBe(false))
   })
 })

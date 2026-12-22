@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { moveBoard } from '@/features/board/boardStore'
 import { localRepo } from '@/features/tasks/data/localRepo'
 import { serverRepo, type OnEnded } from '@/features/tasks/data/serverRepo'
 import { moveLocalIntoRemote } from '@/features/tasks/data/sync'
@@ -20,7 +21,7 @@ export function useTaskRepo(user: { id: string } | null, makeRemote: (userId: st
     let cancelled = false
     // The fold-in treats an ended session as the failure it is (serverRepo); the tab's repo keeps changes locally.
     const repo = makeRemote(userId, 'keep')
-    moveLocalIntoRemote(localRepo, makeRemote(userId, 'fail'), userId).then(
+    moveLocalIntoRemote(localRepo, makeRemote(userId, 'fail'), userId, (from, to) => moveBoard(from, to, userId)).then(
       () => {
         if (cancelled) return
         writeJSON(ACCOUNT_USED_KEY, true)

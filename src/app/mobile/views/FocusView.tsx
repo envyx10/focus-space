@@ -93,7 +93,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
   // Escape (a keyboard on a tablet) leaves the breathing view, like its "Done" button.
   useEffect(() => {
     if (!breathe) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.m-sheet-root') && setBreathe(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.m-sheet-root, .wb') && setBreathe(false)
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [breathe])

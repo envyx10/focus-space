@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
 import { useSleepTimer } from '@/features/audio/useSleepTimer'
+import { usePruneBoards } from '@/features/board/usePruneBoards'
 import { useClaimGate } from '@/features/auth/useClaim'
 import { useSession } from '@/features/auth/useSession'
 import { onGuidedSession } from '@/features/break/guided'
@@ -93,7 +94,11 @@ export function useAppState() {
   const tasks = useTasks(repo)
   // Pasted images whose description was deleted or edited away are cleared once the list is in: a complete list only,
   // so never before the session is known, nor from the browser's own list where an account's tasks have been.
-  usePruneImages(tasks.tasks, tasks.loaded && session.ready && (synced || !accountUsedHere()))
+  const complete = tasks.loaded && session.ready && (synced || !accountUsedHere())
+  usePruneImages(tasks.tasks, complete)
+  /** Whose tasks are on screen: an account's, or null for the browser's own. */
+  const owner = synced ? (syncUser?.id ?? null) : null
+  usePruneBoards(tasks.tasks, complete && tasks.read, owner)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.
@@ -145,6 +150,7 @@ export function useAppState() {
     claim,
     tasks,
     synced,
+    owner,
     immersive,
     getLevels,
     toggleSignal,

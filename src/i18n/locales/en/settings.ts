@@ -162,6 +162,7 @@ export const settings = {
   'key.space': 'Space',
   'key.space.desc': 'Start / pause the timer',
   'key.n.desc': 'New task',
+  'key.d.desc': 'Task whiteboard',
   'key.m.desc': 'Mute everything',
   'key.c.desc': 'Calm mode',
   'key.f.desc': 'Focus mode (Esc to exit)',

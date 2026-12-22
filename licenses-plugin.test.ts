@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { RUNTIME_PACKAGES, buildLicensesText, findLicenseFile, packageOf } from './licenses-plugin.ts'
+import { RUNTIME_PACKAGES, buildLicensesText, licenseText, packageOf } from './licenses-plugin.ts'
 
 const root = process.cwd()
 
 describe('licenses.txt', () => {
-  it('finds a license file for every package that ships in the bundle', () => {
-    for (const pkg of RUNTIME_PACKAGES) expect(findLicenseFile(root, pkg), pkg).toBeTruthy()
+  it('has the license text of every package that ships in the bundle', () => {
+    for (const pkg of RUNTIME_PACKAGES) expect(licenseText(root, pkg), pkg).toBeTruthy()
   })
 
   it('lists the same packages as THIRD_PARTY_LICENSES.md', () => {
@@ -28,5 +28,6 @@ describe('licenses.txt', () => {
     expect(text).toContain('GNU AFFERO GENERAL PUBLIC LICENSE')
     for (const pkg of RUNTIME_PACKAGES) expect(text).toContain(pkg)
     expect(text).toContain('Copyright 2026 Pablo Gil Diaz')
+    expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1')
   })
 })

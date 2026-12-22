@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Editor } from '@tiptap/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { closeBoard, openBoard, openPage } from '@/features/board/board'
 import type { Task } from '@/features/tasks/types'
 import TasksPanel from './TasksPanel'
 // Loaded up front so the view's lazy import resolves at once instead of racing the test timeouts.
@@ -34,6 +35,40 @@ describe('tasks full screen', () => {
     act(() => void editor.chain().focus().insertContent('hola').run())
     await userEvent.click(screen.getByRole('button', { name: 'Marcar como hecha' }))
     expect(describe).toHaveBeenCalledWith('1', 'hola')
+  })
+
+  it('takes the picture of its whiteboard after what is already written, and saves it', async () => {
+    const describe = vi.fn(noop)
+    render(<TasksPanel tasks={[task('1', 'Uno', { description: 'antes' })]} synced describe={describe} {...base} />)
+    await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
+    await descEditor()
+    let fits: boolean | undefined
+    act(() => void (fits = openPage('1')?.('![Pizarra](https://example.com/p.png)')))
+    expect(fits).toBe(true)
+    expect(await screen.findByRole('img', { name: 'Pizarra' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(describe).toHaveBeenCalledWith('1', 'antes\n\n![Pizarra](https://example.com/p.png)')
+    expect(openPage('1')).toBeUndefined()
+  })
+
+  it('leaving the browser fullscreen closes the view, but not under an open whiteboard', async () => {
+    let full: Element | null = null
+    const fullscreen = (el: Element | null) => {
+      full = el
+      act(() => void document.dispatchEvent(new Event('fullscreenchange')))
+    }
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => full })
+    render(<TasksPanel tasks={[task('1', 'Uno')]} synced describe={noop} {...base} />)
+    await userEvent.click(screen.getByRole('button', { name: /Pantalla completa/ }))
+    fullscreen(document.body)
+    openBoard('1')
+    fullscreen(null)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    closeBoard()
+    fullscreen(document.body)
+    fullscreen(null)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    Reflect.deleteProperty(document, 'fullscreenElement')
   })
 
   it('imports a .md file after what is already written, and refuses other files', async () => {
