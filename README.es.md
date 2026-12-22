@@ -397,7 +397,7 @@ Todo lo que hay en este repositorio es libre de leer y usar, pero no todo tiene 
 
 **¿Puedo usarla, alojarla yo mismo o modificarla?** Sí, para ti, tu equipo o tu empresa, con o sin fines comerciales. Si solo la usas, o la cambias para ti, no tienes que hacer nada más.
 
-**¿Qué tengo que compartir?** Si le das una copia a alguien, o tienes en marcha una versión modificada que otras personas usan por red, tienes que ofrecerles el código de tu versión bajo AGPL-3.0. Alojarla sin cambios no exige nada más.
+**¿Qué tengo que compartir?** Si le das una copia a alguien, o tienes en marcha una versión modificada que otras personas usan por red, tienes que ofrecerles el código de tu versión bajo AGPL-3.0. Alojarla sin cambios no exige nada más, siempre que el enlace al código que hay en Ajustes siga a la vista.
 
 **¿Puedo hacer un fork y publicarlo?** Sí. Mantén la licencia y los avisos de copyright, ofrece tu código y usa tu propio nombre y logo.
 
