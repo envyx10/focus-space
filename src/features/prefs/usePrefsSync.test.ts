@@ -88,6 +88,21 @@ describe('usePrefsSync after the first time', () => {
     expect((puts[0].scenes as Scene[]).map((s) => s.name)).toEqual(names)
   })
 
+  it('keeps a mix saved before the session was known', async () => {
+    localStorage.setItem('focus-space:prefs-synced', JSON.stringify('u1'))
+    const puts = server({ ...DEFAULT_PREFS, scenes: [scene('café')] })
+    const adopt = vi.fn()
+    const old = scene('borrada')
+    const { rerender } = renderHook(({ user, scenes }) => usePrefsSync(user, { ...DEFAULT_PREFS, scenes }, adopt), {
+      initialProps: { user: null as string | null, scenes: [old] },
+    })
+    const scenes = [old, scene('lluvia')]
+    rerender({ user: null, scenes })
+    rerender({ user: 'u1', scenes })
+    await waitFor(() => expect(puts).toHaveLength(1))
+    expect((adopt.mock.calls[0][0] as Prefs).scenes.map((s) => s.name)).toEqual(['café', 'lluvia'])
+  })
+
   it('takes the account’s settings out of this browser on sign-out', async () => {
     server({ ...DEFAULT_PREFS, podcastUrl: 'https://open.spotify.com/show/x' })
     const adopt = vi.fn()
