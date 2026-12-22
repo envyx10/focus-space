@@ -34,7 +34,11 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
   const [adding, setAdding] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const handleRef = useRef<BoardHandle | null>(null)
-  const onStatus = useCallback((s: BoardStatus) => setStatus(s), [])
+  const warned = useRef(false)
+  const onStatus = useCallback((s: BoardStatus) => {
+    if (s === 'saved') warned.current = false
+    setStatus(s)
+  }, [])
   const accent = style?.['--accent']
 
   // Excalidraw is the heaviest thing in the app: it loads when a board is opened, never before. By hand and not with
@@ -77,7 +81,6 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
   }, [note])
 
   // A board the browser refused to store is only on screen: closing says so first, and the second time it closes.
-  const warned = useRef(false)
   const close = async () => {
     const stored = (await handleRef.current?.save()) ?? true
     if (stored || warned.current) return onClose()

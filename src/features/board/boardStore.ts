@@ -70,11 +70,25 @@ export function saveBoard(taskId: string, board: Board, owner: Owner = null): Pr
   })
 }
 
-/** Gives a task's board to another task, unless that one has its own. */
-export async function moveBoard(from: string, to: string): Promise<void> {
+type Placed = { id?: string; x?: number; y?: number; width?: number }
+const GAP = 120
+
+/** `b` drawn to the right of `a`: both drawings whole, on one board. */
+function beside(a: Board, b: Board): Board {
+  const left = a.elements as Placed[]
+  const have = new Set(left.map((el) => el.id))
+  const right = (b.elements as Placed[]).filter((el) => !have.has(el.id)) // the same drawing twice stays once
+  const end = Math.max(...left.map((el) => (el.x ?? 0) + (el.width ?? 0)))
+  const dx = end + GAP - Math.min(...right.map((el) => el.x ?? 0))
+  return { ...a, elements: [...left, ...right.map((el) => ({ ...el, x: (el.x ?? 0) + dx, index: null }))], files: { ...b.files, ...a.files } }
+}
+
+/** Gives a task's board to another task of `owner`'s; if that one has its own, the two end up side by side. */
+export async function moveBoard(from: string, to: string, owner: Owner = null): Promise<void> {
   const board = await loadBoard(from)
-  if (!board || (await loadBoard(to))) return
-  await saveBoard(to, board)
+  if (!board) return
+  const own = await loadBoard(to)
+  await saveBoard(to, own ? beside(own, board) : board, owner)
   await saveBoard(from, { elements: [], files: {} })
 }
 

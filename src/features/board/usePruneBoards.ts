@@ -4,8 +4,8 @@ import { TASKS_KEY } from '@/features/tasks/data/localRepo'
 import type { Task } from '@/features/tasks/types'
 import { pruneBoards, type Owner } from './boardStore'
 
-// Once per owner and page load: signing in is a new list, and the boards drawn before it become the account's.
-const done = new Set<Owner>()
+// Once per page load, and again when the owner changes: boards drawn signed out become the account's on signing in.
+let last: Owner | undefined
 
 /** Whether the browser's own list is there, even if empty: without it (blocked or cleared storage) none is no answer. */
 function localListStored(): boolean {
@@ -23,9 +23,9 @@ function localListStored(): boolean {
  */
 export function usePruneBoards(tasks: Task[], read: boolean, owner: Owner): void {
   useEffect(() => {
-    if (!read || done.has(owner) || typeof indexedDB === 'undefined') return
+    if (!read || last === owner || typeof indexedDB === 'undefined') return
     if (!tasks.length && owner === null && !localListStored()) return
-    done.add(owner)
+    last = owner
     void pruneBoards(tasks.map((k) => k.id), owner, storedText()).catch(() => {})
   }, [tasks, read, owner])
 }

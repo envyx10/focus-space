@@ -274,7 +274,8 @@ export function buildLicensesText(root: string): string {
     parts.push(`${rule}\n${pkg} ${version}\n${rule}\n\n${text}`)
   }
   parts.push(
-    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nTypefaces: SIL Open Font License 1.1, loaded from Google Fonts at run time.\nWhiteboard typefaces, served by the app: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito and Virgil (SIL Open Font License 1.1); Comic Shanns (MIT, Copyright (c) 2018 Shannon Miwa).\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
+    `${rule}\nWhiteboard typefaces, served by the app\n${rule}\n\n${readFileSync(join(root, 'src/features/board/fonts-licenses.txt'), 'utf8').trim()}`,
+    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nTypefaces: SIL Open Font License 1.1, loaded from Google Fonts at run time.\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
   )
   return parts.join('\n\n') + '\n'
 }

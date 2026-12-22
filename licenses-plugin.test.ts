@@ -28,5 +28,6 @@ describe('licenses.txt', () => {
     expect(text).toContain('GNU AFFERO GENERAL PUBLIC LICENSE')
     for (const pkg of RUNTIME_PACKAGES) expect(text).toContain(pkg)
     expect(text).toContain('Copyright 2026 Pablo Gil Diaz')
+    expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1')
   })
 })

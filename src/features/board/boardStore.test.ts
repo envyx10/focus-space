@@ -61,8 +61,18 @@ describe('whiteboards in IndexedDB', () => {
     await moveBoard(A, B)
     expect(await loadBoard(A)).toBeNull()
     expect(await loadBoard(B)).toEqual(board('x'))
-    await saveBoard(A, board('z'))
-    await moveBoard(A, B)
-    expect(await loadBoard(B)).toEqual(board('x'))
+  })
+
+  it('puts the two drawings side by side when both tasks have one', async () => {
+    const at = (id: string, x: number): Board => ({ elements: [{ id, type: 'rectangle', x, y: 0, width: 100 }], files: { [id]: 1 } })
+    await saveBoard(A, at('local', 50), null)
+    await saveBoard(B, at('account', 0), 'ana')
+    await moveBoard(A, B, 'ana')
+    const both = await loadBoard(B)
+    expect(both?.elements).toMatchObject([{ id: 'account', x: 0 }, { id: 'local', x: 220 }])
+    expect(Object.keys(both!.files).sort()).toEqual(['account', 'local'])
+    expect(await loadBoard(A)).toBeNull()
+    await pruneBoards([], 'leo')
+    expect(await loadBoard(B)).not.toBeNull() // the account's, whoever signs in next
   })
 })

@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react'
-import { Excalidraw, exportToBlob, getSceneVersion, MainMenu } from '@excalidraw/excalidraw'
+import { CaptureUpdateAction, Excalidraw, exportToBlob, getSceneVersion, MainMenu } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import './board-theme.css'
 import type { ExcalidrawImperativeAPI, ExcalidrawInitialDataState, ExcalidrawProps } from '@excalidraw/excalidraw/types'
@@ -16,6 +16,8 @@ declare global {
 window.EXCALIDRAW_ASSET_PATH = '/assets/board/'
 
 const SAVE_MS = 600
+/** Tells the app's other tabs which board was just stored, so that none draws over an old copy of it. */
+const CHANNEL = 'focus-space:boards'
 const BACKGROUND = '#ffffff' // Excalidraw's dark theme inverts the canvas: white is its near-black
 
 export type BoardStatus = 'loading' | 'failed' | 'saved' | 'saving' | 'unsaved'
@@ -30,6 +32,8 @@ export type BoardHandle = {
 export type CanvasProps = { taskId: string; owner: Owner; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
 
 const UI: ExcalidrawProps['UIOptions'] = { canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } }
+
+const versionOf = (elements: Parameters<typeof getSceneVersion>[0], background: string) => `${getSceneVersion(elements)}/${background}`
 
 /** Excalidraw on a task's stored board. Its own chunk: nothing here loads until a board is opened. */
 function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) {
@@ -67,6 +71,27 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
   const flush = useRef(() => Promise.resolve(true))
   // The last save, which may still be on its way when the next one is asked for.
   const saving = useRef(Promise.resolve(true))
+  const channel = useRef<BroadcastChannel | null>(null)
+
+  // Another tab stored this board: show its version, unless something here is still to be saved.
+  useEffect(() => {
+    const tabs = new BroadcastChannel(CHANNEL)
+    channel.current = tabs
+    tabs.onmessage = async (e) => {
+      if (e.data !== taskId || latest.current) return
+      const board = await loadBoard(taskId).catch(() => undefined)
+      if (board === undefined || latest.current || !api.current) return
+      const elements = (board?.elements ?? []) as ReturnType<ExcalidrawImperativeAPI['getSceneElements']>
+      const background = board?.background ?? BACKGROUND
+      seen.current = versionOf(elements, background)
+      api.current.addFiles(Object.values(board?.files ?? {}) as Parameters<ExcalidrawImperativeAPI['addFiles']>[0])
+      api.current.updateScene({ elements, appState: { viewBackgroundColor: background }, captureUpdate: CaptureUpdateAction.NEVER })
+    }
+    return () => {
+      channel.current = null
+      tabs.close()
+    }
+  }, [taskId])
   useEffect(() => {
     flush.current = () => {
       clearTimeout(timer.current)
@@ -75,6 +100,7 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       latest.current = null
       saving.current = saveBoard(taskId, board, owner).then(
         () => {
+          channel.current?.postMessage(taskId)
           if (!latest.current) onStatus('saved')
           return true
         },
@@ -99,7 +125,7 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
 
   const onChange: ExcalidrawProps['onChange'] = (elements, appState, files) => {
     // Called for selections and scrolling too: only a different drawing counts.
-    const version = `${getSceneVersion(elements)}/${appState.viewBackgroundColor}`
+    const version = versionOf(elements, appState.viewBackgroundColor)
     if (seen.current === version) return
     const first = seen.current === null
     seen.current = version

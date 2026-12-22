@@ -173,8 +173,8 @@ TipTap and the ProseMirror packages it is built on, plus Floating UI for its men
 
 ### Whiteboard · Pizarra
 
-[Excalidraw](https://excalidraw.com) and what it needs, in a chunk that only loads when a whiteboard is opened. Its Mermaid importer is left out.
-*[Excalidraw](https://excalidraw.com) y lo que necesita, en un trozo que solo se carga al abrir una pizarra. Su importador de Mermaid no se incluye.*
+[Excalidraw](https://excalidraw.com) and what it needs, in a chunk that only loads when a whiteboard is opened. Its Mermaid importer and its font trimming are left out.
+*[Excalidraw](https://excalidraw.com) y lo que necesita, en un trozo que solo se carga al abrir una pizarra. Su importador de Mermaid y su recorte de tipografías no se incluyen.*
 
 | Package | Version | License |
 |---|---|---|
@@ -282,7 +282,7 @@ The Docker image's server (accounts, through better-auth) bundles these 15 packa
 
 ## Development tools (not shipped) · Herramientas de desarrollo (no se publican)
 
-`@testing-library/*`, `@types/*`, `@vitejs/plugin-react`, `jsdom`, `oxlint`, `vite` and `vitest` are MIT. `typescript` is Apache-2.0. They are only used to build and test the project.
+`@testing-library/*`, `@types/*`, `@vitejs/plugin-react`, `jsdom`, `oxlint`, `vite` and `vitest` are MIT. `typescript` and `fake-indexeddb` are Apache-2.0. They are only used to build and test the project.
 
 ## Typefaces · Tipografías
 
@@ -298,8 +298,8 @@ The clock typefaces are **not** in this repository. The browser downloads them f
 
 "Suiza" (Swiss) uses Inter Tight.
 
-The whiteboard's typefaces come inside the Excalidraw package and are served by the app itself, only when a drawing uses them: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito and Virgil are under the SIL Open Font License 1.1, and Comic Shanns is MIT.
-*Las tipografías de la pizarra vienen en el paquete de Excalidraw y las sirve la propia app, solo cuando un dibujo las usa: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito y Virgil tienen la SIL Open Font License 1.1, y Comic Shanns es MIT.*
+The whiteboard's typefaces come inside the Excalidraw package and are served by the app itself, only when a drawing uses them: Assistant, Cascadia Code, Excalifont, Lilita One, Nunito and Virgil are under the SIL Open Font License 1.1, and Comic Shanns is MIT. Their notices are in `licenses.txt`.
+*Las tipografías de la pizarra vienen en el paquete de Excalidraw y las sirve la propia app, solo cuando un dibujo las usa: Assistant, Cascadia Code, Excalifont, Lilita One, Nunito y Virgil tienen la SIL Open Font License 1.1, y Comic Shanns es MIT. Sus avisos están en `licenses.txt`.*
 
 ## Sounds · Sonidos
 
