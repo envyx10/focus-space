@@ -42,6 +42,30 @@ describe('moveLocalIntoRemote', () => {
     expect(await localRepo.list()).toEqual([])
   })
 
+  it('two tabs folding in at once never take each other\'s work for a deletion', async () => {
+    for (const id of ['a', 'b', 'c']) await localRepo.save(t(id))
+    const remote = memoryRepo([], () => new Promise((r) => setTimeout(r)))
+    await Promise.all([moveLocalIntoRemote(localRepo, remote, 'u1'), moveLocalIntoRemote(localRepo, remote, 'u1')])
+    expect(remote.all.map((x) => x.id).sort()).toEqual(['a', 'b', 'c'])
+    expect(await localRepo.list()).toEqual([])
+  })
+
+  it('takes in what was edited or deleted while it was on its way up', async () => {
+    vi.stubGlobal('navigator', { ...navigator, locks: { request: (_: string, work: () => unknown) => work() } })
+    for (const id of ['edited', 'deleted']) await localRepo.save(t(id))
+    let once = false
+    const remote = memoryRepo([], async () => {
+      if (once) return
+      once = true
+      await localRepo.save({ ...t('edited'), description: 'typed meanwhile' })
+      await localRepo.remove('deleted')
+    })
+    await moveLocalIntoRemote(localRepo, remote, 'u1')
+    expect(remote.all).toEqual([{ ...t('edited'), description: 'typed meanwhile' }])
+    expect(await localRepo.list()).toEqual([])
+    expect(readPending('u1')).toEqual({ saved: [], removed: [] })
+  })
+
   it('says which account task took the place of a duplicate, before the local one goes', async () => {
     await localRepo.save(t('mine', ' Portada '))
     await localRepo.save(t('other', 'Otra'))

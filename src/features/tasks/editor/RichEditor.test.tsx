@@ -51,4 +51,21 @@ describe('RichEditor', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     expect(editor.getText()).toBe('/x')
   })
+
+  it('keeps an imported table through an edit', () => {
+    const { editor, onChange } = setup('antes\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\ndespués')
+    act(() => void editor.chain().focus('end').insertContent('!').run())
+    const out = onChange.mock.lastCall![0] as string
+    expect(out).toMatch(/\|\s*a\s*\|\s*b\s*\|/)
+    expect(out).toMatch(/\|\s*1\s*\|\s*2\s*\|/)
+    expect(out).toContain('después!')
+  })
+
+  it('focusing a text that ends in a list is not writing in it', () => {
+    const { editor, onChange } = setup('antes\n\n- uno\n- dos')
+    act(() => void editor.commands.focus('end'))
+    expect(onChange).not.toHaveBeenCalled()
+    act(() => void editor.chain().focus('end').insertContent('más').run())
+    expect(onChange).toHaveBeenCalled()
+  })
 })

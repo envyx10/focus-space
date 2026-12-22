@@ -5,8 +5,8 @@ Focus/Space's own code is under [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (env
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
-These 196 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 189 are MIT, 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
-*Estos 196 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 189 son MIT, 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
+These 197 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 190 are MIT, 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
+*Estos 197 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 190 son MIT, 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
 
 ### App and sync · App y sincronización
 
@@ -145,6 +145,7 @@ TipTap and the ProseMirror packages it is built on, plus Floating UI for its men
 | [@tiptap/extension-list](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-paragraph](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-strike](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
+| [@tiptap/extension-table](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-text](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extension-underline](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |
 | [@tiptap/extensions](https://github.com/ueberdosis/tiptap) | 3.35.3 | MIT |

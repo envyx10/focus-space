@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react'
 
 const DRAFT_KEY = 'focus-space:tasks:draft'
 
+const FORGET = 'focus-space:forget-draft'
+
+/** Empties the box: signing out must not leave a half-typed task for the next person. */
+export function forgetDraft(): void {
+  try {
+    localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // storage blocked: nothing was kept
+  }
+  dispatchEvent(new Event(FORGET))
+}
+
 const readDraft = () => {
   try {
     return localStorage.getItem(DRAFT_KEY) ?? ''
@@ -21,5 +33,10 @@ export function useTaskDraft(): [string, (v: string) => void] {
       // storage blocked: the draft just lives in memory
     }
   }, [draft])
+  useEffect(() => {
+    const forget = () => setDraft('')
+    addEventListener(FORGET, forget)
+    return () => removeEventListener(FORGET, forget)
+  }, [])
   return [draft, setDraft]
 }

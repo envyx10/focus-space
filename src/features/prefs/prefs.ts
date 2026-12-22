@@ -182,6 +182,9 @@ export function accountPrefs(p: Prefs): Omit<Prefs, (typeof DEVICE_ONLY)[number]
   return rest
 }
 
+/** Whether two sets of prefs only differ, if at all, in the live sound. */
+export const samePrefs = (a: Prefs, b: Prefs): boolean => JSON.stringify(accountPrefs(parsePrefs(a))) === JSON.stringify(accountPrefs(parsePrefs(b)))
+
 /** The account's mixes first, then this browser's that it lacks (by name), up to MAX_SCENES: no saved mix is lost. */
 export function mergeScenes(account: Scene[], local: Scene[]): Scene[] {
   const names = new Set(account.map((s) => s.name))

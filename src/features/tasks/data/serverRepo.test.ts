@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SIGNED_OUT_EVENT } from '@/features/auth/api'
 import type { Task } from '@/features/tasks/types'
 import { localRepo } from './localRepo'
-import { readPending } from './pending'
+import { getChange } from './outbox'
 import { serverRepo } from './serverRepo'
 
 const task: Task = { id: 't1', text: 'Escrita tras cerrar sesión', done: false, active: false, createdAt: '2026-12-20T10:00:00.000Z' }
@@ -20,14 +20,15 @@ describe('serverRepo', () => {
     await expect(serverRepo('u1').save(task)).resolves.toBeUndefined()
     removeEventListener(SIGNED_OUT_EVENT, ended)
     expect(ended).toHaveBeenCalled()
-    expect((await localRepo.list()).map((t) => t.id)).toEqual(['t1'])
-    expect(readPending('u1').saved).toEqual(['t1'])
+    // For this account alone: whoever signs in next must not find it in the browser's own list.
+    expect(getChange('u1', 't1')).toMatchObject({ task })
+    expect(await localRepo.list()).toEqual([])
   })
 
   it('remembers a deletion the account refused, to replay it at the next sign-in', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed-out"}', { status: 401 })))
     await expect(serverRepo('u1').remove('t9')).resolves.toBeUndefined()
-    expect(readPending('u1')).toEqual({ saved: [], removed: ['t9'] })
+    expect(getChange('u1', 't9')).toMatchObject({ removed: true })
   })
 
   it('still reports any other failure, which saved nothing', async () => {

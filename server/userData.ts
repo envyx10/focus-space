@@ -54,6 +54,8 @@ export type UserData = {
   tasksJson(userId: string): string
   /** False when the account already holds MAX_TASKS and this would be a new one, or it would pass MAX_TASK_BYTES or MAX_DB_BYTES. */
   saveTask(userId: string, id: string, task: unknown): boolean
+  /** One task as stored, or null. */
+  task(userId: string, id: string): unknown
   removeTask(userId: string, id: string): void
   prefs(userId: string): unknown
   /** False when it would grow the database past MAX_DB_BYTES. */
@@ -86,6 +88,7 @@ export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData 
   const othersBytes = db.prepare<{ n: number }, [string, string]>(
     'SELECT COALESCE(SUM(length(CAST(data AS BLOB))), 0) AS n FROM user_task WHERE user_id = ? AND id <> ?',
   )
+  const one = db.prepare<{ data: string }, [string, string]>('SELECT data FROM user_task WHERE user_id = ? AND id = ?')
   const held = db.prepare<{ n: number }, [string, string]>('SELECT length(CAST(data AS BLOB)) AS n FROM user_task WHERE user_id = ? AND id = ?')
   const heldPrefs = db.prepare<{ n: number }, [string]>('SELECT length(CAST(data AS BLOB)) AS n FROM user_prefs WHERE user_id = ?')
   // Pages freed by deletions are used again before the file grows.
@@ -152,6 +155,10 @@ export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData 
       if ((othersBytes.get(userId, id)?.n ?? 0) + bytes > MAX_TASK_BYTES || !mayGrow(before ?? 0, bytes)) return false
       upsert.run(userId, id, data)
       return true
+    },
+    task(userId, id) {
+      const row = one.get(userId, id)
+      return row ? (JSON.parse(row.data) as unknown) : null
     },
     removeTask: (userId, id) => void remove.run(userId, id),
     prefs(userId) {
