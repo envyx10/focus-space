@@ -8,14 +8,19 @@ import { accountPrefs, DEFAULT_PREFS, MAX_SCENES, mergeScenes, parsePrefs, type 
 const URL_PREFS = '/api/account/prefs'
 /** The last account this browser's prefs were folded into: after that first time, the account's prefs win as they are. */
 export const PREFS_SYNCED_KEY = 'focus-space:prefs-synced'
+/** The account whose last change here hasn't reached it: at the next load this browser's prefs win. */
+export const PREFS_UNSENT_KEY = 'focus-space:prefs-unsent'
 /** Sliders write prefs on every step: the account gets them once they settle. */
 const DEBOUNCE_MS = 1000
 
-const put = (body: string, keepalive = false) =>
-  fetch(URL_PREFS, { method: 'PUT', headers: { 'content-type': 'application/json' }, body, keepalive }).then((r) => {
-    if (r.status === 401) sessionEnded()
-    if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  })
+const headers = (userId: string) => ({ 'content-type': 'application/json', 'x-account': userId })
+const put = async (userId: string, body: string, keepalive = false) => {
+  writeJSON(PREFS_UNSENT_KEY, userId)
+  const r = await fetch(URL_PREFS, { method: 'PUT', headers: headers(userId), body, keepalive })
+  if (r.status === 401 || r.status === 409) sessionEnded()
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  localStorage.removeItem(PREFS_UNSENT_KEY)
+}
 
 /**
  * Keeps a signed-in account's prefs (settings and saved mixes) in step with this browser.
@@ -46,6 +51,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     if (lastUser.current === null) return
     lastUser.current = null
     localStorage.removeItem(PREFS_SYNCED_KEY)
+    localStorage.removeItem(PREFS_UNSENT_KEY)
     known.current = DEFAULT_PREFS.scenes
     adoptRef.current(DEFAULT_PREFS)
   }, [userId, adoptRef])
@@ -54,7 +60,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     if (!userId) return
     let cancelled = false
     ;(async () => {
-      const res = await fetch(URL_PREFS)
+      const res = await fetch(URL_PREFS, { headers: headers(userId) })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const { prefs: stored } = (await res.json()) as { prefs?: unknown }
       if (cancelled) return
@@ -65,6 +71,17 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       let changed = true
       if (isRecord(stored)) {
         const account = parsePrefs(stored)
+        // The last change made here never got there: it goes up now, with the mixes added on other devices.
+        if (!first && readJSON(PREFS_UNSENT_KEY) === userId) {
+          next = { ...local, scenes: mergeScenes(local.scenes, account.scenes) }
+          if (next.scenes.length !== local.scenes.length) adoptRef.current(next)
+          known.current = next.scenes
+          const body = JSON.stringify(accountPrefs(next))
+          await put(userId, body)
+          sent.current = body
+          if (!cancelled) setReadyFor(userId)
+          return
+        }
         let scenes = first ? mergeScenes(account.scenes, local.scenes.filter((s) => !isNew(s))) : account.scenes
         for (const s of local.scenes.filter(isNew)) {
           if (scenes.length < MAX_SCENES) scenes = [...scenes, { ...s, name: freeName(s.name, scenes) }]
@@ -79,7 +96,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       if (changed) {
         // Not in step until this arrives: if it doesn't, the next load merges again instead of dropping the new mixes.
         localStorage.removeItem(PREFS_SYNCED_KEY)
-        await put(body)
+        await put(userId, body)
       }
       writeJSON(PREFS_SYNCED_KEY, userId)
       sent.current = body
@@ -97,11 +114,34 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   const body = JSON.stringify(accountPrefs(prefs))
   const ready = userId !== null && readyFor === userId
 
+  // Another device may have changed them: read again when this tab comes back to the front with nothing of its own to send.
+  const bodyRef = useLatest(body)
+  useEffect(() => {
+    if (!ready) return
+    const onVisible = async () => {
+      const mine = bodyRef.current
+      if (document.visibilityState !== 'visible' || mine !== sent.current) return
+      const res = await fetch(URL_PREFS, { headers: headers(userId) })
+      const { prefs: stored } = (res.ok ? await res.json() : {}) as { prefs?: unknown }
+      if (!isRecord(stored) || bodyRef.current !== mine || sent.current !== mine) return
+      const next = parsePrefs(stored)
+      const theirs = JSON.stringify(accountPrefs(next))
+      if (theirs === mine) return
+      sent.current = theirs
+      known.current = next.scenes
+      adoptRef.current(next)
+    }
+    const listen = () => void onVisible().catch(() => {})
+    document.addEventListener('visibilitychange', listen)
+    return () => document.removeEventListener('visibilitychange', listen)
+  }, [ready, userId, bodyRef, adoptRef])
+
   useEffect(() => {
     if (!ready || body === sent.current) return
+    writeJSON(PREFS_UNSENT_KEY, userId)
     const send = (keepalive = false) => {
       sent.current = body
-      put(body, keepalive).catch(() => {
+      put(userId, body, keepalive).catch(() => {
         sent.current = null
       })
     }
@@ -116,5 +156,5 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       clearTimeout(timer)
       removeEventListener('pagehide', onHide)
     }
-  }, [ready, body])
+  }, [ready, userId, body])
 }

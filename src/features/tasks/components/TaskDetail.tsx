@@ -32,7 +32,18 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
   const [desc, setDesc] = useState(task.description ?? '')
   // Bumped when a file is imported: the editor starts again from the new text.
   const [version, setVersion] = useState(0)
-  const [importError, setImportError] = useState<'' | 'type' | 'size'>('')
+  // Changed somewhere else (another device, another tab) while this page is open: taken in unless it is being edited here.
+  const [seen, setSeen] = useState(task)
+  if (seen !== task) {
+    setSeen(task)
+    if (task.text !== seen.text && title === seen.text) setTitle(task.text)
+    const [was, is] = [seen.description ?? '', task.description ?? '']
+    if (is !== was && desc === was) {
+      setDesc(is)
+      setVersion((v) => v + 1)
+    }
+  }
+  const [importError, setImportError] = useState<'' | 'type' | 'size' | 'image'>('')
   const picker = useRef<HTMLInputElement>(null)
   const tooLong = desc.length > MAX_DESC
   // Past the limit nothing is saved (the last saved text stays) until it is short enough again.
@@ -64,7 +75,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
 
   const status = task.done ? t('tasks.focus.statusDone') : task.active ? t('tasks.focus.statusNow') : t('tasks.focus.statusPending')
   const footNote = importError
-    ? t(importError === 'type' ? 'tasks.focus.importType' : 'tasks.focus.importSize', { n: MAX_DESC })
+    ? t(({ type: 'tasks.focus.importType', size: 'tasks.focus.importSize', image: 'tasks.focus.imageFailed' } as const)[importError], { n: MAX_DESC })
     : tooLong
       ? t('tasks.focus.tooLong', { n: MAX_DESC })
     : saving
@@ -131,6 +142,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
           value={desc}
           onChange={setDesc}
           onBlur={flush}
+          onImageFailed={() => setImportError('image')}
           label={t('tasks.focus.descLabel')}
           placeholder={t('tasks.focus.descPlaceholder')}
         />

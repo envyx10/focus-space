@@ -1,6 +1,7 @@
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
 import { Image } from '@tiptap/extension-image'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
+import { TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
 import { Markdown } from '@tiptap/markdown'
 import type { EditorView } from '@tiptap/pm/view'
@@ -31,6 +32,8 @@ type Props = {
   value: string
   onChange: (markdown: string) => void
   onBlur?: () => void
+  /** This browser couldn't store a pasted image. */
+  onImageFailed?: () => void
   label: string
   placeholder: string
 }
@@ -63,7 +66,7 @@ const imagesIn = (list: FileList | null | undefined) => Array.from(list ?? []).f
  * Storing takes a moment (shrinking, IndexedDB): the target range is noted first and carried through every edit
  * made meanwhile, so a selection made while it saves is never the one replaced.
  */
-async function insertImages(view: EditorView, editor: Editor, files: File[], pos?: number) {
+async function insertImages(view: EditorView, editor: Editor, files: File[], onFailed?: () => void, pos?: number) {
   let from = pos ?? view.state.selection.from
   let to = pos ?? view.state.selection.to
   const follow = ({ transaction }: { transaction: { mapping: { map: (p: number, assoc?: number) => number } } }) => {
@@ -84,6 +87,8 @@ async function insertImages(view: EditorView, editor: Editor, files: File[], pos
       from = to
     }
     editor.commands.focus()
+  } catch {
+    onFailed?.()
   } finally {
     editor.off('transaction', follow)
   }
@@ -152,7 +157,7 @@ function slashAt(editor: Editor): Omit<Slash, 'left' | 'top' | 'up'> | null {
  * the formatting bar; "/" on an empty line inserts a block; paste or drop images. Markdown shortcuts work too
  * (`#`, `-`, `[ ]`, `>`, `**`…). It reads and writes Markdown, so sync, import and export stay as they were.
  */
-export default function RichEditor({ value, onChange, onBlur, label, placeholder }: Props) {
+export default function RichEditor({ value, onChange, onBlur, onImageFailed, label, placeholder }: Props) {
   const t = useT()
   const picker = useRef<HTMLInputElement>(null)
   const [slash, setSlash] = useState<Slash | null>(null)
@@ -178,6 +183,8 @@ export default function RichEditor({ value, onChange, onBlur, label, placeholder
       TaskList,
       TaskItem.configure({ nested: true }),
       DescImage,
+      // Not offered to insert, but an imported one must survive the first keystroke.
+      TableKit.configure({ table: { resizable: false } }),
       Placeholder.configure({ placeholder: ({ editor: e }) => (e.isEmpty ? placeholder : t('editor.slashHint')) }),
       Markdown,
     ],
@@ -189,14 +196,14 @@ export default function RichEditor({ value, onChange, onBlur, label, placeholder
       handlePaste: (view, event) => {
         const files = imagesIn(event.clipboardData?.files)
         if (!files.length || !editor) return false
-        void insertImages(view, editor, files)
+        void insertImages(view, editor, files, onImageFailed)
         return true
       },
       handleDrop: (view, event, _slice, moved) => {
         const files = moved ? [] : imagesIn(event.dataTransfer?.files)
         if (!files.length || !editor) return false
         const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
-        void insertImages(view, editor, files, pos)
+        void insertImages(view, editor, files, onImageFailed, pos)
         return true
       },
       handleKeyDown: (_view, event) => {
@@ -361,7 +368,7 @@ export default function RichEditor({ value, onChange, onBlur, label, placeholder
         onChange={(e) => {
           const files = imagesIn(e.target.files)
           e.target.value = ''
-          if (editor && files.length) void insertImages(editor.view, editor, files)
+          if (editor && files.length) void insertImages(editor.view, editor, files, onImageFailed)
         }}
       />
     </div>

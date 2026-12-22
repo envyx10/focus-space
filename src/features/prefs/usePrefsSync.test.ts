@@ -1,4 +1,5 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
 import { usePrefsSync } from './usePrefsSync'
@@ -21,7 +22,10 @@ function server(stored: unknown) {
   return puts
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
 
 describe('mergeScenes', () => {
   it('keeps the account’s mixes and adds the browser’s it lacks, up to eight', () => {
@@ -138,5 +142,46 @@ describe('usePrefsSync after the first time', () => {
     const { rerender } = renderHook(({ user }) => usePrefsSync(user, DEFAULT_PREFS, adopt), { initialProps: { user: null as string | null } })
     rerender({ user: null })
     expect(adopt).not.toHaveBeenCalled()
+  })
+
+  it('a change that never reached the account is not undone by the next load', async () => {
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    let down = true
+    let stored: unknown = { ...DEFAULT_PREFS, scenes: [scene('de otro equipo')] }
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (init?.method !== 'PUT') return new Response(JSON.stringify({ prefs: stored }))
+      if (down) throw new TypeError('offline')
+      stored = JSON.parse(String(init.body))
+      return new Response('{}')
+    })
+    const adopt = vi.fn()
+    const first = renderHook(({ p }) => usePrefsSync('u1', p, adopt), { initialProps: { p: DEFAULT_PREFS as Prefs } })
+    await waitFor(() => expect(adopt).toHaveBeenCalled())
+    const mine: Prefs = { ...DEFAULT_PREFS, accent: '#22c55e', scenes: [scene('de otro equipo'), scene('mía')] }
+    first.rerender({ p: mine })
+    await waitFor(() => expect(localStorage.getItem('focus-space:prefs-unsent')).toBe('"u1"'))
+    first.unmount()
+    down = false
+    renderHook(() => usePrefsSync('u1', mine, adopt))
+    await waitFor(() => expect(stored).toMatchObject({ accent: '#22c55e', scenes: [{ name: 'de otro equipo' }, { name: 'mía' }] }))
+    expect(localStorage.getItem('focus-space:prefs-unsent')).toBeNull()
+  })
+
+  it('takes in what another device changed when the tab comes back to the front', async () => {
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    let stored = { ...DEFAULT_PREFS, accent: '#3b82f6' }
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ prefs: stored })))
+    const h = renderHook(
+      () => {
+        const [p, setP] = useState<Prefs>(DEFAULT_PREFS)
+        usePrefsSync('u1', p, setP)
+        return p
+      },
+    )
+    await waitFor(() => expect(h.result.current.accent).toBe('#3b82f6'))
+    stored = { ...DEFAULT_PREFS, accent: '#22c55e' }
+    await new Promise((r) => setTimeout(r))
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => expect(h.result.current.accent).toBe('#22c55e'))
   })
 })

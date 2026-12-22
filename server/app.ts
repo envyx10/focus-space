@@ -130,7 +130,9 @@ const isTask = (v: unknown, id: string): boolean =>
  * The signed-in user's data. Every query is scoped to the user of the session cookie, never to an id sent by the page.
  *   GET    /api/account/tasks       the account's tasks
  *   PUT    /api/account/tasks/:id   creates or replaces one task
+ *   PATCH  /api/account/tasks/:id   changes some fields of one it holds (404 when it doesn't: deleted on another device)
  *   DELETE /api/account/tasks/:id   deletes one
+ * X-Account, when sent, is the account the page believes it is on: another one signed in since gets a 409, not its data mixed.
  *   GET    /api/account/prefs       the account's preferences (null before the first save)
  *   PUT    /api/account/prefs       replaces them
  *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
@@ -143,6 +145,8 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
   const userId = await accounts.userId(req)
   if (!userId) return json(401, { error: 'signed-out' })
   if (!(writes ? limits.writes : limits.reads).take(userId)) return json(429, { error: 'rate' })
+  const believed = req.headers.get('x-account')
+  if (believed && believed !== userId) return json(409, { error: 'account' })
   const { data } = accounts
   // A body can be held open for as long as the sender likes: the session must still be theirs once it is all here.
   const readOwn = async (max: number) => {
@@ -188,11 +192,19 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
       data.removeTask(userId, id)
       return json(200, { ok: true })
     }
-    if (req.method !== 'PUT') return json(405, { error: 'method' })
+    if (req.method !== 'PUT' && req.method !== 'PATCH') return json(405, { error: 'method' })
     const read = await readOwn(TASK_MAX)
     if (read instanceof Response) return read
-    if (!isTask(read.body, id)) return json(400, { error: 'invalid' })
-    if (!data.saveTask(userId, id, read.body)) return json(507, { error: 'full' })
+    let task = read.body
+    if (req.method === 'PATCH') {
+      const held = data.task(userId, id)
+      if (!isObject(held)) return json(404, { error: 'not-found' })
+      if (!isObject(task)) return json(400, { error: 'invalid' })
+      task = { ...held, ...task, id }
+    }
+    if (!isTask(task, id)) return json(400, { error: 'invalid' })
+    if (JSON.stringify(task).length > TASK_MAX) return json(413, { error: 'size' })
+    if (!data.saveTask(userId, id, task)) return json(507, { error: 'full' })
     return json(200, { ok: true })
   }
 

@@ -19,6 +19,8 @@ export interface TaskRepo {
   list(): Promise<Task[]>
   save(t: Task): Promise<void>
   remove(id: string): Promise<void>
+  /** Whether changes that couldn't be saved are kept to be sent again: they stay on screen instead of being rolled back. */
+  unsent?(): boolean
   /** Calls back when the tasks change somewhere else (another tab); returns the unsubscribe. */
   subscribe?(onChange: () => void): () => void
 }

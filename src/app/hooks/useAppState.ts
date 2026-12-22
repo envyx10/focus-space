@@ -9,7 +9,7 @@ import type { BreathSetup } from '@/features/break/setup'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
 import { usePrefsSync } from '@/features/prefs/usePrefsSync'
-import { addBreath, addFocus, loadStats, saveStats } from '@/features/stats/stats'
+import { useStats } from '@/features/stats/useStats'
 import { accountUsedHere, useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
@@ -33,15 +33,14 @@ export function useAppState() {
   const { prefs } = ambient
   const weather = useWeather()
   const now = useNow()
-  const [stats, setStats] = useState(loadStats)
-  useEffect(() => saveStats(stats), [stats])
+  const { stats, addFocus, addBreath } = useStats()
 
   const timer = useTimer({
     // "Mute all" covers the end-of-phase chime too.
     chimeVolume: prefs.muted ? 0 : prefs.chimeVolume,
     chimeSound: prefs.chimeSound,
     notify: prefs.notify,
-    onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
+    onFocus: (ms, sessions) => addFocus(todayKey(), ms, sessions),
   })
   // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
   const { setMuted, setFade } = ambient
@@ -95,9 +94,9 @@ export function useAppState() {
   // Pasted images whose description was deleted or edited away are cleared once the list is in: a complete list only,
   // so never before the session is known, nor from the browser's own list where an account's tasks have been.
   const complete = tasks.loaded && session.ready && (synced || !accountUsedHere())
-  usePruneImages(tasks.tasks, complete)
   /** Whose tasks are on screen: an account's, or null for the browser's own. */
   const owner = synced ? (syncUser?.id ?? null) : null
+  usePruneImages(tasks.tasks, complete && tasks.read, owner)
   usePruneBoards(tasks.tasks, complete && tasks.read, owner)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
@@ -116,7 +115,7 @@ export function useAppState() {
   // can't be read (cross-origin), so while it plays the sphere keeps its idle breathing instead of a fake beat.
   const { getLevels } = ambient
 
-  const addBreathTime = useCallback((ms: number) => setStats((s) => addBreath(s, todayKey(), ms)), [])
+  const addBreathTime = useCallback((ms: number) => addBreath(todayKey(), ms), [addBreath])
   const breath: BreathSetup = {
     prefs: prefs.breath,
     onChange: ambient.setBreath,

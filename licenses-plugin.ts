@@ -119,6 +119,7 @@ export const RUNTIME_PACKAGES = [
   '@tiptap/extension-list',
   '@tiptap/extension-paragraph',
   '@tiptap/extension-strike',
+  '@tiptap/extension-table',
   '@tiptap/extension-text',
   '@tiptap/extension-underline',
   '@tiptap/extensions',
