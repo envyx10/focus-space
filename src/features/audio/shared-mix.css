@@ -1,0 +1,108 @@
+/* A shared mix, offered over both shells: a small card under the header, never a modal. */
+.smx {
+  position: fixed;
+  top: calc(56px / var(--sv-zoom, 1));
+  left: 50%;
+  z-index: 65;
+  zoom: var(--sv-zoom, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 18px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(620px, calc((100vw - 24px) / var(--sv-zoom, 1)));
+  padding: 14px 12px 14px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  text-align: left;
+  transform: translateX(-50%);
+  animation: smx-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.smx .sv-eyebrow {
+  margin: 0;
+}
+
+.smx-name,
+.smx-sounds,
+.smx-status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.smx-name {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.smx-sounds {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.smx-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.smx-status {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.smx-status:not(:empty) {
+  margin-top: 10px;
+}
+
+@keyframes smx-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smx {
+    animation: none;
+  }
+}
+
+/* Phones: the text and Close on the first row, the two actions side by side under them. */
+@media (max-width: 640px) {
+  .smx {
+    top: calc((env(safe-area-inset-top) + 8px) / var(--sv-zoom, 1));
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc((100vw - 24px) / var(--sv-zoom, 1));
+  }
+
+  .smx-text {
+    grid-column: 1;
+  }
+
+  .smx .sv-close {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    width: 44px;
+    height: 44px;
+  }
+
+  .smx-acts {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+
+  .smx-acts .sv-btn {
+    flex: 1;
+    height: 44px;
+  }
+}
