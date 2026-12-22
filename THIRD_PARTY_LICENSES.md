@@ -183,8 +183,8 @@ The landing is a separate build (`bun run build:landing`). Besides React and thr
 GSAP is free to use, including commercially; its license is not an open-source one and it is not part of the app's own bundle.
 *GSAP es de uso gratuito, también comercial; su licencia no es de código abierto y no forma parte del paquete de la app.*
 
-As an additional permission under section 7 of the AGPL-3.0, you may combine the landing page (`landing/`, with the app's code it imports) with GSAP and distribute the result; everything other than GSAP stays under the AGPL-3.0.
-*Como permiso adicional según la sección 7 de la AGPL-3.0, puedes combinar la landing (`landing/`, con el código de la app que importa) con GSAP y distribuir el resultado; todo lo que no es GSAP sigue bajo la AGPL-3.0.*
+As an additional permission under section 7 of the AGPL-3.0, you may combine the landing page (`landing/`, with the app's code it imports), or a modified version of it, with GSAP and distribute the result; everything other than GSAP stays under the AGPL-3.0.
+*Como permiso adicional según la sección 7 de la AGPL-3.0, puedes combinar la landing (`landing/`, con el código de la app que importa), o una versión modificada, con GSAP y distribuir el resultado; todo lo que no es GSAP sigue bajo la AGPL-3.0.*
 
 ## Self-hosted server (`server/`) · Servidor propio
 
