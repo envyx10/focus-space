@@ -58,7 +58,7 @@ export const account = {
   'auth.row2': 'Temporizador, color y tipografía te siguen a todas partes.',
   'auth.row3Title': 'Mezclas',
   'auth.row3': 'Tus sonidos guardados, listos en cualquier dispositivo.',
-  'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar. Sin cuenta, todo sigue funcionando en este navegador.',
+  'auth.note': 'Lo que ya tienes aquí se guarda en tu cuenta al entrar, menos las pizarras y las imágenes, que se quedan en cada navegador. Sin cuenta, todo sigue funcionando en este navegador.',
   'claim.title': '¿Conservas estos datos?',
   'claim.text':
     'Tu cuenta ya tenía tareas o ajustes de antes, guardados con una contraseña que nadie verificó con tu email. Si los creaste tú, consérvalos. Si no los reconoces, descártalos: se borra solo eso, lo de este navegador se guarda, y aquella contraseña ya no sirve.',

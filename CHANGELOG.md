@@ -4,6 +4,10 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 
 ## Unreleased
 
+- Closing the app with the timer on: the block under way counts and its break runs, but the next block waits until you are back.
+- Opening a task that starts with a picture no longer leaves it selected, where the first key typed replaced it.
+- The whiteboard says it is saved in this browser: whiteboards and images do not travel with the account yet.
+- The Santa hat no longer covers the Reset button; small buttons are easier to hit and greys easier to read.
 - The radio's YouTube video is in sight while it plays: under the tasks, beside the clock in focus mode, and in the Sounds tab on a phone. Pausing takes it away.
 
 ## 1.2.1 · 2026-12-22

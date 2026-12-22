@@ -44,6 +44,14 @@ describe('timer', () => {
     expect(advance(start(initialState('pomodoro'), 0), 120 * MIN)).toMatchObject({ focusSessions: 4, focusedMs: 100 * MIN })
   })
 
+  it('closed meanwhile: the block counts and its break runs, but the next block waits', () => {
+    const s = start(initialState('pomodoro'), 0)
+    expect(advance(s, 27 * MIN, true).state).toMatchObject({ phase: 'short', endsAt: 30 * MIN })
+    const r = advance(s, 60 * MIN, true)
+    expect(r).toMatchObject({ focusSessions: 1, focusedMs: 25 * MIN, phasesEnded: 2 })
+    expect(r.state).toMatchObject({ phase: 'work', endsAt: null, completedWork: 1 })
+  })
+
   it('pause keeps remaining', () => {
     const s = pause(start(initialState('pomodoro'), 0), MIN)
     expect(remaining(s, 999_999)).toBe(24 * MIN)

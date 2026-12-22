@@ -17,6 +17,8 @@ describe('Header', () => {
     expect(screen.getByText('En curso')).toBeInTheDocument()
     rerender(<Header sessionNumber={1} now={new Date()} status="paused" accountSlot={null} />)
     expect(screen.getByText('En pausa')).toBeInTheDocument()
+    rerender(<Header sessionNumber={1} now={new Date()} status="running" resting accountSlot={null} />)
+    expect(screen.getByText('Descanso')).toBeInTheDocument()
   })
 
   it('switches the language from the header', () => {

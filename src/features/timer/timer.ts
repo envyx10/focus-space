@@ -95,7 +95,9 @@ const roundMs = (c: TimerConfig) => c.longEvery * c.work + (c.longEvery - 1) * c
 
 // Computes from wall-clock time, so a throttled background tab or a locked phone catches up across several phases
 // at once. Away for longer than a whole round, nobody was there: the phase that was on counts, and the next one waits.
-export function advance(s: TimerState, now: number): Advance {
+// `closed`: the app itself was closed meanwhile. The block under way counts and its break runs, but no new one starts
+// until someone is back: unlike a locked phone, nothing says they were working.
+export function advance(s: TimerState, now: number, closed = false): Advance {
   let state = s
   let phasesEnded = 0
   let focusedMs = 0
@@ -115,7 +117,7 @@ export function advance(s: TimerState, now: number): Advance {
     }
     const next = nextPhase(state)
     const durationMs = state.cfg[next.phase]
-    if (!state.cfg.autoNext || away) {
+    if (!state.cfg.autoNext || away || (closed && next.phase === 'work')) {
       state = { ...state, ...next, durationMs, pausedRemainingMs: durationMs, endsAt: null }
       break
     }
