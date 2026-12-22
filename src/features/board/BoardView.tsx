@@ -76,6 +76,15 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     return () => clearTimeout(id)
   }, [note])
 
+  // A board the browser refused to store is only on screen: closing says so first, and the second time it closes.
+  const warned = useRef(false)
+  const close = async () => {
+    const stored = (await handleRef.current?.save()) ?? true
+    if (stored || warned.current) return onClose()
+    warned.current = true
+    setNote(t('board.closeUnsaved'))
+  }
+
   const attach = async () => {
     setAdding(true)
     try {
@@ -121,7 +130,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
           <button className="wb-word wb-attach" title={t('board.attachHint')} onClick={attach} disabled={adding || status === 'loading' || status === 'failed'}>
             {t('board.attach')}
           </button>
-          <button className="wb-word" onClick={onClose}>
+          <button className="wb-word" onClick={close}>
             {t('board.close')}
             <Icon name="close" />
           </button>

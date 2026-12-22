@@ -23,6 +23,8 @@ export type BoardStatus = 'loading' | 'failed' | 'saved' | 'saving' | 'unsaved'
 export type BoardHandle = {
   /** Stores a picture of the board and returns its address for a description, or null with nothing drawn. */
   picture: () => Promise<string | null>
+  /** Stores what is pending now; false if the browser refused. */
+  save: () => Promise<boolean>
 }
 
 export type CanvasProps = { taskId: string; owner: Owner; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
@@ -62,22 +64,29 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
   }, [taskId, onStatus])
 
   // Saves what is pending, at once: also when the page hides or the board closes, where the timer would never run.
-  const flush = useRef(() => {})
+  const flush = useRef(() => Promise.resolve(true))
+  // The last save, which may still be on its way when the next one is asked for.
+  const saving = useRef(Promise.resolve(true))
   useEffect(() => {
     flush.current = () => {
       clearTimeout(timer.current)
       const board = latest.current
-      if (!board) return
+      if (!board) return saving.current
       latest.current = null
-      saveBoard(taskId, board, owner).then(
-        () => latest.current || onStatus('saved'),
+      saving.current = saveBoard(taskId, board, owner).then(
+        () => {
+          if (!latest.current) onStatus('saved')
+          return true
+        },
         () => {
           latest.current ??= board // kept, so the next change or closing tries again
           onStatus('unsaved')
+          return false
         },
       )
+      return saving.current
     }
-    const now = () => flush.current()
+    const now = () => void flush.current()
     const onHide = () => document.visibilityState === 'hidden' && now()
     addEventListener('pagehide', now)
     document.addEventListener('visibilitychange', onHide)
@@ -109,6 +118,7 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
 
   useEffect(() => {
     handleRef.current = {
+      save: () => flush.current(),
       async picture() {
         const elements = api.current?.getSceneElements() ?? []
         if (!api.current || !elements.length) return null

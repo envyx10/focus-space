@@ -52,6 +52,7 @@ export const tasks = {
   'board.file': 'focus-space-pizarra',
   'board.loading': 'Cargando…',
   'board.unsaved': 'No se ha podido guardar. Se volverá a intentar con el próximo cambio.',
+  'board.closeUnsaved': 'No se ha podido guardar. Si vuelves a cerrar, perderás los últimos cambios.',
   'board.failed': 'No se ha podido abrir la pizarra. Recarga la página y vuelve a intentarlo.',
   'board.attach': 'Añadir a la tarea',
   'board.attachHint': 'Añade una imagen de la pizarra a la descripción de la tarea',
