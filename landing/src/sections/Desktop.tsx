@@ -101,7 +101,7 @@ export default function Desktop() {
           </h2>
         </div>
         <p className="body" data-reveal>
-          {DESKTOP ? 'La misma sala, instalada en Windows o Linux.' : 'Muy pronto: la misma sala, instalada en Windows o Linux.'} Se abre sin conexión y se queda a mano mientras trabajas en otra cosa. Este escritorio funciona: pruébalo.
+          {DESKTOP ? 'La misma sala, instalada en tu equipo.' : 'Muy pronto: la misma sala, instalada en Windows o Linux.'} Se abre sin conexión y se queda a mano mientras trabajas en otra cosa. Este escritorio funciona: pruébalo.
         </p>
       </div>
 
@@ -159,22 +159,38 @@ export default function Desktop() {
         <div className="get" data-reveal>
           <div className="get__os">
             <h3 className="h-s">Windows 10 y 11</h3>
-            <a className="box box--solid" href={DESKTOP.windows.url}>
-              Descargar · {DESKTOP.windows.size}
-            </a>
-            <p className="body">Beta sin firmar: Windows avisará de que no reconoce al editor.</p>
+            {DESKTOP.windows ? (
+              <>
+                <a className="box box--solid" href={DESKTOP.windows.url}>
+                  Descargar · {DESKTOP.windows.size}
+                </a>
+                <p className="body">Beta sin firmar: Windows avisará de que no reconoce al editor.</p>
+              </>
+            ) : (
+              <p className="body">Muy pronto.</p>
+            )}
           </div>
           <div className="get__os">
             <h3 className="h-s">Linux</h3>
-            <div className="get__two">
-              <a className="box" href={DESKTOP.appimage.url}>
-                AppImage · {DESKTOP.appimage.size}
-              </a>
-              <a className="box" href={DESKTOP.deb.url}>
-                .deb · {DESKTOP.deb.size}
-              </a>
-            </div>
-            <p className="body">Todo menos la radio: YouTube no la deja sonar ahí por ahora.</p>
+            {DESKTOP.appimage || DESKTOP.deb ? (
+              <>
+                <div className="get__two">
+                  {DESKTOP.appimage && (
+                    <a className="box" href={DESKTOP.appimage.url}>
+                      AppImage · {DESKTOP.appimage.size}
+                    </a>
+                  )}
+                  {DESKTOP.deb && (
+                    <a className="box" href={DESKTOP.deb.url}>
+                      .deb · {DESKTOP.deb.size}
+                    </a>
+                  )}
+                </div>
+                <p className="body">Todo menos la radio: YouTube no la deja sonar ahí por ahora.</p>
+              </>
+            ) : (
+              <p className="body">Muy pronto.</p>
+            )}
           </div>
           <p className="body get__note">Gratis. Sin cuenta: tus tareas se quedan en tu equipo y no se sincronizan con la web.</p>
         </div>

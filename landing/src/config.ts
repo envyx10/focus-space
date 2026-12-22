@@ -1,3 +1,4 @@
+import { offerFor, parseDownloads } from '~/downloads'
 import type { SceneId } from '~/field/scenes'
 
 /**
@@ -9,28 +10,9 @@ export const APP_URL: string =
 export const PRIVACY_URL = `${APP_URL.replace(/\/$/, '')}/privacy`
 export const REPO_URL = 'https://github.com/envyx10/focus-space'
 
-/**
- * The desktop app's downloads: VITE_DOWNLOADS_URL is the folder with the three files. Until it is set at build time
- * there is nothing to download, so the page shows the app as on its way and offers no download anywhere.
- */
-const DOWNLOADS = import.meta.env.VITE_DOWNLOADS_URL?.replace(/\/$/, '')
-export const DESKTOP = DOWNLOADS
-  ? {
-      windows: { url: `${DOWNLOADS}/focus-space-setup.exe`, size: '28 MB' },
-      appimage: { url: `${DOWNLOADS}/focus-space.AppImage`, size: '175 MB' },
-      deb: { url: `${DOWNLOADS}/focus-space.deb`, size: '29 MB' },
-    }
-  : null
-
-const ua = navigator.userAgent
-/** The download the cover and the close offer: none on a phone or a Mac, where there is no app to install. */
-export const OFFER: { system: 'Windows' | 'Linux'; url: string; fine: string } | null = !DESKTOP
-  ? null
-  : /Windows/.test(ua)
-    ? { system: 'Windows', url: DESKTOP.windows.url, fine: `Gratis · beta · Windows 10 y 11 · ${DESKTOP.windows.size}` }
-    : /Linux/.test(ua) && !/Android/.test(ua)
-      ? { system: 'Linux', url: '#desktop', fine: 'Gratis · beta · AppImage y .deb' }
-      : null
+/** The desktop app's installers this server has (server/app.ts writes them in the page); null when there are none. */
+export const DESKTOP = parseDownloads(document.querySelector<HTMLMetaElement>('meta[name="focus-space-downloads"]')?.content)
+export const OFFER = offerFor(DESKTOP, navigator.userAgent)
 
 export const CHAPTERS: { anchor: string; n: string; name: string; scenes: SceneId[] }[] = [
   { anchor: 'top', n: '01', name: 'Portada', scenes: ['hero'] },

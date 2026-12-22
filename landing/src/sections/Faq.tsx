@@ -32,8 +32,8 @@ const ALL: [string, string][] = [
   ['¿Qué se carga de fuera?', 'Al abrirla, nada. La radio carga un reproductor oficial de YouTube la primera vez que le das al play, con sus cookies. Si pegas un enlace, suena en el reproductor de ese servicio (YouTube, Spotify o Apple Podcasts), también con las suyas. La app no te sigue y su única cookie es la de tu sesión, si entras; las visitas solo se cuentan de forma anónima.'],
 ]
 
-// Nothing to install yet, nothing for Windows to warn about.
-const QA = DESKTOP ? ALL : ALL.filter(([q]) => q !== WINDOWS)
+// Nothing to install on Windows yet, nothing for it to warn about.
+const QA = DESKTOP?.windows ? ALL : ALL.filter(([q]) => q !== WINDOWS)
 
 /** Up to here the answers open under their questions (responsive.css); wider, they share the right-hand side. */
 const STACKED = '(max-width: 1100px)'
