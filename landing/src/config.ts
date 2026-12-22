@@ -1,13 +1,15 @@
 import { offerFor, parseDownloads } from '~/downloads'
 import type { SceneId } from '~/field/scenes'
 
+/** Built for the app's own server, which has it under /conoce/ (and at / with LANDING_HOME). */
+const OWN_SERVER = import.meta.env.BASE_URL !== '/'
 /**
- * Where "Abrir la app" goes. Served by the app's own server at /conoce/, to that same server; anywhere else, to the
+ * Where "Abrir la app" goes. Served by the app's own server, to that same server; anywhere else, to the
  * deployed app (VITE_APP_URL overrides it), and in dev to the local one on :5173.
  */
 export const APP_URL: string =
-  import.meta.env.BASE_URL !== '/' ? '/' : import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://focuspace.es')
-export const PRIVACY_URL = `${APP_URL.replace(/\/$/, '')}/privacy`
+  OWN_SERVER ? '/app' : import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://focuspace.es/app')
+export const PRIVACY_URL = OWN_SERVER ? '/privacy' : 'https://focuspace.es/privacy'
 export const REPO_URL = 'https://github.com/envyx10/focus-space'
 
 /** The desktop app's installers this server has (server/app.ts writes them in the page); null when there are none. */

@@ -231,6 +231,35 @@ describe('static files', () => {
     expect((await get('/conoce/assets/index-gone.js')).status).toBe(404)
   })
 
+  it('has the app at /, and at /app too', async () => {
+    for (const path of ['/', '/app', '/app?tab=tasks', '/app/']) expect(await (await get(path)).text(), path).toContain('app')
+  })
+
+  it('with the landing as the home page, / is the landing and the app is at /app', async () => {
+    app = createApp({ store: { save() {}, ping() {} }, files, landingHome: true })
+    for (const path of ['/', '/?utm_source=x', '/conoce']) {
+      const res = await get(path)
+      expect(await res.text(), path).toBe('<!doctype html>landing')
+      expect(res.headers.get('cache-control')).toBe('no-cache')
+    }
+    for (const path of ['/app', '/app/', '/login', '/tasks/42']) expect(await (await get(path)).text(), path).toBe('<!doctype html>app')
+    expect(await (await get('/privacy')).text()).toBe('<!doctype html>privacy')
+    expect((await get('/', 'DELETE')).status).toBe(405)
+  })
+
+  it('with the landing as the home page, the links to the app that were shared before still open it', async () => {
+    app = createApp({ store: { save() {}, ping() {} }, files, landingHome: true })
+    for (const query of ['?mix=rain.ventana:45&name=Rainy%20night', '?tab=tasks', '?survey', '?account=error&error=x']) {
+      const res = await get(`/${query}`)
+      expect([res.status, res.headers.get('location')]).toEqual([302, `/app${query}`])
+    }
+  })
+
+  it('without a landing built, the home page is the app', async () => {
+    app = createApp({ store: { save() {}, ping() {} }, files: async (path) => (path === '/index.html' ? new Response('app') : null), landingHome: true })
+    expect(await (await get('/')).text()).toBe('app')
+  })
+
   it('sends the security headers on pages and API answers', async () => {
     for (const res of [await get('/'), await post({ idea: 'x' })]) {
       expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")

@@ -38,6 +38,7 @@ self.addEventListener('fetch', (e) => {
   // tasks after they signed out, or pass for today's list when offline. Nor the desktop app's installers: a copy of each
   // would fill the browser's storage.
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/descargar')) return
+  // Offline, an address never seen gets the app: at /app, or at / from before the landing was there.
   e.respondWith(
     fetch(req)
       .then((res) => {
@@ -47,12 +48,12 @@ self.addEventListener('fetch', (e) => {
         }
         return res
       })
-      .catch(() => caches.match(req).then((hit) => hit ?? caches.match('/'))),
+      .catch(() => caches.match(req).then(async (hit) => hit ?? (await caches.match('/app')) ?? caches.match('/'))),
   )
 })
 
 // A phase ended (features/timer/alerts.ts, on Android): the notification brings the app back.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.focus() : self.clients.openWindow('/'))))
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.focus() : self.clients.openWindow('/app'))))
 })

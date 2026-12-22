@@ -1,3 +1,5 @@
+import { APP_PATH } from '@/shared/lib/appPath'
+
 /**
  * The account endpoints of the self-hosted server (server/app.ts, better-auth under /api/auth/). Plain fetch: the
  * session is an HttpOnly cookie on this origin, so there is no token to keep here.
@@ -66,7 +68,7 @@ export const OAUTH_ERROR_PARAM = 'account'
 
 /** Leaves for the provider's consent page. */
 export async function signInWithProvider(provider: Provider): Promise<void> {
-  const home = location.origin + '/'
+  const home = location.origin + APP_PATH
   const data = (await send('/api/auth/sign-in/social', {
     provider,
     callbackURL: home,

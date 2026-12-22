@@ -68,6 +68,17 @@ describe('service worker', () => {
     expect(await sw.get('/')).toBeDefined()
   })
 
+  it('offline, an address never seen gets the app and not the landing', async () => {
+    const sw = worker(['focus-space-v2'])
+    const cache = sw.stored.get('focus-space-v2')!
+    sw.fetch.mockRejectedValue(new TypeError('offline'))
+    cache.set('/', new Response('app from before'))
+    expect(await sw.get('/login')).toBe('app from before')
+    cache.set('/', new Response('landing'))
+    cache.set('/app', new Response('app'))
+    expect(await sw.get('/login')).toBe('app')
+  })
+
   it("after an update, forgets the account's answers an earlier version kept but still opens offline", async () => {
     const sw = worker(['focus-space-v1'])
     const old = sw.stored.get('focus-space-v1')!
