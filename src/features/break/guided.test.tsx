@@ -139,6 +139,19 @@ describe('guided meditations', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('leaves Esc to the app in zen mode: it exits zen, not the practice', async () => {
+    const onClose = vi.fn()
+    const onKey = vi.fn((e: KeyboardEvent) => e.defaultPrevented)
+    window.addEventListener('keydown', onKey)
+    render(<BreathGame mode zen onZen={() => {}} onClose={onClose} />)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    await userEvent.keyboard('{Escape}')
+    window.removeEventListener('keydown', onKey)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(onKey).toHaveReturnedWith(false)
+    expect(screen.getByRole('button', { name: 'Volver al ritmo' })).toBeInTheDocument()
+  })
+
   it('takes the focus back when the hidden SoundCloud player grabs it, so the keys keep working', async () => {
     render(<BreathGame mode onClose={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))

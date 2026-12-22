@@ -148,8 +148,13 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
       className={`br${sphere ? ' has-sphere' : ''}${mode ? ' is-mode' : ''}`}
       role={mode ? 'region' : 'dialog'}
       aria-label={t('break.title')}
-      // Esc closes the explanation first, then the guide.
-      onKeyDown={(e) => e.key === 'Escape' && (e.preventDefault(), why ? setWhy(false) : onClose())}
+      // Esc closes the explanation first, then the guide. In zen it is the app's: it leaves zen, the practice goes on.
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || (zen && !why)) return
+        e.preventDefault()
+        if (why) setWhy(false)
+        else onClose()
+      }}
     >
       {!mode && (
         <header className="br-head">
