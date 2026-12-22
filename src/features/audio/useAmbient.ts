@@ -117,9 +117,12 @@ export function useAmbient() {
   const applyScene = useCallback(
     (name: string) => {
       const scene = prefsRef.current.scenes.find((s) => s.name === name)
-      if (scene) applyMix(scene)
+      if (!scene) return
+      applyMix(scene)
+      // Picking a mix means wanting to hear it, also where the sound was left muted (the sleep timer does).
+      setMuted(false)
     },
-    [prefsRef, applyMix],
+    [prefsRef, applyMix, setMuted],
   )
 
   const deleteScene = useCallback((name: string) => setPrefs((p) => ({ ...p, scenes: p.scenes.filter((s) => s.name !== name) })), [])

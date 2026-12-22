@@ -69,6 +69,23 @@ describe('saved mixes beside the mixer', () => {
     expect(names()).not.toContain('Mezcla 1')
   })
 
+  it('playing a mix also turns the sound back on, where the sleep timer or M left it muted', async () => {
+    start({ muted: true, scenes: [scene('Viento')] })
+    await userEvent.click((await open()).getByRole('button', { name: 'Viento' }))
+    expect(loadPrefs()).toMatchObject({ muted: false, volumes: { wind: 0.3 } })
+  })
+
+  it('saving with the button leaves the focus in the name field, not on the page', async () => {
+    start({ volumes: { rain: 0.5 } })
+    const panel = await open()
+    await userEvent.type(panel.getByRole('textbox'), 'Lluvia')
+    await userEvent.tab()
+    expect(panel.getByRole('button', { name: 'Guardar' })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(names()).toEqual(['Lluvia'])
+    expect(panel.getByRole('textbox')).toHaveFocus()
+  })
+
   it('Escape closes it and gives the focus back to the star', async () => {
     start({ volumes: { rain: 0.5 } })
     const panel = await open()

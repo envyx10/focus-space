@@ -22,6 +22,7 @@ export default function MixesMenu({ scenes, silent, onSave, onApply, onDelete }:
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
   useDismiss(root, open, () => {
     // Closing removes the focused control: the keyboard goes back to the button instead of the page.
     if (root.current?.contains(document.activeElement)) button.current?.focus()
@@ -36,6 +37,8 @@ export default function MixesMenu({ scenes, silent, onSave, onApply, onDelete }:
     if (!clean || silent || full) return
     onSave(clean)
     setName('')
+    // With no name the Save button is disabled and would drop the focus onto the page.
+    input.current?.focus()
   }
 
   return (
@@ -72,7 +75,7 @@ export default function MixesMenu({ scenes, silent, onSave, onApply, onDelete }:
             <p className="mxs-note">{t('mix.mineEmpty')}</p>
           )}
           <form className="mxs-form" onSubmit={save}>
-            <input value={name} maxLength={SCENE_NAME_MAX} placeholder={t('settings.mixName')} aria-label={t('settings.mixLabel')} onChange={(e) => setName(e.target.value)} />
+            <input ref={input} value={name} maxLength={SCENE_NAME_MAX} placeholder={t('settings.mixName')} aria-label={t('settings.mixLabel')} onChange={(e) => setName(e.target.value)} />
             <button type="submit" disabled={!clean || silent || full}>
               {t('settings.mixSave')}
             </button>
