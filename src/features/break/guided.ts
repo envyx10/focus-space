@@ -170,12 +170,15 @@ function loadSc(): Promise<ScApi> {
     s.onload = () => {
       const sc = (window as unknown as { SC?: ScApi }).SC
       if (sc) resolve(sc)
-      else reject(new Error('no SC'))
+      else fail()
     }
-    s.onerror = () => {
+    // Not kept, so the next pick tries again.
+    const fail = () => {
       scApi = null
+      s.remove()
       reject(new Error('SoundCloud API failed to load'))
     }
+    s.onerror = fail
     document.head.append(s)
   })
   return scApi

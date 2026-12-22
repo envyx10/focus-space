@@ -104,8 +104,22 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
     next?.focus()
   }, [voiced])
 
+  // Space with nothing focused (as after entering zen) pauses the voice, like any player. Without this it would reach the
+  // app's shortcut, which starts the timer and closes the guide mid-practice. In the capture phase, to be there first.
+  const { stop, toggle } = guide
+  useEffect(() => {
+    if (!voiced) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return
+      if (document.querySelector('[data-block-shortcuts], .m-sheet-root')) return
+      e.preventDefault()
+      if (!e.repeat) toggle()
+    }
+    addEventListener('keydown', onKey, true)
+    return () => removeEventListener('keydown', onKey, true)
+  }, [voiced, toggle])
+
   // The break is over: a voice still guiding stops with it.
-  const { stop } = guide
   useEffect(() => {
     if (ended) stop()
   }, [ended, stop])
