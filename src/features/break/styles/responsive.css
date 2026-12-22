@@ -13,7 +13,7 @@
 
 /* Breathe view: the panel's top bar stays visible, so the explanation stops below it. */
 .br.is-mode .br-why {
-  max-height: calc(100% - 214px);
+  max-height: calc(100% - 94px);
 }
 
 /* Phones: the explanation is a bottom sheet over the tab bar, full width. */
@@ -43,8 +43,11 @@
 
 .br.has-sphere .br-pad,
 .br.has-sphere.is-mode .br-pad {
-  justify-content: flex-end;
   padding-top: 0;
+}
+
+.br.has-sphere .br-cue {
+  margin-block: auto 0;
 }
 
 /* Phones: the Breathe view takes the whole screen between header and tab bar, so the sphere has room to grow. */

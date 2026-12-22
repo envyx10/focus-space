@@ -134,6 +134,32 @@ type ScWidget = {
 }
 type ScApi = { Widget: ((iframe: HTMLIFrameElement) => ScWidget) & { Events: Record<string, string> } }
 
+/**
+ * SoundCloud's page focuses itself when it starts playing, even inert, and every key would then go to a player nobody
+ * sees: Esc would not leave zen mode. The window blurs when that happens; the focus goes back to where it was.
+ */
+function keepFocusFrom(iframe: HTMLIFrameElement): () => void {
+  let last = document.activeElement
+  const onFocus = (e: FocusEvent) => {
+    if (e.target instanceof HTMLElement && e.target !== iframe) last = e.target
+  }
+  const onBlur = () => {
+    // the frame becomes the active element just after the window's blur
+    setTimeout(() => {
+      if (document.activeElement !== iframe) return
+      iframe.blur()
+      window.focus()
+      if (last instanceof HTMLElement && last !== document.body && last.isConnected) last.focus({ preventScroll: true })
+    })
+  }
+  document.addEventListener('focusin', onFocus)
+  window.addEventListener('blur', onBlur)
+  return () => {
+    document.removeEventListener('focusin', onFocus)
+    window.removeEventListener('blur', onBlur)
+  }
+}
+
 let scApi: Promise<ScApi> | null = null
 /** SoundCloud's Widget API, loaded once and only when a Spanish session is first picked. */
 function loadSc(): Promise<ScApi> {
@@ -168,10 +194,12 @@ function soundCloudPlayer(url: string, on: Events): Player {
   iframe.allow = 'autoplay'
   iframe.setAttribute('aria-hidden', 'true')
   iframe.tabIndex = -1
+  iframe.inert = true
   iframe.style.cssText = 'position:fixed;left:-400px;top:0;width:300px;height:166px;opacity:0;pointer-events:none;border:0'
   const params = new URLSearchParams({ url, auto_play: 'true', visual: 'false', show_artwork: 'false', sharing: 'false', download: 'false' })
   iframe.src = `https://w.soundcloud.com/player/?${params}`
   document.body.append(iframe)
+  const releaseFocus = keepFocusFrom(iframe)
 
   const emit = (s: GuidedState) => !dead && on.state(s)
   const timeout = setTimeout(() => emit('error'), SC_TIMEOUT_MS)
@@ -206,6 +234,7 @@ function soundCloudPlayer(url: string, on: Events): Player {
       dead = true
       clearTimeout(timeout)
       widget?.pause()
+      releaseFocus()
       iframe.remove()
     },
   }

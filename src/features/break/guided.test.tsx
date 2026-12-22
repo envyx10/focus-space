@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nContext } from '@/i18n/context'
@@ -126,6 +126,50 @@ describe('guided meditations', () => {
     expect(screen.getByText('Breathe in')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(/couldn’t load/)
     expect(audio.getAttribute('src')).toBeNull()
+  })
+
+  it('keeps the focus in the guide when a practice starts and when it is left, so Esc still closes it', async () => {
+    const onClose = vi.fn()
+    render(<BreathGame remaining="4:12" onClose={onClose} />)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    expect(screen.getByRole('button', { name: 'Seguir' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Volver al ritmo' }))
+    expect(screen.getByRole('button', { name: /tres respiraciones/i })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes the focus back when the hidden SoundCloud player grabs it, so the keys keep working', async () => {
+    render(<BreathGame mode onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    const main = screen.getByRole('button', { name: 'Seguir' })
+    expect(main).toHaveFocus()
+    // what a browser does when a framed page focuses itself: the frame is the active element and the window blurs
+    const frame = document.querySelector('iframe')!
+    const active = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(frame)
+    const focus = vi.spyOn(main, 'focus')
+    window.dispatchEvent(new Event('blur'))
+    await waitFor(() => expect(focus).toHaveBeenCalled())
+    active.mockRestore()
+    expect(main).toHaveFocus()
+  })
+
+  it('follows the track again when a touch on it turns into a scroll', async () => {
+    render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^breathing 5 min$/i }))
+    const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement
+    Object.defineProperty(audio, 'duration', { value: 300 })
+    audio.currentTime = 120
+    act(() => void audio.dispatchEvent(new Event('timeupdate')))
+    const track = screen.getByRole('slider', { name: 'Position in the meditation' })
+    fireEvent.change(track, { target: { value: '30' } })
+    fireEvent.pointerCancel(track)
+    expect(track).toHaveValue('120')
+    expect(audio.currentTime).toBe(120)
   })
 
   it('offers zen mode where the shell has one, and hides it once on', async () => {
