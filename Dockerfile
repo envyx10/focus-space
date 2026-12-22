@@ -9,8 +9,7 @@
 # - La versión de Bun va clavada (1.5.0) y la imagen, fijada por
 #   digest: un tag se puede volver a publicar con otro contenido. Es el digest del índice multi-arquitectura,
 #   así que sirve igual en el servidor (ARM64) que en un PC x86.
-# - Sin variables de build que pasar: --mode server lee .env.server, que activa las cuentas (sin Supabase, la
-#   app va en modo solo local). La encuesta de ideas viene apagada: se enciende con SURVEY=1 al arrancar.
+# - Sin variables de build que pasar: --mode server lee .env.server, que activa las cuentas. La encuesta de ideas viene apagada: se enciende con SURVEY=1 al arrancar.
 # - La primera etapa corre en la arquitectura de quien construye ($BUILDPLATFORM): lo que produce es JavaScript, igual
 #   para todas, y así la imagen ARM64 no compila bajo emulación. La segunda no ejecuta nada, solo copia.
 # - Las cuentas (better-auth) y los datos de cada cuenta van en el mismo SQLite. Se activan con BETTER_AUTH_SECRET

@@ -74,6 +74,9 @@ export function notificationsSupported(): boolean {
   return typeof Notification !== 'undefined'
 }
 
+/** Whether one would show: the option may be on from before the permission was taken away. */
+export const notificationsAllowed = (): boolean => notificationsSupported() && Notification.permission === 'granted'
+
 /** Asks the browser for permission; only ever called from the user switching the option on. */
 export async function askNotificationPermission(): Promise<boolean> {
   if (!notificationsSupported()) return false
@@ -87,7 +90,8 @@ export function notifyPhase(title: string, body: string): void {
   try {
     new Notification(title, { body, silent: true })
   } catch {
-    // some mobile browsers only allow notifications from a service worker
+    // Chrome on Android only allows them from the service worker.
+    void navigator.serviceWorker?.getRegistration().then((r) => r?.showNotification(title, { body, silent: true })).catch(() => {})
   }
 }
 

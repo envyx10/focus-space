@@ -1,8 +1,10 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
+import BreathFailed from '@/features/break/BreathFailed'
 import type { BreathSetup } from '@/features/break/setup'
 import { useT } from '@/i18n'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatTime } from '@/shared/lib/format'
+import Boundary from '@/shared/ui/Boundary'
 import Icon from '@/shared/ui/Icon'
 import ClockDigits from './ClockDigits'
 import FreeMinutesStepper from './FreeMinutesStepper'
@@ -153,9 +155,11 @@ export default function FocusPanel(p: Props) {
         </span>
       </div>
       {breathe && (
-        <Suspense fallback={null}>
-          <BreathGame mode zen={p.zen} onZen={p.onZen} setup={p.breath} onClose={() => setBreathe(false)} />
-        </Suspense>
+        <Boundary fallback={<BreathFailed onClose={() => setBreathe(false)} />}>
+          <Suspense fallback={null}>
+            <BreathGame mode zen={p.zen} onZen={p.onZen} setup={p.breath} onClose={() => setBreathe(false)} />
+          </Suspense>
+        </Boundary>
       )}
     </div>
   )

@@ -31,7 +31,7 @@ const DUCK = 0.5
 export function useAppState() {
   const ambient = useAmbient()
   const { prefs } = ambient
-  const weather = useWeather()
+  const weather = useWeather(prefs.weather)
   const now = useNow()
   const { stats, addFocus, addBreath } = useStats()
 
@@ -40,7 +40,7 @@ export function useAppState() {
     chimeVolume: prefs.muted ? 0 : prefs.chimeVolume,
     chimeSound: prefs.chimeSound,
     notify: prefs.notify,
-    onFocus: (ms, sessions) => addFocus(todayKey(), ms, sessions),
+    onFocus: (ms, sessions, day) => addFocus(day, ms, sessions),
   })
   // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
   const { setMuted, setFade } = ambient

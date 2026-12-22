@@ -9,15 +9,18 @@ describe('licenses.txt', () => {
     for (const pkg of RUNTIME_PACKAGES) expect(licenseText(root, pkg), pkg).toBeTruthy()
   })
 
-  it('lists the same packages as THIRD_PARTY_LICENSES.md', () => {
+  it('lists the same packages as THIRD_PARTY_LICENSES.md, in the versions installed', () => {
     const doc = readFileSync('THIRD_PARTY_LICENSES.md', 'utf8')
-    for (const pkg of RUNTIME_PACKAGES) expect(doc, pkg).toContain(`[${pkg}]`)
+    for (const pkg of RUNTIME_PACKAGES) {
+      const { version } = JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, 'utf8')) as { version: string }
+      expect(doc, pkg).toMatch(new RegExp(`\\[${pkg.replace(/[.]/g, '\\.')}\\]\\([^)]*\\) \\| ${version.replace(/[.+]/g, '\\$&')} \\|`))
+    }
     expect(doc).toContain(`These ${RUNTIME_PACKAGES.length} packages`)
   })
 
   it('tells which package a bundled module comes from', () => {
     expect(packageOf('C:\\app\\node_modules\\react-dom\\cjs\\react-dom.production.js')).toBe('react-dom')
-    expect(packageOf('/app/node_modules/@supabase/auth-js/dist/module/index.js')).toBe('@supabase/auth-js')
+    expect(packageOf('/app/node_modules/@tiptap/core/dist/index.js')).toBe('@tiptap/core')
     expect(packageOf('/app/node_modules/a/node_modules/@ungap/structured-clone/esm/index.js')).toBe('@ungap/structured-clone')
     expect(packageOf('/app/src/main.tsx')).toBeUndefined()
     expect(packageOf('\0vite/preload-helper.js')).toBeUndefined()

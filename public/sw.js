@@ -49,3 +49,9 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req).then((hit) => hit ?? caches.match('/'))),
   )
 })
+
+// A phase ended (features/timer/alerts.ts, on Android): the notification brings the app back.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.focus() : self.clients.openWindow('/'))))
+})

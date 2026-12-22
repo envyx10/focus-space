@@ -20,6 +20,8 @@ export default defineConfig({
   server: { port: 5174 },
   preview: { port: 4174 },
   build: {
+    // Small files go inside the CSS by default, but the CSP takes no font from there (font-src 'self').
+    assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
     outDir: fileURLToPath(new URL('../dist-landing', import.meta.url)),
     emptyOutDir: true,
     // three.js is the one big chunk, loaded after the first paint.

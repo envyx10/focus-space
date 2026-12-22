@@ -18,7 +18,9 @@ import { sky, type Now } from '@/features/weather/api'
 import { LANGS, useI18n } from '@/i18n'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatDay, formatTime, pad2 } from '@/shared/lib/format'
+import Boundary from '@/shared/ui/Boundary'
 import Icon from '@/shared/ui/Icon'
+import BreathFailed from '@/features/break/BreathFailed'
 
 const BreathGame = lazy(() => import('@/features/break/BreathGame'))
 
@@ -227,10 +229,12 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
 
       {breathe && (
         <div className="m-breath-host">
+          <Boundary fallback={<BreathFailed onClose={() => setBreathe(false)} />}>
           <Suspense fallback={null}>
             {/* No zen button in the guide's foot: the top bar already has focus mode, and the foot has no room. */}
             <BreathGame mode setup={breath} onClose={() => setBreathe(false)} />
           </Suspense>
+          </Boundary>
         </div>
       )}
 

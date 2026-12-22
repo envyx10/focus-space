@@ -53,7 +53,12 @@ export function useAmbient() {
     // Engine is created once, from the prefs at mount; later changes are pushed through setVolume/setVariant.
     const initial = prefsRef.current
     if (CHANNEL_IDS.some((id) => initial.volumes[id] > 0)) playback()
-    const ctx = new AudioContext()
+    let ctx: AudioContext
+    try {
+      ctx = new AudioContext()
+    } catch {
+      return // no audio device, or too many tabs with one: the app goes on in silence
+    }
     const engine = createEngine(ctx, initial.variants)
     for (const id of CHANNEL_IDS) engine.setVolume(id, initial.volumes[id])
     engine.setMuted(initial.muted)
@@ -162,6 +167,8 @@ export function useAmbient() {
         volumes: { ...p.volumes, ...Object.fromEntries(gone.map((id) => [id, 0])) },
         variants: p.variants,
         muted: p.muted,
+        notify: p.notify,
+        weather: p.weather,
       }))
     },
     [prefsRef],
@@ -172,6 +179,8 @@ export function useAmbient() {
   const setChimeVolume = useCallback((chimeVolume: number) => setPrefs((p) => ({ ...p, chimeVolume })), [])
   const setChimeSound = useCallback((chimeSound: Chime) => setPrefs((p) => ({ ...p, chimeSound })), [])
   const setNotify = useCallback((notify: boolean) => setPrefs((p) => ({ ...p, notify })), [])
+  const setWeather = useCallback((weather: boolean) => setPrefs((p) => ({ ...p, weather })), [])
+  const setKeys = useCallback((keys: boolean) => setPrefs((p) => ({ ...p, keys })), [])
   const setBreakGame = useCallback((breakGame: boolean) => setPrefs((p) => ({ ...p, breakGame })), [])
   const setBreath = useCallback((patch: Partial<BreathPrefs>) => setPrefs((p) => ({ ...p, breath: { ...p.breath, ...patch } })), [])
   const setCalm = useCallback((calm: boolean) => setPrefs((p) => ({ ...p, calm })), [])
@@ -217,6 +226,8 @@ export function useAmbient() {
     setCalm,
     setXmas,
     setBreakGame,
+    setKeys,
+    setWeather,
     setBreath,
     audio,
     setTextScale,

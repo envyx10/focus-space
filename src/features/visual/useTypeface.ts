@@ -1,24 +1,11 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { fontHref, typeface, type Typeface } from './typefaces'
+import { FACE_FILES, typeface, type Typeface } from './typefaces'
 
-/** Resolves once the face's stylesheet is in and its glyphs are downloaded (or failed: never blocks). */
-function loadFace(t: Typeface): Promise<unknown> {
-  const linkId = `font-${t.id}`
-  let link = document.getElementById(linkId) as HTMLLinkElement | null
-  const sheet = new Promise<void>((done) => {
-    if (link?.sheet) return done()
-    if (!link) {
-      link = document.createElement('link')
-      link.id = linkId
-      link.rel = 'stylesheet'
-      link.href = fontHref(t)
-      document.head.appendChild(link)
-    }
-    link.addEventListener('load', () => done(), { once: true })
-    link.addEventListener('error', () => done(), { once: true })
-  })
-  return sheet.then(() => document.fonts?.load(`${t.italic ? 'italic ' : ''}${t.weight} 1em '${t.family}'`)).catch(() => {})
-}
+/** Resolves once the face's glyphs are downloaded (or failed: never blocks). */
+const loadFace = (t: Typeface): Promise<unknown> =>
+  FACE_FILES[t.id]!()
+    .then(() => document.fonts?.load(`${t.weight} 1em '${t.family}'`))
+    .catch(() => {})
 
 /**
  * Loads the chosen display face on demand and returns the CSS variables that apply it.
@@ -40,7 +27,7 @@ export function useTypeface(id: string): CSSProperties {
   return {
     '--display': `'${t.family}', ${t.fallback}`,
     '--display-weight': t.weight,
-    '--display-style': t.italic ? 'italic' : 'normal',
+    '--display-style': 'normal',
     '--display-tracking': t.letterSpacing,
     '--display-scale': t.scale,
   } as CSSProperties

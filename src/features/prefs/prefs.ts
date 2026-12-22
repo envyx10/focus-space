@@ -54,6 +54,10 @@ export type Prefs = {
   chimeSound: Chime
   /** Browser notification when a phase ends (asks permission only when switched on). */
   notify: boolean
+  /** Shows the weather, which needs the location. */
+  weather: boolean
+  /** The single-key shortcuts; off, a voice dictated or a stray key does nothing. */
+  keys: boolean
   /** Offers the breathing game during Pomodoro breaks. */
   breakGame: boolean
   /** The breathing guide: technique, length, tone and vibration. */
@@ -84,6 +88,8 @@ export const DEFAULT_PREFS: Prefs = {
   chimeVolume: 0.4,
   chimeSound: 'campana',
   notify: false,
+  weather: false,
+  keys: true,
   breakGame: true,
   breath: DEFAULT_BREATH,
   calm: false,
@@ -155,6 +161,8 @@ export function parsePrefs(raw: unknown): Prefs {
     chimeVolume: isVolume(r.chimeVolume) ? r.chimeVolume : DEFAULT_PREFS.chimeVolume,
     chimeSound: CHIMES.includes(r.chimeSound as Chime) ? (r.chimeSound as Chime) : DEFAULT_PREFS.chimeSound,
     notify: r.notify === true,
+    weather: r.weather === true,
+    keys: r.keys !== false,
     breakGame: r.breakGame !== false,
     breath: parseBreath(r.breath),
     calm: r.calm === true,
@@ -173,12 +181,16 @@ export function savePrefs(p: Prefs): void {
   writeJSON(PREFS_KEY, p)
 }
 
-/** What plays right now stays with each device: an account carries settings and saved mixes, not the live sound. */
-export const DEVICE_ONLY = ['volumes', 'variants', 'muted'] as const
+/**
+ * What stays with each device: what plays right now, and what needs a permission each browser gives (notifications,
+ * location). An
+ * account carries the other settings and the saved mixes.
+ */
+export const DEVICE_ONLY = ['volumes', 'variants', 'muted', 'notify', 'weather'] as const
 
-/** Prefs as an account keeps them: everything but the live sound. */
+/** Prefs as an account keeps them: everything but what stays with the device. */
 export function accountPrefs(p: Prefs): Omit<Prefs, (typeof DEVICE_ONLY)[number]> {
-  const { volumes: _v, variants: _w, muted: _m, ...rest } = p
+  const { volumes: _v, variants: _w, muted: _m, notify: _n, weather: _l, ...rest } = p
   return rest
 }
 

@@ -1,0 +1,22 @@
+name: Error · Bug
+description: Algo no funciona como debería · Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa · What happens
+      description: Los pasos para verlo y lo que esperabas. · The steps to see it, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Dónde · Where
+      description: Navegador y dispositivo; focuspace.es o tu propia copia. · Browser and device; focuspace.es or your own copy.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Capturas o errores de la consola · Screenshots or console errors

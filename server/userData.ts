@@ -60,6 +60,8 @@ export type UserData = {
   prefs(userId: string): unknown
   /** False when it would grow the database past MAX_DB_BYTES. */
   savePrefs(userId: string, prefs: unknown): boolean
+  /** Everything the account keeps goes. */
+  deleteAll(userId: string): void
   /** The account was claimed (markClaimed) and its owner hasn't said yet whether to keep its data. */
   claimPending(userId: string): boolean
   /** Flags the account for the owner's choice, when it holds tasks or prefs. */
@@ -141,7 +143,10 @@ export function openUserData(db: Database, maxDbBytes = MAX_DB_BYTES): UserData 
     dropClaim.run(userId)
   })
 
+  const everything = ['user_task', 'user_prefs', 'user_claim', 'user_claim_task', 'user_claim_prefs'].map((table) => db.prepare(`DELETE FROM ${table} WHERE user_id = ?`))
+
   return {
+    deleteAll: db.transaction((userId: string) => everything.forEach((q) => q.run(userId))),
     claimPending: (userId) => getClaim.get(userId) !== null,
     markClaimed: (userId) => void markClaim(userId),
     resolveClaim: (userId, discard) => void resolve(userId, discard),

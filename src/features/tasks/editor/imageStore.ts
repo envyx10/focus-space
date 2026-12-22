@@ -119,6 +119,14 @@ export async function pruneImages(descriptions: string[], who: string | null = n
   }
 }
 
+/** Deletes the images of an account that no longer exists, and only those. */
+export async function dropImagesOf(who: string): Promise<void> {
+  for (const key of await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())) {
+    const whose = await run<string | null | undefined>('readonly', (_, owners) => owners.get(key))
+    if (whose === who) await run('readwrite', (images, owners) => (owners.delete(key), images.delete(key)))
+  }
+}
+
 /**
  * A stored image in Markdown, `![name](fs-img:<id>)` (only that id when given). The name may hold escaped brackets
  * (`captura \[1\].png`), so it is read as "an escaped character or anything but ] and \".

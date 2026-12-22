@@ -5,8 +5,8 @@ import { useShortcuts, type ShortcutHandlers } from './useShortcuts'
 
 const fns = (): ShortcutHandlers => ({ toggleTimer: vi.fn(), newTask: vi.fn(), board: vi.fn(), mute: vi.fn(), calm: vi.fn(), immersive: vi.fn(), settings: vi.fn(), escape: vi.fn() })
 
-function Host({ h }: { h: ShortcutHandlers }) {
-  useShortcuts(h)
+function Host({ h, letters }: { h: ShortcutHandlers; letters?: boolean }) {
+  useShortcuts(h, letters)
   return (
     <div>
       <input aria-label="campo" />
@@ -89,5 +89,14 @@ describe('useShortcuts', () => {
     render(<Host h={h} />)
     await userEvent.keyboard('{Control>}n{/Control}')
     expect(h.newTask).not.toHaveBeenCalled()
+  })
+
+  it('with single keys off, only Space and Escape are left', async () => {
+    const h = fns()
+    render(<Host h={h} letters={false} />)
+    await userEvent.keyboard('mcfnd? {Escape}')
+    for (const off of [h.mute, h.calm, h.immersive, h.newTask, h.board, h.settings]) expect(off).not.toHaveBeenCalled()
+    expect(h.toggleTimer).toHaveBeenCalledOnce()
+    expect(h.escape).toHaveBeenCalledOnce()
   })
 })

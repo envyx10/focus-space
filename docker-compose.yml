@@ -7,11 +7,13 @@ services:
     volumes:
       - focus-space-data:/data
     restart: unless-stopped
+    environment:
+      # Set it to 1 if you put a reverse proxy in front that sends X-Real-Ip.
+      TRUST_PROXY: '0'
     # Everything is optional. Without accounts, tasks and settings stay in each browser. See docs/SETUP.md.
-    # environment:
-    #   BETTER_AUTH_SECRET: <openssl rand -base64 32>
-    #   BETTER_AUTH_URL: http://localhost:8080 # the address people open the app at
-    #   SURVEY: '1' # ask your visitors for ideas and keep the answers in /data
+      # BETTER_AUTH_SECRET: <openssl rand -base64 32>
+      # BETTER_AUTH_URL: http://localhost:8080 # the address people open the app at
+      # SURVEY: '1' # ask your visitors for ideas and keep the answers in /data
 
 volumes:
   focus-space-data:

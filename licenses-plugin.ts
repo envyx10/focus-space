@@ -9,14 +9,12 @@ import type { Plugin } from 'vite'
  * fails if the bundle contains a package that is not here.
  */
 export const RUNTIME_PACKAGES = [
-  '@supabase/auth-js',
-  '@supabase/functions-js',
-  '@supabase/phoenix',
-  '@supabase/postgrest-js',
-  '@supabase/realtime-js',
-  '@supabase/storage-js',
-  '@supabase/supabase-js',
-  'iceberg-js',
+  // The typefaces, under the SIL OFL.
+  '@fontsource/inter-tight',
+  '@fontsource/jetbrains-mono',
+  '@fontsource/space-grotesk',
+  '@fontsource/syne',
+  '@fontsource/unbounded',
   'react',
   'react-dom',
   'scheduler',
@@ -276,7 +274,7 @@ export function buildLicensesText(root: string): string {
   }
   parts.push(
     `${rule}\nWhiteboard typefaces, served by the app\n${rule}\n\n${readFileSync(join(root, 'src/features/board/fonts-licenses.txt'), 'utf8').trim()}`,
-    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nTypefaces: SIL Open Font License 1.1, loaded from Google Fonts at run time.\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
+    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
   )
   return parts.join('\n\n') + '\n'
 }

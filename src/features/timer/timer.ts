@@ -86,19 +86,28 @@ export type Advance = {
   /** Time-in-focus completed along the way: Pomodoro work blocks and free sessions. */
   focusedMs: number
   focusSessions: number
+  /** When the last of that focus ended: after a while asleep, it may have been on another day. */
+  focusedAt?: number
 }
 
-// Computes from wall-clock time, so a throttled background tab catches up across several phases at once.
+/** One whole round of the Pomodoro, long break included. */
+const roundMs = (c: TimerConfig) => c.longEvery * c.work + (c.longEvery - 1) * c.short + c.long
+
+// Computes from wall-clock time, so a throttled background tab or a locked phone catches up across several phases
+// at once. Away for longer than a whole round, nobody was there: the phase that was on counts, and the next one waits.
 export function advance(s: TimerState, now: number): Advance {
   let state = s
   let phasesEnded = 0
   let focusedMs = 0
   let focusSessions = 0
+  let focusedAt: number | undefined
+  const away = s.endsAt !== null && now - s.endsAt > roundMs(s.cfg)
   while (state.endsAt !== null && state.endsAt <= now) {
     phasesEnded++
     if (state.mode === 'free' || state.phase === 'work') {
       focusedMs += state.durationMs
       focusSessions++
+      focusedAt = state.endsAt
     }
     if (state.mode === 'free') {
       state = { ...state, endsAt: null, pausedRemainingMs: 0 }
@@ -106,11 +115,11 @@ export function advance(s: TimerState, now: number): Advance {
     }
     const next = nextPhase(state)
     const durationMs = state.cfg[next.phase]
-    if (!state.cfg.autoNext) {
+    if (!state.cfg.autoNext || away) {
       state = { ...state, ...next, durationMs, pausedRemainingMs: durationMs, endsAt: null }
       break
     }
     state = { ...state, ...next, durationMs, pausedRemainingMs: durationMs, endsAt: state.endsAt + durationMs }
   }
-  return { state, phasesEnded, focusedMs, focusSessions }
+  return { state, phasesEnded, focusedMs, focusSessions, focusedAt }
 }

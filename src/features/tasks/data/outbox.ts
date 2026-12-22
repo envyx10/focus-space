@@ -61,6 +61,11 @@ export function setChange(userId: string, id: string, change: Change | undefined
   }
 }
 
+/** Drops everything waiting for an account that is gone. */
+export function forgetOutbox(userId: string): void {
+  for (const id of Object.keys(readOutbox(userId))) setChange(userId, id, undefined)
+}
+
 /** `list` with this account's unsent changes applied. */
 export const withOutbox = (userId: string, list: Task[]): Task[] => withChanges(list, readOutbox(userId))
 

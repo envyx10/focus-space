@@ -83,6 +83,40 @@ describe('accounts', () => {
     expect([gone.status, await gone.json()]).toEqual([404, { error: 'no-task' }])
   })
 
+  it('gives a person all their data, and to nobody else', async () => {
+    const cookie = await signUp('copy@example.com')
+    await call('/api/account/tasks/t', { method: 'PUT', cookie, body: task('t', 'mine') })
+    await call('/api/account/prefs', { method: 'PUT', cookie, body: { accent: '#a78bfa' } })
+    const res = await call('/api/account/export', { cookie })
+    expect(res.headers.get('content-disposition')).toContain('attachment')
+    expect(await res.json()).toMatchObject({ account: { email: 'copy@example.com' }, prefs: { accent: '#a78bfa' }, tasks: [task('t', 'mine')] })
+    expect((await call('/api/account/export')).status).toBe(401)
+  })
+
+  it('deletes an account with everything in it, once its address confirms it, and leaves the others alone', async () => {
+    const cookie = await signUp('bye@example.com')
+    const other = await signUp('stays@example.com')
+    const { id } = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('bye@example.com')!
+    for (const c of [cookie, other]) {
+      await call('/api/account/tasks/t', { method: 'PUT', cookie: c, body: task('t') })
+      await call('/api/account/prefs', { method: 'PUT', cookie: c, body: { accent: '#a78bfa' } })
+    }
+    data.markClaimed(id)
+    expect((await call('/api/account/me', { method: 'DELETE', cookie, body: { email: 'stays@example.com' } })).status).toBe(400)
+    expect((await call('/api/account/me', { method: 'DELETE', cookie, origin: 'https://evil.example', body: { email: 'bye@example.com' } })).status).toBe(403)
+    expect((await call('/api/account/me', { method: 'DELETE', cookie, body: { email: ' Bye@example.com ' } })).status).toBe(200)
+    expect((await call('/api/account/tasks', { cookie })).status).toBe(401)
+    // Every table that names a person, better-auth's and ours: a new one has to be added to the deletion.
+    const tables = db.query<{ name: string }, []>(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((t) => t.name)
+    for (const table of tables) {
+      const columns = db.query<{ name: string }, []>(`SELECT name FROM pragma_table_info('${table}')`).all().map((c) => c.name)
+      const who = columns.find((c) => c === 'userId' || c === 'user_id') ?? (table === 'user' ? 'id' : null)
+      if (who) expect(db.query(`SELECT 1 FROM "${table}" WHERE ${who} = ?`).all(id), table).toEqual([])
+    }
+    expect(await (await call('/api/account/tasks', { cookie: other })).json()).toEqual({ tasks: [task('t')] })
+    expect((await signUp('bye@example.com')).length).toBeGreaterThan(0)
+  })
+
   it('refuses a page that thinks it is on another account', async () => {
     const cookie = await signUp('now@example.com')
     const ask = (account: string) => app(new Request(`${ORIGIN}/api/account/tasks`, { headers: { cookie, 'x-account': account } }))

@@ -17,6 +17,8 @@ const session: Session = {
   signUp: vi.fn(async () => {}),
   signInWithProvider: vi.fn(async () => {}),
   signOut: vi.fn(async () => {}),
+  signOutEverywhere: vi.fn(async () => {}),
+  deleteAccount: vi.fn(async () => {}),
 }
 
 const page = (props: Partial<Session> = {}, onClose = vi.fn()) => {

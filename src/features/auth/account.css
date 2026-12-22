@@ -89,3 +89,72 @@
   color: var(--accent);
   font-size: 12px;
 }
+
+/* Managing the account (AccountDialog), on the ideas dialog's frame. */
+.acct-dialog section,
+.acct-dialog form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.acct-dialog h3,
+.acct-dialog form p,
+.acct-dialog label {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.acct-dialog h3 {
+  font-weight: 600;
+}
+.acct-dialog form p,
+.acct-dialog label {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.acct-dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px; /* smaller, and iOS zooms the page into the field */
+}
+.acct-dialog input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.acct-dialog .sv-btn {
+  height: auto;
+  min-height: 42px;
+  text-decoration: none;
+  white-space: normal;
+}
+.acct-delete {
+  border-color: #ff6b6b;
+  background: transparent;
+  color: #ff6b6b;
+}
+.acct-delete:disabled {
+  border-color: var(--line-strong);
+  color: var(--faint);
+  cursor: default;
+}
+/* In sight wherever the dialog is scrolled. */
+.acct-said {
+  position: sticky;
+  bottom: -28px;
+  margin: 0 -28px -28px;
+  padding: 12px 28px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.acct-said:empty {
+  display: none;
+}

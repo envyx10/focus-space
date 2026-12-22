@@ -1,5 +1,8 @@
 # Rediseño mobile de Focus/Space
 
+> **Histórico.** Cómo se diseñó la versión móvil en noviembre de 2026. El código está hoy en `src/app/mobile/`; lo que
+> sigue no se actualiza.
+
 | Fase | Documento |
 | --- | --- |
 | 1 · Auditoría de la experiencia mobile anterior | [01-auditoria.md](01-auditoria.md) |

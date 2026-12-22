@@ -1,14 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@/styles/fonts.css'
 import '@/styles/tokens.css'
 import '@/styles/app.css'
 import App from '@/app/App'
 import { I18nProvider } from '@/i18n'
+import Boundary, { Broken } from '@/shared/ui/Boundary'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <App />
+      <Boundary fallback={<Broken whole />}>
+        <App />
+      </Boundary>
     </I18nProvider>
   </StrictMode>,
 )

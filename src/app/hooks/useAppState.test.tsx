@@ -50,8 +50,9 @@ afterEach(() => {
 
 const radioOn = async () => {
   const hook = renderHook(() => useAppState())
-  await act(() => vi.advanceTimersByTimeAsync(10))
+  // The first play is what loads the player.
   act(() => hook.result.current.lofi.toggle())
+  await act(() => vi.advanceTimersByTimeAsync(10))
   act(() => hook.result.current.sleep.start(15))
   act(() => vi.advanceTimersByTime(14 * MIN))
   calls.length = 0

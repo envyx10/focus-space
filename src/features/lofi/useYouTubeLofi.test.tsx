@@ -45,9 +45,27 @@ describe('useYouTubeLofi', () => {
 
   const ready = async (volume = 0.6, muted = false) => {
     const hook = renderHook(({ v, m }) => useYouTubeLofi(v, 0, m), { initialProps: { v: volume, m: muted } })
+    // The player is loaded by the first play; it is left paused, as each test expects it.
+    act(() => hook.result.current.toggle())
     await waitFor(() => expect(hook.result.current.status).toBe('ready'))
+    act(() => hook.result.current.toggle())
+    calls.length = 0
     return hook
   }
+
+  it('asks YouTube for nothing until play is pressed, and then plays', async () => {
+    delete window.YT
+    const hook = renderHook(({ v }) => useYouTubeLofi(v), { initialProps: { v: 0.6 } })
+    hook.rerender({ v: 0.3 })
+    act(() => hook.result.current.select(1))
+    expect(hook.result.current.status).toBe('ready')
+    expect(document.querySelector('script[src*="youtube"], iframe')).toBeNull()
+    calls = fakeYouTube()
+    act(() => hook.result.current.toggle())
+    expect(hook.result.current.status).toBe('loading')
+    await waitFor(() => expect(hook.result.current.playing).toBe(true))
+    expect(calls).toEqual(['volume 30', 'play'])
+  })
 
   it('pauses the stream when its volume goes down to 0 and picks up again when it comes back', async () => {
     const hook = await ready()
@@ -105,6 +123,7 @@ describe('useYouTubeLofi', () => {
           ready = () => {
             Object.assign(this, {
               setVolume: (v: number) => heard.push(`volume ${v}`),
+              playVideo: () => heard.push('play'),
               cueVideoById: (id: string) => heard.push(`cue ${id}`),
               destroy: () => heard.push('destroy'),
             })
@@ -122,27 +141,92 @@ describe('useYouTubeLofi', () => {
     it("takes an account's volume without failing, and starts with it", async () => {
       const yt = slowYouTube()
       const hook = renderHook(({ v }) => useYouTubeLofi(v), { initialProps: { v: 0.6 } })
+      act(() => hook.result.current.toggle())
       await waitFor(() => expect(yt.made).toHaveBeenCalled())
       hook.rerender({ v: 0.4 })
       yt.ready()
       expect(hook.result.current.status).toBe('ready')
-      expect(yt.heard).toEqual(['volume 40'])
+      expect(yt.heard).toEqual(['volume 40', 'play'])
     })
 
     it('starts on the station chosen meanwhile', async () => {
       const yt = slowYouTube()
       const hook = renderHook(() => useYouTubeLofi(0.6))
+      act(() => hook.result.current.toggle())
       await waitFor(() => expect(yt.made).toHaveBeenCalled())
       act(() => hook.result.current.select(1))
       yt.ready()
-      expect(yt.heard).toEqual(['volume 60', `cue ${STATIONS[1].id}`])
+      expect(yt.heard).toEqual(['volume 60', `cue ${STATIONS[1].id}`, 'play'])
     })
 
     it('can be left before it is ready', async () => {
       const yt = slowYouTube()
       const hook = renderHook(() => useYouTubeLofi(0.6))
+      act(() => hook.result.current.toggle())
       await waitFor(() => expect(yt.made).toHaveBeenCalled())
       expect(() => hook.unmount()).not.toThrow()
     })
+  })
+
+  describe('while a stream is buffering', () => {
+    /** Like YouTube: play and load take a moment, during which nothing is playing. */
+    const buffering = () => {
+      const heard: string[] = []
+      let events: { onReady: () => void; onStateChange: (e: { data: number }) => void }
+      class Player {
+        constructor(_el: HTMLElement, opts: { events: typeof events }) {
+          events = opts.events
+          queueMicrotask(() => events.onReady())
+        }
+        playVideo = () => void heard.push('play')
+        pauseVideo = () => (heard.push('pause'), events.onStateChange({ data: PAUSED }))
+        cueVideoById = () => void heard.push('cue')
+        loadVideoById = () => (heard.push('load'), events.onStateChange({ data: 3 }))
+        setVolume() {}
+        destroy() {}
+      }
+      window.YT = { Player, PlayerState: { PLAYING } } as unknown as Window['YT']
+      return { heard, sounds: () => act(() => events.onStateChange({ data: PLAYING })) }
+    }
+
+    /** Play pressed, and the player in: the stream itself is still on its way. */
+    const pressed = async () => {
+      const hook = renderHook(({ v, m }) => useYouTubeLofi(v, 0, m), { initialProps: { v: 0.6, m: false } })
+      act(() => hook.result.current.toggle())
+      await waitFor(() => expect(hook.result.current.status).toBe('ready'))
+      return hook
+    }
+
+    it('pressing next twice keeps it going', async () => {
+      const yt = buffering()
+      const hook = await pressed()
+      yt.sounds()
+      act(() => hook.result.current.select(1))
+      act(() => hook.result.current.select(2))
+      expect(yt.heard).toEqual(['play', 'load', 'load'])
+    })
+
+    it('muting before it starts keeps it silent until the sound is back', async () => {
+      const yt = buffering()
+      const hook = await pressed()
+      hook.rerender({ v: 0.6, m: true })
+      yt.sounds()
+      expect(yt.heard.at(-1)).toBe('pause')
+      expect(hook.result.current.playing).toBe(false)
+      hook.rerender({ v: 0.6, m: false })
+      expect(yt.heard.at(-1)).toBe('play')
+    })
+  })
+
+  it('pressed offline, it comes back with the connection', async () => {
+    const YT = window.YT
+    delete window.YT
+    const hook = renderHook(() => useYouTubeLofi(0.6))
+    act(() => hook.result.current.toggle())
+    act(() => document.querySelector('script[src*="iframe_api"]')!.dispatchEvent(new Event('error')))
+    await waitFor(() => expect(hook.result.current.status).toBe('unavailable'))
+    window.YT = YT
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'))
   })
 })

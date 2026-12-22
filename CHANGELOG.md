@@ -1,0 +1,31 @@
+# Changelog
+
+What changes for the people who use Focus/Space or run their own copy. Versions follow [semver](https://semver.org).
+
+## Unreleased
+
+**New**
+- A whiteboard for each task, with Excalidraw (<kbd>D</kbd>).
+- Accounts on the self-hosted server: tasks, settings and mixes on every device, with email, Google or GitHub. From **Account → Manage account** people download their data, change the password, sign out everywhere or delete the account.
+- Guided breathing with five techniques, sessions and guided practices; sixteen more sounds; mixes shared by link.
+- A published Docker image, `ghcr.io/envyx10/focus-space`, with a `docker-compose.yml`.
+
+**Safer with what you write**
+- A change stays in the browser until the server has it, and only what changed is sent, so devices and tabs do not overwrite each other.
+- The server keeps a daily copy of its database for a week.
+
+**Privacy**
+- Opening the app asks nothing of third parties: YouTube loads when you press play, the typefaces come with the app, and the weather is off until you turn it on in Settings (also for those who had it on).
+
+**Fixed**
+- Black screens after signing in, or when a new version came out with the app open.
+- Time with the computer asleep no longer counts as focus.
+
+**If you run your own copy**
+- The code is now under the AGPL-3.0. Earlier versions keep the license they came with.
+- Supabase is gone: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` do nothing. Accounts are set up with `BETTER_AUTH_SECRET` (see `docs/SETUP.md`).
+- New variables: `SURVEY` (off unless it is `1`), `BACKUP_DAYS` and `TRUST_PROXY` (see `docs/DEPLOY.md`).
+
+## 1.1.0 and 1.0.0
+
+See [the releases](https://github.com/envyx10/focus-space/releases).

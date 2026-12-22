@@ -11,8 +11,8 @@ dentro de un volumen. Las cuentas se configuran en [SETUP.md](SETUP.md).
 Es el mismo esquema que mitad y Pixela en el servidor Coolify propio (**ARM64**); la ficha del servidor está en
 el repo `infra`, que es privado.
 
-Netlify (`netlify.toml`) sigue publicando la app mientras no se cambie el dominio. Allí la encuesta no guarda
-nada: `/api/feedback` solo existe en este servidor.
+focuspace.es es este servidor. Netlify (`netlify.toml`) sigue publicando una copia sin cuentas ni encuesta en su propia
+dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por dirección), y la landing.
 
 ## Qué hace el servidor
 
@@ -21,7 +21,8 @@ nada: `/api/feedback` solo existe en este servidor.
 | `POST /api/feedback` | Solo con `SURVEY=1` (si no, 404). Guarda una idea. 403 si el `Origin` no es la propia app, 413 si pasa de 16 000 bytes, 429 si una IP manda más de 10 en 10 minutos, 400 si la idea está vacía o el JSON no vale. El honeypot `website` responde 200 sin guardar. |
 | `GET /api/account/config` | `{ accounts, providers }`: si hay cuentas (hay `BETTER_AUTH_SECRET`) y qué proveedores tienen claves. |
 | `/api/auth/*` | better-auth: alta, entrada y salida con email y contraseña, OAuth de GitHub y Google. Límite de 30 peticiones por minuto e IP (`X-Real-Ip`), más estricto en altas y entradas. |
-| `GET/PUT/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. |
+| `GET/PUT/PATCH/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. `PATCH` cambia solo los campos que recibe. |
+| `GET /api/account/export`, `DELETE /api/account/me` | Copia de todo lo que guarda la cuenta, y borrado de la cuenta con todo (el cuerpo lleva su email para confirmarlo). |
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
 | cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). Cada archivo lleva un `ETag` de su contenido: si el navegador ya lo tiene, la respuesta es un 304 sin cuerpo (los sonidos no se vuelven a descargar). |
@@ -59,6 +60,8 @@ Las de las cuentas (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_*`, `GOOGLE
 | `PORT` | `8080` | Puerto de escucha. Si lo cambias, cambia también *Ports Exposes* en Coolify. |
 | `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite (encuesta y cuentas). Tiene que quedar dentro del volumen. |
 | `DIST_DIR` | `/app/dist` | La app compilada. No hace falta tocarla. |
+| `BACKUP_DAYS` | `7` | Cuántas copias diarias de la base de datos se conservan en `/data/backups`. `0`: ninguna. |
+| `TRUST_PROXY` | `1` | La IP de quien llama sale de `X-Real-Ip`, que pone el proxy (Traefik). Sin proxy delante, `0`: si no, cualquiera la inventa y se salta los límites. |
 | `SURVEY` | apagada | Con `1`, la app enseña la encuesta de ideas y el servidor guarda las respuestas. **focuspace.es la necesita**: sin ella, la encuesta desaparece. |
 
 No hay variables de build que pasar: `bun run build:server` compila en modo `server`, y `.env.server` (en el
@@ -126,12 +129,20 @@ El contenedor se busca por el uuid de la app, porque su nombre cambia en cada de
 
 ## Copias
 
-El volumen entra en los backups diarios del disco de Hetzner. Para una copia a mano, con la app en marcha
-(`.backup` de SQLite no está en la imagen, así que se exporta en JSON):
+Cada día, el servidor deja una copia completa (cuentas, tareas y encuesta) en `/data/backups/AAAA-MM-DD.db` y conserva
+las últimas 7 (`BACKUP_DAYS`; con `0` no hace ninguna). Se hacen con `VACUUM INTO`: son archivos SQLite enteros, sin
+parar la app. Están en el mismo volumen, así que protegen de un error o de un archivo dañado, no de perder el disco:
+para eso está el backup diario del disco de Hetzner. Quien borra su cuenta desaparece de ellas en 7 días.
+
+Para restaurar una, con la app **parada** en Coolify y desde el servidor:
 
 ```bash
-bun run feedback -- --json > feedback-$(date +%F).json
+V=$(docker volume ls -q | grep focus-space-data)
+docker run --rm -v $V:/data oven/bun:1.5.0-slim sh -c \
+  'cd /data && rm -f feedback.db-wal feedback.db-shm && cp backups/AAAA-MM-DD.db feedback.db && chown bun:bun feedback.db'
 ```
+
+y arrancarla de nuevo. Para sacar una del servidor, `docker cp <contenedor>:/data/backups/AAAA-MM-DD.db .`
 
 ## Despliegues siguientes
 

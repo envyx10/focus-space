@@ -1,0 +1,7 @@
+/* The interface's typeface, served by the app itself. Browsers only download the weights and alphabets in use. */
+@import '@fontsource/inter-tight/300.css';
+@import '@fontsource/inter-tight/400.css';
+@import '@fontsource/inter-tight/500.css';
+@import '@fontsource/inter-tight/700.css';
+@import '@fontsource/inter-tight/800.css';
+@import '@fontsource/jetbrains-mono/700.css';

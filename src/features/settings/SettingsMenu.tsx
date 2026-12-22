@@ -5,7 +5,7 @@ import { useShareMix } from '@/features/audio/useShareMix'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES, type Prefs, type TextScale } from '@/features/prefs/prefs'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
-import { chime, CHIMES, notificationsSupported, type Chime } from '@/features/timer/alerts'
+import { chime, CHIMES, notificationsAllowed, notificationsSupported, type Chime } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
 import FeedbackCard from '@/features/notices/FeedbackCard'
@@ -35,6 +35,8 @@ type Props = {
   onCalm: (on: boolean) => void
   onXmas: (on: boolean) => void
   onBreakGame: (on: boolean) => void
+  onKeys: (on: boolean) => void
+  onWeather: (on: boolean) => void
   onMuted: (on: boolean) => void
   onTextScale: (s: TextScale) => void
   onAccent: (hex: string) => void
@@ -142,7 +144,7 @@ export default function SettingsMenu(p: Props) {
             <Switch
               label={t('settings.notify')}
               hint={notificationsSupported() ? undefined : t('settings.notifyNA')}
-              checked={prefs.notify}
+              checked={prefs.notify && notificationsAllowed()}
               disabled={!notificationsSupported()}
               onChange={notify.toggle}
             />
@@ -166,6 +168,7 @@ export default function SettingsMenu(p: Props) {
               </span>
             </div>
             <Switch label={t('settings.calm')} checked={prefs.calm} onChange={p.onCalm} />
+            <Switch label={t('settings.weather')} hint={t('settings.weatherHint')} checked={prefs.weather} onChange={p.onWeather} />
             {isChristmasSeason() && <Switch label={t('settings.xmas')} checked={prefs.xmas} onChange={p.onXmas} />}
             <div className="set-row">
               <span>{t('settings.textSize')}</span>
@@ -258,6 +261,7 @@ export default function SettingsMenu(p: Props) {
           </Group>
 
           <Group title={t('settings.shortcuts')}>
+            <Switch label={t('settings.keys')} hint={t('settings.keysHint')} checked={prefs.keys} onChange={p.onKeys} />
             <ShortcutList className="set-list set-keys" />
           </Group>
 
@@ -269,6 +273,9 @@ export default function SettingsMenu(p: Props) {
 
           <Group title={t('settings.about')}>
             <p className="set-note">{t('settings.aboutNote')}</p>
+            <a className="set-act" href="/privacy" target="_blank" rel="noopener">
+              {t('auth.privacy')}
+            </a>
             <a className="set-act" href="/licenses.txt" target="_blank" rel="noopener">
               {t('settings.aboutLicenses')}
             </a>

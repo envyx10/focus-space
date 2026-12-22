@@ -1,3 +1,4 @@
+import { manageAccount } from '@/features/auth/accountDialogBus'
 import { openLogin } from '@/features/auth/loginRoute'
 import { useAccountActions } from '@/features/auth/useAccountActions'
 import type { Session } from '@/features/auth/useSession'
@@ -21,6 +22,9 @@ export default function AccountGroup({ session }: { session: Session }) {
             </span>
             <Icon name="user" />
           </div>
+          <button className="m-rowset m-link" onClick={manageAccount}>
+            {t('account.manage')}
+          </button>
           <button className="m-rowset m-link" onClick={account.signOut}>
             {t('account.signOut')}
           </button>

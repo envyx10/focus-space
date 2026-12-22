@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react'
 import SharedMixNotice from '@/features/audio/SharedMixNotice'
+import AccountDialog from '@/features/auth/AccountDialog'
+import { onManageAccount } from '@/features/auth/accountDialogBus'
 import AuthPage from '@/features/auth/AuthPage'
 import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
@@ -15,6 +17,7 @@ import { useI18n } from '@/i18n'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useShortcuts } from '@/shared/hooks/useShortcuts'
 import { formatCountdown, formatTime } from '@/shared/lib/format'
+import Boundary, { Broken } from '@/shared/ui/Boundary'
 import DesktopApp from './desktop/DesktopApp'
 import { useAppState } from './hooks/useAppState'
 import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
@@ -50,6 +53,9 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const login = useLoginRoute(app.session.returnError)
   const { user } = app.session
+  const [managing, setManaging] = useState(false)
+  useEffect(() => onManageAccount(() => setManaging(true)), [])
+  const stopManaging = useCallback(() => setManaging(false), [])
   const closeLogin = login.close
   const boardId = useOpenBoard()
   const boardTask = app.tasks.tasks.find((k) => k.id === boardId)
@@ -97,7 +103,7 @@ export default function App() {
     immersive: free(() => (immersive.immersive ? immersive.exit() : immersive.enter())),
     settings: () => (mobile ? setMobileTab((tab) => (tab === 'settings' ? 'focus' : 'settings')) : setSettingsOpen((open) => !open)),
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
-  })
+  }, prefs.keys)
 
   // Theme and text size for what lives in document.body, above both shells.
   const noticeStyle = { ...app.themeStyle, '--sv-zoom': TEXT_ZOOM[mobile ? 'mobile' : 'desktop'][prefs.textScale] } as CSSProperties
@@ -106,9 +112,11 @@ export default function App() {
   return (
     <>
       {mobile ? (
-        <Suspense fallback={null}>
-          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin || !!boardTask} />
-        </Suspense>
+        <Boundary fallback={<Broken whole />}>
+          <Suspense fallback={null}>
+            <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin || !!boardTask} />
+          </Suspense>
+        </Boundary>
       ) : (
         <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} sceneAway={showLogin || !!boardTask} />
       )}
@@ -119,9 +127,11 @@ export default function App() {
           visual={
             !prefs.calm &&
             loginWide && (
-              <Suspense fallback={null}>
-                <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
-              </Suspense>
+              <Boundary fallback={null}>
+                <Suspense fallback={null}>
+                  <Scene3D getLevels={app.getLevels} accent={prefs.accent} />
+                </Suspense>
+              </Boundary>
             )
           }
           style={noticeStyle} />
@@ -154,6 +164,7 @@ export default function App() {
         onSave={ambient.addScene}
         style={noticeStyle}
       />
+      {managing && user && <AccountDialog session={app.session} onClose={stopManaging} style={noticeStyle} />}
       <ClaimNotice claim={app.claim} style={noticeStyle} />
     </>
   )

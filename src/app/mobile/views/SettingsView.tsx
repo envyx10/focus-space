@@ -12,7 +12,7 @@ import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from '
 import ShortcutList from '@/features/settings/ShortcutList'
 import { useNotifyToggle } from '@/features/settings/useNotifyToggle'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
-import { chime, CHIMES, notificationsSupported } from '@/features/timer/alerts'
+import { chime, CHIMES, notificationsAllowed, notificationsSupported } from '@/features/timer/alerts'
 import { DEFAULT_CONFIG, type TimerConfig } from '@/features/timer/timer'
 import { LIMITS } from '@/features/timer/timerStore'
 import { HAS_XMAS_RADIO, isChristmasSeason } from '@/features/visual/season'
@@ -66,6 +66,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             <Seg label={t('settings.textSize')} options={TEXT_SCALES.map((s) => ({ id: s, label: SCALE_LABEL[s] }))} value={prefs.textScale} onChange={ambient.setTextScale} />
           </div>
           <Toggle label={t('settings.calm')} hint={t('m.calmHint')} checked={prefs.calm} onChange={ambient.setCalm} />
+          <Toggle label={t('settings.weather')} hint={t('settings.weatherHint')} checked={prefs.weather} onChange={ambient.setWeather} />
           {isChristmasSeason() && <Toggle label={t('settings.xmas')} hint={t(HAS_XMAS_RADIO ? 'm.xmasHintRadio' : 'm.xmasHint')} checked={prefs.xmas} onChange={ambient.setXmas} />}
           <div className="m-rowset m-stack">
             <span className="m-rowset-label">{t('settings.accent')}</span>
@@ -137,7 +138,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             {t('settings.chimeTest')}
             <Icon name="play" />
           </button>
-          <Toggle label={t('settings.notify')} hint={notificationsSupported() ? t('settings.notifyNote') : t('settings.notifyNA')} checked={prefs.notify} disabled={!notificationsSupported()} onChange={notify.toggle} />
+          <Toggle label={t('settings.notify')} hint={notificationsSupported() ? t('settings.notifyNote') : t('settings.notifyNA')} checked={prefs.notify && notificationsAllowed()} disabled={!notificationsSupported()} onChange={notify.toggle} />
           {notify.message && (
             <p className="m-rowset m-note is-accent" role="status">
               {notify.message}
@@ -174,11 +175,15 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
         )}
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
+          <Toggle label={t('settings.keys')} hint={t('settings.keysHint')} checked={prefs.keys} onChange={ambient.setKeys} />
           <ShortcutList className="m-keys" />
         </Group>
 
         <Group title={t('settings.about')}>
           <p className="m-rowset m-note">{t('settings.aboutNote')}</p>
+          <a className="m-rowset m-link" href="/privacy" target="_blank" rel="noopener">
+            {t('auth.privacy')}
+          </a>
           <a className="m-rowset m-link" href="/licenses.txt" target="_blank" rel="noopener">
             {t('settings.aboutLicenses')}
           </a>

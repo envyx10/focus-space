@@ -71,8 +71,8 @@ es más corto y el corte cae en el compás del tictac o en una pausa del tecleo.
 ## Sonidos generados
 
 Los canales **migraña** (profundo, oleaje lento, zumbido cálido), **frecuencias** (binaurales alfa, theta, delta y beta;
-432 y 528 Hz) y **espacial** (órbita, campanas, vaivén) no tienen archivo: `src/audio/synth.ts` los sintetiza en el
+432 y 528 Hz) y **espacial** (órbita, campanas, vaivén) no tienen archivo: `src/features/audio/synth.ts` los sintetiza en el
 navegador como bucles de 32 s sin corte. Son código del proyecto, sin material de terceros.
 
 Para cambiar un sonido: sustituye el archivo manteniendo el nombre `<canal>-<variante>.mp3`
-(si cambias la extensión, actualiza `src` en `src/audio/channels.ts` y `chime` en `src/timer/useTimer.ts`).
+(si cambias la extensión, actualiza `src` en `src/features/audio/channels.ts` y `chime` en `src/features/timer/alerts.ts`).

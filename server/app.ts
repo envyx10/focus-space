@@ -24,6 +24,10 @@ export type Accounts = {
   /** The signed-in user of a request, from its session cookie. */
   userId(req: Request): Promise<string | null>
   data: UserData
+  /** Who the account is, for the copy of their data. */
+  profile(userId: string): { email: string; name: string; createdAt: string } | null
+  /** Deletes the account and everything in it. */
+  delete(userId: string): void
 }
 
 /** Largest task accepted: a description is capped at 20,000 characters in the app, plus room for the rest. */
@@ -135,6 +139,8 @@ const isTask = (v: unknown, id: string): boolean =>
  * X-Account, when sent, is the account the page believes it is on: another one signed in since gets a 409, not its data mixed.
  *   GET    /api/account/prefs       the account's preferences (null before the first save)
  *   PUT    /api/account/prefs       replaces them
+ *   GET    /api/account/export      a copy of everything the account keeps, as a file
+ *   DELETE /api/account/me          { email }: deletes the account; its own address confirms it
  *   GET    /api/account/claim       whether the owner still has to choose about a claimed account's data
  *   POST   /api/account/claim       { discard: boolean }: that choice (discard deletes what the account held when claimed)
  */
@@ -172,6 +178,24 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
     if (read instanceof Response) return read
     if (!isObject(read.body) || typeof read.body.discard !== 'boolean') return json(400, { error: 'invalid' })
     data.resolveClaim(userId, read.body.discard)
+    return json(200, { ok: true })
+  }
+
+  if (path === 'export') {
+    if (req.method !== 'GET') return json(405, { error: 'method' })
+    const copy = { app: 'focus-space', account: accounts.profile(userId), prefs: data.prefs(userId), tasks: data.tasks(userId) }
+    return new Response(JSON.stringify(copy, null, 2), {
+      headers: { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="focus-space.json"' },
+    })
+  }
+
+  if (path === 'me') {
+    if (req.method !== 'DELETE') return json(405, { error: 'method' })
+    const read = await readOwn(1000)
+    if (read instanceof Response) return read
+    const typed = isObject(read.body) && typeof read.body.email === 'string' ? read.body.email.trim().toLowerCase() : ''
+    if (typed !== accounts.profile(userId)?.email.toLowerCase()) return json(400, { error: 'confirm' })
+    accounts.delete(userId)
     return json(200, { ok: true })
   }
 
@@ -314,6 +338,7 @@ export function createApp({
   limiter = rateLimiter(),
   accounts = null,
   survey = false,
+  accountsFailed = false,
   limits = { reads: rateLimiter(READS_PER_MINUTE, 60_000), writes: rateLimiter(WRITES_PER_MINUTE, 60_000) },
 }: {
   store: Store
@@ -322,6 +347,8 @@ export function createApp({
   accounts?: Accounts | null
   /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
   survey?: boolean
+  /** Accounts were asked for and could not start: the health check says so, though the app goes on without them. */
+  accountsFailed?: boolean
   limits?: AccountLimits
 }) {
   const pages = survey ? withSurvey(files) : files
@@ -342,7 +369,7 @@ export function createApp({
     if (url.pathname === '/api/health') {
       try {
         store.ping()
-        return json(200, { ok: true })
+        return json(200, accountsFailed ? { ok: true, accounts: 'failed' } : { ok: true })
       } catch {
         return json(503, { ok: false })
       }

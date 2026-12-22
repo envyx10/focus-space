@@ -3,19 +3,19 @@ const QA: [string, string][] = [
   ['¿Necesito una cuenta?', 'No. Funciona al momento y guarda en tu navegador. La cuenta es opcional y solo añade sincronización entre dispositivos.'],
   [
     '¿Dónde se guardan mis tareas?',
-    'En tu navegador. Si inicias sesión, se sincronizan con tu cuenta; la primera vez se fusionan con las del navegador (en un conflicto gana la copia remota y se descartan los duplicados).',
+    'En tu navegador. Si inicias sesión, se sincronizan con tu cuenta; la primera vez se fusionan con las del navegador (en un conflicto gana la de la cuenta y se descartan los duplicados).',
   ],
   ['¿Por qué no suena nada al abrirla?', 'Los navegadores bloquean el audio hasta que tocas la página. Haz clic en cualquier sitio una vez y empezará tu mezcla guardada.'],
   [
     '¿Los sonidos son grabaciones?',
     'Los ambientes son grabaciones reales con licencia CC0. Los sonidos de frecuencias, espaciales y suaves para la migraña se generan en el navegador; binaurales y espaciales necesitan auriculares.',
   ],
-  ['¿Funciona en el móvil?', 'Sí. Por debajo de 1024 px pasa a una sola columna con controles a todo el ancho, y puedes añadirla a tu pantalla de inicio como una app.'],
+  ['¿Funciona en el móvil?', 'Sí. Por debajo de 1024 px se organiza en cuatro pestañas con controles a todo el ancho, y puedes añadirla a tu pantalla de inicio como una app.'],
   [
     '¿Puedo usarla o alojarla yo?',
     'Sí, para ti, tu equipo o tu empresa. El código es abierto, con licencia AGPL-3.0: si ofreces a otros una versión modificada, tienes que compartir su código.',
   ],
-  ['¿Qué se carga de fuera?', 'Las tipografías del reloj, desde Google Fonts, y la radio lofi, un reproductor oficial de YouTube, que puede poner sus cookies cuando le das al play. Si pegas un enlace, suena en el reproductor de ese servicio (YouTube, Spotify o Apple Podcasts), también con sus cookies. La app no pone cookies propias ni te sigue; las visitas solo se cuentan de forma anónima.'],
+  ['¿Qué se carga de fuera?', 'Al abrirla, nada. La radio carga un reproductor oficial de YouTube la primera vez que le das al play, con sus cookies. Si pegas un enlace, suena en el reproductor de ese servicio (YouTube, Spotify o Apple Podcasts), también con las suyas. La app no te sigue y su única cookie es la de tu sesión, si entras; las visitas solo se cuentan de forma anónima.'],
 ]
 
 export default function Faq() {

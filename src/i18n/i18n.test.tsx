@@ -132,6 +132,8 @@ describe('the app in English', () => {
           onImmersive={noop}
           onSlots={noop}
           onBreakGame={noop}
+          onKeys={noop}
+          onWeather={noop}
         />
       </I18nProvider>,
     )

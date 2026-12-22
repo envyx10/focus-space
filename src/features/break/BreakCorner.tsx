@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
+import Boundary from '@/shared/ui/Boundary'
 import Icon from '@/shared/ui/Icon'
+import BreathFailed from './BreathFailed'
 import './styles/index.css'
 import type { BreathSetup } from './setup'
 
@@ -39,9 +41,11 @@ export default function BreakCorner({ inBreak, breakId, remaining, setup, fallba
 
   if (open) {
     const game = (
-      <Suspense fallback={null}>
-        <BreathGame remaining={remaining} ended={!inBreak} setup={setup} onClose={close} />
-      </Suspense>
+      <Boundary fallback={<BreathFailed onClose={close} />}>
+        <Suspense fallback={null}>
+          <BreathGame remaining={remaining} ended={!inBreak} setup={setup} onClose={close} />
+        </Suspense>
+      </Boundary>
     )
     return panel === 'inline' ? game : createPortal(game, panel)
   }

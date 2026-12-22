@@ -5,7 +5,7 @@ import { useWeather } from './useWeather'
 import Weather from './Weather'
 
 // As App wires it: the hook once, the label wherever it is shown.
-const Live = () => <Weather now={useWeather()} />
+const Live = () => <Weather now={useWeather(true)} />
 
 describe('sky', () => {
   it('buckets WMO codes', () => {
@@ -43,5 +43,15 @@ describe('Weather', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(container).toBeEmptyDOMElement()
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('asks for no location until it is turned on, whatever the browser allows', () => {
+    const getCurrentPosition = vi.fn()
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition }, permissions: { query: async () => ({ state: 'granted' }) } })
+    const Shown = ({ on }: { on: boolean }) => <Weather now={useWeather(on)} />
+    const { rerender } = render(<Shown on={false} />)
+    expect(getCurrentPosition).not.toHaveBeenCalled()
+    rerender(<Shown on />)
+    expect(getCurrentPosition).toHaveBeenCalledOnce()
   })
 })
