@@ -1,0 +1,18 @@
+.radio-video iframe {
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  height: 200px;
+  border: 0;
+  background: #000;
+}
+
+/* Desktop: in the rail under the tasks, or beside the clock in focus mode. */
+.side-rail > .radio-video {
+  flex: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.app[data-immersive] > .side-rail > .radio-video {
+  border: 0;
+}

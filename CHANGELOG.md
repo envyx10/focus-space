@@ -2,6 +2,10 @@
 
 What changes for the people who use Focus/Space or run their own copy. Versions follow [semver](https://semver.org).
 
+## Unreleased
+
+- The radio's YouTube video is in sight while it plays: under the tasks, beside the clock in focus mode, and in the Sounds tab on a phone. Pausing takes it away.
+
 ## 1.2.1 · 2026-12-22
 
 - New license: from this version the code is under PolyForm Strict 1.0.0. It stays public and you may run your own copy for noncommercial use, but not sell, change or distribute it. Up to 1.2.0, each version keeps the license it came with.

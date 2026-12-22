@@ -179,33 +179,42 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
   const silent = muted || Math.round(volume * 100) === 0
   const silentRef = useLatest(silent)
   const pausedByMute = useRef(false)
+  /** Where the shell on screen shows the video (RadioVideo). YouTube does not allow playing from a player nobody sees. */
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  // The video takes up room only while the radio is on: from play until it is paused. Not `playing`, which goes off for
+  // a moment on every station change.
+  const [shown, setShown] = useState(false)
   // 0 until play is pressed; bumped to try again after the player couldn't be loaded.
   const [attempt, setAttempt] = useState(0)
   // The user asked for sound: a stream that dies while playing hands over to the next one playing, not paused.
   const wanted = useRef(false)
+  // Changing the stream under a playing player makes YouTube say "paused" before the new one starts: nobody paused it.
+  const switching = useRef(false)
+  const load = useCallback((id: string) => {
+    switching.current = true
+    player.current?.loadVideoById(id)
+  }, [])
 
   useEffect(() => {
-    if (!attempt) return
+    if (!attempt || !slot) return
     let cancelled = false
     let made: YTPlayer | undefined
+    switching.current = false
     const again = () => {
       setStatus('loading')
       setAttempt((n) => n + 1)
     }
+    // YouTube puts its iframe in place of this element. Its size is the slot's, by CSS: never under 200×200.
     const host = document.createElement('div')
-    // Offscreen player: only the audio matters. YouTube won't initialise players smaller than 200×200.
-    host.setAttribute('aria-hidden', 'true')
-    // ...and out of the Tab order: a hidden iframe must not take the keyboard focus (or pull it out of a dialog).
-    host.inert = true
-    host.style.cssText = 'position:fixed;left:-400px;top:0;width:200px;height:200px;opacity:0;pointer-events:none'
     const mount = document.createElement('div')
     host.appendChild(mount)
-    document.body.appendChild(host)
+    slot.appendChild(host)
 
     // Offline, or YouTube out of reach for a moment: tried again later. Too late to start by itself, though: whoever
     // pressed play has moved on.
     const giveUp = () => {
       wanted.current = false
+      setShown(false)
       setStatus('unavailable')
       retry.current = setTimeout(again, RETRY_MS)
       addEventListener('online', again)
@@ -234,8 +243,9 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
               // Changed while it was loading: it was made with the station before.
               if (stationRef.current !== first) player.current?.cueVideoById(STATIONS[stationRef.current].id)
               setStatus('ready')
-              if (!wanted.current) return
+              if (!wanted.current) return setShown(false)
               pausedByMute.current = silentRef.current
+              setShown(!silentRef.current)
               if (!silentRef.current) player.current?.playVideo()
             },
             // An ended or embed-blocked stream errors after onReady: fall through to the next one.
@@ -250,9 +260,10 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
               if (fallBack || failed.current < group.count) {
                 const next = fallBack ? lastRegular() : stepStation(stationRef.current, 1)
                 setStation(next)
-                if (wanted.current) player.current?.loadVideoById(STATIONS[next].id)
+                if (wanted.current) load(STATIONS[next].id)
                 else player.current?.cueVideoById(STATIONS[next].id)
               } else {
+                setShown(false)
                 setStatus('unavailable')
                 // A network blip fails every station in a row: try again later instead of giving up until a reload.
                 clearTimeout(retry.current)
@@ -272,7 +283,15 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
                 return
               }
               // Paused by someone else (the keyboard's media keys): it isn't wanted any more.
-              if (e.data === PAUSED && !pausedByMute.current) wanted.current = false
+              const paused = e.data === PAUSED && !(switching.current && !silentRef.current)
+              if (paused && !pausedByMute.current) wanted.current = false
+              if (paused) setShown(false)
+              // Also when play was pressed on the video itself.
+              if (e.data === YT.PlayerState.PLAYING) {
+                switching.current = false
+                wanted.current = true
+                setShown(true)
+              }
               setPlaying(e.data === YT.PlayerState.PLAYING)
             },
           },
@@ -292,8 +311,10 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
       made?.destroy?.()
       player.current = null
       host.remove()
+      // Gone with the shell it was in (the window crossed the phone's width): the next one makes its own, and plays on.
+      setPlaying(false)
     }
-  }, [attempt, stationRef, volumeRef, silentRef])
+  }, [attempt, slot, load, stationRef, volumeRef, silentRef])
 
   useEffect(() => {
     player.current?.setVolume(Math.round((muted ? 0 : volume) * 100))
@@ -316,6 +337,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     if (!p) {
       if (status === 'loading') return // on its way already
       wanted.current = true
+      setShown(true)
       setStatus('loading')
       setAttempt((n) => n + 1)
       return
@@ -331,6 +353,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     } else {
       pausedByMute.current = false
       wanted.current = true
+      setShown(true)
       p.playVideo()
     }
   }, [playing, silentRef, status])
@@ -341,11 +364,11 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     setStation(next)
     // Keep playing if it was playing, or about to (still buffering the one before): loadVideoById starts at once,
     // cueVideoById waits for play.
-    if (playingRef.current || (wanted.current && !silentRef.current)) player.current?.loadVideoById(STATIONS[next].id)
+    if (playingRef.current || (wanted.current && !silentRef.current)) load(STATIONS[next].id)
     else player.current?.cueVideoById(STATIONS[next].id)
-  }, [playingRef, silentRef])
+  }, [load, playingRef, silentRef])
 
-  return { status, playing, toggle, station, select }
+  return { status, playing, toggle, station, select, slot: setSlot, shown }
 }
 
 export type Lofi = ReturnType<typeof useYouTubeLofi>
