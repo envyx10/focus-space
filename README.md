@@ -418,5 +418,5 @@ This section is a summary to help you read the license. If they differ, the [LIC
 <div align="center">
 <img src="docs/media/logo.svg" alt="" width="32" height="32" />
 <br />
-<sub>Made for long focus sessions. If it helps you, a ⭐ helps others find it.</sub>
+<sub>Made for long focus sessions. If it helps you, a ⭐ helps others find it, and you can <a href="https://github.com/sponsors/envyx10">support the project</a> on GitHub Sponsors.</sub>
 </div>

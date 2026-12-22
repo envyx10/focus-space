@@ -418,5 +418,5 @@ Esta sección es un resumen para entender la licencia. Si difiere, prevalece el 
 <div align="center">
 <img src="docs/media/logo.svg" alt="" width="32" height="32" />
 <br />
-<sub>Hecha para sesiones largas de concentración. Si te ayuda, una ⭐ ayuda a que otros la encuentren.</sub>
+<sub>Hecha para sesiones largas de concentración. Si te ayuda, una ⭐ ayuda a que otros la encuentren, y puedes <a href="https://github.com/sponsors/envyx10">apoyar el proyecto</a> en GitHub Sponsors.</sub>
 </div>
