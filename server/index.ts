@@ -61,6 +61,9 @@ if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, Number(process.env
 const server = Bun.serve({
   port: PORT,
   hostname: '0.0.0.0',
+  // The longest Bun takes. By default it drops a connection after 10 s without moving a byte, and a download stalls longer
+  // than that on a poor connection. For the whole server: srv.timeout(req) does not reach a file being sent.
+  idleTimeout: 255,
   // Above TASK_MAX (the largest body any endpoint takes): they answer 413 themselves, this only stops huge uploads early.
   maxRequestBodySize: 256 * 1024,
   fetch(req, srv) {
