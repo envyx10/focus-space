@@ -169,7 +169,7 @@ export const settings = {
 
   // about
   'settings.about': 'About',
-  'settings.aboutNote': 'Source-available under FSL-1.1-MIT: free to use, modify and self-host, not to resell as a competing product. Each version becomes MIT after two years. The name and logo are not licensed.',
+  'settings.aboutNote': 'Open source under AGPL-3.0: free to use, modify and self-host. If you offer others a modified version, you must share its source. The name and logo are not licensed.',
   'settings.aboutLicenses': 'Licenses →',
   'settings.aboutSource': 'Source code →',
   'settings.star': 'Like it? Give it a star on GitHub',

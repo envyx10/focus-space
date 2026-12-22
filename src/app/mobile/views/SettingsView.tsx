@@ -178,6 +178,13 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
         </Group>
 
         <Group title={t('settings.about')}>
+          <p className="m-rowset m-note">{t('settings.aboutNote')}</p>
+          <a className="m-rowset m-link" href="/licenses.txt" target="_blank" rel="noopener">
+            {t('settings.aboutLicenses')}
+          </a>
+          <a className="m-rowset m-link" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            {t('settings.aboutSource')}
+          </a>
           <a className="m-rowset m-link" href={REPO_URL} target="_blank" rel="noopener noreferrer">
             {t('settings.star')}
             <Icon name="star" />

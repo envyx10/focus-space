@@ -169,7 +169,7 @@ export const settings = {
 
   // about
   'settings.about': 'Acerca de',
-  'settings.aboutNote': 'Código visible bajo FSL-1.1-MIT: libre para usar, modificar y alojar tú mismo, no para revenderlo como producto que compita. Cada versión pasa a MIT a los dos años. El nombre y el logo no están licenciados.',
+  'settings.aboutNote': 'Código abierto bajo AGPL-3.0: libre para usar, modificar y alojar tú mismo. Si ofreces a otros una versión modificada, tienes que compartir su código. El nombre y el logo no están licenciados.',
   'settings.aboutLicenses': 'Licencias →',
   'settings.aboutSource': 'Código fuente →',
   'settings.star': '¿Te gusta? Dale una estrella en GitHub',
