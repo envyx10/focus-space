@@ -135,6 +135,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
           </div>
           <button className="m-rowset m-link" disabled={prefs.chimeVolume === 0} onClick={() => chime(prefs.chimeVolume, prefs.chimeSound)}>
             {t('settings.chimeTest')}
+            <Icon name="play" />
           </button>
           <Toggle label={t('settings.notify')} hint={notificationsSupported() ? t('settings.notifyNote') : t('settings.notifyNA')} checked={prefs.notify} disabled={!notificationsSupported()} onChange={notify.toggle} />
           {notify.message && (

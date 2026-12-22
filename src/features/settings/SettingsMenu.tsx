@@ -136,7 +136,7 @@ export default function SettingsMenu(p: Props) {
               />
             </div>
             <button className="set-act" disabled={prefs.chimeVolume === 0} onClick={() => chime(prefs.chimeVolume, prefs.chimeSound)}>
-              {t('settings.chimeTest')}
+              {t('settings.chimeTest')} →
             </button>
             <Switch
               label={t('settings.notify')}
