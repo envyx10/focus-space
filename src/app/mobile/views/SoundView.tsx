@@ -91,7 +91,7 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
         <span className="m-bar-title" aria-hidden={!compact}>
           {t('tabs.mixer')}
         </span>
-        <button className={`m-pill m-bar-end${prefs.muted ? ' is-on' : ''}`} aria-pressed={prefs.muted} onClick={() => (haptic(), ambient.setMuted(!prefs.muted))}>
+        <button className={`m-tool m-bar-end${prefs.muted ? ' is-on' : ''}`} aria-pressed={prefs.muted} onClick={() => (haptic(), ambient.setMuted(!prefs.muted))}>
           <Icon name={prefs.muted ? 'muted' : 'sound'} />
           {prefs.muted ? t('mute.on') : t('m.muteAll')}
         </button>

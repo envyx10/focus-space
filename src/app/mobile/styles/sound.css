@@ -45,18 +45,18 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: 999px;
-  overflow: hidden;
 }
 
 .m-radio-groups > button {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 44px;
   font-size: var(--fs-s);
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .m-radio-groups > button + button {
@@ -136,6 +136,26 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
+}
+
+/* The link form and player (features/podcast) with the phone's sizes and square corners. */
+.m-group .pod {
+  font-size: var(--fs-s);
+}
+
+.m-group .pod-form input,
+.m-group .pod-form button,
+.m-group .pod-actions button {
+  min-height: 44px;
+}
+
+.m-group .pod-form button {
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.m-group .pod-frame {
+  border-radius: 0;
 }
 
 .m-group {

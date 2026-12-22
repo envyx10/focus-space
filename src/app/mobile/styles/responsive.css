@@ -81,6 +81,8 @@
 
   .m-focus-top {
     grid-column: 1 / -1;
+    /* here width is what is left over and height what runs out */
+    grid-template-areas: 'id tools' 'status tools';
   }
 
   .m-clock {
@@ -243,6 +245,29 @@
   .m-primary {
     height: 52px;
     min-height: 52px;
+  }
+}
+
+/* The narrowest phones: the header's tools give up some of their side padding so the row ends at the margin. */
+@media (max-width: 359px) {
+  .m-tool {
+    min-width: 40px;
+    padding: 0 6px;
+    /* fixed, like the label at the row's other end: with A++ "Terminar" would push the last tool off the screen */
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .m-focus-top {
+    column-gap: 4px;
+  }
+
+  .m-focus-tools {
+    margin-right: -6px;
+  }
+
+  .m-bar-end {
+    right: 10px;
   }
 }
 

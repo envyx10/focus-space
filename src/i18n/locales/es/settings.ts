@@ -53,7 +53,7 @@ export const settings = {
   'settings.chime': 'Sonido al terminar',
   'settings.chimeOff': 'Apagado',
   'settings.chimeLabel': 'Volumen del aviso',
-  'settings.chimeTest': 'Probar sonido →',
+  'settings.chimeTest': 'Probar sonido',
   'settings.chimeSound': 'Tono',
   'chime.campana': 'Campana',
   'chime.cuenco': 'Cuenco',
