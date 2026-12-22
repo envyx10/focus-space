@@ -23,6 +23,7 @@ export const isCustomized = (cfg: TimerConfig): boolean => JSON.stringify(cfg) !
 export const SHORTCUTS: [string, Key][] = [
   ['key.space', 'key.space.desc'],
   ['N', 'key.n.desc'],
+  ['D', 'key.d.desc'],
   ['M', 'key.m.desc'],
   ['C', 'key.c.desc'],
   ['F', 'key.f.desc'],

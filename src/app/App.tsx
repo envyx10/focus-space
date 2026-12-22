@@ -6,12 +6,15 @@ import AutoUpdate from '@/features/notices/AutoUpdate'
 import SurveyHost from '@/features/notices/SurveyHost'
 import XmasNotice from '@/features/notices/XmasNotice'
 import ClaimNotice from '@/features/auth/ClaimNotice'
+import { closeBoard, openBoard, useOpenBoard } from '@/features/board/board'
+import BoardView from '@/features/board/BoardView'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
 import { useI18n } from '@/i18n'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useShortcuts } from '@/shared/hooks/useShortcuts'
+import { formatCountdown, formatTime } from '@/shared/lib/format'
 import DesktopApp from './desktop/DesktopApp'
 import { useAppState } from './hooks/useAppState'
 import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
@@ -48,6 +51,8 @@ export default function App() {
   const login = useLoginRoute(app.session.returnError)
   const { user } = app.session
   const closeLogin = login.close
+  const boardId = useOpenBoard()
+  const boardTask = app.tasks.tasks.find((k) => k.id === boardId)
   const showLogin = login.open && app.session.available && !user
   // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
   useEffect(() => {
@@ -62,9 +67,10 @@ export default function App() {
   }, [mobileTab])
 
   // Anything that a reload would cut off: a running timer, a finished phase waiting to be acknowledged (that state is
-  // not saved), or sound playing (the mix, the radio), or focus mode. A podcast in the link card is checked by AutoUpdate itself.
+  // not saved), or sound playing (the mix, the radio), or focus mode, or an open whiteboard. A podcast in the link card is checked by AutoUpdate itself.
   // Focus mode (fullscreen, only the clock) is meant to be left alone, and neither it nor fullscreen survives a reload.
   const busy =
+    !!boardTask ||
     immersive.immersive ||
     timer.running || timer.status === 'waiting' || app.lofi.playing || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
 
@@ -75,6 +81,12 @@ export default function App() {
   useShortcuts({
     toggleTimer: free(app.toggleTimer),
     newTask: free(() => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus()),
+    // The task open full screen, else the one marked as now, else the first pending.
+    board: free(() => {
+      const { tasks } = app.tasks
+      const id = document.querySelector<HTMLElement>('[data-open-task]')?.dataset.openTask ?? (tasks.find((k) => k.active) ?? tasks.find((k) => !k.done))?.id
+      if (id) openBoard(id)
+    }),
     mute: free(() => ambient.setMuted(!prefs.muted)),
     calm: free(() => ambient.setCalm(!prefs.calm)),
     immersive: free(() => (immersive.immersive ? immersive.exit() : immersive.enter())),
@@ -90,10 +102,10 @@ export default function App() {
     <>
       {mobile ? (
         <Suspense fallback={null}>
-          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin} />
+          <MobileApp app={app} tab={mobileTab} onTab={setMobileTab} sceneAway={showLogin || !!boardTask} />
         </Suspense>
       ) : (
-        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} sceneAway={showLogin} />
+        <DesktopApp app={app} settingsOpen={settingsOpen} onSettingsOpen={setSettingsOpen} sceneAway={showLogin || !!boardTask} />
       )}
       {showLogin && (
         <AuthPage
@@ -108,6 +120,21 @@ export default function App() {
             )
           }
           style={noticeStyle} />
+      )}
+      {boardTask && (
+        <BoardView
+          key={boardTask.id}
+          task={boardTask}
+          describe={app.tasks.describe}
+          onClose={closeBoard}
+          clock={timer.running || timer.status === 'paused' || timer.status === 'waiting' ? formatCountdown(timer.remainingMs) : formatTime(app.now)}
+          running={timer.running}
+          muted={prefs.muted}
+          onMute={() => ambient.setMuted(!prefs.muted)}
+          radio={app.lofi.playing}
+          onRadio={app.lofi.toggle}
+          style={noticeStyle}
+        />
       )}
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={noticeStyle} />

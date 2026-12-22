@@ -1,0 +1,16 @@
+/* Excalidraw's own accent, a purple of its own, follows the app's. */
+.excalidraw.theme--dark {
+  --color-primary: var(--accent);
+  --color-primary-darker: color-mix(in srgb, var(--accent) 85%, #fff);
+  --color-primary-darkest: color-mix(in srgb, var(--accent) 70%, #fff);
+  --color-primary-hover: color-mix(in srgb, var(--accent) 85%, #fff);
+  --color-primary-light: color-mix(in srgb, var(--accent) 30%, #0b0b0b);
+  --color-surface-primary-container: color-mix(in srgb, var(--accent) 32%, #0b0b0b);
+  --color-on-primary-container: #ecebe6;
+}
+
+/* Left out of the board: web embeds (the CSP only frames a few sites) and Mermaid (mermaidOff.ts). They share this id. */
+.excalidraw [data-testid='toolbar-embeddable'],
+.excalidraw .dropdown-menu-container > div[style*='font-weight: 600'] {
+  display: none;
+}

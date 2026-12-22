@@ -162,6 +162,7 @@ export const settings = {
   'key.space': 'Espacio',
   'key.space.desc': 'Iniciar / pausar el temporizador',
   'key.n.desc': 'Nueva tarea',
+  'key.d.desc': 'Pizarra de la tarea',
   'key.m.desc': 'Silenciar todo',
   'key.c.desc': 'Modo calma',
   'key.f.desc': 'Modo focus (Esc para salir)',
