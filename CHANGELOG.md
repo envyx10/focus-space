@@ -2,7 +2,7 @@
 
 What changes for the people who use Focus/Space or run their own copy. Versions follow [semver](https://semver.org).
 
-## Unreleased
+## 1.2.0 · 2026-12-22
 
 **New**
 - A whiteboard for each task, with Excalidraw (<kbd>D</kbd>).
