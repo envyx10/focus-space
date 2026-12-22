@@ -108,6 +108,11 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
   <li>Todo, también las imágenes pegadas, se queda en tu navegador.</li>
 </ul>
 
+<div align="center">
+<img src="docs/media/board-es.webp" alt="La pizarra de una tarea a pantalla completa: tres cajas dibujadas a mano unidas con flechas, Portada, Demo en vivo y Registro, una flecha discontinua con una pregunta, las herramientas de dibujo arriba y el reloj en marcha en la cabecera" width="100%" />
+<br /><sub><b>Una pizarra por tarea.</b> Pulsa <kbd>D</kbd> o ábrela desde la tarea: dibuja, pon formas, flechas y texto con <a href="https://excalidraw.com">Excalidraw</a>, expórtala en PNG o SVG, o añade una imagen suya a la descripción de la tarea. El reloj y el sonido siguen a la vista. Se guarda solo en este navegador: no se sincroniza con la cuenta y no va en las tareas exportadas.</sub>
+</div>
+
 <br />
 
 <sub>03 — SONIDO</sub>
@@ -232,6 +237,7 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 |---|---|
 | <kbd>Espacio</kbd> | Iniciar / pausar el temporizador |
 | <kbd>N</kbd> | Nueva tarea |
+| <kbd>D</kbd> | Pizarra de la tarea abierta, o de la actual |
 | <kbd>M</kbd> | Silenciar todo |
 | <kbd>C</kbd> | Modo calma |
 | <kbd>F</kbd> | Modo focus (<kbd>Esc</kbd> para salir) |
@@ -328,6 +334,7 @@ src/
 ├── features/       Una carpeta por dominio, cada una con sus componentes, hooks y lógica
 │   ├── timer/      Pomodoro y temporizador libre: máquina de estados pura, persistencia, avisos
 │   ├── tasks/      Lista de tareas: repos local y del servidor, orden, importar y exportar, el editor de descripciones
+│   ├── board/      La pizarra de cada tarea: Excalidraw en un trozo diferido, guardada en IndexedDB
 │   ├── notices/    Aviso de versión nueva y la encuesta de ideas
 │   ├── audio/      Motor Web Audio, mezclador, canales y análisis de niveles
 │   ├── lofi/       Reproductor de radio de YouTube con cambio de emisora
@@ -355,7 +362,7 @@ Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la
 
 ## Tecnologías
 
-[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Supabase](https://supabase.com) (Auth + Postgres con RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite en el servidor) · Docker en [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
+[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Excalidraw](https://excalidraw.com) · [Supabase](https://supabase.com) (Auth + Postgres con RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite en el servidor) · Docker en [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
 
 ## Privacidad
 
@@ -387,8 +394,8 @@ Todo lo que hay en este repositorio es libre de leer y usar, pero no todo tiene 
 | **Logo e iconos** | **Todos los derechos reservados**, fuera de FSL | `docs/media/logo.svg`, `public/favicon.svg` y `public/icon-512.png`, y las tarjetas de enlace que los muestran (`public/og.png` y `docs/media/social-preview.png`). Ver [TRADEMARK.md](TRADEMARK.md). Sustitúyelos en tu fork. |
 | **Sonidos ambientales y de teclado**, campanilla | **CC0 1.0** (dominio público) | Grabaciones reales de autores de [Freesound](https://freesound.org). No exigen atribución, pero cada archivo y autor figura en [public/sounds/CREDITS.md](public/sounds/CREDITS.md). Los clips de teclado están recortados, en bucle y con el volumen igualado. |
 | **Capturas** (`docs/media`) | FSL-1.1-MIT, como el código | Capturas de esta app, hechas para este README. |
-| **Tipografías del reloj** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono y Unbounded, cargadas desde [Google Fonts](https://fonts.google.com) en tiempo de ejecución. No se incluyen en este repositorio. |
-| **Dependencias** | MIT (84), ISC (1), BSD-3-Clause (1) y 0BSD (1) en el paquete que se publica | React, Three.js, el cliente de Supabase y el renderizador de Markdown, entre otras. Sus textos de licencia completos se sirven en `/licenses.txt`. Lista completa con versiones en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Tipografías del reloj** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono y Unbounded, cargadas desde [Google Fonts](https://fonts.google.com) en tiempo de ejecución. No se incluyen en este repositorio. La pizarra tiene las suyas, que sirve la propia app: ver [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Dependencias** | MIT (189), Apache-2.0 (2), ISC, BSD-3-Clause, 0BSD, CC0-1.0 y MIT con Zlib (1 de cada) en el paquete que se publica | React, Three.js, el cliente de Supabase y el renderizador de Markdown, entre otras. Sus textos de licencia completos se sirven en `/licenses.txt`. Lista completa con versiones en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Radio lofi** | No forma parte de este repositorio | Un embed oficial de YouTube. Los directos pertenecen a sus dueños y se aplican las condiciones de YouTube. Focus/Space no los descarga, graba ni redistribuye. |
 
 **Nombre e imagen.** El nombre *Focus/Space*, su logotipo y su identidad visual no están licenciados. Puedes hacer un fork del código con la licencia de arriba, pero no presentarlo como el original ni reutilizar el nombre o el logo. Las reglas, con ejemplos, están en [TRADEMARK.md](TRADEMARK.md).

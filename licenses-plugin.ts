@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 /**
- * The packages compiled into the production bundle. MIT, ISC, BSD and 0BSD ask that each copyright
+ * The packages compiled into the production bundle. MIT, ISC, BSD, Apache-2.0 and 0BSD ask that each copyright
  * notice travels with the code, and the bundler does not keep them, so the build writes them to
  * `licenses.txt`. Keep this list in step with THIRD_PARTY_LICENSES.md (a test checks it); the build
  * fails if the bundle contains a package that is not here.
@@ -144,6 +144,70 @@ export const RUNTIME_PACKAGES = [
   'rope-sequence',
   'use-sync-external-store',
   'w3c-keyname',
+  // The whiteboard (Excalidraw), in its own lazy chunk.
+  '@babel/runtime',
+  '@braintree/sanitize-url',
+  '@excalidraw/excalidraw',
+  '@excalidraw/laser-pointer',
+  '@floating-ui/react-dom',
+  '@radix-ui/primitive',
+  '@radix-ui/react-arrow',
+  '@radix-ui/react-collection',
+  '@radix-ui/react-compose-refs',
+  '@radix-ui/react-context',
+  '@radix-ui/react-direction',
+  '@radix-ui/react-dismissable-layer',
+  '@radix-ui/react-focus-guards',
+  '@radix-ui/react-focus-scope',
+  '@radix-ui/react-id',
+  '@radix-ui/react-popover',
+  '@radix-ui/react-popper',
+  '@radix-ui/react-portal',
+  '@radix-ui/react-presence',
+  '@radix-ui/react-primitive',
+  '@radix-ui/react-roving-focus',
+  '@radix-ui/react-slot',
+  '@radix-ui/react-tabs',
+  '@radix-ui/react-use-callback-ref',
+  '@radix-ui/react-use-controllable-state',
+  '@radix-ui/react-use-escape-keydown',
+  '@radix-ui/react-use-layout-effect',
+  '@radix-ui/react-use-size',
+  'aria-hidden',
+  'browser-fs-access',
+  'canvas-roundrect-polyfill',
+  'clsx',
+  'crc-32',
+  'es6-promise-pool',
+  'fractional-indexing',
+  'fuzzy',
+  'get-nonce',
+  'hachure-fill',
+  'image-blob-reduce',
+  'jotai',
+  'jotai-scope',
+  'lodash.debounce',
+  'lodash.throttle',
+  'nanoid',
+  'open-color',
+  'pako',
+  'path-data-parser',
+  'perfect-freehand',
+  'pica',
+  'png-chunk-text',
+  'png-chunks-encode',
+  'png-chunks-extract',
+  'points-on-curve',
+  'points-on-path',
+  'react-remove-scroll',
+  'react-remove-scroll-bar',
+  'react-style-singleton',
+  'roughjs',
+  'sliced',
+  'tunnel-rat',
+  'use-callback-ref',
+  'use-sidecar',
+  'zustand',
 ]
 
 /**
@@ -159,8 +223,34 @@ export function packageOf(id: string): string | undefined {
 export function findLicenseFile(root: string, pkg: string): string | undefined {
   const dir = join(root, 'node_modules', pkg)
   if (!existsSync(dir)) return undefined
-  const name = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f))
+  const name = readdirSync(dir).find((f) => /^(licen[cs]e|copying)([.-]|$)/i.test(f))
   return name ? join(dir, name) : undefined
+}
+
+/** MIT packages published without their license file: who holds the copyright, from the license in their repository. */
+const NO_FILE: [pkg: RegExp, holder: string][] = [
+  [/^@excalidraw\/excalidraw$/, 'Copyright (c) 2020 Excalidraw'],
+  [/^@radix-ui\//, 'Copyright (c) 2022 WorkOS'],
+]
+const MIT = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+
+/** The text of a package's license, or undefined when neither its files nor NO_FILE have it. */
+export function licenseText(root: string, pkg: string): string | undefined {
+  const file = findLicenseFile(root, pkg)
+  if (file) return readFileSync(file, 'utf8').trim()
+  const holder = NO_FILE.find(([name]) => name.test(pkg))?.[1]
+  return holder && `MIT License\n\n${holder}\n\n${MIT}`
 }
 
 export function buildLicensesText(root: string): string {
@@ -170,13 +260,13 @@ export function buildLicensesText(root: string): string {
     `${rule}\nFocus/Space (source code)\n${rule}\n\n${readFileSync(join(root, 'LICENSE'), 'utf8').trim()}`,
   ]
   for (const pkg of RUNTIME_PACKAGES) {
-    const file = findLicenseFile(root, pkg)
-    if (!file) throw new Error(`licenses: no license file found for ${pkg}`)
+    const text = licenseText(root, pkg)
+    if (!text) throw new Error(`licenses: no license text found for ${pkg}`)
     const version = (JSON.parse(readFileSync(join(root, 'node_modules', pkg, 'package.json'), 'utf8')) as { version: string }).version
-    parts.push(`${rule}\n${pkg} ${version}\n${rule}\n\n${readFileSync(file, 'utf8').trim()}`)
+    parts.push(`${rule}\n${pkg} ${version}\n${rule}\n\n${text}`)
   }
   parts.push(
-    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nTypefaces: SIL Open Font License 1.1, loaded from Google Fonts at run time.\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
+    `${rule}\nSounds, typefaces and the rest\n${rule}\n\nSounds: CC0 1.0 (public domain), listed one by one in public/sounds/CREDITS.md.\nTypefaces: SIL Open Font License 1.1, loaded from Google Fonts at run time.\nWhiteboard typefaces, served by the app: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito and Virgil (SIL Open Font License 1.1); Comic Shanns (MIT, Copyright (c) 2018 Shannon Miwa).\nFull picture: THIRD_PARTY_LICENSES.md and README.md in https://github.com/envyx10/focus-space`,
   )
   return parts.join('\n\n') + '\n'
 }

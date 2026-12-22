@@ -5,8 +5,8 @@ Focus/Space's own code is under [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (
 
 ## What ships in the production bundle · Lo que va en el paquete de producción
 
-These 133 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 130 are MIT, one is ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
-*Estos 133 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 130 son MIT, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
+These 196 packages (the runtime dependencies and everything they depend on) are compiled into the files served to users. 189 are MIT, 2 Apache-2.0, one MIT and Zlib, one CC0-1.0, one ISC, one BSD-3-Clause and one 0BSD: all permit commercial use and redistribution, and MIT, ISC and BSD ask that their copyright notice travels with the code (each package's own `LICENSE` file, in `node_modules`, is that notice).
+*Estos 196 paquetes (las dependencias de ejecución y todo aquello de lo que dependen) se compilan en los archivos que reciben los usuarios. 189 son MIT, 2 Apache-2.0, uno MIT y Zlib, uno CC0-1.0, uno ISC, uno BSD-3-Clause y uno 0BSD: todas permiten el uso comercial y la redistribución, y MIT, ISC y BSD piden que su aviso de copyright acompañe al código (el archivo `LICENSE` de cada paquete, en `node_modules`, es ese aviso).*
 
 ### App and sync · App y sincronización
 
@@ -171,6 +171,77 @@ TipTap and the ProseMirror packages it is built on, plus Floating UI for its men
 | [use-sync-external-store](https://github.com/react/react) | 1.7.0 | MIT |
 | [w3c-keyname](https://github.com/marijnh/w3c-keyname) | 2.2.8 | MIT |
 
+### Whiteboard · Pizarra
+
+[Excalidraw](https://excalidraw.com) and what it needs, in a chunk that only loads when a whiteboard is opened. Its Mermaid importer is left out.
+*[Excalidraw](https://excalidraw.com) y lo que necesita, en un trozo que solo se carga al abrir una pizarra. Su importador de Mermaid no se incluye.*
+
+| Package | Version | License |
+|---|---|---|
+| [@babel/runtime](https://github.com/babel/babel) | 7.29.10 | MIT |
+| [@braintree/sanitize-url](https://github.com/braintree/sanitize-url) | 6.0.2 | MIT |
+| [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | 0.18.1 | MIT |
+| [@excalidraw/laser-pointer](https://github.com/excalidraw/laser-pointer) | 1.3.1 | MIT |
+| [@floating-ui/react-dom](https://github.com/floating-ui/floating-ui) | 2.1.10 | MIT |
+| [@radix-ui/primitive](https://github.com/radix-ui/primitives) | 1.1.1 | MIT |
+| [@radix-ui/react-arrow](https://github.com/radix-ui/primitives) | 1.1.2 | MIT |
+| [@radix-ui/react-collection](https://github.com/radix-ui/primitives) | 1.0.1 | MIT |
+| [@radix-ui/react-compose-refs](https://github.com/radix-ui/primitives) | 1.1.1 | MIT |
+| [@radix-ui/react-context](https://github.com/radix-ui/primitives) | 1.1.1 | MIT |
+| [@radix-ui/react-direction](https://github.com/radix-ui/primitives) | 1.0.0 | MIT |
+| [@radix-ui/react-dismissable-layer](https://github.com/radix-ui/primitives) | 1.1.5 | MIT |
+| [@radix-ui/react-focus-guards](https://github.com/radix-ui/primitives) | 1.1.1 | MIT |
+| [@radix-ui/react-focus-scope](https://github.com/radix-ui/primitives) | 1.1.2 | MIT |
+| [@radix-ui/react-id](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [@radix-ui/react-popover](https://github.com/radix-ui/primitives) | 1.1.6 | MIT |
+| [@radix-ui/react-popper](https://github.com/radix-ui/primitives) | 1.2.2 | MIT |
+| [@radix-ui/react-portal](https://github.com/radix-ui/primitives) | 1.1.4 | MIT |
+| [@radix-ui/react-presence](https://github.com/radix-ui/primitives) | 1.1.2 | MIT |
+| [@radix-ui/react-primitive](https://github.com/radix-ui/primitives) | 2.0.2 | MIT |
+| [@radix-ui/react-roving-focus](https://github.com/radix-ui/primitives) | 1.0.2 | MIT |
+| [@radix-ui/react-slot](https://github.com/radix-ui/primitives) | 1.1.2 | MIT |
+| [@radix-ui/react-tabs](https://github.com/radix-ui/primitives) | 1.0.2 | MIT |
+| [@radix-ui/react-use-callback-ref](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [@radix-ui/react-use-controllable-state](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [@radix-ui/react-use-escape-keydown](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [@radix-ui/react-use-layout-effect](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [@radix-ui/react-use-size](https://github.com/radix-ui/primitives) | 1.1.0 | MIT |
+| [aria-hidden](https://github.com/theKashey/aria-hidden) | 1.2.6 | MIT |
+| [browser-fs-access](https://github.com/GoogleChromeLabs/browser-fs-access) | 0.29.1 | Apache-2.0 |
+| [canvas-roundrect-polyfill](https://github.com/Kaiido/roundRect) | 0.0.1 | MIT |
+| [clsx](https://github.com/lukeed/clsx) | 1.1.1 | MIT |
+| [crc-32](https://github.com/SheetJS/js-crc32) | 0.3.0 | Apache-2.0 |
+| [es6-promise-pool](https://github.com/timdp/es6-promise-pool) | 2.5.0 | MIT |
+| [fractional-indexing](https://github.com/rocicorp/fractional-indexing) | 3.2.0 | CC0-1.0 |
+| [fuzzy](https://github.com/mattyork/fuzzy) | 0.1.3 | MIT |
+| [get-nonce](https://github.com/theKashey/get-nonce) | 1.0.1 | MIT |
+| [hachure-fill](https://github.com/pshihn/hachure-fill) | 0.5.2 | MIT |
+| [image-blob-reduce](https://github.com/nodeca/image-blob-reduce) | 3.0.1 | MIT |
+| [jotai](https://github.com/pmndrs/jotai) | 2.11.0 | MIT |
+| [jotai-scope](https://github.com/jotaijs/jotai-scope) | 0.7.2 | MIT |
+| [lodash.debounce](https://github.com/lodash/lodash) | 4.0.8 | MIT |
+| [lodash.throttle](https://github.com/lodash/lodash) | 4.1.1 | MIT |
+| [nanoid](https://github.com/ai/nanoid) | 3.3.3 | MIT |
+| [open-color](https://github.com/yeun/open-color) | 1.9.1 | MIT |
+| [pako](https://github.com/nodeca/pako) | 2.0.3 | MIT AND Zlib |
+| [path-data-parser](https://github.com/pshihn/path-data-parser) | 0.1.0 | MIT |
+| [perfect-freehand](https://github.com/steveruizok/perfect-freehand) | 1.2.0 | MIT |
+| [pica](https://github.com/nodeca/pica) | 7.1.1 | MIT |
+| [png-chunk-text](https://github.com/hughsk/png-chunk-text) | 1.0.0 | MIT |
+| [png-chunks-encode](https://github.com/hughsk/png-chunks-encode) | 1.0.0 | MIT |
+| [png-chunks-extract](https://github.com/hughsk/png-chunks-extract) | 1.0.0 | MIT |
+| [points-on-curve](https://github.com/pshihn/bezier-points) | 1.0.1 | MIT |
+| [points-on-path](https://github.com/pshihn/points-on-path) | 0.2.1 | MIT |
+| [react-remove-scroll](https://github.com/theKashey/react-remove-scroll) | 2.7.2 | MIT |
+| [react-remove-scroll-bar](https://github.com/theKashey/react-remove-scroll-bar) | 2.3.9 | MIT |
+| [react-style-singleton](https://github.com/theKashey/react-style-singleton) | 2.2.3 | MIT |
+| [roughjs](https://github.com/pshihn/rough) | 4.6.4 | MIT |
+| [sliced](https://github.com/aheckmann/sliced) | 1.0.1 | MIT |
+| [tunnel-rat](https://github.com/pmndrs/tunnel-rat) | 0.1.2 | MIT |
+| [use-callback-ref](https://github.com/theKashey/use-callback-ref/) | 1.3.3 | MIT |
+| [use-sidecar](https://github.com/theKashey/use-sidecar) | 1.1.3 | MIT |
+| [zustand](https://github.com/pmndrs/zustand) | 4.5.7 | MIT |
+
 ## Landing page (`landing/`) · Página del producto
 
 The landing is a separate build (`bun run build:landing`). Besides React and three.js (above), it ships one more package:
@@ -223,6 +294,9 @@ The clock typefaces are **not** in this repository. The browser downloads them f
 | Unbounded | Clock face "Unbounded" |
 
 "Suiza" (Swiss) uses Inter Tight.
+
+The whiteboard's typefaces come inside the Excalidraw package and are served by the app itself, only when a drawing uses them: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito and Virgil are under the SIL Open Font License 1.1, and Comic Shanns is MIT.
+*Las tipografías de la pizarra vienen en el paquete de Excalidraw y las sirve la propia app, solo cuando un dibujo las usa: Assistant, Cascadia Code, Excalifont, Liberation Sans, Lilita One, Nunito y Virgil tienen la SIL Open Font License 1.1, y Comic Shanns es MIT.*
 
 ## Sounds · Sonidos
 
