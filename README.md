@@ -397,7 +397,7 @@ Everything in this repository is free to read and use, but not everything is und
 
 **Can I use it, self-host it or change it?** Yes, for yourself, your team or your company, commercially or not. If you only use it, or change it for yourself, you owe nothing.
 
-**What do I have to share?** If you give a copy to someone, or run a modified version that other people use over a network, you must offer those people the source of your version under AGPL-3.0. Running it unmodified needs nothing more.
+**What do I have to share?** If you give a copy to someone, or run a modified version that other people use over a network, you must offer those people the source of your version under AGPL-3.0. Running it unmodified needs nothing more, as long as the source link in Settings stays where people can find it.
 
 **Can I fork it and publish it?** Yes. Keep the license and copyright notices, offer your source, and use your own name and logo.
 
