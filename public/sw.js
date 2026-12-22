@@ -2,13 +2,21 @@
 // v2: v1 also kept the account's answers (session, tasks, settings), so only the rest moves on.
 const CACHE = 'focus-space-v2'
 
-// The app itself moves to the new cache: without it, it would not open offline until the next visit online.
+// The app itself moves to the new cache: without it, it would not open offline until the next visit online. The
+// account's answers go first, and the old cache goes whatever happens (no space left, say).
 async function moveOn(name) {
   const [old, now] = await Promise.all([caches.open(name), caches.open(CACHE)])
-  for (const req of await old.keys()) {
-    if (new URL(req.url).pathname.startsWith('/api/')) continue
-    const res = await old.match(req)
-    if (res && !(await now.match(req))) await now.put(req, res)
+  const all = await old.keys()
+  const isApi = (req) => new URL(req.url).pathname.startsWith('/api/')
+  await Promise.all(all.filter(isApi).map((req) => old.delete(req)))
+  try {
+    for (const req of all.filter((r) => !isApi(r))) {
+      const res = await old.match(req)
+      if (res && !(await now.match(req))) await now.put(req, res)
+      await old.delete(req) // one at a time: never two copies of everything
+    }
+  } catch {
+    // what is missing is stored again on the next visit online
   }
   await caches.delete(name)
 }

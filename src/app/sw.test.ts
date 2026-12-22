@@ -1,8 +1,8 @@
 import source from '../../public/sw.js?raw'
 import { describe, expect, it, vi } from 'vitest'
 
-/** Runs public/sw.js in a stand-in for the browser's worker, with `names` already in its cache storage. */
-function worker(names: string[] = []) {
+/** Runs public/sw.js in a stand-in for the browser's worker, with `names` already in its cache storage, and room for more or not. */
+function worker(names: string[] = [], full = false) {
   const on: Record<string, (e: unknown) => void> = {}
   const stored = new Map(names.map((name) => [name, new Map<string, Response>()]))
   const caches = {
@@ -12,7 +12,11 @@ function worker(names: string[] = []) {
       const cache = stored.get(name) ?? new Map<string, Response>()
       stored.set(name, cache)
       return {
-        put: async (req: Request, res: Response) => void cache.set(new URL(req.url).pathname, res),
+        put: async (req: Request, res: Response) => {
+          if (full) throw new DOMException('no space', 'QuotaExceededError')
+          cache.set(new URL(req.url).pathname, res)
+        },
+        delete: async (req: Request) => cache.delete(new URL(req.url).pathname),
         keys: async () => [...cache.keys()].map((path) => new Request(`https://focus.example${path}`)),
         match: async (req: Request) => cache.get(new URL(req.url).pathname),
       }
@@ -68,5 +72,15 @@ describe('service worker', () => {
     expect([...sw.stored.get('focus-space-v2')!.keys()]).toEqual(['/'])
     sw.fetch.mockRejectedValue(new TypeError('offline'))
     expect(await sw.get('/')).toBe('app')
+  })
+
+  it('deletes them even with no space left to move the rest', async () => {
+    const sw = worker(['focus-space-v1'], true)
+    const old = sw.stored.get('focus-space-v1')!
+    old.set('/sounds/rain.mp3', new Response('sound'))
+    old.set('/api/account/tasks', new Response('private'))
+    await sw.activate()
+    expect([...sw.stored.keys()]).toEqual(['focus-space-v2'])
+    expect(old.has('/api/account/tasks')).toBe(false)
   })
 })
