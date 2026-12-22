@@ -82,6 +82,9 @@ export function useAmbient() {
     setPrefs((p) => ({ ...p, muted }))
   }, [])
 
+  /** The sleep timer's level: only what is heard changes, never the saved volumes. */
+  const setFade = useCallback((level: number) => engineRef.current?.setFade(level), [])
+
   const saveScene = useCallback((name: string) => {
     const clean = name.trim().slice(0, SCENE_NAME_MAX)
     if (!clean) return
@@ -167,6 +170,7 @@ export function useAmbient() {
     setVariant,
     setSlots,
     setMuted,
+    setFade,
     saveScene,
     applyScene,
     applyMix,

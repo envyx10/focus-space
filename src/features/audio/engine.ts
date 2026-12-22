@@ -4,6 +4,8 @@ import { SYNTH_PREFIX, synthesize } from './synth'
 const FADE_S = 0.4
 // setTargetAtTime reaches ~95% after 3 time constants
 const TAU = FADE_S / 3
+// The sleep timer sends a new level every second: slow enough to join those steps into one smooth slope.
+const SLEEP_TAU = 0.5
 
 /**
  * One recording of a channel. Loops play from a decoded AudioBuffer, not an <audio loop> element: the element
@@ -17,6 +19,8 @@ export type Engine = {
   setVariant(ch: ChannelId, variantId: string): void
   /** Silences the whole mix without touching the per-channel volumes. */
   setMuted(muted: boolean): void
+  /** The sleep timer's level over the whole mix, 0–1, on top of the channel volumes. Muting wins over it. */
+  setFade(level: number): void
   /** Starts (or restarts, after the browser or OS suspended it) the audio. Safe to call on every user gesture. */
   resume(): Promise<void>
   analyser: AnalyserNode
@@ -52,6 +56,8 @@ export function createEngine(ctx: AudioContext, initialVariants: Record<ChannelI
   // Decoded loops are big (~20 MB a minute), so only the ones playing are kept; a failed load is retried next time.
   const buffers = new Map<string, Promise<AudioBuffer>>()
   let started = false
+  let muted = false
+  let fade = 1
 
   for (const id of CHANNEL_IDS) {
     const g = ctx.createGain()
@@ -132,8 +138,14 @@ export function createEngine(ctx: AudioContext, initialVariants: Record<ChannelI
 
   return {
     analyser,
-    setMuted(muted) {
-      master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, TAU)
+    setMuted(on) {
+      muted = on
+      master.gain.setTargetAtTime(muted ? 0 : fade, ctx.currentTime, TAU)
+    },
+    setFade(level) {
+      if (level === fade) return
+      fade = level
+      if (!muted) master.gain.setTargetAtTime(fade, ctx.currentTime, SLEEP_TAU)
     },
     setVolume(ch, v) {
       const clamped = Math.min(1, Math.max(0, v))

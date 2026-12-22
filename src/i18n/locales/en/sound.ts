@@ -6,6 +6,15 @@ export const sound = {
   'tabs.mixer': 'Sounds',
   'tabs.lofi': 'Radio',
 
+  // sleep timer
+  'sleep.title': 'Sleep timer',
+  'sleep.off': 'Off',
+  'sleep.option': '{n} minutes',
+  'sleep.short': '{n} min',
+  'sleep.left': 'Turns off in {n} min',
+  'sleep.fading': 'Fading out…',
+  'sleep.note': 'The ambient sounds and the radio fade to silence. Your mix stays as it is.',
+
   // lofi
   'lofi.play': 'Play the radio',
   'lofi.pauseLabel': 'Pause the radio',
