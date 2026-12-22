@@ -34,17 +34,14 @@ async function send(path: string, body: unknown): Promise<unknown> {
 
 const PROVIDERS: readonly Provider[] = ['google', 'github']
 
-/** Whether this server has accounts, and which providers; off when it can't say (no server behind the page). */
+/** Whether this server has accounts, and which providers. Throws when it can't be reached, which is not the same as "none". */
 export async function fetchConfig(): Promise<AccountConfig> {
-  try {
-    const res = await fetch('/api/account/config')
-    if (!res.ok) return OFF
-    const data = (await res.json()) as Partial<AccountConfig>
-    if (data.accounts !== true) return OFF
-    return { accounts: true, providers: PROVIDERS.filter((p) => data.providers?.includes(p)) }
-  } catch {
-    return OFF
-  }
+  const res = await fetch('/api/account/config')
+  if (res.status >= 500) throw new Error(`HTTP ${res.status}`)
+  // No server behind the page answers with a 404, or with the page itself.
+  const data = (res.ok ? await res.json().catch(() => null) : null) as Partial<AccountConfig> | null
+  if (data?.accounts !== true) return OFF
+  return { accounts: true, providers: PROVIDERS.filter((p) => data.providers?.includes(p)) }
 }
 
 /** The signed-in user, or null. Throws when the server can't be reached (so a network blip doesn't sign anyone out). */

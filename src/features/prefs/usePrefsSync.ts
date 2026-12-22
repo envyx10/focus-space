@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { sessionEnded } from '@/features/auth/api'
 import { freeName } from '@/features/audio/mixLink'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { keepTrying } from '@/shared/lib/keepTrying'
 import { isRecord, readJSON, writeJSON } from '@/shared/lib/storage'
-import { accountPrefs, DEFAULT_PREFS, MAX_SCENES, mergeScenes, parsePrefs, type Prefs, type Scene } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, MAX_SCENES, mergePrefs, mergeScenes, parsePrefs, type Prefs, type Scene } from './prefs'
 
 const URL_PREFS = '/api/account/prefs'
 /** The last account this browser's prefs were folded into: after that first time, the account's prefs win as they are. */
@@ -14,6 +15,8 @@ export const PREFS_SYNCED_KEY = 'focus-space:prefs-synced'
  * others, it did arrive or another device wrote later: those win, and only the mixes made here since are added.
  */
 export const PREFS_UNSENT_KEY = 'focus-space:prefs-unsent'
+/** What the account held when this browser last heard, to know what a change made out of its reach was made over. */
+export const PREFS_HELD_KEY = 'focus-space:prefs-held'
 /** Sliders write prefs on every step: the account gets them once they settle. */
 const DEBOUNCE_MS = 1000
 
@@ -43,6 +46,10 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   const sent = useRef<string | null>(null)
   // What the account held when last heard of, for when a send failed and `sent` says nothing.
   const held = useRef<string | null>(null)
+  const nowHolds = useCallback((body: string) => {
+    held.current = body
+    writeJSON(PREFS_HELD_KEY, body)
+  }, [])
   // The mixes here when the page loaded, or last reconciled. Any other was saved while the session or the account's
   // prefs were on their way: the account can't know it yet.
   const known = useRef(prefs.scenes)
@@ -58,6 +65,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     lastUser.current = null
     localStorage.removeItem(PREFS_SYNCED_KEY)
     localStorage.removeItem(PREFS_UNSENT_KEY)
+    localStorage.removeItem(PREFS_HELD_KEY)
     known.current = DEFAULT_PREFS.scenes
     adoptRef.current(DEFAULT_PREFS)
   }, [userId, adoptRef])
@@ -65,7 +73,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    ;(async () => {
+    const stop = keepTrying(async () => {
       const res = await fetch(URL_PREFS, { headers: headers(userId) })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const { prefs: stored } = (await res.json()) as { prefs?: unknown }
@@ -87,7 +95,8 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
           known.current = next.scenes
           const body = JSON.stringify(accountPrefs(next))
           await put(userId, body, [now])
-          sent.current = held.current = body
+          sent.current = body
+          nowHolds(body)
           if (!cancelled) setReadyFor(userId)
           return
         }
@@ -113,17 +122,17 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       }
       localStorage.removeItem(PREFS_UNSENT_KEY)
       writeJSON(PREFS_SYNCED_KEY, userId)
-      sent.current = held.current = body
+      sent.current = body
+      nowHolds(body)
       if (!cancelled) setReadyFor(userId)
-    })().catch(() => {
-      // unreachable: this browser keeps its prefs, and the next load tries again
     })
     return () => {
       cancelled = true
+      stop()
       sent.current = null
       setReadyFor(null)
     }
-  }, [userId, prefsRef, adoptRef])
+  }, [userId, prefsRef, adoptRef, nowHolds])
 
   const body = JSON.stringify(accountPrefs(prefs))
   const ready = userId !== null && readyFor === userId
@@ -141,14 +150,24 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       const next = parsePrefs(stored)
       const theirs = JSON.stringify(accountPrefs(next))
       if (theirs === mine) return
-      sent.current = held.current = theirs
+      sent.current = theirs
+      nowHolds(theirs)
       known.current = next.scenes
       adoptRef.current(next)
     }
     const listen = () => void onVisible().catch(() => {})
     document.addEventListener('visibilitychange', listen)
     return () => document.removeEventListener('visibilitychange', listen)
-  }, [ready, userId, bodyRef, adoptRef])
+  }, [ready, userId, bodyRef, adoptRef, nowHolds])
+
+  // Changed before the account could be reached (opened offline): noted now, or the account's would win when it is.
+  useEffect(() => {
+    if (ready) return
+    const user = readJSON(PREFS_SYNCED_KEY)
+    const last = readJSON(PREFS_HELD_KEY)
+    if (typeof user !== 'string' || typeof last !== 'string' || body === last || readJSON(PREFS_UNSENT_KEY) !== null) return
+    writeJSON(PREFS_UNSENT_KEY, { userId: user, over: [last] })
+  }, [ready, body])
 
   useEffect(() => {
     if (!ready || body === sent.current) return
@@ -159,24 +178,43 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
     }
     const over = [...new Set([held.current, sent.current])]
     writeJSON(PREFS_UNSENT_KEY, { userId, over })
-    const send = (keepalive = false) => {
-      if (sent.current === body) return
-      sent.current = body
-      put(userId, body, over, keepalive).then(
-        () => (held.current = body),
-        () => (sent.current = null),
+    let started = false
+    const upload = (what: string, keepalive = false) => {
+      sent.current = what
+      return put(userId, what, over, keepalive).then(
+        () => nowHolds(what),
+        () => void (sent.current = null),
       )
     }
-    const timer = setTimeout(send, DEBOUNCE_MS)
+    const send = async () => {
+      if (started) return
+      // Another device may have changed the account since this tab last looked: its changes stay, with this one on top.
+      const res = await fetch(URL_PREFS, { headers: headers(userId) }).catch(() => null)
+      const { prefs: stored } = ((res?.ok && (await res.json().catch(() => null))) || {}) as { prefs?: unknown }
+      // Closed, or changed again here meanwhile: that one is the one to send.
+      if (started || bodyRef.current !== body) return
+      started = true
+      const theirs = isRecord(stored) ? parsePrefs(stored) : null
+      const base = held.current
+      if (!theirs || base === null || [base, body].includes(JSON.stringify(accountPrefs(theirs)))) return upload(body)
+      const next = mergePrefs(parsePrefs(JSON.parse(base)), parsePrefs(JSON.parse(body)), theirs)
+      known.current = next.scenes
+      const sending = upload(JSON.stringify(accountPrefs(next)))
+      adoptRef.current(next)
+      return sending
+    }
+    const timer = setTimeout(() => void send(), DEBOUNCE_MS)
     // Closing the tab inside the debounce still saves the last change.
     const onHide = () => {
       clearTimeout(timer)
-      send(true)
+      if (started) return
+      started = true
+      void upload(body, true)
     }
     addEventListener('pagehide', onHide)
     return () => {
       clearTimeout(timer)
       removeEventListener('pagehide', onHide)
     }
-  }, [ready, userId, body, fromTab])
+  }, [ready, userId, body, fromTab, bodyRef, adoptRef, nowHolds])
 }

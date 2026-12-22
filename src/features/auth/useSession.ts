@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { forgetDraft } from '@/features/tasks/hooks/useTaskDraft'
+import { keepTrying } from '@/shared/lib/keepTrying'
 import * as api from './api'
 import { forgetAccount, onAccountDeleted } from './forgetAccount'
 import { SIGN_IN_ON } from './flags'
@@ -62,19 +63,16 @@ export function useSession(): Session & { user: api.AccountUser | null } {
 
   useEffect(() => (SIGN_IN_ON ? onAccountDeleted(() => void refresh()) : undefined), [refresh])
 
+  // Opened offline, or while the server restarts: who is signed in is found out as soon as it answers.
   useEffect(() => {
     if (!SIGN_IN_ON) return
-    let cancelled = false
-    api.fetchConfig().then((c) => {
-      if (cancelled) return
-      setConfig(c)
-      if (c.accounts) void refresh()
-      else setReady(true)
+    return keepTrying(async () => {
+      const found = await api.fetchConfig()
+      setConfig(found)
+      if (found.accounts) setUser(await api.fetchUser())
+      setReady(true)
     })
-    return () => {
-      cancelled = true
-    }
-  }, [refresh])
+  }, [])
 
   const signIn = useCallback(
     async (email: string, password: string) => {

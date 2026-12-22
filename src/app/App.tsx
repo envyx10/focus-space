@@ -82,6 +82,8 @@ export default function App() {
   // Focus mode (fullscreen, only the clock) is meant to be left alone, and neither it nor fullscreen survives a reload.
   const busy =
     !!boardTask ||
+    // on screen is the only place they are
+    app.tasks.localError ||
     immersive.immersive ||
     timer.running || timer.status === 'waiting' || app.lofi.playing || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
 

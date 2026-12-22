@@ -1,3 +1,4 @@
+import { newId } from '@/shared/lib/id'
 import { sessionEnded } from '@/features/auth/api'
 import type { Task, TaskRepo } from '@/features/tasks/types'
 import { withLock } from '@/shared/lib/lock'
@@ -106,7 +107,7 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
 
   const change = (id: string, c: Omit<Change, 'n'>) => {
     // Written before anything is awaited: a page that is closing gets no further than this.
-    setChange(userId, id, { ...c, n: crypto.randomUUID() } as Change)
+    setChange(userId, id, { ...c, n: newId() } as Change)
     return enqueue(id)
   }
 

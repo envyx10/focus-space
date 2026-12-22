@@ -197,6 +197,25 @@ export function accountPrefs(p: Prefs): Omit<Prefs, (typeof DEVICE_ONLY)[number]
 /** Whether two sets of prefs only differ, if at all, in the live sound. */
 export const samePrefs = (a: Prefs, b: Prefs): boolean => JSON.stringify(accountPrefs(parsePrefs(a))) === JSON.stringify(accountPrefs(parsePrefs(b)))
 
+/**
+ * `theirs` with what changed here (`mine`, since `base`) on top: another device changed the account meanwhile, and neither
+ * side's settings or mixes may cost the other's.
+ */
+export function mergePrefs(base: Prefs, mine: Prefs, theirs: Prefs): Prefs {
+  const differ = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b)
+  const changed = Object.fromEntries(Object.entries(mine).filter(([k, v]) => k !== 'scenes' && differ(v, base[k as keyof Prefs])))
+  const before = new Map(base.scenes.map((s) => [s.name, s]))
+  const here = new Map(mine.scenes.map((s) => [s.name, s]))
+  const kept = theirs.scenes.filter((s) => here.has(s.name) || !before.has(s.name)) // deleted here: gone
+  const scenes = kept.map((s) => {
+    const own = here.get(s.name)
+    return own && differ(own, before.get(s.name)) ? own : s
+  })
+  const names = new Set(theirs.scenes.map((s) => s.name))
+  const added = mine.scenes.filter((s) => !names.has(s.name) && differ(s, before.get(s.name)))
+  return { ...theirs, ...changed, scenes: [...scenes, ...added].slice(0, MAX_SCENES) }
+}
+
 /** The account's mixes first, then this browser's that it lacks (by name), up to MAX_SCENES: no saved mix is lost. */
 export function mergeScenes(account: Scene[], local: Scene[]): Scene[] {
   const names = new Set(account.map((s) => s.name))

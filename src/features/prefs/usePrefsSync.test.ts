@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { accountPrefs, DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, mergePrefs, mergeScenes, type Prefs, type Scene } from './prefs'
 import { usePrefsSync } from './usePrefsSync'
 
 const scene = (name: string): Scene => ({ name, volumes: DEFAULT_PREFS.volumes, variants: DEFAULT_PREFS.variants })
@@ -241,5 +241,56 @@ describe('usePrefsSync after the first time', () => {
     h.rerender({ p: theirs })
     await new Promise((r) => setTimeout(r, 1200))
     expect(puts).toEqual([])
+  })
+
+  /** A tab with the account's prefs in step, on a server other devices also write to. */
+  const live = async (stored: { now: unknown; down?: boolean }, start: Prefs = DEFAULT_PREFS) => {
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (stored.down) throw new TypeError('offline')
+      if (init?.method === 'PUT') stored.now = JSON.parse(String(init.body))
+      return new Response(JSON.stringify({ prefs: stored.now }))
+    })
+    const h = renderHook(() => {
+      const [p, setP] = useState<Prefs>(start)
+      usePrefsSync('u1', p, setP)
+      return { p, setP }
+    })
+    await act(() => new Promise((r) => setTimeout(r, 30)))
+    return h
+  }
+
+  it('a tab that never left the front keeps the mix another device just saved', async () => {
+    const stored = { now: { ...DEFAULT_PREFS, scenes: [scene('vieja')] } as unknown }
+    const h = await live(stored)
+    stored.now = { ...DEFAULT_PREFS, scenes: [scene('vieja'), scene('del móvil')] }
+    act(() => h.result.current.setP((p) => ({ ...p, accent: '#22c55e' })))
+    await waitFor(() => expect(stored.now).toMatchObject({ accent: '#22c55e', scenes: [{ name: 'vieja' }, { name: 'del móvil' }] }), { timeout: 3000 })
+    expect(h.result.current.p.scenes).toHaveLength(2)
+  })
+
+  it('opened offline, a mix saved then gets there once the connection is back', async () => {
+    const stored: { now: unknown; down?: boolean } = { now: DEFAULT_PREFS }
+    const before = await live(stored)
+    before.unmount()
+    stored.down = true
+    const h = await live(stored)
+    act(() => h.result.current.setP((p) => ({ ...p, scenes: [scene('sin red')] })))
+    stored.down = false
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(stored.now).toMatchObject({ scenes: [{ name: 'sin red' }] }), { timeout: 3000 })
+    expect(h.result.current.p.scenes).toHaveLength(1)
+  })
+})
+
+describe('mergePrefs', () => {
+  it('puts what changed here over what changed there', () => {
+    const base = { ...DEFAULT_PREFS, scenes: [scene('a'), scene('b'), scene('c')] }
+    const mine = { ...base, accent: '#22c55e', scenes: [scene('a'), scene('c'), scene('mía')] }
+    const theirs = { ...base, calm: true, scenes: [scene('a'), scene('b'), scene('suya')] }
+    const out = mergePrefs(base, mine, theirs)
+    expect(out).toMatchObject({ accent: '#22c55e', calm: true })
+    // b was deleted here and c there; both new ones stay
+    expect(out.scenes.map((s) => s.name)).toEqual(['a', 'suya', 'mía'])
   })
 })

@@ -4,6 +4,7 @@ import { localRepo } from '@/features/tasks/data/localRepo'
 import { serverRepo, type OnEnded } from '@/features/tasks/data/serverRepo'
 import { moveLocalIntoRemote } from '@/features/tasks/data/sync'
 import type { TaskRepo } from '@/features/tasks/types'
+import { keepTrying } from '@/shared/lib/keepTrying'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 
 /** Set once an account's tasks have been on screen in this browser: its pasted images may be named only there. */
@@ -21,17 +22,16 @@ export function useTaskRepo(user: { id: string } | null, makeRemote: (userId: st
     let cancelled = false
     // The fold-in treats an ended session as the failure it is (serverRepo); the tab's repo keeps changes locally.
     const repo = makeRemote(userId, 'keep')
-    moveLocalIntoRemote(localRepo, makeRemote(userId, 'fail'), userId, (from, to) => moveBoard(from, to, userId)).then(
-      () => {
-        if (cancelled) return
-        writeJSON(ACCOUNT_USED_KEY, true)
-        setRemote({ userId, repo })
-      },
-      // Network failure: stay on local tasks rather than lose them; the next sign-in or load tries again.
-      () => !cancelled && setRemote(null),
-    )
+    // Out of reach: it stays on the local tasks rather than lose them, and tries again.
+    const stop = keepTrying(async () => {
+      await moveLocalIntoRemote(localRepo, makeRemote(userId, 'fail'), userId, (from, to) => moveBoard(from, to, userId))
+      if (cancelled) return
+      writeJSON(ACCOUNT_USED_KEY, true)
+      setRemote({ userId, repo })
+    })
     return () => {
       cancelled = true
+      stop()
       // Signed out (or another user): the next sign-in folds the browser's tasks in again before syncing.
       setRemote(null)
     }

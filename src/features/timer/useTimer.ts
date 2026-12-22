@@ -17,7 +17,7 @@ type Options = {
   chimeSound: Chime
   notify: boolean
   /** Focus time completed (Pomodoro work blocks, free sessions), for the stats. */
-  onFocus?: (focusedMs: number, sessions: number, day: string) => void
+  onFocus?: (focusedMs: number, sessions: number, day: string, endedAt: number) => void
 }
 
 export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) {
@@ -51,7 +51,7 @@ export function useTimer({ chimeVolume, chimeSound, notify, onFocus }: Options) 
         )
       }
       const day = todayKey(new Date(r.focusedAt ?? t))
-      if (r.focusedMs > 0 || r.focusSessions > 0) o.onFocus?.(r.focusedMs, r.focusSessions, day)
+      if (r.focusedMs > 0 || r.focusSessions > 0) o.onFocus?.(r.focusedMs, r.focusSessions, day, r.focusedAt ?? t)
       const worked = r.state.completedWork - s.completedWork
       if (worked > 0 && day === todayKey()) setStore((st) => ({ ...st, day: todayKey(), completedWork: (st.day === todayKey() ? st.completedWork : 0) + worked }))
       setAwaiting(r.state.endsAt === null)

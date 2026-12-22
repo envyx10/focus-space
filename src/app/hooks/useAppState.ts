@@ -40,7 +40,7 @@ export function useAppState() {
     chimeVolume: prefs.muted ? 0 : prefs.chimeVolume,
     chimeSound: prefs.chimeSound,
     notify: prefs.notify,
-    onFocus: (ms, sessions, day) => addFocus(day, ms, sessions),
+    onFocus: (ms, sessions, day, endedAt) => addFocus(day, ms, sessions, endedAt),
   })
   // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
   const { setMuted, setFade } = ambient

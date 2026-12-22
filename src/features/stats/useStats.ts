@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { addBreath, addFocus, loadStats, saveStats, STATS_KEY, type Stats } from './stats'
+import { readJSON, writeJSON } from '@/shared/lib/storage'
+
+const LAST_KEY = 'focus-space:stats-last'
 
 /** The focus statistics of this browser. Every tab adds to what is stored, not to its own copy: another may have added since. */
 export function useStats() {
@@ -25,7 +28,16 @@ export function useStats() {
 
   return {
     stats,
-    addFocus: useCallback((day: string, ms: number, sessions: number) => change((s) => addFocus(s, day, ms, sessions)), [change]),
+    /** `endedAt` tells one block from another: every tab with the timer open sees the same one end. */
+    addFocus: useCallback(
+      (day: string, ms: number, sessions: number, endedAt: number) => {
+        // Another tab has just counted it: nothing to add, only to show.
+        if (readJSON(LAST_KEY) === endedAt) return setStats((shown.current = loadStats()))
+        writeJSON(LAST_KEY, endedAt)
+        change((s) => addFocus(s, day, ms, sessions))
+      },
+      [change],
+    ),
     addBreath: useCallback((day: string, ms: number) => change((s) => addBreath(s, day, ms)), [change]),
   }
 }
