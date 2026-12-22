@@ -8,7 +8,7 @@ export const BODY_MAX = 16_000
 /** Where answers go (server/store.ts in production, a fake in the tests). */
 export type Store = { save(fb: Feedback): void; ping(): void }
 
-/** A built file by its URL path ("/assets/x.js"), or null when there is none. */
+/** A built file by its URL path ("/assets/x.js"), with its ETag if it has one, or null when there is none. */
 export type Files = (path: string) => Promise<Response | null>
 
 export type Provider = 'github' | 'google'
@@ -212,6 +212,17 @@ async function feedback(req: Request, url: URL, ip: string, store: Store, limite
 const cacheControl = (path: string) =>
   path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
 
+/** The file, or an empty 304 when the browser already has this version (If-None-Match, compared weakly). */
+function sendFile(req: Request, file: Response, cache: string): Response {
+  file.headers.set('cache-control', cache)
+  const etag = file.headers.get('etag')
+  const known = req.headers.get('if-none-match')
+  if (!etag || !known) return file
+  const opaque = (tag: string) => tag.trim().replace(/^W\//, '')
+  const match = known.trim() === '*' || known.split(',').some((tag) => opaque(tag) === opaque(etag))
+  return match ? new Response(null, { status: 304, headers: { etag, 'cache-control': cache } }) : file
+}
+
 async function staticFile(req: Request, url: URL, files: Files): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
@@ -224,26 +235,19 @@ async function staticFile(req: Request, url: URL, files: Files): Promise<Respons
   }
   if (path.endsWith('/')) path += 'index.html'
   const file = await files(path)
-  if (file) {
-    file.headers.set('cache-control', cacheControl(path))
-    return file
-  }
+  if (file) return sendFile(req, file, cacheControl(path))
   // A missing bundle file (an old tab asking for a chunk the last deploy replaced) is a real 404: index.html in its
   // place would fail as a module with a confusing MIME-type error.
   if (path.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-cache' } })
   // Clean URLs for the few static pages (/privacy -> privacy.html), as Netlify does.
   if (!path.slice(path.lastIndexOf('/')).includes('.')) {
     const page = await files(`${path}.html`)
-    if (page) {
-      page.headers.set('cache-control', 'no-cache')
-      return page
-    }
+    if (page) return sendFile(req, page, 'no-cache')
   }
   // SPA: any other path gets the app, which routes on the client (like the Netlify /* -> /index.html rewrite).
   const index = await files('/index.html')
   if (!index) return new Response('Not found', { status: 404 })
-  index.headers.set('cache-control', 'no-cache')
-  return index
+  return sendFile(req, index, 'no-cache')
 }
 
 /**

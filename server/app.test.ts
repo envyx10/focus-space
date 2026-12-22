@@ -119,6 +119,54 @@ describe('static files', () => {
     expect((await get('/sw.js')).headers.get('cache-control')).toBe('no-cache')
   })
 
+  describe('with ETags', () => {
+    const version: Record<string, string> = {}
+    const tagged: Files = async (path) =>
+      path in version ? new Response(`body ${version[path]}`, { headers: { etag: `W/"${version[path]}"` } }) : null
+    const ask = (path: string, known?: string) =>
+      createApp({ store: { save() {}, ping() {} }, files: tagged })(
+        new Request(`http://focus.example${path}`, { headers: known ? { 'if-none-match': known } : {} }),
+      )
+
+    beforeEach(() => {
+      for (const path of ['/index.html', '/privacy.html', '/sw.js', '/version.json', '/sounds/rain.mp3']) version[path] = 'v1'
+    })
+
+    it('answers an empty 304 when the browser already has the file', async () => {
+      const first = await ask('/sounds/rain.mp3')
+      expect(first.status).toBe(200)
+      expect(first.headers.get('cache-control')).toBe('no-cache')
+
+      const again = await ask('/sounds/rain.mp3', first.headers.get('etag')!)
+      expect(again.status).toBe(304)
+      expect(await again.text()).toBe('')
+      expect(again.headers.get('etag')).toBe('W/"v1"')
+      expect(again.headers.get('cache-control')).toBe('no-cache')
+      expect(again.headers.get('x-content-type-options')).toBe('nosniff')
+    })
+
+    it('sends the new file when it was replaced under the same name', async () => {
+      version['/sounds/rain.mp3'] = 'v2'
+      const res = await ask('/sounds/rain.mp3', 'W/"v1"')
+      expect(res.status).toBe(200)
+      expect(await res.text()).toBe('body v2')
+    })
+
+    it('understands a strong tag, a list and *', async () => {
+      for (const known of ['"v1"', '"v0", W/"v1"', '*']) expect((await ask('/sounds/rain.mp3', known)).status).toBe(304)
+    })
+
+    it('keeps the pages, sw.js and version.json checked on every load', async () => {
+      for (const path of ['/', '/tasks/42', '/privacy', '/sw.js', '/version.json']) {
+        expect((await ask(path)).headers.get('cache-control')).toBe('no-cache')
+        const same = await ask(path, 'W/"v1"')
+        expect(same.status).toBe(304)
+        expect(same.headers.get('cache-control')).toBe('no-cache')
+        expect((await ask(path, 'W/"v0"')).status).toBe(200)
+      }
+    })
+  })
+
   it('answers 404 to a missing bundle file instead of the app (an old tab after a deploy)', async () => {
     const res = await get('/assets/Scene3D-gone.js')
     expect(res.status).toBe(404)
