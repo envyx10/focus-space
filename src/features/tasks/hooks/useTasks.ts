@@ -13,9 +13,13 @@ export function useTasks(repo: TaskRepo) {
   // "loaded" also comes after a failed read, with whatever was on screen before; this one, only once the list was read.
   const [readRepo, setReadRepo] = useState<TaskRepo | null>(null)
   const read = readRepo === repo
-  const [error, setError] = useState(false)
+  // The repo that couldn't save: another one (signing in or out) starts without the warning.
+  const [failing, setFailing] = useState<TaskRepo | null>(null)
+  const error = failing === repo
+  const setError = useCallback((on: boolean) => setFailing(on ? repo : null), [repo])
   // The browser itself refused to store (not a network failure): what's on screen is the only copy until a retry works.
-  const [localError, setLocalError] = useState(false)
+  const [notStored, setLocalError] = useState(false)
+  const localError = error && notStored
   // Tasks changed in memory whose last write failed: written again with the next change or retry.
   const unsaved = useRef(new Set<string>())
   // Always the list on screen: show() sets it with every change, so callbacks never act on a stale copy.
@@ -38,10 +42,12 @@ export function useTasks(repo: TaskRepo) {
     setReadRepo(repo)
     // Reading also sends what was waiting: with nothing left, the warning goes.
     if (repo.unsent && !unsaved.current.size) setError(repo.unsent())
-  }, [repo])
+  }, [repo, setError])
 
   useEffect(() => {
     generation.current++
+    // What the list before could not save is not this one's problem.
+    unsaved.current.clear()
     reload().catch(() => setLoadedRepo(repo))
   }, [reload, repo])
 
@@ -66,7 +72,7 @@ export function useTasks(repo: TaskRepo) {
         if (!repo.unsent?.()) await reload().catch(() => {})
       }
     },
-    [repo, reload],
+    [repo, reload, setError],
   )
 
   const commit = useCallback(
@@ -74,7 +80,7 @@ export function useTasks(repo: TaskRepo) {
       const prev = new Map(tasksRef.current.map((t) => [t.id, t]))
       show(next)
       const changed = next.filter((t) => prev.get(t.id) !== t || unsaved.current.has(t.id))
-      await persist(() => Promise.all(changed.map((t) => repo.save(t))), changed.map((t) => t.id))
+      await persist(() => (repo.saveMany ? repo.saveMany(changed) : Promise.all(changed.map((t) => repo.save(t)))), changed.map((t) => t.id))
     },
     [repo, persist],
   )

@@ -1,21 +1,24 @@
 import { sessionEnded } from '@/features/auth/api'
 import type { Task, TaskRepo } from '@/features/tasks/types'
-import { isTask, localRepo } from './localRepo'
-import { pick, readOutbox, setChange, withOutbox, type Change } from './outbox'
-import { notePending } from './pending'
+import { withLock } from '@/shared/lib/lock'
+import { isTask } from './localRepo'
+import { getChange, pick, setChange, waitingIds, withOutbox, type Change } from './outbox'
 
 const BASE = '/api/account/tasks'
 /** Reads again when something was written meanwhile, this many times at most. */
 const REREADS = 3
+/** Requests on their way at once: an import would otherwise start thousands. */
+const AT_ONCE = 6
 
 /** How a repo meets a change the account didn't take: `keep` it in this browser and send it again, or `fail` like any other error. */
 export type OnEnded = 'keep' | 'fail'
 
 /**
  * The signed-in account's tasks on the self-hosted server (server/app.ts). The session cookie says whose they are;
- * `userId` names it for the changes kept in this browser. The tab's own repo keeps them (`keep`): in the outbox while
- * the server can't be reached or refuses them, and in the browser's own list once the session has ended. A failed save
- * still throws, so the page can say so, but it is not lost. The sign-in fold-in must `fail` instead: it removes each
+ * `userId` names it for the changes kept in this browser. The tab's own repo keeps them (`keep`) in the outbox while the
+ * server can't be reached or refuses them, and also when the session has ended or is someone else's: they wait there
+ * for this account, out of sight of whoever comes next. A failed save still throws, so the page can say so, but it is
+ * not lost. The sign-in fold-in must `fail` instead: it removes each
  * task from the browser once the account holds it, which a kept change never got to.
  *
  * Only what changed of a task is sent: another device may have changed the rest since this one read it.
@@ -42,31 +45,47 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
   const put = (t: Task) => send(at(t.id), { method: 'PUT', body: JSON.stringify(t) })
 
   async function deliver(id: string): Promise<void> {
-    const change = readOutbox(userId)[id]
+    // Read under the lock: another tab may have just sent it.
+    const change = getChange(userId, id)
     if (!change) return
     const removed = 'removed' in change
-    const res = removed
+    const first = removed
       ? await send(at(id), { method: 'DELETE' })
       : change.fields
         ? await send(at(id), { method: 'PATCH', body: JSON.stringify(pick(change.task, change.fields)) })
         : await put(change.task)
-    const gone = res.status === 404 && !removed // deleted on another device: that wins
-    if (res.status === 401) {
-      // The tab falls back to the browser's list, and the change is replayed at this account's next sign-in.
-      if (removed) await localRepo.remove(id)
-      else await localRepo.save(change.task)
-      notePending(userId, removed ? 'removed' : 'saved', id)
-    } else if (!gone) ok(res)
+    // A server gone back to a version from before partial changes.
+    const res = first.status === 405 && !removed ? await put(change.task) : first
+    // Its session is over: nothing to report, it goes when the account is back.
+    if (res.status === 401) return
+    // Deleted on another device: that wins. Only when the server says just that: any proxy can answer 404.
+    const gone = res.status === 404 && !removed && ((await res.json().catch(() => null)) as { error?: string } | null)?.error === 'no-task'
+    if (!gone) ok(res)
     writes++
     if (removed || gone) known.delete(id)
     else known.set(id, { ...known.get(id), ...change.task })
     // Changed again while this was on its way: that one is next in the queue.
-    if (readOutbox(userId)[id]?.n === change.n) setChange(userId, id, undefined)
+    if (getChange(userId, id)?.n === change.n) setChange(userId, id, undefined)
     if (gone) changedElsewhere()
   }
 
+  let busy = 0
+  const line: (() => void)[] = []
+  const slot = async (work: () => Promise<void>) => {
+    if (busy >= AT_ONCE) await new Promise<void>((go) => line.push(go))
+    else busy++
+    try {
+      await work()
+    } finally {
+      // The place goes straight to the next in line, if there is one.
+      const next = line.shift()
+      if (next) next()
+      else busy--
+    }
+  }
+
   const enqueue = (id: string): Promise<void> => {
-    const turn = (queues.get(id) ?? Promise.resolve()).catch(() => {}).then(() => deliver(id))
+    const turn = (queues.get(id) ?? Promise.resolve()).catch(() => {}).then(() => slot(() => withLock(`task:${id}`, () => deliver(id))))
     queues.set(id, turn)
     const done = () => void (queues.get(id) === turn && queues.delete(id))
     turn.then(done, done)
@@ -94,31 +113,42 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
 
   return {
     async list() {
-      await Promise.all(Object.keys(readOutbox(userId)).map((id) => enqueue(id).catch(() => {})))
+      await Promise.all(waitingIds(userId).map((id) => enqueue(id).catch(() => {})))
       let list: Task[]
       let before: number
       let tries = 0
       // A list asked for before a save would show the task as it was.
-      do {
-        before = writes
-        list = await read()
-      } while (before !== writes && tries++ < REREADS)
+      try {
+        do {
+          before = writes
+          list = await read()
+        } while (before !== writes && tries++ < REREADS)
+      } catch (e) {
+        // Out of reach: what was last seen, with what is waiting, another tab's included.
+        if (!known.size) throw e
+        return withOutbox(userId, [...known.values()])
+      }
       known.clear()
       for (const t of list) known.set(t.id, t)
       return withOutbox(userId, list)
     },
     async save(t) {
-      const waiting = readOutbox(userId)[t.id]
+      const waiting = getChange(userId, t.id)
       const base = known.get(t.id)
       const unsent = waiting && 'task' in waiting ? waiting : undefined
       // Not in the account yet, or taken out of it: whole.
       if (!base || unsent?.fields === null || (waiting && 'removed' in waiting)) return change(t.id, { task: t, fields: null })
       const keys = [...new Set([...Object.keys(base), ...Object.keys(t)])] as (keyof Task)[]
-      const fields = new Set([...(unsent?.fields ?? []), ...keys.filter((k) => base[k] !== t[k])])
-      if (fields.size) await change(t.id, { task: t, fields: [...fields] })
+      const mine = keys.filter((k) => base[k] !== t[k])
+      // Waiting from another tab, which this one may not have seen: its text stays, and only what changed here is added.
+      const theirs = (unsent?.fields ?? []).filter((k) => !mine.includes(k))
+      const task = unsent ? { ...t, ...pick(unsent.task, theirs) } : t
+      const fields = [...theirs, ...mine]
+      if (fields.length) await change(t.id, { task, fields })
     },
     remove: (id) => change(id, { removed: true }),
-    unsent: () => Object.keys(readOutbox(userId)).length > 0,
+    // On their way right now is not "couldn't be saved".
+    unsent: () => waitingIds(userId).some((id) => !queues.has(id)),
     // Another device may have changed the tasks: read them again whenever this tab comes back to the front, or online.
     subscribe(onChange) {
       changedElsewhere = onChange

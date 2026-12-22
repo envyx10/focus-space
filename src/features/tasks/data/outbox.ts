@@ -13,42 +13,51 @@ export const OUTBOX_KEY = 'focus-space:tasks:outbox'
 /** `fields`: what changed of a task the account already has; null for a new one, sent whole. `n` tells a newer change from the one being sent. */
 export type Change = { n: string } & ({ task: Task; fields: (keyof Task)[] | null } | { removed: true })
 
-type Box = Record<string, Record<string, Change>>
-
 const isChange = (v: unknown): v is Change =>
   isRecord(v) && typeof v.n === 'string' && (v.removed === true || (isTask(v.task) && (v.fields === null || Array.isArray(v.fields))))
 
-function readAll(): Box {
-  const raw = readJSON(OUTBOX_KEY)
-  const out: Box = {}
-  if (!isRecord(raw)) return out
-  for (const [user, changes] of Object.entries(raw)) {
-    if (isRecord(changes)) out[user] = Object.fromEntries(Object.entries(changes).filter((e): e is [string, Change] => isChange(e[1])))
+// One entry per task: an import of thousands would otherwise write the whole list again for each.
+const prefix = (userId: string) => `${OUTBOX_KEY}:${userId}:`
+
+// What could not be written (storage full or blocked): it lives here for as long as the tab does.
+const inMemory = new Map<string, Change>()
+
+export function getChange(userId: string, id: string): Change | undefined {
+  const key = prefix(userId) + id
+  const kept = inMemory.get(key) ?? readJSON(key)
+  return isChange(kept) ? kept : undefined
+}
+
+/** The tasks of this account with something waiting. */
+export function waitingIds(userId: string): string[] {
+  const start = prefix(userId)
+  const keys = new Set(inMemory.keys())
+  try {
+    for (let i = 0; i < localStorage.length; i++) keys.add(localStorage.key(i)!)
+  } catch {
+    // storage blocked: only what this tab holds
+  }
+  return [...keys].filter((k) => k.startsWith(start)).map((k) => k.slice(start.length))
+}
+
+export function readOutbox(userId: string): Record<string, Change> {
+  const out: Record<string, Change> = {}
+  for (const id of waitingIds(userId)) {
+    const change = getChange(userId, id)
+    if (change) out[id] = change
   }
   return out
 }
 
-// What could not be written (storage full or blocked): it lives here for as long as the tab does.
-const inMemory: Box = {}
-
-export function readOutbox(userId: string): Record<string, Change> {
-  return { ...readAll()[userId], ...inMemory[userId] }
-}
-
 /** Keeps the change (undefined: there is none any more) for this account's task. */
 export function setChange(userId: string, id: string, change: Change | undefined): void {
-  const all = readAll()
-  const own = { ...all[userId] }
-  if (change) own[id] = change
-  else delete own[id]
-  if (Object.keys(own).length) all[userId] = own
-  else delete all[userId]
-  delete inMemory[userId]?.[id]
+  const key = prefix(userId) + id
+  inMemory.delete(key)
   try {
-    if (Object.keys(all).length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(all))
-    else localStorage.removeItem(OUTBOX_KEY)
+    if (change) localStorage.setItem(key, JSON.stringify(change))
+    else localStorage.removeItem(key)
   } catch {
-    if (change) (inMemory[userId] ??= {})[id] = change
+    if (change) inMemory.set(key, change)
   }
 }
 

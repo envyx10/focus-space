@@ -168,6 +168,9 @@ export default function RichEditor({ value, onChange, onBlur, onImageFailed, lab
   // Where the "/" was when Escape closed the menu: it stays closed for that "/" (a new one opens it again).
   const dismissed = useRef<number | null>(null)
 
+  // The text as the editor first gave it back, until something is really changed.
+  const opened = useRef<string | null>(null)
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -227,7 +230,13 @@ export default function RichEditor({ value, onChange, onBlur, onImageFailed, lab
         return false
       },
     },
-    onUpdate: ({ editor: e }) => onChange(e.getMarkdown()),
+    onUpdate: ({ editor: e }) => {
+      const md = e.getMarkdown()
+      // Just focusing can add an empty last line: nobody has written anything yet.
+      if (md.trim() === opened.current) return
+      opened.current = null
+      onChange(md)
+    },
     onBlur: () => onBlur?.(),
     onTransaction: ({ editor: e }) => {
       const found = slashAt(e)
@@ -244,6 +253,10 @@ export default function RichEditor({ value, onChange, onBlur, onImageFailed, lab
       setSlash(next)
     },
   })
+
+  useLayoutEffect(() => {
+    opened.current = editor?.getMarkdown().trim() ?? null
+  }, [editor])
 
   // The menu is fixed to the window: when the page scrolls or the window resizes, it follows the cursor.
   const menuOpen = slash !== null
