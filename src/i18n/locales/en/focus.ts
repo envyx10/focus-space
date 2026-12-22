@@ -1,5 +1,7 @@
 /** Header, clock panel and alerts. */
 export const focus = {
+  'app.title': 'Focus/Space: Pomodoro, white noise and lofi to help you focus',
+
   // header
   'header.session': 'Session {n}',
   'status.running': 'Running',

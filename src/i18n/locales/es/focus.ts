@@ -1,5 +1,8 @@
 /** Header, clock panel and alerts. */
 export const focus = {
+  // The page title at rest, the one search engines show. index.html has the Spanish one too.
+  'app.title': 'Focus/Space: Pomodoro, ruido blanco y lofi para concentrarte',
+
   // header
   'header.session': 'Sesión {n}',
   'status.running': 'En curso',
