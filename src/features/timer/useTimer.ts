@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useT } from '@/i18n'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { tick } from '@/shared/lib/tick'
 import { chime, notifyPhase, primeChime, type Chime } from './alerts'
 import { phaseLabel } from './labels'
 import { advance, extend, initialState, pause, remaining, reset, skip, start, withConfig, type TimerConfig, type TimerMode, type TimerState } from './timer'
@@ -10,24 +11,6 @@ const MIN = 60_000
 const EXTEND_MS = 5 * MIN
 
 export type TimerStatus = 'running' | 'paused' | 'waiting' | 'idle'
-
-/**
- * Calls fn every `ms`. A background tab throttles setInterval (Chrome: about once a minute after 5 min hidden),
- * which would delay the chime and the notification; a worker's timer is not throttled that way.
- * shortcut: falls back to setInterval where Workers or blob: URLs are unavailable (tests, strict CSP).
- */
-function tick(fn: () => void, ms: number): () => void {
-  try {
-    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms})`]))
-    const worker = new Worker(url)
-    URL.revokeObjectURL(url)
-    worker.onmessage = fn
-    return () => worker.terminate()
-  } catch {
-    const id = setInterval(fn, ms)
-    return () => clearInterval(id)
-  }
-}
 
 type Options = {
   chimeVolume: number

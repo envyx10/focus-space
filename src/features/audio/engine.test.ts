@@ -130,4 +130,18 @@ describe('engine mute', () => {
     e.setMuted(false)
     expect(master.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, expect.any(Number))
   })
+
+  it('the sleep fade moves the master gain, mute wins over it, and unmuting goes back to the current level', () => {
+    const { ctx } = fakeCtx()
+    const e = createEngine(ctx as unknown as AudioContext, DEFAULT_PREFS.variants, load)
+    const { gain } = ctx.createGain.mock.results[0].value
+    e.setFade(0.25)
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(0.25, 0, expect.any(Number))
+    e.setMuted(true)
+    // the timer ends: muted first, then its level is reset, which must not bring the sound back
+    e.setFade(1)
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, expect.any(Number))
+    e.setMuted(false)
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, expect.any(Number))
+  })
 })

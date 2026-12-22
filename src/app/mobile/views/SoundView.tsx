@@ -4,7 +4,9 @@ import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
 import { haptic } from '@/app/mobile/platform'
 import { channel, CHANNEL_IDS, nextVariant, type ChannelId } from '@/features/audio/channels'
+import SleepOptions from '@/features/audio/SleepOptions'
 import type { Ambient } from '@/features/audio/useAmbient'
+import type { SleepTimer } from '@/features/audio/useSleepTimer'
 import { GROUP_SIZE, isXmasSeason, STATIONS, stationGroup, stepStation, toggleXmas, type Lofi } from '@/features/lofi/useYouTubeLofi'
 import PodcastPlayer from '@/features/podcast/PodcastPlayer'
 import { useT } from '@/i18n'
@@ -14,6 +16,7 @@ import Icon from '@/shared/ui/Icon'
 type Props = {
   ambient: Ambient
   lofi: Lofi
+  sleep: SleepTimer
   onStation: (i: number) => void
 }
 
@@ -55,7 +58,7 @@ function ChannelRow({ id, ambient }: { id: ChannelId; ambient: Props['ambient'] 
   )
 }
 
-export default function SoundView({ ambient, lofi, onStation }: Props) {
+export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
   const t = useT()
   const { prefs } = ambient
   const [more, setMore] = useState(false)
@@ -157,6 +160,11 @@ export default function SoundView({ ambient, lofi, onStation }: Props) {
             <span>{t('lofi.vol', { n: pad2(lofiPct) })}</span>
             <Slider value={prefs.lofiVolume} onChange={ambient.setLofiVolume} label={t('lofi.volume')} onAccent={!unavailable} disabled={unavailable} />
           </div>
+        </section>
+
+        <section className="m-group">
+          <h2 className="m-group-h">{t('sleep.title')}</h2>
+          <SleepOptions sleep={sleep} segClass="m-seg m-sleep" noteClass={`m-group-note m-sleep-note${sleep.minutes === null ? '' : ' is-on'}`} onPick={haptic} />
         </section>
 
         <section className="m-group">
