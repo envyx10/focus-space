@@ -35,6 +35,11 @@ export const sound = {
   'lofi.volume': 'Volumen de la radio',
   'lofi.vol': 'Vol {n}',
 
+  // the saved mixes, beside the mixer
+  'mix.mine': 'Mis mezclas',
+  'mix.mineEmpty': 'Guarda aquí la mezcla que suena para volver a ella con un clic.',
+  'mix.saveEmpty': 'Sube algún sonido para guardar la mezcla.',
+
   // sharing a mix by link
   'mix.share': 'Compartir mezcla',
   'mix.shareNow': 'Compartir mezcla actual',
