@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useAmbient } from '@/features/audio/useAmbient'
+import { useSleepTimer } from '@/features/audio/useSleepTimer'
 import { useClaimGate } from '@/features/auth/useClaim'
 import { useSession } from '@/features/auth/useSession'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
@@ -35,7 +36,12 @@ export function useAppState() {
     notify: prefs.notify,
     onFocus: (ms, sessions) => setStats((s) => addFocus(s, todayKey(), ms, sessions)),
   })
-  const lofi = useYouTubeLofi(prefs.lofiVolume, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
+  // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
+  const { setMuted, setFade } = ambient
+  const sleep = useSleepTimer(() => setMuted(true))
+  useEffect(() => setFade(sleep.gain), [setFade, sleep.gain])
+  // The radio is YouTube's player, outside our Web Audio graph: the fade goes through its own volume.
+  const lofi = useYouTubeLofi(prefs.lofiVolume * sleep.gain, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
   const session = useSession()
   // The account only syncs once there's no question about its data pending (useClaim).
   const { claim, syncUser } = useClaimGate(session.user)
@@ -79,6 +85,7 @@ export function useAppState() {
     stats,
     timer,
     lofi,
+    sleep,
     selectStation,
     session,
     claim,

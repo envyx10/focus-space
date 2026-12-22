@@ -97,7 +97,7 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
               />
             )}
             {id === 'tasks' && <TasksView tasks={tasks} synced={app.synced} onFocus={() => onTab('focus')} />}
-            {id === 'sound' && <SoundView ambient={ambient} lofi={app.lofi} onStation={app.selectStation} />}
+            {id === 'sound' && <SoundView ambient={ambient} lofi={app.lofi} sleep={app.sleep} onStation={app.selectStation} />}
             {id === 'settings' && (
               <SettingsView
                 ambient={ambient}
