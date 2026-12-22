@@ -27,6 +27,10 @@
   background: var(--rule);
   border: 1px solid var(--rule);
 }
+/* seven keys leave the last one alone in its row, in three columns, two or one: it takes the whole row */
+.keycell:last-child {
+  grid-column: 1 / -1;
+}
 .keycell {
   display: flex;
   align-items: center;
