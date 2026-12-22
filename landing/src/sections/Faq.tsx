@@ -13,7 +13,7 @@ const QA: [string, string][] = [
   ['¿Funciona en el móvil?', 'Sí. Por debajo de 1024 px pasa a una sola columna con controles a todo el ancho, y puedes añadirla a tu pantalla de inicio como una app.'],
   [
     '¿Puedo usarla o alojarla yo?',
-    'Sí, para ti, tu equipo o tu empresa. El código es FSL-1.1-MIT: cualquier uso salvo un producto comercial que compita con ella, y cada versión pasa a MIT a los dos años.',
+    'Sí, para ti, tu equipo o tu empresa. El código es abierto, con licencia AGPL-3.0: si ofreces a otros una versión modificada, tienes que compartir su código.',
   ],
   ['¿Qué se carga de fuera?', 'Las tipografías del reloj, desde Google Fonts, y la radio lofi, un reproductor oficial de YouTube, que puede poner sus cookies cuando le das al play. Si pegas un enlace, suena en el reproductor de ese servicio (YouTube, Spotify o Apple Podcasts), también con sus cookies. La app no pone cookies propias ni te sigue; las visitas solo se cuentan de forma anónima.'],
 ]
