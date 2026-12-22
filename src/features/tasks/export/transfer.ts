@@ -1,3 +1,4 @@
+import { newId } from '@/shared/lib/id'
 import { MAX_DESC, MAX_TEXT } from '@/features/tasks/constants'
 import { PRIORITIES, type Priority, type Task } from '@/features/tasks/types'
 import { isRecord } from '@/shared/lib/storage'
@@ -24,7 +25,7 @@ export function makeTask(text: string, done: boolean, createdAt?: string, descri
   if (!clean) return null
   // Always ISO: it sorts as text and Postgres accepts it, which a loose Date.parse string may not.
   const when = new Date(createdAt && !Number.isNaN(Date.parse(createdAt)) ? createdAt : Date.now()).toISOString()
-  const task: Task = { id: crypto.randomUUID(), text: clean, done, active: false, createdAt: when }
+  const task: Task = { id: newId(), text: clean, done, active: false, createdAt: when }
   if (description?.trim()) task.description = description.slice(0, MAX_DESC)
   if (priority) task.priority = priority
   return task

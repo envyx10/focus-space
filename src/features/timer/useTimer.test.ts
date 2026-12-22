@@ -18,7 +18,7 @@ describe('useTimer', () => {
     act(() => result.current.start())
     vi.setSystemTime(new Date(2026, 11, 20, 9, 0))
     act(() => void vi.advanceTimersByTime(300))
-    expect(onFocus.mock.calls).toEqual([[25 * MIN, 1, '2026-12-18']])
+    expect(onFocus.mock.calls).toEqual([[25 * MIN, 1, '2026-12-18', new Date(2026, 11, 18, 21, 25).getTime()]])
     expect(result.current.status).toBe('waiting')
     expect(result.current.sessionNumber).toBe(1)
   })

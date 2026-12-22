@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { accountPrefs, DEFAULT_PREFS, mergeScenes, type Prefs, type Scene } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, mergePrefs, mergeScenes, type Prefs, type Scene } from './prefs'
 import { usePrefsSync } from './usePrefsSync'
 
 const scene = (name: string): Scene => ({ name, volumes: DEFAULT_PREFS.volumes, variants: DEFAULT_PREFS.variants })
@@ -241,5 +241,142 @@ describe('usePrefsSync after the first time', () => {
     h.rerender({ p: theirs })
     await new Promise((r) => setTimeout(r, 1200))
     expect(puts).toEqual([])
+  })
+
+  /** A tab with the account's prefs in step, on a server other devices also write to. */
+  const live = async (stored: { now: unknown; down?: boolean }, start: Prefs = DEFAULT_PREFS) => {
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (stored.down) throw new TypeError('offline')
+      if (init?.method === 'PUT') stored.now = JSON.parse(String(init.body))
+      return new Response(JSON.stringify({ prefs: stored.now }))
+    })
+    const h = renderHook(() => {
+      const [p, setP] = useState<Prefs>(start)
+      usePrefsSync('u1', p, setP)
+      return { p, setP }
+    })
+    await act(() => new Promise((r) => setTimeout(r, 30)))
+    return h
+  }
+
+  it('a tab that never left the front keeps the mix another device just saved', async () => {
+    const stored = { now: { ...DEFAULT_PREFS, scenes: [scene('vieja')] } as unknown }
+    const h = await live(stored)
+    stored.now = { ...DEFAULT_PREFS, scenes: [scene('vieja'), scene('del móvil')] }
+    act(() => h.result.current.setP((p) => ({ ...p, accent: '#22c55e' })))
+    await waitFor(() => expect(stored.now).toMatchObject({ accent: '#22c55e', scenes: [{ name: 'vieja' }, { name: 'del móvil' }] }), { timeout: 3000 })
+    expect(h.result.current.p.scenes).toHaveLength(2)
+  })
+
+  it('opened offline, a mix saved then gets there once the connection is back', async () => {
+    const stored: { now: unknown; down?: boolean } = { now: DEFAULT_PREFS }
+    const before = await live(stored)
+    before.unmount()
+    stored.down = true
+    const h = await live(stored)
+    act(() => h.result.current.setP((p) => ({ ...p, scenes: [scene('sin red')] })))
+    stored.down = false
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(stored.now).toMatchObject({ scenes: [{ name: 'sin red' }] }), { timeout: 3000 })
+    expect(h.result.current.p.scenes).toHaveLength(1)
+  })
+
+  it('signing out while the first upload is on its way leaves nothing that could overwrite the account later', async () => {
+    let finish = () => {}
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') await new Promise<void>((r) => (finish = r))
+      return new Response(JSON.stringify({ prefs: null }))
+    })
+    const h = renderHook(({ user, p }) => usePrefsSync(user, p, vi.fn()), { initialProps: { user: 'u1' as string | null, p: DEFAULT_PREFS as Prefs } })
+    await act(() => new Promise((r) => setTimeout(r, 20)))
+    h.rerender({ user: null, p: DEFAULT_PREFS })
+    await act(async () => finish())
+    h.rerender({ user: null, p: { ...DEFAULT_PREFS, accent: '#22c55e' } })
+    await act(() => new Promise((r) => setTimeout(r, 20)))
+    for (const key of ['prefs-synced', 'prefs-held', 'prefs-unsent']) expect(localStorage.getItem(`focus-space:${key}`), key).toBeNull()
+  })
+
+  it('a mix deleted offline stays deleted', async () => {
+    const stored: { now: unknown; down?: boolean } = { now: { ...DEFAULT_PREFS, scenes: [scene('a'), scene('b')] } }
+    const both: Prefs = { ...DEFAULT_PREFS, scenes: [scene('a'), scene('b')] }
+    ;(await live(stored, both)).unmount()
+    stored.down = true
+    const h = await live(stored, both)
+    act(() => h.result.current.setP((p) => ({ ...p, scenes: p.scenes.filter((s) => s.name === 'a') })))
+    stored.down = false
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(stored.now).toMatchObject({ scenes: [{ name: 'a' }] }))
+    expect((stored.now as Prefs).scenes).toHaveLength(1)
+    expect(h.result.current.p.scenes).toHaveLength(1)
+  })
+
+  it('a change that could not be sent goes as soon as the connection is back', async () => {
+    const stored: { now: unknown; down?: boolean } = { now: DEFAULT_PREFS }
+    const h = await live(stored)
+    stored.down = true
+    act(() => h.result.current.setP((p) => ({ ...p, accent: '#22c55e' })))
+    await act(() => new Promise((r) => setTimeout(r, 1200)))
+    stored.down = false
+    act(() => void dispatchEvent(new Event('online')))
+    await waitFor(() => expect(stored.now).toMatchObject({ accent: '#22c55e' }))
+  })
+
+  it('undoing a change while it is being sent leaves it undone', async () => {
+    let stored: unknown = DEFAULT_PREFS
+    let finish: (() => void) | null = null
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') {
+        stored = JSON.parse(String(init.body))
+        if (!finish) await new Promise<void>((r) => (finish = r))
+      }
+      return new Response(JSON.stringify({ prefs: stored }))
+    })
+    const h = renderHook(() => {
+      const [p, setP] = useState<Prefs>(DEFAULT_PREFS)
+      usePrefsSync('u1', p, setP)
+      return { p, setP }
+    })
+    await act(() => new Promise((r) => setTimeout(r, 30)))
+    act(() => h.result.current.setP((p) => ({ ...p, calm: true })))
+    await waitFor(() => expect(finish).not.toBeNull(), { timeout: 3000 })
+    act(() => h.result.current.setP((p) => ({ ...p, calm: false })))
+    await act(async () => finish!())
+    await waitFor(() => expect(stored).toMatchObject({ calm: false }), { timeout: 3000 })
+    expect(h.result.current.p.calm).toBe(false)
+  })
+
+  it('a change undone before it is sent leaves nothing waiting', async () => {
+    const h = await live({ now: DEFAULT_PREFS })
+    act(() => h.result.current.setP((p) => ({ ...p, calm: true })))
+    expect(localStorage.getItem('focus-space:prefs-unsent')).not.toBeNull()
+    act(() => h.result.current.setP((p) => ({ ...p, calm: false })))
+    expect(localStorage.getItem('focus-space:prefs-unsent')).toBeNull()
+  })
+
+  it("while another tab's change is waiting, what the account says does not undo it here", async () => {
+    const stored: { now: unknown } = { now: DEFAULT_PREFS }
+    const h = await live(stored)
+    stored.now = { ...DEFAULT_PREFS, accent: '#3b82f6' }
+    localStorage.setItem('focus-space:prefs-unsent', '{"userId":"u1","over":[]}')
+    const front = () => act(async () => (document.dispatchEvent(new Event('visibilitychange')), await new Promise((r) => setTimeout(r, 30))))
+    await front()
+    expect(h.result.current.p.accent).toBe(DEFAULT_PREFS.accent)
+    localStorage.removeItem('focus-space:prefs-unsent')
+    await front()
+    expect(h.result.current.p.accent).toBe('#3b82f6')
+  })
+})
+
+describe('mergePrefs', () => {
+  it('puts what changed here over what changed there', () => {
+    const base = { ...DEFAULT_PREFS, scenes: [scene('a'), scene('b'), scene('c')] }
+    const mine = { ...base, accent: '#22c55e', scenes: [scene('a'), scene('c'), scene('mía')] }
+    const theirs = { ...base, calm: true, scenes: [scene('a'), scene('b'), scene('suya')] }
+    const out = mergePrefs(base, mine, theirs)
+    expect(out).toMatchObject({ accent: '#22c55e', calm: true })
+    // b was deleted here and c there; both new ones stay
+    expect(out.scenes.map((s) => s.name)).toEqual(['a', 'suya', 'mía'])
   })
 })

@@ -1,3 +1,5 @@
+import { newId } from '@/shared/lib/id'
+
 /**
  * Images pasted or dropped into a task description. They live in this browser's IndexedDB, not in the description:
  * the description (Markdown, kept in localStorage and capped at MAX_DESC) only holds `fs-img:<id>`, so a few
@@ -59,7 +61,7 @@ export const setImageOwner = (id: string | null): void => void (owner = id)
 
 /** Stores an image and returns the `fs-img:` address to put in the description. */
 export async function saveImage(file: Blob): Promise<string> {
-  const id = crypto.randomUUID()
+  const id = newId()
   const blob = await shrink(file).catch(() => file)
   await run('readwrite', (images, owners) => (images.put(blob, id), owners.put(owner, id)))
   return `${IMAGE_SCHEME}${id}`

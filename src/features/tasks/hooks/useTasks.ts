@@ -1,3 +1,4 @@
+import { newId } from '@/shared/lib/id'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LocalSaveError } from '@/features/tasks/data/localRepo'
 import { byPriority, reorder, sortTasks } from '@/features/tasks/order'
@@ -89,7 +90,7 @@ export function useTasks(repo: TaskRepo) {
     async (text: string) => {
       const clean = text.trim()
       if (!clean) return
-      const t: Task = { id: crypto.randomUUID(), text: clean, done: false, active: false, createdAt: new Date().toISOString() }
+      const t: Task = { id: newId(), text: clean, done: false, active: false, createdAt: new Date().toISOString() }
       await commit([...tasksRef.current, t])
     },
     [commit],
