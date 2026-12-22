@@ -35,14 +35,6 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
 
   return (
     <div className={`pl${unavailable ? ' off' : ''}`}>
-      {hat && (
-        <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
-          {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
-          <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />
-          <rect x="4" y="38" width="72" height="14" rx="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
-          <circle cx="71" cy="27" r="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
-        </svg>
-      )}
       <div className="pl-row">
         <span className="pl-label">{t('lofi.radio')}</span>
         {/* The status stays beside the label; only the buttons drop to a line of their own when the column is narrow. */}
@@ -94,6 +86,14 @@ export default function LofiBlock({ status, playing, volume, onToggle, onVolume,
       </div>
       {/* The play button is the block's main control: round and large, beside what is playing. */}
       <div className="pl-main">
+        {hat && (
+          <svg className="pl-hat" viewBox="0 0 80 56" aria-hidden="true">
+            {/* classic Santa hat: red cap, white fur trim and pompom, with a soft outline so the white reads on any theme */}
+            <path d="M12 42C14 20 30 6 50 6c12 0 20 8 22 21l2 15z" fill="#d7263d" />
+            <rect x="4" y="38" width="72" height="14" rx="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
+            <circle cx="71" cy="27" r="7" fill="#fff" stroke="rgba(0,0,0,.28)" strokeWidth="1" />
+          </svg>
+        )}
         <button className="pl-play" onClick={onToggle} disabled={status !== 'ready'} aria-label={playing ? t('lofi.pauseLabel') : t('lofi.play')}>
           <Icon name={playing ? 'pause' : 'play'} />
         </button>

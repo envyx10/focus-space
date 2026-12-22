@@ -124,7 +124,7 @@
 }
 
 .cycler-label {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .cycler-count {
@@ -289,7 +289,7 @@
 }
 
 .focus-dim {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 /* Four actions now share the row with the task name: tighter side buttons, never broken across lines. */

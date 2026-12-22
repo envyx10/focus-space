@@ -45,6 +45,7 @@
 }
 
 .pl-main {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -189,14 +190,14 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px 6px;
+  padding: 4px 8px;
   font-weight: 700;
   text-transform: inherit;
   letter-spacing: inherit;
 }
 
 .pl-step > button:first-child {
-  padding: 2px 4px;
+  padding: 4px 6px;
   border-right: 1px solid currentColor;
 }
 
@@ -207,15 +208,15 @@
   }
 }
 
-/* A Santa hat perched on the block's top-left corner while a Christmas station is selected. */
+/* A Santa hat on the play button. On the block's edge it covered the timer's Reset button, just above. */
 .pl-hat {
   position: absolute;
-  left: 14px;
-  bottom: calc(100% - 9px);
-  width: 76px;
-  height: 53px;
-  transform: rotate(-7deg);
-  transform-origin: 10% 100%;
+  z-index: 1;
+  left: -3px;
+  bottom: calc(100% - 12px);
+  width: 36px;
+  height: 25px;
+  transform: rotate(-16deg);
   pointer-events: none;
 }
 
@@ -232,7 +233,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  padding: 2px 8px;
+  padding: 4px 8px;
   font-weight: 700;
   text-transform: inherit;
   letter-spacing: inherit;
@@ -246,7 +247,7 @@
 .pl-count {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .pl-groups > button[aria-pressed='true'] {

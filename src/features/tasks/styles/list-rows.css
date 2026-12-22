@@ -16,7 +16,7 @@
 }
 
 .tasks-expand {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 @media (hover: hover) {
@@ -48,7 +48,7 @@
 
 .tk-box {
   font-size: 11px;
-  opacity: 0.4;
+  opacity: 0.55;
   text-align: left;
 }
 
@@ -233,7 +233,7 @@
 
 .tk-new input::placeholder {
   color: var(--fg);
-  opacity: 0.35;
+  opacity: 0.5;
 }
 
 .tasks-note {

@@ -135,7 +135,7 @@
   font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .m-alert {
