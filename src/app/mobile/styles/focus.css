@@ -24,9 +24,10 @@
 .m-focus-top {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: 'id tools' 'status tools';
-  align-items: start;
-  gap: 2px 8px;
+  /* the status has the whole width: beside the tools it broke into four lines */
+  grid-template-areas: 'id tools' 'status status';
+  align-items: center;
+  gap: 0 8px;
 }
 
 .m-focus-id {
@@ -34,7 +35,6 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding-top: 6px;
 }
 
 .m-focus-id .lbl {
@@ -93,6 +93,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   margin: 2px 0 0;
+  overflow: clip;
   color: var(--muted);
   font-size: var(--fs-s);
   font-weight: 500;
@@ -101,13 +102,19 @@
   line-height: 1.6;
 }
 
+.m-hint > span {
+  position: relative;
+  margin-right: 21px;
+}
+
+/* In the gap, not in the text: at the start of a wrapped line it falls outside the box and is clipped. */
 .m-hint > span + span::before {
   content: '';
-  display: inline-block;
+  position: absolute;
+  top: 0.35em;
+  left: -11px;
   width: 1px;
   height: 0.9em;
-  margin: 0 10px;
-  vertical-align: -0.1em;
   background: var(--line-strong);
 }
 
