@@ -139,6 +139,36 @@ describe('guided meditations', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('pauses and resumes the voice with Space when nothing has the focus, before the app can start its timer', async () => {
+    const onKey = vi.fn((e: KeyboardEvent) => e.defaultPrevented)
+    window.addEventListener('keydown', onKey)
+    render(
+      <I18nContext.Provider value={english}>
+        <BreathGame mode zen onZen={() => {}} onClose={() => {}} />
+      </I18nContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^breathing 5 min$/i }))
+    const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement
+    act(() => void audio.dispatchEvent(new Event('playing')))
+    vi.mocked(HTMLMediaElement.prototype.pause).mockClear()
+    act(() => (document.activeElement as HTMLElement).blur())
+    fireEvent.keyDown(document.body, { key: ' ' })
+    window.removeEventListener('keydown', onKey)
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalledTimes(1)
+    expect(onKey).toHaveReturnedWith(true)
+  })
+
+  it('tries SoundCloud again on the next pick after its script loads without its API (a blocker)', async () => {
+    const scripts = () => document.querySelectorAll('script[src*="w.soundcloud.com"]')
+    render(<BreathGame mode onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    fireEvent.load(scripts()[0])
+    await screen.findByText(/no se ha podido|no se pudo/i)
+    expect(scripts()).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: /tres respiraciones/i }))
+    expect(scripts()).toHaveLength(1)
+  })
+
   it('leaves Esc to the app in zen mode: it exits zen, not the practice', async () => {
     const onClose = vi.fn()
     const onKey = vi.fn((e: KeyboardEvent) => e.defaultPrevented)
