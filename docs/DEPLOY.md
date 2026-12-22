@@ -1,5 +1,10 @@
 # Despliegue con Docker (Coolify)
 
+> ¿Solo quieres tu propia copia? Con el `docker-compose.yml` de la raíz basta (ver «Autoalojar» en el README). Usa la
+> imagen `ghcr.io/envyx10/focus-space`, que `.github/workflows/docker.yml` publica con cada tag `vX.Y.Z` para
+> `linux/amd64` y `linux/arm64`, con las etiquetas `X.Y.Z`, `X.Y` y `latest`. Este documento cuenta el despliegue
+> propio, que construye la imagen desde el repo.
+
 Focus/Space se publica como **un solo contenedor**: un servidor Bun pequeño (`server/`) que sirve la app
 compilada (`dist/`), el endpoint de la encuesta de ideas y las **cuentas** (better-auth), con todo en **SQLite**
 dentro de un volumen. Las cuentas se configuran en [SETUP.md](SETUP.md).
@@ -13,7 +18,7 @@ nada: `/api/feedback` solo existe en este servidor.
 
 | Ruta | Respuesta |
 |---|---|
-| `POST /api/feedback` | Guarda una idea. 403 si el `Origin` no es la propia app, 413 si pasa de 16 000 bytes, 429 si una IP manda más de 10 en 10 minutos, 400 si la idea está vacía o el JSON no vale. El honeypot `website` responde 200 sin guardar. |
+| `POST /api/feedback` | Solo con `SURVEY=1` (si no, 404). Guarda una idea. 403 si el `Origin` no es la propia app, 413 si pasa de 16 000 bytes, 429 si una IP manda más de 10 en 10 minutos, 400 si la idea está vacía o el JSON no vale. El honeypot `website` responde 200 sin guardar. |
 | `GET /api/account/config` | `{ accounts, providers }`: si hay cuentas (hay `BETTER_AUTH_SECRET`) y qué proveedores tienen claves. |
 | `/api/auth/*` | better-auth: alta, entrada y salida con email y contraseña, OAuth de GitHub y Google. Límite de 30 peticiones por minuto e IP (`X-Real-Ip`), más estricto en altas y entradas. |
 | `GET/PUT/DELETE /api/account/tasks[/:id]`, `GET/PUT /api/account/prefs` | Los datos de la cuenta de la cookie de sesión (401 sin sesión, 403 si el `Origin` no es la app al escribir). Tareas de hasta 128 000 bytes y 5000 por cuenta; ajustes de hasta 32 000 bytes. |
@@ -32,7 +37,7 @@ o ampliadas al arrancar) y `user_task(user_id, id, data)` y `user_prefs(user_id,
 
 ## Imagen
 
-`Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.4.4-slim` (Debian trixie) fijada por digest. La primera
+`Dockerfile` en la raíz: dos etapas sobre `oven/bun:1.4.5-slim` (Debian trixie) fijada por digest. La primera
 hace `bun install --frozen-lockfile`, `bun run build:server` y empaqueta el servidor (con better-auth dentro) en
 un solo `server.js` con `bun build`; la segunda copia `dist/`, `server.js` y `server/` (para `bun server/list.ts`),
 sin `node_modules`, y corre como el usuario `bun`.
@@ -54,15 +59,17 @@ Las de las cuentas (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_*`, `GOOGLE
 | `PORT` | `8080` | Puerto de escucha. Si lo cambias, cambia también *Ports Exposes* en Coolify. |
 | `DATABASE_PATH` | `/data/feedback.db` | Archivo SQLite (encuesta y cuentas). Tiene que quedar dentro del volumen. |
 | `DIST_DIR` | `/app/dist` | La app compilada. No hace falta tocarla. |
+| `SURVEY` | apagada | Con `1`, la app enseña la encuesta de ideas y el servidor guarda las respuestas. **focuspace.es la necesita**: sin ella, la encuesta desaparece. |
 
 No hay variables de build que pasar: `bun run build:server` compila en modo `server`, y `.env.server` (en el
-repo) activa la encuesta y las cuentas, que el build de Netlify deja ocultas porque allí no hay backend.
+repo) deja disponibles las cuentas, que el build de Netlify oculta porque allí no hay backend. La encuesta se decide al
+arrancar, con `SURVEY`, para que la imagen publicada no la enseñe a quien no la ha pedido.
 
 ### Probarla en local
 
 ```bash
 docker build -t focus-space .
-docker run --rm -p 8080:8080 -v focus-space-data:/data focus-space
+docker run --rm -p 8080:8080 -e SURVEY=1 -v focus-space-data:/data focus-space
 # http://localhost:8080/?survey abre la encuesta
 docker exec <contenedor> bun server/list.ts   # las respuestas guardadas
 ```
@@ -85,7 +92,7 @@ y `bun run feedback:local` para leerla.
    Un volumen, no un *Bind Mount*: el volumen nuevo hereda de la imagen que `/data` es del usuario `bun`; un
    directorio del host sería de root y SQLite no podría escribir.
 5. **Environment Variables:** las de las cuentas ([SETUP.md](SETUP.md#variables)), como *secret*. Sin ellas la
-   app funciona en modo solo local.
+   app funciona en modo solo local. Y `SURVEY=1` si quieres la encuesta de ideas.
 6. **Healthcheck:** no hace falta activarlo en Coolify; usa el `HEALTHCHECK` de la imagen. Si lo activas:
    path `/api/health`, puerto `8080`.
 7. **Advanced:** deja activada la compresión gzip (Traefik comprime; el servidor no).
@@ -99,7 +106,7 @@ curl -s https://<dominio>/api/health      # {"ok":true}
 curl -sI https://<dominio>/tasks | grep -i content-security-policy
 ```
 
-Y en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
+Con `SURVEY=1`, en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
 
 ## Leer las ideas
 
