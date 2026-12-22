@@ -43,4 +43,19 @@ describe('mergeTasks', () => {
       ['s', 'ya'],
     ])
   })
+
+  it('keeps both when one is done and the other pending, or each has its own notes', () => {
+    const done = mergeTasks([t('l', 'Gym', { description: 'new' })], [t('r', 'gym', { done: true, description: 'old' })])
+    expect(done.map((x) => x.id)).toEqual(['r', 'l'])
+    const notes = mergeTasks([t('l', 'Gym', { description: 'new' })], [t('r', 'gym', { description: 'old' })])
+    expect(notes.map((x) => x.description)).toEqual(['old', 'new'])
+  })
+
+  it('two local copies with different notes never share the one account task', () => {
+    const out = mergeTasks([t('a', 'Gym', { description: 'one' }), t('b', 'Gym', { description: 'two' })], [t('r', 'gym')])
+    expect(out.map((x) => [x.id, x.description])).toEqual([
+      ['r', 'one'],
+      ['b', 'two'],
+    ])
+  })
 })

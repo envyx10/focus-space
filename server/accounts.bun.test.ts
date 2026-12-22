@@ -72,6 +72,25 @@ describe('accounts', () => {
     expect(await (await call('/api/account/tasks', { cookie: a })).json()).toEqual({ tasks: [task('t1', 'mine')] })
   })
 
+  it('changes only the fields sent, and refuses a task it no longer has', async () => {
+    const cookie = await signUp('patch@example.com')
+    await call('/api/account/tasks/t', { method: 'PUT', cookie, body: { ...task('t'), description: 'notes' } })
+    expect((await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: true, id: 'other' } })).status).toBe(200)
+    expect(await (await call('/api/account/tasks', { cookie })).json()).toEqual({ tasks: [{ ...task('t'), description: 'notes', done: true }] })
+    expect((await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: 'yes' } })).status).toBe(400)
+    await call('/api/account/tasks/t', { method: 'DELETE', cookie })
+    const gone = await call('/api/account/tasks/t', { method: 'PATCH', cookie, body: { done: true } })
+    expect([gone.status, await gone.json()]).toEqual([404, { error: 'no-task' }])
+  })
+
+  it('refuses a page that thinks it is on another account', async () => {
+    const cookie = await signUp('now@example.com')
+    const ask = (account: string) => app(new Request(`${ORIGIN}/api/account/tasks`, { headers: { cookie, 'x-account': account } }))
+    expect((await ask('someone-else')).status).toBe(409)
+    const { id } = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('now@example.com')!
+    expect((await ask(id)).status).toBe(200)
+  })
+
   it('refuses signed-out requests, other origins and malformed tasks', async () => {
     const a = await signUp('c@example.com')
     expect((await call('/api/account/tasks')).status).toBe(401)

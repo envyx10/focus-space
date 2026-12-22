@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { forgetDraft } from '@/features/tasks/hooks/useTaskDraft'
 import * as api from './api'
 import { SIGN_IN_ON } from './flags'
 
@@ -86,6 +87,7 @@ export function useSession(): Session & { user: api.AccountUser | null } {
 
   const signOut = useCallback(async () => {
     await api.signOut()
+    forgetDraft()
     setUser(null)
   }, [])
 

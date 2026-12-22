@@ -1,4 +1,5 @@
 import type { Task, TaskRepo } from '@/features/tasks/types'
+import { withLock } from '@/shared/lib/lock'
 import { mergeTasks, twinOf } from './merge'
 import { forgetMovedElsewhere, readPending, writePending } from './pending'
 
@@ -14,7 +15,13 @@ const idsIn = async (repo: TaskRepo) => new Set((await repo.list()).map((t) => t
  * ended session (serverRepo's `fail`): a task it didn't take must stay in the browser. `onTwin`: a local task was
  * dropped for one the account already had; what this browser keeps under its id (its whiteboard) goes to that one.
  */
-export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, userId: string, onTwin?: (from: string, to: string) => Promise<void>): Promise<void> {
+export function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, userId: string, onTwin?: OnTwin): Promise<void> {
+  return withLock('fold-in', (alone) => foldIn(local, remote, userId, onTwin, alone))
+}
+
+type OnTwin = (from: string, to: string) => Promise<void>
+
+async function foldIn(local: TaskRepo, remote: TaskRepo, userId: string, onTwin: OnTwin | undefined, alone: boolean): Promise<void> {
   const { saved, removed } = readPending(userId)
   const here = await idsIn(local)
   for (const id of [...removed, ...saved.filter((id) => !here.has(id))]) await remote.remove(id)
@@ -40,7 +47,20 @@ export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, use
     )
     for (const t of merged) if (before.get(t.id) !== t) await remote.save(t)
     for (const t of browser) {
+      const now = (await local.list()).find((x) => x.id === t.id)
       const twin = ours.has(t.id) ? undefined : twinOf(t, merged)
+      // Gone from the browser while it was on its way up: deleted here, so from the account too. Unless another tab may
+      // be folding in as well: then it is that tab that moved it, and deleting it would lose it.
+      if (!now) {
+        if (!twin && alone) await remote.remove(t.id)
+        continue
+      }
+      // Edited meanwhile: it stays for the next pass, where this browser's version wins.
+      if (JSON.stringify(now) !== JSON.stringify(t)) {
+        ours.add(t.id)
+        writePending(userId, { saved: [...ours], removed: [] })
+        continue
+      }
       if (twin) await onTwin?.(t.id, twin.id).catch(() => {}) // a board that can't be moved must not stop the tasks
       await local.remove(t.id)
     }

@@ -13,9 +13,13 @@ export function useTasks(repo: TaskRepo) {
   // "loaded" also comes after a failed read, with whatever was on screen before; this one, only once the list was read.
   const [readRepo, setReadRepo] = useState<TaskRepo | null>(null)
   const read = readRepo === repo
-  const [error, setError] = useState(false)
+  // The repo that couldn't save: another one (signing in or out) starts without the warning.
+  const [failing, setFailing] = useState<TaskRepo | null>(null)
+  const error = failing === repo
+  const setError = useCallback((on: boolean) => setFailing(on ? repo : null), [repo])
   // The browser itself refused to store (not a network failure): what's on screen is the only copy until a retry works.
-  const [localError, setLocalError] = useState(false)
+  const [notStored, setLocalError] = useState(false)
+  const localError = error && notStored
   // Tasks changed in memory whose last write failed: written again with the next change or retry.
   const unsaved = useRef(new Set<string>())
   // Always the list on screen: show() sets it with every change, so callbacks never act on a stale copy.
@@ -36,21 +40,25 @@ export function useTasks(repo: TaskRepo) {
     show(list)
     setLoadedRepo(repo)
     setReadRepo(repo)
-  }, [repo])
+    // Reading also sends what was waiting: with nothing left, the warning goes.
+    if (repo.unsent && !unsaved.current.size) setError(repo.unsent())
+  }, [repo, setError])
 
   useEffect(() => {
     generation.current++
+    // What the list before could not save is not this one's problem.
+    unsaved.current.clear()
     reload().catch(() => setLoadedRepo(repo))
   }, [reload, repo])
 
-  // Optimistic: the UI updates first. If the account can't be reached, roll back to what it really holds;
-  // if the browser can't store, never roll back (that would throw away the only copy): keep it and retry.
+  // Optimistic: the UI updates first. A repo that keeps what it couldn't save (the account's) sends it again later, and
+  // one whose browser can't store has its only copy on screen: neither rolls back. Any other goes back to what it holds.
   const persist = useCallback(
     async (work: () => Promise<unknown>, ids: string[] = []) => {
       try {
         await work()
         ids.forEach((id) => unsaved.current.delete(id))
-        if (!unsaved.current.size) {
+        if (!unsaved.current.size && !repo.unsent?.()) {
           setError(false)
           setLocalError(false)
         }
@@ -61,10 +69,10 @@ export function useTasks(repo: TaskRepo) {
           setLocalError(true)
           return
         }
-        await reload().catch(() => {})
+        if (!repo.unsent?.()) await reload().catch(() => {})
       }
     },
-    [reload],
+    [repo, reload, setError],
   )
 
   const commit = useCallback(
@@ -72,7 +80,7 @@ export function useTasks(repo: TaskRepo) {
       const prev = new Map(tasksRef.current.map((t) => [t.id, t]))
       show(next)
       const changed = next.filter((t) => prev.get(t.id) !== t || unsaved.current.has(t.id))
-      await persist(() => Promise.all(changed.map((t) => repo.save(t))), changed.map((t) => t.id))
+      await persist(() => (repo.saveMany ? repo.saveMany(changed) : Promise.all(changed.map((t) => repo.save(t)))), changed.map((t) => t.id))
     },
     [repo, persist],
   )
@@ -117,6 +125,13 @@ export function useTasks(repo: TaskRepo) {
     const id = setInterval(() => commit(tasksRef.current), RETRY_MS)
     return () => clearInterval(id)
   }, [localError, commit])
+
+  // The account's changes that didn't get through: reading the list sends them again.
+  useEffect(() => {
+    if (!error || localError || !repo.unsent) return
+    const id = setInterval(() => void reload().catch(() => {}), RETRY_MS)
+    return () => clearInterval(id)
+  }, [error, localError, repo, reload])
 
   const describe = useCallback(
     (id: string, description: string) =>
