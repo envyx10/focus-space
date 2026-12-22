@@ -20,9 +20,11 @@ export function parseDownloads(list: string | null | undefined): Desktop | null 
 export type Offer = { system: 'Windows' | 'Linux'; url: string; fine: string }
 
 /** The download the cover and the close offer: none on a phone or a Mac, nor for a system with no installer yet. */
-export function offerFor(desktop: Desktop | null, ua: string): Offer | null {
-  if (desktop?.windows && /Windows/.test(ua)) return { system: 'Windows', url: desktop.windows.url, fine: `Gratis · beta · Windows 10 y 11 · ${desktop.windows.size}` }
+export function offerFor(desktop: Desktop | null, ua: string, lang: 'es' | 'en' = 'es'): Offer | null {
+  const free = lang === 'es' ? 'Gratis' : 'Free'
+  const and = lang === 'es' ? 'y' : 'and'
+  if (desktop?.windows && /Windows/.test(ua)) return { system: 'Windows', url: desktop.windows.url, fine: `${free} · beta · Windows 10 ${and} 11 · ${desktop.windows.size}` }
   const linux = [desktop?.appimage && 'AppImage', desktop?.deb && '.deb'].filter(Boolean)
-  if (linux.length && /Linux/.test(ua) && !/Android/.test(ua)) return { system: 'Linux', url: '#desktop', fine: `Gratis · beta · ${linux.join(' y ')}` }
+  if (linux.length && /Linux/.test(ua) && !/Android/.test(ua)) return { system: 'Linux', url: '#desktop', fine: `${free} · beta · ${linux.join(` ${and} `)}` }
   return null
 }

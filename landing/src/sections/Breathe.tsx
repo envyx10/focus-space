@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { breathAt, EXHALE_MS, INHALE_MS, type Breath } from '@/features/break/breath'
 import { field } from '~/field/scenes'
+import { tr } from '~/i18n'
 
 // The app's own reasons (src/i18n/locales/es/settings.ts, break.why.*), shortened.
 const WHY = [
-  ['Unas 6 por minuto', 'A este ritmo, respiración y pulso entran en sintonía y aumenta la variabilidad del ritmo cardíaco.'],
-  ['Soltar más largo que tomar', 'Al espirar, el corazón se ralentiza un poco. Alargar la salida, 6 s frente a 4, potencia ese freno.'],
-  ['Por la nariz, fuera por la boca', 'La nariz obliga a ir despacio; soltar con los labios entreabiertos alarga la salida sin esfuerzo.'],
+  [tr('Unas 6 por minuto', 'About 6 a minute'), tr('A este ritmo, respiración y pulso entran en sintonía y aumenta la variabilidad del ritmo cardíaco.', 'At this pace breathing and heartbeat fall into step and heart rate variability rises.')],
+  [tr('Soltar más largo que tomar', 'Out longer than in'), tr('Al espirar, el corazón se ralentiza un poco. Alargar la salida, 6 s frente a 4, potencia ese freno.', 'Breathing out, the heart slows a little. A longer out-breath, 6 s against 4, strengthens that brake.')],
+  [tr('Por la nariz, fuera por la boca', 'In through the nose, out through the mouth'), tr('La nariz obliga a ir despacio; soltar con los labios entreabiertos alarga la salida sin esfuerzo.', 'The nose makes you go slowly; letting go through parted lips lengthens the out-breath without effort.')],
 ]
 
 /**
@@ -60,33 +61,33 @@ export default function Breathe() {
     <section id="breathe" className="breathe" data-scene="breathe" aria-labelledby="breathe-title">
       <div className="stack breathe__copy">
         <p className="lbl" data-reveal>
-          [ 04 ] Respira
+          {tr('[ 04 ] Respira', '[ 04 ] Breathe')}
         </p>
         <h2 id="breathe-title" className="h-l" data-reveal>
-          Un respiro entre bloques. <em>Seis por minuto.</em>
+          {tr(<>Un respiro entre bloques. <em>Seis por minuto.</em></>, <>A breather between blocks. <em>Six a minute.</em></>)}
         </h2>
         <p className="body" data-reveal>
-          En los descansos, la app te invita a una guía de respiración: con el abdomen, unas seis veces por minuto. La esfera se llena y se vacía contigo. Pruébala aquí.
+          {tr('En los descansos, la app te invita a una guía de respiración: con el abdomen, unas seis veces por minuto. La esfera se llena y se vacía contigo. Pruébala aquí.', 'In the breaks the app invites you to a breathing guide: from the belly, about six times a minute. The sphere fills and empties with you. Try it here.')}
         </p>
         <div className="breathe__ctl" data-reveal>
           <button type="button" className={`box${b ? '' : ' box--solid'}`} onClick={toggle} aria-pressed={!!b}>
-            {b ? 'Parar' : 'Respirar'}
+            {b ? tr('Parar', 'Stop') : tr('Respirar', 'Breathe')}
           </button>
           <p className="breathe__now" aria-live="polite">
             {b ? (
               <>
-                <span className="breathe__phase">{b.phase === 'in' ? 'Inspira' : 'Suelta'}</span>
+                <span className="breathe__phase">{b.phase === 'in' ? tr('Inspira', 'Breathe in') : tr('Suelta', 'Let go')}</span>
                 {/* the countdown changes every second: kept out of the live region so screen readers hear only the phase */}
                 <span className="breathe__left" aria-hidden="true">
                   {b.left}
                 </span>
                 <span className="lbl">
-                  {b.phase === 'in' ? 'por la nariz' : 'despacio, por la boca'} · {b.count} respiraciones
+                  {b.phase === 'in' ? tr('por la nariz', 'through the nose') : tr('despacio, por la boca', 'slowly, through the mouth')} · {b.count} {tr('respiraciones', 'breaths')}
                 </span>
               </>
             ) : (
               <span className="lbl">
-                Inspira {INHALE_MS / 1000} s · suelta {EXHALE_MS / 1000} s · 2 a 5 minutos bastan
+                {tr(`Inspira ${INHALE_MS / 1000} s · suelta ${EXHALE_MS / 1000} s · 2 a 5 minutos bastan`, `In ${INHALE_MS / 1000} s · out ${EXHALE_MS / 1000} s · 2 to 5 minutes are enough`)}
               </span>
             )}
           </p>
@@ -102,7 +103,7 @@ export default function Breathe() {
         ))}
       </ol>
       <p className="breathe__note lbl" data-reveal>
-        Un ejercicio de relajación, no un tratamiento médico. Si te mareas, vuelve a tu ritmo.
+        {tr('Un ejercicio de relajación, no un tratamiento médico. Si te mareas, vuelve a tu ritmo.', 'A relaxation exercise, not medical treatment. If you feel dizzy, go back to your own pace.')}
       </p>
     </section>
   )

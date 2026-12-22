@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_ACCENT, onAccent } from '@/features/prefs/accent'
 import { field } from '~/field/scenes'
+import { tr } from '~/i18n'
 
 /** Names for the app's quick accents, in the order of ACCENTS. */
-export const ACCENT_NAMES = ['Naranja', 'Ámbar', 'Lima', 'Turquesa', 'Cielo', 'Violeta', 'Rosa']
+export const ACCENT_NAMES = tr(['Naranja', 'Ámbar', 'Lima', 'Turquesa', 'Cielo', 'Violeta', 'Rosa'], ['Orange', 'Amber', 'Lime', 'Turquoise', 'Sky', 'Violet', 'Pink'])
 
 let current: string = DEFAULT_ACCENT
 const listeners = new Set<() => void>()
