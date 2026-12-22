@@ -92,7 +92,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin: 2px 0 0;
+  /* the last part's gap hangs outside, so it never pushes a part that fits onto a new line */
+  margin: 2px -21px 0 0;
   overflow: clip;
   color: var(--muted);
   font-size: var(--fs-s);
