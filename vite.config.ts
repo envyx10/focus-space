@@ -29,10 +29,11 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
-    // Three lazy chunks are big on purpose, not missed splits: three.js (~540 kB), loaded after the first paint, the
+    // Four lazy chunks are big on purpose, not missed splits: three.js (~540 kB), loaded after the first paint, the
     // description editor (TipTap/ProseMirror, ~620 kB, ~195 kB gzip), loaded when a task is opened, and the whiteboard
-    // (Excalidraw, ~1,120 kB, ~345 kB gzip), loaded when one is opened.
-    chunkSizeWarningLimit: 1200,
+    // (Excalidraw, ~1,080 kB, ~345 kB gzip), loaded when one is opened. The largest (~1,820 kB) is Excalidraw's too:
+    // its typeface trimmer, only asked for when a board with text is exported as SVG.
+    chunkSizeWarningLimit: 1850,
   },
   test: {
     environment: 'jsdom',
