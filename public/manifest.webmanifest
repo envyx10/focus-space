@@ -3,7 +3,7 @@
   "short_name": "Focus/Space",
   "description": "Tareas, Pomodoro, ambientes sonoros y lofi en una sola pestaña.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b0b0b",
@@ -12,8 +12,8 @@
   "orientation": "any",
   "categories": ["productivity"],
   "shortcuts": [
-    { "name": "Tareas", "short_name": "Tareas", "url": "/?tab=tasks", "icons": [{ "src": "/icon-512.png", "sizes": "512x512" }] },
-    { "name": "Sonido", "short_name": "Sonido", "url": "/?tab=sound", "icons": [{ "src": "/icon-512.png", "sizes": "512x512" }] }
+    { "name": "Tareas", "short_name": "Tareas", "url": "/app?tab=tasks", "icons": [{ "src": "/icon-512.png", "sizes": "512x512" }] },
+    { "name": "Sonido", "short_name": "Sonido", "url": "/app?tab=sound", "icons": [{ "src": "/icon-512.png", "sizes": "512x512" }] }
   ],
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

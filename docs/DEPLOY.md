@@ -25,7 +25,9 @@ dirección, para quien ya guardaba allí sus tareas (viven en el navegador, por 
 | `GET /api/account/export`, `DELETE /api/account/me` | Copia de todo lo que guarda la cuenta, y borrado de la cuenta con todo (el cuerpo lleva su email para confirmarlo). |
 | `GET/POST /api/account/claim` | Si al entrar con Google o GitHub la cuenta se reclamó a un registro con contraseña sin verificar que ya tenía datos: `GET` dice si queda la pregunta pendiente (`{ pending }`) y `POST { discard }` la responde; descartar borra solo las tareas y ajustes que la cuenta tenía al reclamarla. Hasta responder, el navegador no sincroniza con la cuenta. |
 | `GET /api/health` | 200 mientras SQLite responde (lo usa el `HEALTHCHECK`). |
-| `GET /conoce` | La landing (`landing/`), que `build:server` compila en `dist/conoce`. |
+| `GET /` | La app; con `LANDING_HOME=1`, la landing. Entonces los enlaces a la app que se compartieron cuando estaba ahí (`/?mix=`, `/?tab=`, `/?survey`) van a `/app`, y quien ya usa la app pasa directo a ella (`landing/public/entry.js`). |
+| `GET /app` | La app, siempre: es su dirección (la de instalarla, la vuelta de Google y GitHub, los accesos directos). |
+| `GET /conoce` | La landing (`landing/`), que `build:server` compila en `dist/conoce`. La enseña siempre, también a quien ya usa la app. |
 | `GET /descargar/<instalador>` | Los instaladores de la app de escritorio que haya en `DOWNLOADS_DIR`: `focus-space-setup.exe`, `focus-space.AppImage` y `focus-space.deb` (404 si no está). Admite `Range`, para seguir una descarga cortada. `/descargar/windows` lleva al `.exe`; `/descargar` y `/descargar/linux`, a la sección de la landing. |
 | cualquier otra | El archivo de `dist/` si existe; si no, `index.html` (SPA). `/assets/*` con caché de un año, el resto `no-cache` (así `version.json` y `sw.js` siempre llegan frescos). Cada archivo lleva un `ETag` de su contenido: si el navegador ya lo tiene, la respuesta es un 304 sin cuerpo (los sonidos no se vuelven a descargar). |
 
@@ -66,6 +68,7 @@ Las de las cuentas (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_*`, `GOOGLE
 | `BACKUP_DAYS` | `7` | Cuántas copias diarias de la base de datos se conservan en `/data/backups`. `0`: ninguna. |
 | `TRUST_PROXY` | `1` | La IP de quien llama sale de `X-Real-Ip`, que pone el proxy (Traefik). Sin proxy delante, `0`: si no, cualquiera la inventa y se salta los límites. |
 | `SURVEY` | apagada | Con `1`, la app enseña la encuesta de ideas y el servidor guarda las respuestas. **focuspace.es la necesita**: sin ella, la encuesta desaparece. |
+| `LANDING_HOME` | apagada | Con `1`, la portada es la landing y la app queda en `/app`. Apagada, la app está en las dos. Se puede encender y apagar cuando se quiera: las tareas viven en el navegador por dominio, no por ruta. |
 
 No hay variables de build que pasar: `bun run build:server` compila en modo `server`, y `.env.server` (en el
 repo) deja disponibles las cuentas, que el build de Netlify oculta porque allí no hay backend. La encuesta se decide al
