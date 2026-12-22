@@ -6,7 +6,7 @@
 #
 # - Se construye con Bun y se ejecuta con Bun (server/index.ts usa bun:sqlite): las dos etapas son la misma
 #   imagen, Debian 13 (trixie), así que nada de lo compilado en la primera choca con la glibc de la segunda.
-# - La versión de Bun va clavada (1.4.5) y la imagen, fijada por
+# - La versión de Bun va clavada (1.5.0) y la imagen, fijada por
 #   digest: un tag se puede volver a publicar con otro contenido. Es el digest del índice multi-arquitectura,
 #   así que sirve igual en el servidor (ARM64) que en un PC x86.
 # - Sin variables de build que pasar: --mode server lee .env.server, que activa las cuentas (sin Supabase, la
@@ -19,7 +19,7 @@
 # - Las ideas viven en /data/feedback.db. En Coolify, /data es un «Volume Mount» (no un bind mount: el
 #   volumen nuevo hereda de la imagen que /data es del usuario `bun`, y un directorio del host sería de root).
 
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS build
 WORKDIR /app
 
 # Solo el manifiesto y el lockfile: la capa de dependencias se reaprovecha mientras no cambien.
@@ -35,7 +35,7 @@ RUN bun build ./server/index.ts --target=bun --outfile=/app/server-bundle/index.
 RUN mkdir /app/empty
 
 
-FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
 WORKDIR /app
 
 ENV NODE_ENV=production \
