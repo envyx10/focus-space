@@ -79,9 +79,9 @@ describe('AutoUpdate', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('waits while the breathing guide is open', async () => {
-    const guide = document.createElement('header')
-    guide.className = 'br-head'
+  it.each(['br-head', 'br-voice'])('waits while the breathing guide or a guided meditation is open (%s)', async (name) => {
+    const guide = document.createElement('div')
+    guide.className = name
     document.body.append(guide)
     await mount()
     await idle()

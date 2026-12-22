@@ -55,6 +55,8 @@ function Scrubber({ at, total, onSeek, label }: { at: number; total: number; onS
         style={{ ['--p' as string]: total ? v / total : 0 }}
         onChange={(e) => setDrag(Number(e.target.value))}
         onPointerUp={commit}
+        // a touch that turned into a scroll: nothing was chosen, follow the track again
+        onPointerCancel={() => setDrag(null)}
         onKeyUp={commit}
         onBlur={commit}
       />
@@ -88,6 +90,19 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
   useEffect(() => {
     if (!mode) closeBtn.current?.focus()
   }, [mode])
+
+  // Picking a practice, or going back, removes the button just pressed: the focus moves to what took its place, or it
+  // would fall to the page and Esc would no longer reach the guide. It also scrolls it into view in a short panel.
+  const mainBtn = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLSpanElement>(null)
+  const wasVoiced = useRef(voiced)
+  useEffect(() => {
+    if (wasVoiced.current === voiced) return
+    wasVoiced.current = voiced
+    if (document.activeElement !== document.body) return
+    const next = voiced ? mainBtn.current : list.current?.querySelector('button')
+    next?.focus()
+  }, [voiced])
 
   // The break is over: a voice still guiding stops with it.
   const { stop } = guide
@@ -181,7 +196,7 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
                   <Icon name="reset" />
                   {t('guided.rewindShort')}
                 </button>
-                <button className="br-chip is-main" onClick={guide.toggle}>
+                <button ref={mainBtn} className="br-chip is-main" onClick={guide.toggle}>
                   <Icon name={guide.state === 'playing' ? 'pause' : 'play'} />
                   {guide.state === 'playing' ? t('guided.pause') : guide.state === 'done' ? t('guided.again') : t('guided.play')}
                 </button>
@@ -223,7 +238,7 @@ export default function BreathGame({ remaining, ended = false, mode = false, onZ
                     {t('guided.error')}
                   </p>
                 )}
-                <span className="br-guided-list">
+                <span ref={list} className="br-guided-list">
                   {GUIDED[lang].map((g) => (
                     <button key={g.id} className="br-guided-opt" onClick={() => guide.start(g.id)}>
                       <Icon name="play" />

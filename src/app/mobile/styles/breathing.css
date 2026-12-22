@@ -195,6 +195,8 @@
 .m-focus > .br:not(.is-mode) {
   padding-top: calc(var(--m-safe-t) + 14px);
   padding-bottom: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .m-breath-host .br-why,
