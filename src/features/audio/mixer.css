@@ -3,14 +3,16 @@
   height: 100%;
 }
 
-/* Share: a narrow rail after the squares; what happened shows for a moment over them. */
+/* Saved mixes and share: a narrow rail after the squares; what happened shows for a moment over them. */
 .mx-share {
   position: relative;
   flex: none;
   display: flex;
+  flex-direction: column;
 }
 
-.mx-share button {
+.mx-rail-btn {
+  flex: 1;
   display: grid;
   place-items: center;
   width: 40px;
@@ -18,22 +20,22 @@
   transition: color 0.15s;
 }
 
-.mx-share button:disabled {
+.mx-rail-btn:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.mx-share button:focus-visible {
+.mx-rail-btn:focus-visible {
   outline-offset: -3px;
 }
 
-.mx-share .ico {
+.mx-rail-btn .ico {
   width: 15px;
   height: 15px;
 }
 
 @media (hover: hover) {
-  .mx-share button:hover:not(:disabled) {
+  .mx-rail-btn:hover:not(:disabled) {
     color: var(--accent);
   }
 }

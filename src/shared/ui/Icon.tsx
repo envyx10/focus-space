@@ -15,6 +15,7 @@ const PATHS = {
   ),
   out: <path d="M5 11l6-6M5.5 5H11v5.5" />,
   share: <path d="M8 10V2.5M5 5.2L8 2.2l3 3M4.5 7.5H3v6h10v-6h-1.5" />,
+  star: <path d="M8 2l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.4l-3.7 2.1.8-4.2L2 6.4l4.2-.5z" />,
   user: <circle cx="8" cy="8" r="3" fill="currentColor" stroke="none" />,
   refresh: <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" />,
   reset: <path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" />,

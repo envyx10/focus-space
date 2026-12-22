@@ -112,7 +112,7 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 
 ## Tu propio fondo, mezclado a mano
 
-Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 17 (naturaleza, lugares, ruido, frecuencias y más), casi todos con varias grabaciones reales. Pulsa el nombre de un canal para cambiarlo. A su lado, una radio con volumen propio.
+Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 18 (naturaleza, lugares, ruido, frecuencias, meditación y más), casi todos con varias grabaciones reales. Pulsa el nombre de un canal para cambiarlo. A su lado, una radio con volumen propio.
 
 <div align="center">
 <img src="docs/media/mixer-es.webp" alt="La pantalla completa con el selector de canales del mezclador abierto sobre el primer cuadrado: lluvia, fuego, café, viento, teclado, agua, noche, pájaros, truenos, ruido, viaje, drone, papel, ASMR, migraña, frecuencias y espacial" width="100%" />
@@ -127,8 +127,9 @@ Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 17
       <ul>
         <li><b>Lluvia</b> (suave, ventana, tormenta, tienda), <b>fuego</b> (hoguera, chimenea), <b>café</b> (cafetería, biblioteca), <b>viento</b> (suave, bosque) y <b>teclado</b> grabado con interruptores Cherry MX Blue, Brown y Red.</li>
         <li><b>Generados en el navegador</b>: sonidos suaves y oscuros para la migraña (ruido profundo, oleaje lento, zumbido cálido), <b>frecuencias</b> (binaurales alfa, theta, delta y beta, 432 y 528 Hz) y sonidos <b>espaciales</b> que se mueven a tu alrededor (órbita, campanas, vaivén). Los binaurales y los espaciales necesitan auriculares. Son para estar más cómodo, no un tratamiento médico.</li>
+        <li><b>Meditación</b>: un cuenco tibetano grabado, y gong, tingsha y campanitas generados en el navegador, que suenan de vez en cuando con silencio entre golpes.</li>
         <li>Mezcla con un clic, arrastrando, con la rueda del ratón o con las flechas.</li>
-        <li><b>Guarda mezclas</b> con nombre y cambia entre ellas, o <b>comparte una con un enlace</b>: quien lo abra puede aplicarla o guardarla.</li>
+        <li><b>Guarda mezclas</b> con nombre y cambia entre ellas desde la estrella junto al mezclador, o <b>comparte una con un enlace</b>: quien lo abra puede aplicarla o guardarla.</li>
         <li><b>Silencia todo</b> con <kbd>M</kbd>. La cabecera indica cuándo el sonido está apagado.</li>
         <li><b>Temporizador de apagado</b>: pasados entre 15 y 90 minutos, el ambiente y la radio bajan hasta el silencio. Tu mezcla no cambia.</li>
       </ul>
@@ -136,7 +137,7 @@ Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 17
     <td width="50%" valign="top">
       <b>Radio</b>
       <ul>
-        <li><b>Trece emisoras en directo</b>: beats para estudiar de madrugada, lofi jazz de cafetería, café con lluvia, lofi gamer, piano Disney, city pop de los 80, R&amp;B tranquilo y synthwave.</li>
+        <li><b>Dieciséis emisoras en directo</b>: beats para estudiar de madrugada, lofi jazz de cafetería, café con lluvia, lofi gamer, piano Disney, city pop de los 80, R&amp;B tranquilo, synthwave, rap y música zen para meditar y hacer yoga.</li>
         <li>Volumen propio, independiente de la mezcla ambiental.</li>
         <li>Si un directo se cae, la radio salta sola a la siguiente emisora.</li>
       </ul>

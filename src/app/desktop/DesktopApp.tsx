@@ -211,7 +211,7 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
       </div>
 
       <section className="region-mixer" data-region="mixer">
-        <MixerBar prefs={prefs} onVolume={ambient.setVolume} onVariant={ambient.setVariant} onSlots={ambient.setSlots} />
+        <MixerBar prefs={prefs} onVolume={ambient.setVolume} onVariant={ambient.setVariant} onSlots={ambient.setSlots} onSaveScene={ambient.saveScene} onApplyScene={ambient.applyScene} onDeleteScene={ambient.deleteScene} />
       </section>
 
       <section className="region-lofi" data-region="lofi">
