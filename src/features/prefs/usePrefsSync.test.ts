@@ -322,6 +322,39 @@ describe('usePrefsSync after the first time', () => {
     await waitFor(() => expect(stored.now).toMatchObject({ accent: '#22c55e' }))
   })
 
+  it('undoing a change while it is being sent leaves it undone', async () => {
+    let stored: unknown = DEFAULT_PREFS
+    let finish: (() => void) | null = null
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') {
+        stored = JSON.parse(String(init.body))
+        if (!finish) await new Promise<void>((r) => (finish = r))
+      }
+      return new Response(JSON.stringify({ prefs: stored }))
+    })
+    const h = renderHook(() => {
+      const [p, setP] = useState<Prefs>(DEFAULT_PREFS)
+      usePrefsSync('u1', p, setP)
+      return { p, setP }
+    })
+    await act(() => new Promise((r) => setTimeout(r, 30)))
+    act(() => h.result.current.setP((p) => ({ ...p, calm: true })))
+    await waitFor(() => expect(finish).not.toBeNull(), { timeout: 3000 })
+    act(() => h.result.current.setP((p) => ({ ...p, calm: false })))
+    await act(async () => finish!())
+    await waitFor(() => expect(stored).toMatchObject({ calm: false }), { timeout: 3000 })
+    expect(h.result.current.p.calm).toBe(false)
+  })
+
+  it('a change undone before it is sent leaves nothing waiting', async () => {
+    const h = await live({ now: DEFAULT_PREFS })
+    act(() => h.result.current.setP((p) => ({ ...p, calm: true })))
+    expect(localStorage.getItem('focus-space:prefs-unsent')).not.toBeNull()
+    act(() => h.result.current.setP((p) => ({ ...p, calm: false })))
+    expect(localStorage.getItem('focus-space:prefs-unsent')).toBeNull()
+  })
+
   it("while another tab's change is waiting, what the account says does not undo it here", async () => {
     const stored: { now: unknown } = { now: DEFAULT_PREFS }
     const h = await live(stored)

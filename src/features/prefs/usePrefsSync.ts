@@ -176,7 +176,12 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   }, [ready, body])
 
   useEffect(() => {
-    if (!ready || body === sent.current) return
+    if (!ready) return
+    if (body === sent.current) {
+      // Changed and changed back before it was sent: nothing is waiting any more.
+      localStorage.removeItem(PREFS_UNSENT_KEY)
+      return
+    }
     // Taken in from another tab: it is that tab's to send.
     if (body === fromTab?.current) {
       sent.current = body
@@ -194,7 +199,8 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
         sent.current = null
         throw e
       }
-      if (!done || keepalive) nowHolds(body)
+      // Also when it was changed again meanwhile: that change is made over this one. Not once signed out.
+      if (lastUser.current === userId) nowHolds(body)
     }
     const send = async () => {
       // Another device may have changed the account since this browser last looked: its changes stay, this one on top.
