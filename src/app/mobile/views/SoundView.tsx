@@ -198,7 +198,7 @@ export default function SoundView({ ambient, lofi, sleep, onStation }: Props) {
         </section>
 
         <section className="m-group">
-          <h2 className="m-group-h">{t('m.mixes')}</h2>
+          <h2 className="m-group-h">{t('mix.mine')}</h2>
           {prefs.scenes.length === 0 && <p className="m-group-note">{t('m.mixesEmpty')}</p>}
           <ul className="m-mixes">
             {prefs.scenes.map((s) => (
