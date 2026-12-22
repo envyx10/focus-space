@@ -26,6 +26,21 @@ export const sound = {
   'lofi.volume': 'Volumen de la radio',
   'lofi.vol': 'Vol {n}',
 
+  // sharing a mix by link
+  'mix.share': 'Compartir mezcla',
+  'mix.shareNow': 'Compartir mezcla actual',
+  'mix.shareNamed': 'Compartir mezcla {name}',
+  'mix.shareEmpty': 'Sube algún sonido para compartir la mezcla',
+  'mix.copied': 'Enlace copiado',
+  'mix.copyFailed': 'No se ha podido copiar el enlace',
+  'mix.received': 'Te han compartido una mezcla',
+  'mix.unnamed': 'Mezcla compartida',
+  'mix.apply': 'Aplicar',
+  'mix.applied': 'Ya está sonando.',
+  'mix.save': 'Guardar',
+  'mix.saved': 'Guardada en tus mezclas.',
+  'mix.full': 'Ya tienes {n} mezclas guardadas. Borra una para guardar esta.',
+
   // your own link: a YouTube video or playlist, or Spotify (songs, albums, playlists, artists, podcasts) or Apple Podcasts
   'podcast.label': 'Tu enlace',
   'podcast.open': 'Abrir tu enlace',
