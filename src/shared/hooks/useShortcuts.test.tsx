@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { useShortcuts, type ShortcutHandlers } from './useShortcuts'
 
-const fns = (): ShortcutHandlers => ({ toggleTimer: vi.fn(), newTask: vi.fn(), mute: vi.fn(), calm: vi.fn(), immersive: vi.fn(), settings: vi.fn(), escape: vi.fn() })
+const fns = (): ShortcutHandlers => ({ toggleTimer: vi.fn(), newTask: vi.fn(), board: vi.fn(), mute: vi.fn(), calm: vi.fn(), immersive: vi.fn(), settings: vi.fn(), escape: vi.fn() })
 
 function Host({ h }: { h: ShortcutHandlers }) {
   useShortcuts(h)
@@ -43,6 +43,15 @@ describe('useShortcuts', () => {
     await userEvent.keyboard('mncf')
     expect(h.mute).toHaveBeenCalledTimes(1)
     expect(h.toggleTimer).not.toHaveBeenCalled()
+  })
+
+  it('D opens the whiteboard, but not while typing', async () => {
+    const h = fns()
+    const { getByLabelText } = render(<Host h={h} />)
+    await userEvent.keyboard('d')
+    await userEvent.click(getByLabelText('campo'))
+    await userEvent.keyboard('d')
+    expect(h.board).toHaveBeenCalledTimes(1)
   })
 
   it('keeps working after a switch was clicked, and Space only toggles the switch', async () => {

@@ -109,6 +109,11 @@ A large clock is the centre of the screen. Switch it between three modes with on
   <li>Everything, pasted images included, stays in your browser.</li>
 </ul>
 
+<div align="center">
+<img src="docs/media/board-en.webp" alt="A task's whiteboard full screen: three hand-drawn boxes joined by arrows, Landing, Live demo and Sign-up, a dashed arrow with a question, the drawing tools on top and the running clock in the header" width="100%" />
+<br /><sub><b>A whiteboard for each task.</b> Press <kbd>D</kbd> or open it from the task: draw, add shapes, arrows and text with <a href="https://excalidraw.com">Excalidraw</a>, export it as PNG or SVG, or add a picture of it to the task's description. The clock and the sound stay in sight. It is saved in this browser only: it doesn't sync with an account, and exported tasks don't include it.</sub>
+</div>
+
 <br />
 
 <sub>03 — SOUND</sub>
@@ -233,6 +238,7 @@ Below 1024&nbsp;px the layout becomes a single column: clock, tasks, mixer and r
 |---|---|
 | <kbd>Space</kbd> | Start / pause the timer |
 | <kbd>N</kbd> | New task |
+| <kbd>D</kbd> | Whiteboard of the open task, or the current one |
 | <kbd>M</kbd> | Mute everything |
 | <kbd>C</kbd> | Calm mode |
 | <kbd>F</kbd> | Focus mode (<kbd>Esc</kbd> to leave) |
@@ -342,6 +348,7 @@ src/
 ├── features/       One folder per domain, each with its components, hooks and logic
 │   ├── timer/      Pomodoro and free timer: pure state machine, persistence, alerts
 │   ├── tasks/      Task list: local and server repos, ordering, import and export, the description editor
+│   ├── board/      Each task's whiteboard: Excalidraw in a lazy chunk, stored in IndexedDB
 │   ├── notices/    New version notice and the ideas survey
 │   ├── audio/      Web Audio engine, mixer, channels and level analysis
 │   ├── lofi/       YouTube radio player with station fallback
@@ -369,7 +376,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 
 ## Tech stack
 
-[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Supabase](https://supabase.com) (Auth + Postgres with RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite on the server) · Docker on [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
+[React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Three.js](https://threejs.org) + GLSL · Web Audio API · [TipTap](https://tiptap.dev) · [Excalidraw](https://excalidraw.com) · [Supabase](https://supabase.com) (Auth + Postgres with RLS) · [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) · [oxlint](https://oxc.rs) · [Bun](https://bun.sh) (+ SQLite on the server) · Docker on [Coolify](https://coolify.io) · [Netlify](https://netlify.com)
 
 ## Privacy
 
@@ -401,8 +408,8 @@ Everything in this repository is free to read and use, but not everything is und
 | **Logo and icons** | **All rights reserved**, not under the AGPL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`, plus the link cards that show them (`public/og.png` and `docs/media/social-preview.png`). See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
 | **Ambient and keyboard sounds**, chime | **CC0 1.0** (public domain) | Real recordings by [Freesound](https://freesound.org) authors. No attribution is required, but every file and author is listed in [public/sounds/CREDITS.md](public/sounds/CREDITS.md). The keyboard clips are trimmed, looped and level-matched. |
 | **Screenshots** (`docs/media`) | AGPL-3.0, like the code | Captures of this app, taken for this README. |
-| **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, loaded from [Google Fonts](https://fonts.google.com) at run time. They are not bundled here. |
-| **Dependencies** | MIT (84), ISC (1), BSD-3-Clause (1) and 0BSD (1) in the shipped bundle | React, Three.js, Supabase's client and the Markdown renderer, among others. Their full license texts are served at `/licenses.txt`. Full list with versions in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, loaded from [Google Fonts](https://fonts.google.com) at run time. They are not bundled here. The whiteboard has its own, served by the app: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
+| **Dependencies** | MIT (189), Apache-2.0 (2), ISC, BSD-3-Clause, 0BSD, CC0-1.0 and MIT with Zlib (1 each) in the shipped bundle | React, Three.js, Supabase's client and the Markdown renderer, among others. Their full license texts are served at `/licenses.txt`. Full list with versions in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Lofi radio** | Not part of this repository | An official YouTube embed. The streams belong to their owners and YouTube's terms apply. Focus/Space does not download, record or redistribute them. |
 
 **Name and branding.** The name *Focus/Space*, its logo and its visual identity are not licensed. You may fork the code under the license above, but not present your fork as the original or reuse the name or logo. The rules, with examples, are in [TRADEMARK.md](TRADEMARK.md).

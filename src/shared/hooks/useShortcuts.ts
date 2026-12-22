@@ -5,6 +5,7 @@ export type ShortcutHandlers = {
   /** Space on something that isn't a control. */
   toggleTimer: () => void
   newTask: () => void
+  board: () => void
   mute: () => void
   calm: () => void
   immersive: () => void
@@ -50,6 +51,9 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         case 'n':
           e.preventDefault()
           return h.newTask()
+        case 'd':
+          e.preventDefault() // the board opens with the focus on it: the letter must not reach Excalidraw
+          return h.board()
         case 'm':
           return h.mute()
         case 'c':

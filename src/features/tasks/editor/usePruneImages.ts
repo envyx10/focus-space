@@ -5,7 +5,7 @@ import { pruneImages } from './imageStore'
 let done = false
 
 /** Everything stored in localStorage, as text: unread task data and rescue copies mention their images too. */
-function storedText(): string[] {
+export function storedText(): string[] {
   try {
     return Array.from({ length: localStorage.length }, (_, i) => localStorage.getItem(localStorage.key(i) ?? '') ?? '')
   } catch {

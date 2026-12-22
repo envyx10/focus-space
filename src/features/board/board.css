@@ -1,0 +1,131 @@
+/* A task's whiteboard: a bar like the full-screen tasks' and Excalidraw in the app's colours. */
+.wb {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  outline: none;
+  overscroll-behavior: none;
+}
+
+.wb-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.wb-name {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wb-kind {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wb-task {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.wb-status {
+  color: var(--muted);
+}
+
+.wb-status.is-bad {
+  color: var(--accent);
+}
+
+.wb-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 44px;
+  touch-action: manipulation;
+}
+
+.wb-tools .wb-word {
+  padding: 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.wb-tools button:disabled {
+  opacity: 0.35;
+}
+
+.wb-tools button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .wb-tools button:hover:not(:disabled) {
+    color: var(--accent);
+  }
+}
+
+.wb-clock {
+  margin-right: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-clock.is-on {
+  color: var(--accent);
+}
+
+.wb-canvas {
+  position: relative;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.wb-failed {
+  margin: 0;
+  padding: 24px 16px;
+}
+
+/* Phones: two lines, the task and its state above the tools. */
+@media (max-width: 1023px) {
+  .wb-head {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-top: calc(env(safe-area-inset-top) + 10px);
+  }
+
+  .wb-tools {
+    width: 100%;
+  }
+
+  .wb-tools button {
+    min-width: 44px;
+  }
+
+  .wb-tools .wb-attach {
+    margin-left: auto;
+  }
+}

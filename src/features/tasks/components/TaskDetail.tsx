@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { openBoard, registerPage } from '@/features/board/board'
 import { MAX_DESC, MAX_TEXT } from '@/features/tasks/constants'
 import { useAutosave } from '@/features/tasks/hooks/useAutosave'
 import type { Priority, Task } from '@/features/tasks/types'
@@ -42,15 +43,23 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
     else setTitle(task.text)
   }
 
+  /** Adds text after what is already written; false when it doesn't fit. */
+  const append = (text: string): boolean => {
+    const next = desc.trim() ? `${desc.trimEnd()}\n\n${text}` : text
+    if (next.length > MAX_DESC) return false
+    setDesc(next)
+    setVersion((v) => v + 1)
+    return true
+  }
+  // A picture of the whiteboard comes in the same way.
+  const onAppend = useEffectEvent(append)
+  useEffect(() => registerPage(task.id, (text) => onAppend(text)), [task.id])
+
   // A .md file (picked or dropped) is added after what is already written, never over it.
   const importFile = async (file: File) => {
     if (!NOTES_FILE.test(file.name)) return setImportError('type')
     const text = (await file.text()).replace(/\r\n?/g, '\n')
-    const next = desc.trim() ? `${desc.trimEnd()}\n\n${text}` : text
-    if (next.length > MAX_DESC) return setImportError('size')
-    setImportError('')
-    setDesc(next)
-    setVersion((v) => v + 1)
+    setImportError(append(text) ? '' : 'size')
   }
 
   const status = task.done ? t('tasks.focus.statusDone') : task.active ? t('tasks.focus.statusNow') : t('tasks.focus.statusPending')
@@ -67,6 +76,7 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
   return (
     <article
       className={`tf-detail${task.done ? ' dn' : ''}`}
+      data-open-task={task.id}
       onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
       onDrop={(e) => {
         const file = e.dataTransfer.files[0]
@@ -80,6 +90,9 @@ export default function TaskDetail({ task, index, toggle, edit, describe, setAct
         <span className="num">{pad2(index + 1)}</span>
         <span className={`lbl${task.active && !task.done ? ' acc' : ''}`}>{status}</span>
         <span className="tf-tools">
+          <button className="tf-mode" onClick={() => openBoard(task.id)} title={t('board.openHint')}>
+            {t('board.title')}
+          </button>
           <button className="tf-mode" onClick={() => openFilePicker(picker.current)}>
             {t('tasks.focus.import')}
           </button>

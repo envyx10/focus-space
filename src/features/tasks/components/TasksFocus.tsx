@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { boardOpen } from '@/features/board/board'
 import { MAX_TEXT } from '@/features/tasks/constants'
 import { IMPORT_ACCEPT, readTasksFile } from '@/features/tasks/export/files'
 import { useDragSort } from '@/features/tasks/hooks/useDragSort'
@@ -77,7 +78,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
   }
 
   // Into the browser's fullscreen on open; leaving it (the browser's own Esc) leaves the view too, unless it was a
-  // file picker (an image, a .md) that took the browser out of fullscreen: then the view stays where it was.
+  // file picker (an image, a .md) that took the browser out of fullscreen, or a whiteboard is open over it: then the view stays where it was.
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     root.current?.focus()
@@ -90,7 +91,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
     let reached = !!document.fullscreenElement
     const onChange = () => {
       if (document.fullscreenElement) reached = true
-      else if (reached && !pickingFile()) closeOnExit()
+      else if (reached && !pickingFile() && !boardOpen()) closeOnExit()
     }
     document.addEventListener('fullscreenchange', onChange)
     return () => {
