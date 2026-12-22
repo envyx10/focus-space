@@ -25,6 +25,8 @@ it('takes whoever already uses the app to it, and leaves the rest on the landing
   expect(enter('/')).toBeNull()
   expect(enter('/', { kept: ['other'] })).toBeNull()
   expect(enter('/', { blocked: true })).toBeNull()
+  // picked on the landing itself
+  expect(enter('/', { kept: ['focus-space:lang'] })).toBeNull()
 })
 
 it('always shows the landing at /conoce, and at an address with a section', () => {

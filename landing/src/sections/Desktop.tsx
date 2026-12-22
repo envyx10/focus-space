@@ -3,6 +3,7 @@ import { DESKTOP } from '~/config'
 import FloatTimer, { flip, useClock, type Demo } from '~/ui/FloatTimer'
 import { useDrag } from '~/ui/useDrag'
 import Notes from './Notes'
+import { tr } from '~/i18n'
 
 const SHOTS = import.meta.env.BASE_URL + 'desktop/'
 /** The width the app was captured at: the notes are drawn at the same scale as the capture. */
@@ -17,15 +18,15 @@ function AppWindow({ demo, open, front, onUse, onClose }: { demo: Demo; open: bo
       <div className="win__bar">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="14" height="14" />
         <span>Focus/Space</span>
-        <button type="button" className="win__x" aria-label="Cerrar la ventana de muestra" onClick={onClose}>
+        <button type="button" className="win__x" aria-label={tr('Cerrar la ventana de muestra', 'Close the sample window')} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </div>
       <div className="shot">
-        <img src={`${SHOTS}app-running.webp`} width="1600" height="1000" loading="lazy" alt="La app de escritorio: tareas a la izquierda, el reloj sobre la esfera de partículas y, abajo, el mezclador y la radio" />
-        {!running && <img src={`${SHOTS}app-paused.webp`} width="1600" height="1000" alt="" />}
+        <img src={`${SHOTS}app-running${tr('', '-en')}.webp`} width="1600" height="1000" loading="lazy" alt={tr('La app de escritorio: tareas a la izquierda, el reloj sobre la esfera de partículas y, abajo, el mezclador y la radio', 'The desktop app: tasks on the left, the clock over the particle sphere and, below, the mixer and the radio')} />
+        {!running && <img src={`${SHOTS}app-paused${tr('', '-en')}.webp`} width="1600" height="1000" alt="" />}
         <p className="shot__clock" aria-hidden="true">
           <span>{mm}</span>
           <span className="shot__colon">
@@ -94,14 +95,14 @@ export default function Desktop() {
       <div className="desktop__head">
         <div className="stack">
           <p className="lbl" data-reveal>
-            [ 05 ] En tu escritorio
+            {tr('[ 05 ] En tu escritorio', '[ 05 ] On your desktop')}
           </p>
           <h2 id="desktop-title" className="h-xl" data-reveal>
-            Sal de la pestaña. <em>Quédate en la sala.</em>
+            {tr(<>Sal de la pestaña. <em>Quédate en la sala.</em></>, <>Leave the tab. <em>Stay in the room.</em></>)}
           </h2>
         </div>
         <p className="body" data-reveal>
-          {DESKTOP ? 'La misma sala, instalada en tu equipo.' : 'Muy pronto: la misma sala, instalada en Windows o Linux.'} Se abre sin conexión y se queda a mano mientras trabajas en otra cosa. Este escritorio funciona: pruébalo.
+          {DESKTOP ? tr('La misma sala, instalada en tu equipo.', 'The same room, installed on your computer.') : tr('Muy pronto: la misma sala, instalada en Windows o Linux.', 'Coming soon: the same room, installed on Windows or Linux.')} {tr('Se abre sin conexión y se queda a mano mientras trabajas en otra cosa. Este escritorio funciona: pruébalo.', 'It opens offline and stays at hand while you work on something else. This desktop works: try it.')}
         </p>
       </div>
 
@@ -109,48 +110,48 @@ export default function Desktop() {
         <AppWindow demo={demo} open={open} front={front === 'app'} onUse={() => setFront('app')} onClose={() => setOpen(false)} />
 
         <div ref={notes.win} className="win win--notes" data-front={front === 'notes' || undefined} style={notes.style} onPointerDown={() => setFront('notes')}>
-          <div className="win__bar win__bar--grip" role="group" aria-label="Ventana de notas de muestra. Muévela con las flechas." {...notes.handle}>
-            <span>Notas de la tarea</span>
+          <div className="win__bar win__bar--grip" role="group" aria-label={tr('Ventana de notas de muestra. Muévela con las flechas.', 'Sample notes window. Move it with the arrow keys.')} {...notes.handle}>
+            <span>{tr('Notas de la tarea', 'Task notes')}</span>
           </div>
           <div className="tasknotes">
             <Notes />
           </div>
         </div>
 
-        <div ref={timer.win} className="desk__float" role="group" aria-label="Temporizador flotante de muestra. Muévelo con las flechas." style={timer.style} {...timer.handle}>
+        <div ref={timer.win} className="desk__float" role="group" aria-label={tr('Temporizador flotante de muestra. Muévelo con las flechas.', 'Sample floating timer. Move it with the arrow keys.')} style={timer.style} {...timer.handle}>
           <FloatTimer demo={demo} onToggle={() => setDemo(flip)} />
         </div>
 
         <div className="desk__bar">
-          <button type="button" className="desk__tray" data-away={!open || undefined} aria-pressed={open} aria-label={open ? 'Focus/Space, en la bandeja' : 'Focus/Space sigue en la bandeja: volver a abrir la ventana'} onClick={() => (setOpen(true), setFront('app'))}>
+          <button type="button" className="desk__tray" data-away={!open || undefined} aria-pressed={open} aria-label={open ? tr('Focus/Space, en la bandeja', 'Focus/Space, in the tray') : tr('Focus/Space sigue en la bandeja: volver a abrir la ventana', 'Focus/Space is still in the tray: open the window again')} onClick={() => (setOpen(true), setFront('app'))}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="18" height="18" />
-            <span className="lbl">{open ? 'Bandeja' : running ? 'Sigue en marcha' : 'Sigue abierta'}</span>
+            <span className="lbl">{open ? tr('Bandeja', 'Tray') : running ? tr('Sigue en marcha', 'Still running') : tr('Sigue abierta', 'Still open')}</span>
           </button>
         </div>
       </div>
 
-      <p className="desk__note lbl">Demostración. En la app, las notas se abren a pantalla completa, no en una ventana aparte.</p>
+      <p className="desk__note lbl">{tr('Demostración. En la app, las notas se abren a pantalla completa, no en una ventana aparte.', 'A demonstration. In the app, notes open full screen, not in a window of their own.')}</p>
 
       <ul className="adds">
         <li data-reveal>
-          <h3 className="h-s">El temporizador flota sobre todo lo demás.</h3>
-          <p className="body">Una ventana pequeña, siempre encima. Es el mismo temporizador: páusalo ahí o en la sala. Arrástralo donde no estorbe.</p>
+          <h3 className="h-s">{tr('El temporizador flota sobre todo lo demás.', 'The timer floats over everything else.')}</h3>
+          <p className="body">{tr('Una ventana pequeña, siempre encima. Es el mismo temporizador: páusalo ahí o en la sala. Arrástralo donde no estorbe.', 'A small window, always on top. It is the same timer: pause it there or in the room. Drag it out of the way.')}</p>
         </li>
         <li data-reveal>
-          <h3 className="h-s">Un atajo, desde cualquier programa.</h3>
-          <p className="body">Inicia o pausa sin cambiar de ventana. Puedes elegir otras teclas o apagarlo.</p>
-          <button type="button" className="combo" data-pressed={pressed || undefined} onClick={press} aria-label={`Ctrl Alt P: ${running ? 'pausar' : 'iniciar'} el temporizador de muestra`}>
+          <h3 className="h-s">{tr('Un atajo, desde cualquier programa.', 'One shortcut, from any program.')}</h3>
+          <p className="body">{tr('Inicia o pausa sin cambiar de ventana. Puedes elegir otras teclas o apagarlo.', 'Start or pause without switching windows. You can pick other keys or turn it off.')}</p>
+          <button type="button" className="combo" data-pressed={pressed || undefined} onClick={press} aria-label={`Ctrl Alt P: ${running ? tr('pausar el temporizador de muestra', 'pause the sample timer') : tr('iniciar el temporizador de muestra', 'start the sample timer')}`}>
             <kbd>Ctrl</kbd>
             <kbd>Alt</kbd>
             <kbd>P</kbd>
-            <span className="lbl">{running ? 'Pausar' : 'Iniciar'}</span>
+            <span className="lbl">{running ? tr('Pausar', 'Pause') : tr('Iniciar', 'Start')}</span>
           </button>
         </li>
         <li data-reveal>
-          <h3 className="h-s">Cierra la ventana. La sesión sigue.</h3>
-          <p className="body">La app se guarda en la bandeja, junto al reloj, y el temporizador y los sonidos continúan.</p>
+          <h3 className="h-s">{tr('Cierra la ventana. La sesión sigue.', 'Close the window. The session goes on.')}</h3>
+          <p className="body">{tr('La app se guarda en la bandeja, junto al reloj, y el temporizador y los sonidos continúan.', 'The app goes to the tray, by the clock, and the timer and the sounds carry on.')}</p>
           <button type="button" className="box adds__btn" onClick={() => (setOpen(!open), setFront(open ? 'notes' : 'app'))}>
-            {open ? 'Cerrar la ventana' : 'Volver a abrirla'}
+            {open ? tr('Cerrar la ventana', 'Close the window') : tr('Volver a abrirla', 'Open it again')}
           </button>
         </li>
       </ul>
@@ -158,16 +159,16 @@ export default function Desktop() {
       {DESKTOP ? (
         <div className="get" data-reveal>
           <div className="get__os">
-            <h3 className="h-s">Windows 10 y 11</h3>
+            <h3 className="h-s">{tr('Windows 10 y 11', 'Windows 10 and 11')}</h3>
             {DESKTOP.windows ? (
               <>
                 <a className="box box--solid" href={DESKTOP.windows.url}>
-                  Descargar · {DESKTOP.windows.size}
+                  {tr('Descargar', 'Download')} · {DESKTOP.windows.size}
                 </a>
-                <p className="body">Beta sin firmar: Windows avisará de que no reconoce al editor.</p>
+                <p className="body">{tr('Beta sin firmar: Windows avisará de que no reconoce al editor.', 'Unsigned beta: Windows will warn that it does not know the publisher.')}</p>
               </>
             ) : (
-              <p className="body">Muy pronto.</p>
+              <p className="body">{tr('Muy pronto.', 'Coming soon.')}</p>
             )}
           </div>
           <div className="get__os">
@@ -186,18 +187,18 @@ export default function Desktop() {
                     </a>
                   )}
                 </div>
-                <p className="body">Todo menos la radio: YouTube no la deja sonar ahí por ahora.</p>
+                <p className="body">{tr('Todo menos la radio: YouTube no la deja sonar ahí por ahora.', 'Everything but the radio: YouTube does not let it play there for now.')}</p>
               </>
             ) : (
-              <p className="body">Muy pronto.</p>
+              <p className="body">{tr('Muy pronto.', 'Coming soon.')}</p>
             )}
           </div>
-          <p className="body get__note">Gratis. Sin cuenta: tus tareas se quedan en tu equipo y no se sincronizan con la web.</p>
+          <p className="body get__note">{tr('Gratis. Sin cuenta: tus tareas se quedan en tu equipo y no se sincronizan con la web.', 'Free. No account: your tasks stay on your computer and do not sync with the web.')}</p>
         </div>
       ) : (
         <div className="get get--soon" data-reveal>
-          <h3 className="h-s">Todavía no se puede descargar.</h3>
-          <p className="body">Está en camino para Windows 10 y 11 y para Linux. Será gratis y sin cuenta. Mientras tanto, la sala entera está en la web.</p>
+          <h3 className="h-s">{tr('Todavía no se puede descargar.', 'It cannot be downloaded yet.')}</h3>
+          <p className="body">{tr('Está en camino para Windows 10 y 11 y para Linux. Será gratis y sin cuenta. Mientras tanto, la sala entera está en la web.', 'It is on its way for Windows 10 and 11 and for Linux. It will be free, with no account. Meanwhile, the whole room is on the web.')}</p>
         </div>
       )}
     </section>

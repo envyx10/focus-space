@@ -91,9 +91,15 @@
 .keys__hint::before {
   content: 'Pulsa en tu teclado una tecla iluminada.';
 }
+.keys__hint:lang(en)::before {
+  content: 'Press a lit key on your keyboard.';
+}
 @media (pointer: coarse) {
   .keys__hint::before {
     content: 'Toca una tecla iluminada.';
+  }
+  .keys__hint:lang(en)::before {
+    content: 'Tap a lit key.';
   }
 }
 .notes {
