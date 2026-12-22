@@ -235,6 +235,15 @@ The migraine, frequency and spatial channels are not recordings: [`src/audio/syn
 
 The radio is an official YouTube embed (the IFrame Player API). The streams are not part of this repository and belong to their owners; YouTube's [Terms of Service](https://www.youtube.com/t/terms) apply. Focus/Space does not download, record or redistribute them.
 
+## Guided meditations · Meditaciones guiadas
+
+The Breathe view offers three short voice-guided practices per language. None of them is part of this repository, and none is CC0; the app plays them only when the user picks one, and credits them where they play.
+
+- **English:** [UCLA Mindful](https://www.uclahealth.org/programs/marc/free-guided-meditations/guided-meditations) (Mindful Awareness Research Center, UCLA Health), recorded by Diana Winston. © The Regents of the University of California, licensed [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/): streamed unmodified from UCLA's CDN. The NonCommercial term means they must come out if the app is ever monetised.
+- **Spanish:** [UC San Diego Center for Mindfulness](https://cih.ucsd.edu/mindfulness/guided-audio-video). © The Regents of the University of California, all rights reserved: played only through SoundCloud's official embedded player, which the publisher enables, under [SoundCloud's terms](https://soundcloud.com/terms-of-use), the same arrangement the radio has with YouTube. Never downloaded or copied.
+
+*La vista Respirar ofrece tres prácticas breves guiadas por voz en cada idioma. Ninguna forma parte del repositorio ni es CC0; la app solo las reproduce cuando el usuario elige una, y las acredita donde suenan. Inglés: UCLA Mindful, grabadas por Diana Winston, CC BY-NC-ND 4.0, desde el CDN de UCLA y sin modificar (habría que quitarlas si la app llegara a monetizarse). Español: UC San Diego Center for Mindfulness, todos los derechos reservados, reproducidas solo con el reproductor oficial de SoundCloud que el editor tiene activado, como la radio con YouTube; nunca se descargan ni se copian.*
+
 ## Logo and name · Logo y nombre
 
 The name, logo and icons are not under FSL: see [TRADEMARK.md](TRADEMARK.md).

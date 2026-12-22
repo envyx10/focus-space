@@ -135,7 +135,7 @@
   }
 
   .m-breath-host {
-    top: calc(var(--m-safe-t) + 60px);
+    top: calc(var(--m-safe-t) + 72px);
   }
 
   /* immersive: the clock alone, centred on the whole screen */

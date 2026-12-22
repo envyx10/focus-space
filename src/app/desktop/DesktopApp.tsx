@@ -149,6 +149,8 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           onModeChange={timer.setMode}
           onFreeMinutes={timer.setFreeMinutes}
           now={now}
+          zen={immersive.immersive}
+          onZen={immersive.enter}
           toggleSignal={app.toggleSignal}
           dateSlot={
             <>
