@@ -37,6 +37,9 @@ type Props = {
   dateSlot?: ReactNode
   /** Between the label and the mode controls, above the clock (the ideas survey). Hidden while breathing. */
   topSlot?: ReactNode
+  /** Focus mode, offered from the Breathe view as its zen mode. */
+  zen?: boolean
+  onZen?: () => void
   children?: ReactNode
 }
 
@@ -148,7 +151,7 @@ export default function FocusPanel(p: Props) {
       </div>
       {breathe && (
         <Suspense fallback={null}>
-          <BreathGame mode onClose={() => setBreathe(false)} />
+          <BreathGame mode zen={p.zen} onZen={p.onZen} onClose={() => setBreathe(false)} />
         </Suspense>
       )}
     </div>

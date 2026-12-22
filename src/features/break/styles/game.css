@@ -33,8 +33,17 @@
   padding-top: 0;
 }
 
-.br.is-mode .br-pad {
-  padding-top: 120px;
+/* Under the top bar, not behind it: what doesn't fit scrolls without running over the switch. */
+.app .focus > .br.is-mode {
+  top: 120px;
+}
+
+.app[data-immersive] .focus > .br.is-mode {
+  top: 0;
+}
+
+.focus:has(> .br.is-mode) > :not(.focus-bg):not(.br):not(.focus-top) {
+  visibility: hidden;
 }
 
 /* Keep the cue and notes legible over the particles. */
@@ -75,8 +84,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: clamp(20px, 4vh, 40px);
+}
+
+/* Centred with margins, not justify-content: when the guide is taller than its box, its top stays reachable. */
+.br-stage {
+  margin-top: auto;
+}
+
+.br-cue {
+  margin-bottom: auto;
+}
+
+/* Desktop: the notes stay in place and only the guide scrolls when the panel is short. */
+.app .focus > .br {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.app .focus > .br.is-mode {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.app .focus > .br .br-pad {
+  overflow-y: auto;
 }
 
 .br-stage {
@@ -174,4 +204,316 @@
   align-items: center;
   gap: 24px;
   flex: none;
+}
+
+/* Guided voice: three short practices in one joined bar, the mode switch's language: hairlines, no boxes inside. */
+.br-guided {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(10px, 3vh, 28px);
+}
+
+.br-guided-err {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.br-guided-list {
+  display: flex;
+  border: 1px solid var(--line-strong, #3a3a3a);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.br-guided-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.br-guided-opt + .br-guided-opt {
+  border-left: 1px solid var(--line-strong, #3a3a3a);
+}
+
+.br-guided-opt svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.br-guided-min {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.br-guided-opt:active,
+.br-guided-opt:focus-visible {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .br-guided-opt:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .br-guided-opt:hover svg {
+    opacity: 1;
+  }
+}
+
+/* Narrow panels and phones: the three stack into one full-width list. */
+@media (max-width: 640px) {
+  .br-guided {
+    width: min(340px, 86vw);
+  }
+
+  .br-guided-list {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .br-guided-opt {
+    justify-content: flex-start;
+  }
+
+  .br-guided-opt + .br-guided-opt {
+    border-left: 0;
+    border-top: 1px solid var(--line-strong, #3a3a3a);
+  }
+
+  .br-guided-min {
+    margin-left: auto;
+    padding-left: 12px;
+  }
+}
+
+/* The player takes the cue's place: the title, the track to scrub, the controls, the credit. */
+.br-voice {
+  gap: 18px;
+}
+
+.br-voice-title {
+  font-size: clamp(28px, 4vw, 48px);
+}
+
+.br-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(380px, 78vw);
+}
+
+/* A hairline track the accent fills, a square thumb like the clock's colon; a tall hit area around both. */
+.br-scrub input {
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: linear-gradient(var(--accent), var(--accent)) 0 50% / calc(var(--p, 0) * 100%) 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.br-scrub input:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.br-scrub input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  transition: transform 0.15s;
+}
+
+.br-scrub input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+.br-scrub input:active::-webkit-slider-thumb,
+.br-scrub input:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.35);
+}
+
+.br-scrub input:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.br-scrub-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+.br-voice-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.br-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong, #3a3a3a);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.br-chip:disabled {
+  opacity: 0.4;
+}
+
+.br-chip.is-main {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.br-chip:not(:disabled):active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (hover: hover) {
+  .br-chip:not(:disabled):hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.br-chip-icon {
+  font-variant-numeric: tabular-nums;
+}
+
+.br-voice-credit {
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+.br-voice-credit a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .br-voice-credit a:hover {
+    text-decoration: underline;
+  }
+}
+
+.br-hint a {
+  color: inherit;
+}
+
+/* The desktop panel is narrower than its window: its own width decides there. */
+@container focus (max-width: 640px) {
+  .br-guided {
+    width: min(340px, 100%);
+  }
+
+  .br-guided-list {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .br-guided-opt {
+    justify-content: flex-start;
+  }
+
+  .br-guided-opt + .br-guided-opt {
+    border-left: 0;
+    border-top: 1px solid var(--line-strong, #3a3a3a);
+  }
+
+  .br-guided-min {
+    margin-left: auto;
+    padding-left: 12px;
+  }
+
+  .br-voice-title {
+    font-size: 28px;
+  }
+
+  .br-foot {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  /* no room beside the buttons: "Why like this?" tells it in full */
+  .br .br-score,
+  .br:not(:has(.br-voice)) .br-hint {
+    display: none;
+  }
+}
+
+/* The clock panel is shorter than its window, so on desktop the square follows the window's height and leaves room for
+   the practices or the player under it. Zen has the whole window: it keeps the full size. */
+.app:not([data-immersive]) .br-stage {
+  width: min(34vmin, 260px, max(40px, 60vh - 350px));
+}
+
+.app:not([data-immersive]) .br:has(.br-voice) .br-stage {
+  width: min(34vmin, 260px, max(40px, 60vh - 410px));
+}
+
+/* Short windows (a laptop with its browser bars): everything tightens, so the practices, the track and the pause
+   button are in view without scrolling. */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .app:not([data-immersive]) .br:has(.br-voice) .br-stage {
+    display: none;
+  }
+
+  .app:not([data-immersive]) .br:has(.br-voice) .br-cue {
+    margin-block: auto;
+  }
+
+  .app:not([data-immersive]) .br-pad,
+  .app:not([data-immersive]) .br-cue {
+    gap: 10px;
+  }
+
+  .app:not([data-immersive]) .br-verb {
+    font-size: 32px;
+  }
+
+  .app:not([data-immersive]) .br-guided {
+    margin-top: 4px;
+  }
+
+  .app:not([data-immersive]) .br-foot {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+}
+
+/* Zen (focus mode): only the sphere and the guide; the top bar and the notes step away. The shell keeps its exit. */
+.app[data-immersive] .focus:has(> .br) > .focus-top,
+.app[data-immersive] .br-foot,
+.m-app[data-immersive] .br-foot {
+  visibility: hidden;
 }

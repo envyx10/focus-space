@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { setGuidedSession } from '@/features/break/guided'
 import { PREFS_KEY } from '@/features/prefs/prefs'
 import { useAppState } from './useAppState'
 
@@ -8,8 +9,11 @@ const PLAYING = 1
 const PAUSED = 2
 
 let calls: (string | number)[]
+/** How long the stream takes to start after play, as a live one does. */
+let buffering: number
 beforeEach(() => {
   calls = []
+  buffering = 0
   localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, calm: true, lofiVolume: 0.5 }))
   class Player {
     events: { onReady: () => void; onStateChange: (e: { data: number }) => void }
@@ -19,7 +23,9 @@ beforeEach(() => {
     }
     playVideo() {
       calls.push('play')
-      this.events.onStateChange({ data: PLAYING })
+      const started = () => this.events.onStateChange({ data: PLAYING })
+      if (buffering) setTimeout(() => act(started), buffering)
+      else started()
     }
     pauseVideo() {
       calls.push('pause')
@@ -36,6 +42,7 @@ beforeEach(() => {
   vi.useFakeTimers()
 })
 afterEach(() => {
+  setGuidedSession(false)
   vi.useRealTimers()
   delete window.YT
   localStorage.clear()
@@ -75,4 +82,55 @@ it('cancelling during the fade puts the radio back at its volume', async () => {
   act(() => result.current.sleep.cancel())
   expect(calls.at(-1)).toBe(50)
   expect(result.current.prefs.muted).toBe(false)
+})
+
+it('a guided meditation pauses the radio and brings it back at the end', async () => {
+  const { result } = await radioOn()
+  act(() => setGuidedSession(true))
+  expect(result.current.lofi.playing).toBe(false)
+  act(() => setGuidedSession(false))
+  expect(result.current.lofi.playing).toBe(true)
+})
+
+it('the sleep timer ending during a guided meditation keeps the radio off after it, until the sound is back', async () => {
+  const { result } = await radioOn()
+  act(() => setGuidedSession(true))
+  for (let s = 0; s < 60; s++) act(() => vi.advanceTimersByTime(1000))
+  expect(result.current.prefs.muted).toBe(true)
+  act(() => setGuidedSession(false))
+  expect(result.current.lofi.playing).toBe(false)
+  act(() => result.current.ambient.setMuted(false))
+  expect(result.current.lofi.playing).toBe(true)
+})
+
+it('a radio still loading when the next meditation is picked does not play over it, and comes back after', async () => {
+  const { result } = await radioOn()
+  buffering = 2000
+  act(() => setGuidedSession(true))
+  act(() => setGuidedSession(false))
+  act(() => setGuidedSession(true))
+  act(() => vi.advanceTimersByTime(3000))
+  expect(result.current.lofi.playing).toBe(false)
+  act(() => setGuidedSession(false))
+  act(() => vi.advanceTimersByTime(3000))
+  expect(result.current.lofi.playing).toBe(true)
+})
+
+it('unmuting during a guided meditation leaves the radio waiting for its end', async () => {
+  const { result } = await radioOn()
+  act(() => result.current.ambient.setMuted(true))
+  act(() => setGuidedSession(true))
+  act(() => result.current.ambient.setMuted(false))
+  expect(result.current.lofi.playing).toBe(false)
+  act(() => setGuidedSession(false))
+  expect(result.current.lofi.playing).toBe(true)
+})
+
+it('the radio played by hand during a guided meditation stays on', async () => {
+  const { result } = await radioOn()
+  act(() => setGuidedSession(true))
+  act(() => result.current.lofi.toggle())
+  expect(result.current.lofi.playing).toBe(true)
+  act(() => setGuidedSession(false))
+  expect(result.current.lofi.playing).toBe(true)
 })
