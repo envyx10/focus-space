@@ -22,7 +22,6 @@ import Icon from '@/shared/ui/Icon'
 
 type Props = {
   ambient: Ambient
-  weatherOn: boolean
   config: TimerConfig
   onConfig: (c: TimerConfig) => void
   stats: Stats
@@ -31,7 +30,7 @@ type Props = {
   onImmersive: () => void
 }
 
-export default function SettingsView({ ambient, weatherOn, config: cfg, onConfig, stats, today: todayKey, session, onImmersive }: Props) {
+export default function SettingsView({ ambient, config: cfg, onConfig, stats, today: todayKey, session, onImmersive }: Props) {
   const { t, lang, setLang } = useI18n()
   const { prefs } = ambient
   const notify = useNotifyToggle(ambient.setNotify)
@@ -67,7 +66,7 @@ export default function SettingsView({ ambient, weatherOn, config: cfg, onConfig
             <Seg label={t('settings.textSize')} options={TEXT_SCALES.map((s) => ({ id: s, label: SCALE_LABEL[s] }))} value={prefs.textScale} onChange={ambient.setTextScale} />
           </div>
           <Toggle label={t('settings.calm')} hint={t('m.calmHint')} checked={prefs.calm} onChange={ambient.setCalm} />
-          <Toggle label={t('settings.weather')} hint={t('settings.weatherHint')} checked={weatherOn} onChange={ambient.setWeather} />
+          <Toggle label={t('settings.weather')} hint={t('settings.weatherHint')} checked={prefs.weather} onChange={ambient.setWeather} />
           {isChristmasSeason() && <Toggle label={t('settings.xmas')} hint={t(HAS_XMAS_RADIO ? 'm.xmasHintRadio' : 'm.xmasHint')} checked={prefs.xmas} onChange={ambient.setXmas} />}
           <div className="m-rowset m-stack">
             <span className="m-rowset-label">{t('settings.accent')}</span>

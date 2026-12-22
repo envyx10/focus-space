@@ -85,7 +85,6 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
               onXmas={ambient.setXmas}
               onBreakGame={ambient.setBreakGame}
               onKeys={ambient.setKeys}
-              weatherOn={app.weatherOn}
               onWeather={ambient.setWeather}
               onMuted={ambient.setMuted}
               onTextScale={ambient.setTextScale}

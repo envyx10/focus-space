@@ -83,6 +83,14 @@ function beside(a: Board, b: Board): Board {
   return { ...a, elements: [...left, ...right.map((el) => ({ ...el, x: (el.x ?? 0) + dx, index: null }))], files: { ...b.files, ...a.files } }
 }
 
+/** Deletes the boards of an account that no longer exists, and only those. */
+export async function dropBoardsOf(owner: string): Promise<void> {
+  for (const key of await run<IDBValidKey[]>('readonly', (boards) => boards.getAllKeys())) {
+    const whose = await run<Owner | undefined>('readonly', (_, owners) => owners.get(key))
+    if (whose === owner) await saveBoard(String(key), { elements: [], files: {} })
+  }
+}
+
 /** Gives a task's board to another task of `owner`'s; if that one has its own, the two end up side by side. */
 export async function moveBoard(from: string, to: string, owner: Owner = null): Promise<void> {
   const board = await loadBoard(from)

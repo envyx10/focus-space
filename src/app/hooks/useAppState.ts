@@ -31,7 +31,7 @@ const DUCK = 0.5
 export function useAppState() {
   const ambient = useAmbient()
   const { prefs } = ambient
-  const { now: weather, on: weatherOn } = useWeather(prefs.weather)
+  const weather = useWeather(prefs.weather)
   const now = useNow()
   const { stats, addFocus, addBreath } = useStats()
 
@@ -137,7 +137,6 @@ export function useAppState() {
     ambient,
     prefs,
     weather,
-    weatherOn,
     now,
     today: todayKey(now),
     stats,

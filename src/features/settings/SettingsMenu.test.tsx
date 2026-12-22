@@ -40,7 +40,6 @@ function setup(over: Partial<Parameters<typeof SettingsMenu>[0]> = {}) {
     onBreakGame: vi.fn(),
     onKeys: vi.fn(),
     onWeather: vi.fn(),
-    weatherOn: false,
   }
   render(<SettingsMenu prefs={DEFAULT_PREFS} config={DEFAULT_CONFIG} stats={{}} today="2026-10-30" open {...fns} {...over} />)
   return fns

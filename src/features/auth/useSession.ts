@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { forgetDraft } from '@/features/tasks/hooks/useTaskDraft'
 import * as api from './api'
-import { forgetAccount } from './forgetAccount'
+import { forgetAccount, onAccountDeleted } from './forgetAccount'
 import { SIGN_IN_ON } from './flags'
 
 export type Provider = api.Provider
@@ -59,6 +59,8 @@ export function useSession(): Session & { user: api.AccountUser | null } {
     addEventListener(api.SIGNED_OUT_EVENT, onEnded)
     return () => removeEventListener(api.SIGNED_OUT_EVENT, onEnded)
   }, [refresh])
+
+  useEffect(() => (SIGN_IN_ON ? onAccountDeleted(() => void refresh()) : undefined), [refresh])
 
   useEffect(() => {
     if (!SIGN_IN_ON) return

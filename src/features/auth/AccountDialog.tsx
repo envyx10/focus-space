@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
@@ -27,6 +27,19 @@ export default function AccountDialog({ session, onClose, style }: { session: Se
     )
     return () => {
       alive = false
+    }
+  }, [])
+
+  // Modal for real: what is behind can't be reached, and the focus goes back where it was.
+  const layer = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== layer.current && el instanceof HTMLElement && !el.inert)
+    behind.forEach((el) => (el.inert = true))
+    layer.current?.querySelector<HTMLElement>('.sv-close')?.focus()
+    return () => {
+      behind.forEach((el) => (el.inert = false))
+      if (before?.isConnected) before.focus()
     }
   }, [])
 
@@ -60,7 +73,7 @@ export default function AccountDialog({ session, onClose, style }: { session: Se
   }
 
   return createPortal(
-    <div className="sv-layer" style={style} data-block-shortcuts>
+    <div ref={layer} className="sv-layer" style={style} data-block-shortcuts>
       <div className="sv-backdrop" aria-hidden="true" onClick={onClose} />
       <div className="sv-dialog acct-dialog" role="dialog" aria-modal="true" aria-labelledby="acct-dialog-title">
         <header className="sv-head">
@@ -70,7 +83,7 @@ export default function AccountDialog({ session, onClose, style }: { session: Se
             </h2>
             <p className="sv-lead">{email}</p>
           </div>
-          <button type="button" className="sv-close" aria-label={t('account.close')} onClick={onClose} autoFocus>
+          <button type="button" className="sv-close" aria-label={t('account.close')} onClick={onClose}>
             <Icon name="close" />
           </button>
         </header>

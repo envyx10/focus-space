@@ -54,8 +54,8 @@ export type Prefs = {
   chimeSound: Chime
   /** Browser notification when a phase ends (asks permission only when switched on). */
   notify: boolean
-  /** Shows the weather, which needs the location; null: never said (see useWeather). */
-  weather: boolean | null
+  /** Shows the weather, which needs the location. */
+  weather: boolean
   /** The single-key shortcuts; off, a voice dictated or a stray key does nothing. */
   keys: boolean
   /** Offers the breathing game during Pomodoro breaks. */
@@ -88,7 +88,7 @@ export const DEFAULT_PREFS: Prefs = {
   chimeVolume: 0.4,
   chimeSound: 'campana',
   notify: false,
-  weather: null,
+  weather: false,
   keys: true,
   breakGame: true,
   breath: DEFAULT_BREATH,
@@ -161,7 +161,7 @@ export function parsePrefs(raw: unknown): Prefs {
     chimeVolume: isVolume(r.chimeVolume) ? r.chimeVolume : DEFAULT_PREFS.chimeVolume,
     chimeSound: CHIMES.includes(r.chimeSound as Chime) ? (r.chimeSound as Chime) : DEFAULT_PREFS.chimeSound,
     notify: r.notify === true,
-    weather: typeof r.weather === 'boolean' ? r.weather : null,
+    weather: r.weather === true,
     keys: r.keys !== false,
     breakGame: r.breakGame !== false,
     breath: parseBreath(r.breath),

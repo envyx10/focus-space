@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import AccountDialog from './AccountDialog'
@@ -51,4 +51,17 @@ it('says so when the current password is wrong', async () => {
   await userEvent.type(screen.getByLabelText('Contraseña nueva'), 'la nueva 123')
   await userEvent.click(screen.getByRole('button', { name: 'Guardar contraseña' }))
   expect(await screen.findByText('La contraseña actual no es correcta.')).toBeInTheDocument()
+})
+
+it('leaves nothing behind it to reach, and gives the focus back', () => {
+  const before = document.createElement('button')
+  document.body.append(before)
+  before.focus()
+  setup(['google'])
+  expect(before.inert).toBe(true)
+  expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus()
+  cleanup()
+  expect(before.inert).toBe(false)
+  expect(before).toHaveFocus()
+  before.remove()
 })

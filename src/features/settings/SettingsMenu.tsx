@@ -36,7 +36,6 @@ type Props = {
   onXmas: (on: boolean) => void
   onBreakGame: (on: boolean) => void
   onKeys: (on: boolean) => void
-  weatherOn: boolean
   onWeather: (on: boolean) => void
   onMuted: (on: boolean) => void
   onTextScale: (s: TextScale) => void
@@ -169,7 +168,7 @@ export default function SettingsMenu(p: Props) {
               </span>
             </div>
             <Switch label={t('settings.calm')} checked={prefs.calm} onChange={p.onCalm} />
-            <Switch label={t('settings.weather')} hint={t('settings.weatherHint')} checked={p.weatherOn} onChange={p.onWeather} />
+            <Switch label={t('settings.weather')} hint={t('settings.weatherHint')} checked={prefs.weather} onChange={p.onWeather} />
             {isChristmasSeason() && <Switch label={t('settings.xmas')} checked={prefs.xmas} onChange={p.onXmas} />}
             <div className="set-row">
               <span>{t('settings.textSize')}</span>

@@ -101,7 +101,8 @@ export async function signOutEverywhere(): Promise<void> {
 /** Deletes the account and all it keeps; its own address confirms it. */
 export async function deleteAccount(email: string): Promise<void> {
   const res = await fetch('/api/account/me', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) })
-  if (!res.ok) throw new AuthError(`HTTP_${res.status}`)
+  // 401: it was already gone, and it is the answer to the first try that got lost.
+  if (!res.ok && res.status !== 401) throw new AuthError(`HTTP_${res.status}`)
 }
 
 export async function signOut(): Promise<void> {

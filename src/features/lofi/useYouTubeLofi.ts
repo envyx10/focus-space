@@ -87,6 +87,8 @@ function lastRegular(): number {
 }
 const READY_TIMEOUT_MS = 8000
 const RETRY_MS = 60_000
+/** YT.PlayerState.PAUSED */
+const PAUSED = 2
 
 export type LofiStatus = 'loading' | 'ready' | 'unavailable'
 
@@ -200,10 +202,13 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
     host.appendChild(mount)
     document.body.appendChild(host)
 
-    // Too late to start by itself: whoever pressed play has moved on.
+    // Offline, or YouTube out of reach for a moment: tried again later. Too late to start by itself, though: whoever
+    // pressed play has moved on.
     const giveUp = () => {
       wanted.current = false
       setStatus('unavailable')
+      retry.current = setTimeout(again, RETRY_MS)
+      addEventListener('online', again)
     }
     const timeout = setTimeout(giveUp, READY_TIMEOUT_MS)
 
@@ -222,6 +227,8 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
             onReady: () => {
               if (cancelled) return
               clearTimeout(timeout)
+              clearTimeout(retry.current)
+              removeEventListener('online', again)
               player.current = made ?? null
               player.current?.setVolume(Math.round(volumeRef.current * 100))
               // Changed while it was loading: it was made with the station before.
@@ -264,6 +271,8 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
                 player.current?.pauseVideo()
                 return
               }
+              // Paused by someone else (the keyboard's media keys): it isn't wanted any more.
+              if (e.data === PAUSED && !pausedByMute.current) wanted.current = false
               setPlaying(e.data === YT.PlayerState.PLAYING)
             },
           },
@@ -273,9 +282,6 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
         if (cancelled) return
         clearTimeout(timeout)
         giveUp()
-        // Offline, or YouTube out of reach for a moment.
-        retry.current = setTimeout(again, RETRY_MS)
-        addEventListener('online', again)
       })
 
     return () => {
@@ -308,6 +314,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
   const toggle = useCallback(() => {
     const p = player.current
     if (!p) {
+      if (status === 'loading') return // on its way already
       wanted.current = true
       setStatus('loading')
       setAttempt((n) => n + 1)
@@ -326,7 +333,7 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
       wanted.current = true
       p.playVideo()
     }
-  }, [playing, silentRef])
+  }, [playing, silentRef, status])
 
   const select = useCallback((i: number) => {
     const next = ((i % STATIONS.length) + STATIONS.length) % STATIONS.length

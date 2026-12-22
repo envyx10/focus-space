@@ -24,7 +24,8 @@ jobs:
 
   image:
     needs: ci
-    if: ${{ !cancelled() && needs.ci.result != 'failure' }}
+    # Skipped on a pull request, where CI runs by itself.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

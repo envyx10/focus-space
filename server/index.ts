@@ -53,7 +53,7 @@ const accounts = await openAccounts(store.db).catch((err: unknown) => {
 })
 const survey = process.env.SURVEY === '1'
 const app = createApp({ store, files, accounts, survey, accountsFailed })
-if (DATABASE_PATH !== ':memory:') startBackups(store.db, DATABASE_PATH, Number(process.env.BACKUP_DAYS ?? 7))
+if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, Number(process.env.BACKUP_DAYS ?? 7))
 
 const server = Bun.serve({
   port: PORT,
