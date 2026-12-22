@@ -11,6 +11,8 @@ const built: Record<string, string> = {
   '/privacy.html': '<!doctype html>privacy',
   '/assets/app-1a2b.js': 'js',
   '/sw.js': 'sw',
+  '/conoce/index.html': '<!doctype html>landing',
+  '/conoce/assets/index-3c4d.js': 'landing js',
 }
 const files: Files = async (path) => (path in built ? new Response(built[path]) : null)
 
@@ -217,6 +219,16 @@ describe('static files', () => {
     expect(res.headers.get('cache-control')).toBe('no-cache')
     expect(await (await get('/privacy.html')).text()).toBe('<!doctype html>privacy')
     expect(await (await get('/nope.js')).text()).toBe('<!doctype html>app')
+  })
+
+  it('serves the landing at /conoce, with or without the slash, and its files for good', async () => {
+    for (const path of ['/conoce', '/conoce/']) {
+      const res = await get(path)
+      expect(await res.text()).toBe('<!doctype html>landing')
+      expect(res.headers.get('cache-control')).toBe('no-cache')
+    }
+    expect((await get('/conoce/assets/index-3c4d.js')).headers.get('cache-control')).toContain('immutable')
+    expect((await get('/conoce/assets/index-gone.js')).status).toBe(404)
   })
 
   it('sends the security headers on pages and API answers', async () => {

@@ -8,9 +8,9 @@ bun run build:landing    # type-check + build to dist-landing/
 bun run preview:landing
 ```
 
-"Abrir la app" points at the deployed app, https://focuspace.es (in dev, the local app on :5173). Set `VITE_APP_URL` to send it somewhere else.
+Built on its own, "Abrir la app" points at the deployed app, https://focuspace.es (in dev, the local app on :5173). Set `VITE_APP_URL` to send it somewhere else.
 
-**Deploy**: a second Netlify site from this same repository, `focus-space-landing` (https://focus-space-landing.netlify.app), with the environment variable `FS_SITE=landing`. The root `netlify.toml` then builds the landing into `dist`; the app's site (without that variable) keeps building the app. The landing ships only its own `landing/public` (favicon and icon), about 1 MB.
+**Deploy**: with the app. `bun run build:server` (the Docker image) also builds the landing into `dist/conoce`, and the server shows it at `/conoce` (https://focuspace.es/conoce); there its links to the app are relative, so a self-hosted copy leads to itself. It can also be built on its own for any static host: `FS_SITE=landing` in the root `netlify.toml` does it.
 
 ## Art direction
 

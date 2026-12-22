@@ -2,6 +2,7 @@ import AccountGroup from '@/app/mobile/components/AccountGroup'
 import { Group, Seg, Stepper, Toggle } from '@/app/mobile/components/SettingsControls'
 import Slider from '@/app/mobile/components/Slider'
 import { useLargeTitle } from '@/app/mobile/hooks/useLargeTitle'
+import { LANDING_ON } from '@/features/auth/flags'
 import type { Ambient } from '@/features/audio/useAmbient'
 import type { AuthSession } from '@/features/auth/useSession'
 import FeedbackCard from '@/features/notices/FeedbackCard'
@@ -181,6 +182,11 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
 
         <Group title={t('settings.about')}>
           <p className="m-rowset m-note">{t('settings.aboutNote')}</p>
+          {LANDING_ON && (
+            <a className="m-rowset m-link" href="/conoce" target="_blank" rel="noopener">
+              {t('settings.landing')}
+            </a>
+          )}
           <a className="m-rowset m-link" href="/privacy" target="_blank" rel="noopener">
             {t('auth.privacy')}
           </a>

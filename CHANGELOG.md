@@ -9,6 +9,7 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 - Accounts on the self-hosted server: tasks, settings and mixes on every device, with email, Google or GitHub. From **Account → Manage account** people download their data, change the password, sign out everywhere or delete the account.
 - Guided breathing with five techniques, sessions and guided practices; sixteen more sounds; mixes shared by link.
 - A published Docker image, `ghcr.io/envyx10/focus-space`, with a `docker-compose.yml`.
+- A page that tells what Focus/Space is, at `/conoce`.
 
 **Safer with what you write**
 - A change stays in the browser until the server has it, and only what changed is sent, so devices and tabs do not overwrite each other.

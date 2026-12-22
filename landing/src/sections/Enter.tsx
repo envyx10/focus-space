@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { APP_URL, REPO_URL } from '~/config'
+import { APP_URL, PRIVACY_URL, REPO_URL } from '~/config'
 import { gsap, MOTION } from '~/motion/gsap'
 
 /** The close: the name, set as large and heavy as the screen allows, and the way in. */
@@ -94,7 +94,7 @@ export default function Enter() {
             <li>Visitas contadas de forma anónima</li>
             <li>Tus datos, en tu navegador</li>
             <li>
-              <a className="link" href={`${APP_URL}/privacy`}>
+              <a className="link" href={PRIVACY_URL}>
                 Privacidad ↗
               </a>
             </li>

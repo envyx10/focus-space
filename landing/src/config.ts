@@ -1,7 +1,12 @@
 import type { SceneId } from '~/field/scenes'
 
-/** Where "Abrir la app" goes: the deployed app (VITE_APP_URL overrides it); in dev, the local app on :5173. */
-export const APP_URL: string = import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://focuspace.es')
+/**
+ * Where "Abrir la app" goes. Served by the app's own server at /conoce/, to that same server; anywhere else, to the
+ * deployed app (VITE_APP_URL overrides it), and in dev to the local one on :5173.
+ */
+export const APP_URL: string =
+  import.meta.env.BASE_URL !== '/' ? '/' : import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://focuspace.es')
+export const PRIVACY_URL = `${APP_URL.replace(/\/$/, '')}/privacy`
 export const REPO_URL = 'https://github.com/envyx10/focus-space'
 
 export const CHAPTERS: { anchor: string; n: string; name: string; scenes: SceneId[] }[] = [
