@@ -113,6 +113,11 @@
   }
 }
 
+/* Focus mode hides the foot, and with it the button that closes the options: they step away too, also in a break. */
+.app[data-immersive] .br-why.br-set {
+  display: none;
+}
+
 @container focus (max-width: 640px) {
   .br-why.br-set,
   .br.is-mode .br-why.br-set {
