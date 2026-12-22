@@ -9,6 +9,10 @@ const BASE = '/api/account/tasks'
 const REREADS = 3
 /** Requests on their way at once: an import would otherwise start thousands. */
 const AT_ONCE = 6
+/** A request that hangs would hold up everything behind it, other tabs included. */
+const TIMEOUT_MS = 20_000
+/** How long reading waits for what is on its way; the rest is shown over what comes back. */
+const FLUSH_MS = 3000
 
 /** How a repo meets a change the account didn't take: `keep` it in this browser and send it again, or `fail` like any other error. */
 export type OnEnded = 'keep' | 'fail'
@@ -24,15 +28,18 @@ export type OnEnded = 'keep' | 'fail'
  * Only what changed of a task is sent: another device may have changed the rest since this one read it.
  */
 export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo {
-  // The account's tasks as last seen here, to tell what a save changes.
+  // The account's tasks as the server last had them.
   const known = new Map<string, Task>()
+  // And as this tab last had them on screen: what differs from that is what someone just changed here.
+  const seen = new Map<string, Task>()
+  let listed = false
   // One request at a time per task, or an older text could arrive after a newer one.
   const queues = new Map<string, Promise<void>>()
   let writes = 0
   let changedElsewhere = () => {}
 
   const send = async (url: string, init: RequestInit = {}) => {
-    const res = await fetch(url, { ...init, headers: { 'content-type': 'application/json', 'x-account': userId } })
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'content-type': 'application/json', 'x-account': userId } })
     // The session ended, or someone else signed in from another tab: whoever it is now, this tab has to find out.
     if (res.status === 401 || res.status === 409) sessionEnded()
     return res
@@ -111,9 +118,16 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
       remove: async (id) => void ok(await send(at(id), { method: 'DELETE' })),
     }
 
+  const show = (list: Task[]) => {
+    const shown = withOutbox(userId, list)
+    seen.clear()
+    for (const t of shown) seen.set(t.id, t)
+    return shown
+  }
+
   return {
     async list() {
-      await Promise.all(waitingIds(userId).map((id) => enqueue(id).catch(() => {})))
+      await Promise.race([Promise.all(waitingIds(userId).map((id) => enqueue(id).catch(() => {}))), new Promise((r) => setTimeout(r, FLUSH_MS))])
       let list: Task[]
       let before: number
       let tries = 0
@@ -125,21 +139,25 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
         } while (before !== writes && tries++ < REREADS)
       } catch (e) {
         // Out of reach: what was last seen, with what is waiting, another tab's included.
-        if (!known.size) throw e
-        return withOutbox(userId, [...known.values()])
+        // Never before a whole list was read: a few tasks taken for all of them would cost the others their boards.
+        if (!listed) throw e
+        return show([...known.values()])
       }
       known.clear()
       for (const t of list) known.set(t.id, t)
-      return withOutbox(userId, list)
+      listed = true
+      return show(list)
     },
     async save(t) {
       const waiting = getChange(userId, t.id)
       const base = known.get(t.id)
+      const before = seen.get(t.id) ?? base
+      seen.set(t.id, t)
       const unsent = waiting && 'task' in waiting ? waiting : undefined
       // Not in the account yet, or taken out of it: whole.
-      if (!base || unsent?.fields === null || (waiting && 'removed' in waiting)) return change(t.id, { task: t, fields: null })
-      const keys = [...new Set([...Object.keys(base), ...Object.keys(t)])] as (keyof Task)[]
-      const mine = keys.filter((k) => base[k] !== t[k])
+      if (!base || !before || unsent?.fields === null || (waiting && 'removed' in waiting)) return change(t.id, { task: t, fields: null })
+      const keys = [...new Set([...Object.keys(before), ...Object.keys(t)])] as (keyof Task)[]
+      const mine = keys.filter((k) => before[k] !== t[k])
       // Waiting from another tab, which this one may not have seen: its text stays, and only what changed here is added.
       const theirs = (unsent?.fields ?? []).filter((k) => !mine.includes(k))
       const task = unsent ? { ...t, ...pick(unsent.task, theirs) } : t
