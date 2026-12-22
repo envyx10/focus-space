@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useYouTubeLofi } from './useYouTubeLofi'
+import { STATIONS, useYouTubeLofi } from './useYouTubeLofi'
 
 const PLAYING = 1
 const PAUSED = 2
@@ -93,5 +93,56 @@ describe('useYouTubeLofi', () => {
     expect(hook.result.current.playing).toBe(false)
     hook.rerender({ v: 0.6, m: false })
     expect(hook.result.current.playing).toBe(true)
+  })
+
+  describe('while the player is still loading', () => {
+    /** YouTube's object as it really is before onReady: made, but without a single method. */
+    const slowYouTube = () => {
+      const heard: string[] = []
+      let ready = () => {}
+      class Player {
+        constructor(_el: HTMLElement, opts: { events: { onReady: () => void } }) {
+          ready = () => {
+            Object.assign(this, {
+              setVolume: (v: number) => heard.push(`volume ${v}`),
+              cueVideoById: (id: string) => heard.push(`cue ${id}`),
+              destroy: () => heard.push('destroy'),
+            })
+            opts.events.onReady()
+          }
+        }
+      }
+      const made = vi.fn(function (el: HTMLElement, opts: { events: { onReady: () => void } }) {
+        return new Player(el, opts)
+      })
+      window.YT = { Player: made, PlayerState: { PLAYING } } as unknown as Window['YT']
+      return { heard, made, ready: () => act(() => ready()) }
+    }
+
+    it("takes an account's volume without failing, and starts with it", async () => {
+      const yt = slowYouTube()
+      const hook = renderHook(({ v }) => useYouTubeLofi(v), { initialProps: { v: 0.6 } })
+      await waitFor(() => expect(yt.made).toHaveBeenCalled())
+      hook.rerender({ v: 0.4 })
+      yt.ready()
+      expect(hook.result.current.status).toBe('ready')
+      expect(yt.heard).toEqual(['volume 40'])
+    })
+
+    it('starts on the station chosen meanwhile', async () => {
+      const yt = slowYouTube()
+      const hook = renderHook(() => useYouTubeLofi(0.6))
+      await waitFor(() => expect(yt.made).toHaveBeenCalled())
+      act(() => hook.result.current.select(1))
+      yt.ready()
+      expect(yt.heard).toEqual(['volume 60', `cue ${STATIONS[1].id}`])
+    })
+
+    it('can be left before it is ready', async () => {
+      const yt = slowYouTube()
+      const hook = renderHook(() => useYouTubeLofi(0.6))
+      await waitFor(() => expect(yt.made).toHaveBeenCalled())
+      expect(() => hook.unmount()).not.toThrow()
+    })
   })
 })
