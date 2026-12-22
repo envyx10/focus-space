@@ -35,6 +35,9 @@ export default function Chrome({ scene }: { scene: SceneId }) {
           <a className="link" href="#features">
             Funciones
           </a>
+          <a className="link" href="#desktop">
+            Escritorio
+          </a>
           <a className="link" href="#details">
             Detalles
           </a>

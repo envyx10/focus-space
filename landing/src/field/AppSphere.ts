@@ -13,7 +13,7 @@ const feature: Place = { cx: 0.525, cy: 0.5, d: 0.62, phone: { cy: 0.5, d: 0.3 }
 
 /** Where the sphere stands in each chapter that shows it: centre (share of the viewport), diameter (share of its height). */
 export const PLACES: Partial<Record<SceneId, Place & { trail?: number }>> = {
-  hero: { cx: 0.5, cy: 0.33, d: 0.44, phone: { cy: 0.27, d: 0.34 }, trail: 1 },
+  hero: { cx: 0.5, cy: 0.3, d: 0.38, phone: { cy: 0.27, d: 0.34 }, trail: 1 },
   'f-timer': feature,
   'f-tasks': feature,
   'f-sound': feature,

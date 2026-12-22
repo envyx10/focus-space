@@ -6,6 +6,7 @@
  *   DATABASE_PATH  SQLite file with the survey answers and the accounts (data/feedback.db; /data/feedback.db in the image)
  *                  (the accounts' images and whiteboards go in media.db, next to it)
  *   DIST_DIR       the built app (dist)
+ *   DOWNLOADS_DIR  the desktop app's installers, served under /descargar (a `downloads` folder next to the database)
  *   BACKUP_DAYS    daily copies of the database to keep next to it (7; 0 for none)
  *   TRUST_PROXY    0 when no proxy is in front, so nobody makes up their own address (1)
  *   SURVEY         1 to show the ideas survey and store its answers (off)
@@ -15,15 +16,17 @@ import { dirname, join, resolve, sep } from 'node:path'
 import { openAccounts } from './accounts'
 import { createApp, type Files } from './app'
 import { startBackups } from './backup'
+import { downloadsFrom } from './downloads'
 import { openMedia } from './media'
 import { MEDIA_MAX } from './mediaRules'
 import { openStore } from './store'
 
 const PORT = Number(process.env.PORT ?? 8080)
 const DIST = resolve(process.env.DIST_DIR ?? 'dist')
-const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const DATABASE_PATH = process.env.DATABASE_PATH ?? 'data/feedback.db'
+const DOWNLOADS_DIR = resolve(process.env.DOWNLOADS_DIR ?? join(dirname(DATABASE_PATH), 'downloads'))
 const BACKUP_DAYS = Number(process.env.BACKUP_DAYS ?? 7)
+const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 
 // ETags by content, so a deploy that leaves a sound as it was does not make anyone download it again (its mtime does
 // change). Each file is hashed once, on its first request. Weak: the proxy may gzip the body.
@@ -59,7 +62,7 @@ const accounts = await open().catch((err: unknown) => {
   return null
 })
 const survey = process.env.SURVEY === '1'
-const app = createApp({ store, files, accounts, survey, accountsFailed })
+const app = createApp({ store, files, accounts, survey, downloads: downloadsFrom(DOWNLOADS_DIR), accountsFailed })
 if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, BACKUP_DAYS)
 // Two copies are enough of these, which weigh far more.
 if (media && MEDIA_PATH !== ':memory:') startBackups(MEDIA_PATH, Math.min(BACKUP_DAYS, 2), 'backups-media')
@@ -67,6 +70,9 @@ if (media && MEDIA_PATH !== ':memory:') startBackups(MEDIA_PATH, Math.min(BACKUP
 const server = Bun.serve({
   port: PORT,
   hostname: '0.0.0.0',
+  // The longest Bun takes. By default it drops a connection after 10 s without moving a byte, and a download stalls longer
+  // than that on a poor connection. For the whole server: srv.timeout(req) does not reach a file being sent.
+  idleTimeout: 255,
   // Above MEDIA_MAX (the largest body any endpoint takes): they answer 413 themselves, this only stops huge uploads early.
   maxRequestBodySize: MEDIA_MAX + 64 * 1024,
   fetch(req, srv) {

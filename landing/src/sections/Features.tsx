@@ -7,7 +7,8 @@ import Sound from './Sound'
 /** The six pieces, in the order the scroll lights them, with their short name for the step bar. */
 const STEPS: SceneId[] = ['f-timer', 'f-tasks', 'f-sound', 'f-focus', 'f-personal', 'f-mobile']
 const NAMES = ['Reloj', 'Tareas', 'Sonido', 'Focus', 'Color', 'Móvil']
-const WALK = '(min-width: 1101px) and (min-height: 740px)'
+// keep in step with styles/walk.css: below this height the room does not fit one screen and flows instead
+const WALK = '(min-width: 1101px) and (min-height: 820px)'
 
 /** Which step the walk is on (-1 before it starts), so each piece knows whether it is lit, seen or still to come. */
 const Walk = createContext(-1)
@@ -38,8 +39,16 @@ function useWalk(scene: SceneId, room: RefObject<HTMLDivElement | null>) {
       if (!el || !room.current || !matchMedia(WALK).matches) return setFrame(null)
       const r = el.getBoundingClientRect()
       const o = room.current.getBoundingClientRect()
+      // the lit piece may still be sliding in from is-ahead: take out its current shift so the frame goes straight
+      // to where the piece settles
+      const { m41: dx, m42: dy } = new DOMMatrixReadOnly(getComputedStyle(el).transform)
       const pad = 18
-      setFrame({ left: r.left - o.left - pad, top: r.top - o.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 })
+      // the frame never leaves the room: a piece set against an edge gets a tighter frame on that side
+      const left = Math.max(2, r.left - dx - o.left - pad)
+      const top = Math.max(2, r.top - dy - o.top - pad)
+      const right = Math.min(o.width - 2, r.right - dx - o.left + pad)
+      const bottom = Math.min(o.height - 2, r.bottom - dy - o.top + pad)
+      setFrame({ left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) })
     }
     measure()
     addEventListener('resize', measure)
@@ -51,7 +60,7 @@ function useWalk(scene: SceneId, room: RefObject<HTMLDivElement | null>) {
 type Mode = 'hora' | 'pomodoro' | 'libre'
 const MODES: Record<Mode, string> = {
   hora: 'La hora local, legible desde el otro lado de la habitación.',
-  pomodoro: '25 / 5 con un descanso largo cada 4, o 50 / 10, 90 / 20 y tus propias duraciones.',
+  pomodoro: '25 / 5 con un descanso largo cada 4, o 50 / 10, 90 / 20 y tus propias duraciones. Si cierras la app, el bloque en marcha cuenta y el siguiente te espera.',
   libre: 'Una cuenta atrás sencilla, de 1 a 240 minutos.',
 }
 
@@ -201,7 +210,9 @@ export default function Features({ scene }: { scene: SceneId }) {
         <Piece step="f-tasks" label="Tareas" title={<>Una lista corta, <em>siempre a la vista.</em></>}>
           <ol className="tasklist">
             <li className="is-active">
-              <span>Revisar pull requests</span>
+              <span>
+                <i className="tasklist__pri">Alta</i>Revisar pull requests
+              </span>
               <span className="accent">→</span>
             </li>
             <li>Bocetar el onboarding</li>
@@ -209,7 +220,7 @@ export default function Features({ scene }: { scene: SceneId }) {
             <li className="is-done">Escribir el brief</li>
           </ol>
           <p className="body">
-            La tarea <b>activa</b> te acompaña bajo el reloj. <kbd>Ctrl</kbd> <kbd>Z</kbd> deshace un borrado.
+            La tarea <b>activa</b> te acompaña bajo el reloj. Cada una guarda sus notas, su prioridad y una <b>pizarra</b> para dibujar: <kbd>D</kbd>.
           </p>
         </Piece>
 
@@ -218,13 +229,14 @@ export default function Features({ scene }: { scene: SceneId }) {
         <div className="room__side">
           <Piece step="f-focus" label="Modo focus" title={<>Todo lo demás <em>desaparece.</em></>}>
             <FocusKey />
+            <p className="body">Quedan el reloj y tus tareas.</p>
           </Piece>
           <Piece step="f-personal" label="Personalización" title={<>Haz tuya <em>la sala.</em></>}>
             <Accents />
-            <p className="body">Siete colores, cinco tipografías para el reloj, tres tamaños de texto.</p>
+            <p className="body">Siete colores o el tuyo, cinco tipografías para el reloj, tres tamaños de texto.</p>
           </Piece>
           <Piece step="f-mobile" label="Móvil" title={<>También <em>en el bolsillo.</em></>}>
-            <p className="body">Una sola columna por debajo de 1024 px. Añádela a tu pantalla de inicio.</p>
+            <p className="body">Cuatro pestañas por debajo de 1024 px. Añádela a tu pantalla de inicio.</p>
           </Piece>
         </div>
 

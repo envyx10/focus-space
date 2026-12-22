@@ -35,8 +35,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request
   const url = new URL(req.url)
   // Only our own GETs: YouTube and fonts stay untouched. Never the API: a stored answer would show the last person's
-  // tasks after they signed out, or pass for today's list when offline.
-  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
+  // tasks after they signed out, or pass for today's list when offline. Nor the desktop app's installers: a copy of each
+  // would fill the browser's storage.
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/descargar')) return
   e.respondWith(
     fetch(req)
       .then((res) => {

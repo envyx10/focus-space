@@ -5,11 +5,11 @@
  */
 
 /* every big, set-solid piece of type on the page */
-:root :is(.h-xl, .h-l, .h-s, .mark, .chrome__mark, .footer__mark, .clock, .mix b, .cycle__min, .tally dd, .breathe__phase, .breathe__left) {
+:root :is(.h-xl, .h-l, .h-s, .mark, .chrome__mark, .footer__mark, .clock, .mix b, .cycle__min, .breathe__phase, .breathe__left) {
   font-stretch: 100%;
 }
 
-:root :is(.h-xl, .h-l, .h-s, .mark, .breathe__phase, .tally dd) {
+:root :is(.h-xl, .h-l, .h-s, .mark, .breathe__phase) {
   text-transform: none;
   font-weight: 700;
 }
@@ -19,7 +19,8 @@
   letter-spacing: -0.055em;
 }
 :root .hero__title {
-  font-size: clamp(42px, 6.9vw, 132px);
+  /* bounded by the height too: on a wide, short screen the cover's two lines never climb into the readings */
+  font-size: clamp(42px, min(6.9vw, 13vh), 132px);
 }
 :root .h-l {
   font-size: clamp(30px, 3.2vw, 54px);

@@ -28,6 +28,22 @@
 .chrome > * {
   pointer-events: auto;
 }
+/* past the cover the page scrolls under the chrome: a fade of the ground keeps the name and links clear of it */
+.chrome::before {
+  content: '';
+  position: absolute;
+  /* only the band of the name and the links: the hidden readings below must not dim the chapter under them */
+  inset: 0 0 auto;
+  height: 68px;
+  z-index: -1;
+  background: linear-gradient(var(--bg) 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+.chrome.is-quiet::before {
+  opacity: 1;
+}
 .chrome__mark {
   display: block;
   font-family: var(--display);

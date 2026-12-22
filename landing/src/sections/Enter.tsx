@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { APP_URL, PRIVACY_URL, REPO_URL } from '~/config'
+import { APP_URL, DESKTOP, OFFER, PRIVACY_URL, REPO_URL } from '~/config'
 import { gsap, MOTION } from '~/motion/gsap'
 
 /** The close: the name, set as large and heavy as the screen allows, and the way in. */
@@ -33,22 +33,24 @@ export default function Enter() {
       <div className="enter__row">
         <div className="stack">
           <p className="lbl" data-reveal>
-            [ 07 ] Entra
+            [ 08 ] Entra
           </p>
           <p className="h-l" data-reveal>
             Entra en <em>tu espacio.</em>
           </p>
           <p className="body" data-reveal>
-            Sin cuenta. Sin instalar nada. Una pestaña, y empiezas.
+            Sin cuenta. En una pestaña, sin instalar nada{DESKTOP && ', o en tu escritorio si la quieres siempre a mano'}.
           </p>
         </div>
         <div className="enter__actions" data-reveal>
           <a className="box box--solid" href={APP_URL}>
             <span className="tri" aria-hidden="true" /> Abrir Focus/Space
           </a>
-          <a className="box" href={REPO_URL}>
-            Código ↗
-          </a>
+          {OFFER && (
+            <a className="box" href={OFFER.url}>
+              Descargar para {OFFER.system}
+            </a>
+          )}
         </div>
       </div>
 
@@ -57,7 +59,7 @@ export default function Enter() {
           <p className="footer__mark">
             FOCUS<span className="accent">/</span>SPACE
           </p>
-          <p className="body">Una sala tranquila para concentrarte, en una pestaña del navegador. Hecha para sesiones largas.</p>
+          <p className="body">Una sala tranquila para concentrarte, en una pestaña{DESKTOP && ' o en tu escritorio'}. Hecha para sesiones largas.</p>
         </div>
         <div className="footer__cell">
           <p className="lbl">[ Entrar ]</p>
@@ -65,6 +67,11 @@ export default function Enter() {
             <li>
               <a className="link" href={APP_URL}>
                 Abrir la app ↗
+              </a>
+            </li>
+            <li>
+              <a className="link" href="#desktop">
+                App de escritorio{!DESKTOP && ' (pronto)'}
               </a>
             </li>
             <li>
@@ -83,7 +90,7 @@ export default function Enter() {
           <p className="lbl">[ Hecha con ]</p>
           <ul className="footer__list">
             <li>React · Three.js + GLSL</li>
-            <li>Web Audio API</li>
+            <li>Web Audio API · Tauri</li>
             <li>Sonidos CC0 de Freesound</li>
           </ul>
         </div>
@@ -92,7 +99,7 @@ export default function Enter() {
           <ul className="footer__list">
             <li>Sin anuncios ni seguimiento</li>
             <li>Visitas contadas de forma anónima</li>
-            <li>Tus datos, en tu navegador</li>
+            <li>Tus datos, en tu navegador o en tu equipo</li>
             <li>
               <a className="link" href={PRIVACY_URL}>
                 Privacidad ↗

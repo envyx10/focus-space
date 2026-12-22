@@ -8,7 +8,8 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 - Opening a task that starts with a picture no longer leaves it selected, where the first key typed replaced it.
 - Whiteboards and pasted images travel with the account, up to 50 MB. Drawing the same board on two devices keeps both drawings, and what is drawn offline is sent later. They are also in the copy of your data and go away with the account. If you run your own copy: they are kept in `media.db`, next to the database (see `docs/DEPLOY.md`).
 - The Santa hat no longer covers the Reset button; small buttons are easier to hit and greys easier to read.
-- The radio's YouTube video is in sight while it plays: under the tasks, beside the clock in focus mode, and in the Sounds tab on a phone. Pausing takes it away.
+- The page at `/conoce` is redrawn: the rhythm as a time line with real hours, the shortcuts on a keyboard you can press, questions and answers side by side, and a look at the desktop app on its way.
+- Pressing next twice quickly no longer stops the radio.
 
 ## 1.2.1 · 2026-12-22
 

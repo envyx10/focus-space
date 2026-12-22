@@ -12,31 +12,50 @@
   text-align: center;
   white-space: nowrap;
 }
+/* one centred column under the sphere: headline, text, the ways in and their small print */
 .hero__copy {
   position: absolute;
   left: var(--inset);
-  right: var(--gutter);
+  /* the same room on both sides, so its centre is the page's (and the sphere's) */
+  right: var(--inset);
   bottom: var(--s5);
   display: grid;
-  gap: var(--s4);
+  gap: var(--s3);
+  justify-items: center;
+  text-align: center;
+}
+/*
+ * Justified, last line included: at 26.6em this very text falls into three lines that fill the measure on their own, a
+ * solid block with no rivers. Changing the text means finding its measure again.
+ */
+.hero__copy .body {
+  width: 26.6em;
+  max-width: 100%;
+  text-align: justify;
+  text-align-last: justify;
+  hyphens: none;
 }
 .hero__title {
   font-size: clamp(56px, 9.6vw, 184px);
 }
+/* the cover's hint sits between the readings and the nav: only where there is room for all three */
+@media (max-width: 1000px) {
+  .hero__hint {
+    display: none;
+  }
+}
 .hero__title .line {
   display: block;
-}
-.hero__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--s4);
-  flex-wrap: wrap;
 }
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s1);
+  margin-top: var(--s1);
+}
+.hero__fine {
+  margin-top: calc(var(--s1) * -1);
 }
 .hero__controls {
   position: absolute;

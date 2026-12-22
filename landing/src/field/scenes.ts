@@ -10,6 +10,7 @@ export type SceneId =
   | 'f-mobile'
   | 'rhythm'
   | 'breathe'
+  | 'desktop'
   | 'faq'
   | 'details'
   | 'enter'

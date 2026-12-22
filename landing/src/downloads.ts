@@ -1,0 +1,28 @@
+/** The desktop app's installers the server has, by its file names (server/downloads.ts), with what they weigh. */
+export type Download = { url: string; size: string }
+export type Desktop = { windows?: Download; appimage?: Download; deb?: Download }
+
+const FILES: Record<string, keyof Desktop> = { 'focus-space-setup.exe': 'windows', 'focus-space.AppImage': 'appimage', 'focus-space.deb': 'deb' }
+
+/**
+ * What can be downloaded, from the list the server writes in the page ("focus-space-setup.exe 28032028, …"), or null
+ * when there is nothing yet: the page then shows the app as on its way.
+ */
+export function parseDownloads(list: string | null | undefined): Desktop | null {
+  const desktop: Desktop = {}
+  for (const entry of (list ?? '').split(',')) {
+    const [name, bytes] = entry.trim().split(' ')
+    if (Object.hasOwn(FILES, name) && Number(bytes) > 0) desktop[FILES[name]] = { url: `/descargar/${name}`, size: `${Math.max(1, Math.round(Number(bytes) / 1e6))} MB` }
+  }
+  return Object.keys(desktop).length ? desktop : null
+}
+
+export type Offer = { system: 'Windows' | 'Linux'; url: string; fine: string }
+
+/** The download the cover and the close offer: none on a phone or a Mac, nor for a system with no installer yet. */
+export function offerFor(desktop: Desktop | null, ua: string): Offer | null {
+  if (desktop?.windows && /Windows/.test(ua)) return { system: 'Windows', url: desktop.windows.url, fine: `Gratis · beta · Windows 10 y 11 · ${desktop.windows.size}` }
+  const linux = [desktop?.appimage && 'AppImage', desktop?.deb && '.deb'].filter(Boolean)
+  if (linux.length && /Linux/.test(ua) && !/Android/.test(ua)) return { system: 'Linux', url: '#desktop', fine: `Gratis · beta · ${linux.join(' y ')}` }
+  return null
+}
