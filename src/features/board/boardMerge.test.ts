@@ -46,6 +46,13 @@ describe('a board changed while it is on screen', () => {
     expect(out.map((e) => [e.id, e.version, !!e.isDeleted])).toEqual([['same', 1, false], ['older', 2, false], ['gone', 2, true], ['drawing', 1, false], ['new', 1, false]])
   })
 
+  it('does not bring back what just left it, before that is stored', () => {
+    const stored = board([el('replaced', 3), el('new')])
+    const shown = (gone: Record<string, number>) => (takeIn([el('dropped in')], stored, gone) as { id: string }[]).map((e) => e.id)
+    expect(shown({ replaced: 3 })).toEqual(['dropped in', 'new'])
+    expect(shown({ replaced: 2 })).toContain('replaced') // changed elsewhere since
+  })
+
   it('is left alone when it already shows it', () => {
     expect(takeIn([el('a', 2), el('b', 1, { isDeleted: true })], board([el('a', 1)], { gone: { b: 1 } }))).toBeNull()
   })

@@ -62,8 +62,11 @@ export function sameBoard(a: Board, b: Board): boolean {
   return print(a) === print(b)
 }
 
-/** What an open canvas (its deleted elements included) shows once it takes in the stored board; null if nothing changes. */
-export function takeIn(scene: readonly unknown[], board: Board): unknown[] | null {
+/**
+ * What an open canvas (its deleted elements included) shows once it takes in the stored board; null if nothing changes.
+ * `gone`: what left this canvas, maybe not stored yet: the stored board still having it does not bring it back.
+ */
+export function takeIn(scene: readonly unknown[], board: Board, gone: Record<string, number> = {}): unknown[] | null {
   let changed = false
   const stored = new Map((board.elements as El[]).map((el) => [el.id, el]))
   const out = (scene as El[]).map((el) => {
@@ -75,6 +78,7 @@ export function takeIn(scene: readonly unknown[], board: Board): unknown[] | nul
     return el
   })
   for (const el of stored.values()) {
+    if ((gone[el.id ?? ''] ?? -1) >= (el.version ?? 0)) continue
     changed = true
     out.push(el)
   }

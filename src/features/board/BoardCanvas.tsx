@@ -122,8 +122,8 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       // An account's is put together with what is on screen, whatever was still to be saved included.
       const board = await loadBoard(taskId).catch(() => null)
       if (!board || !api.current) return
+      const elements = takeIn(api.current.getSceneElementsIncludingDeleted(), board, gone.current) as ReturnType<ExcalidrawImperativeAPI['getSceneElements']> | null
       for (const [id, v] of Object.entries(board.gone ?? {})) gone.current[id] = Math.max(gone.current[id] ?? 0, v)
-      const elements = takeIn(api.current.getSceneElementsIncludingDeleted(), board) as ReturnType<ExcalidrawImperativeAPI['getSceneElements']> | null
       const background = board.background ?? BACKGROUND
       if (!elements && (latest.current || api.current.getAppState().viewBackgroundColor === background)) return
       const shown = elements ?? api.current.getSceneElementsIncludingDeleted()
