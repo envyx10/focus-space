@@ -1,28 +1,50 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PRESETS } from '@/features/settings/options'
 import { DEFAULT_CONFIG } from '@/features/timer/timer'
 
 const MIN = 60_000
 const EVERY = DEFAULT_CONFIG.longEvery // a long break after every 4 focus blocks, as in the app
 
-type Block = { kind: 'work' | 'short' | 'long'; min: number }
+type Block = { kind: 'work' | 'short' | 'long'; min: number; at: number }
 
 /** One full Pomodoro cycle with the app's own presets: four focus blocks, three short breaks, one long. */
 function cycle(i: number): Block[] {
   const { work, short, long } = PRESETS[i].cfg
   const out: Block[] = []
+  let at = 0
+  const add = (kind: Block['kind'], ms: number) => {
+    out.push({ kind, min: ms / MIN, at })
+    at += ms / MIN
+  }
   for (let k = 1; k <= EVERY; k++) {
-    out.push({ kind: 'work', min: work / MIN })
-    out.push(k === EVERY ? { kind: 'long', min: long / MIN } : { kind: 'short', min: short / MIN })
+    add('work', work)
+    if (k === EVERY) add('long', long)
+    else add('short', short)
   }
   return out
 }
 
-const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`)
+const hm = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`)
 
-/** The rhythm of a session, drawn to scale: pick one of the app's presets and the cycle redraws itself. */
+/** The hour on the visitor's own clock, `min` minutes after `from`. */
+const clock = (from: number, min: number) => new Date(from + min * MIN).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+/** "a las 14:05", but "a la 01:05". */
+const atClock = (time: string) => `${time.startsWith('01') ? 'a la' : 'a las'} ${time}`
+
+/** The time, kept to the minute. */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 15_000)
+    return () => clearInterval(id)
+  }, [])
+  return now
+}
+
+/** The rhythm of a session, drawn to scale from the hour it is: pick one of the app's presets and the cycle redraws itself. */
 export default function Rhythm() {
   const [p, setP] = useState(0)
+  const now = useNow()
   const blocks = cycle(p)
   const total = blocks.reduce((a, b) => a + b.min, 0)
   const focus = blocks.filter((b) => b.kind === 'work').reduce((a, b) => a + b.min, 0)
@@ -56,29 +78,20 @@ export default function Rhythm() {
         {blocks.map((b, i) => (
           <li key={i} className={`cycle__b cycle__b--${b.kind}`} style={{ flexGrow: b.min }} aria-hidden="true">
             <span className="cycle__min">{b.min}</span>
-            <span className="lbl">{b.kind === 'work' ? 'Foco' : b.kind === 'long' ? 'Descanso largo' : 'Pausa'}</span>
+            <span className="cycle__bar" />
+            {b.kind !== 'short' && (
+              <span className="cycle__at">
+                <span>{clock(now, b.at)}</span>
+                <span className="cycle__kind">{b.kind === 'work' ? 'Foco' : 'Descanso largo'}</span>
+              </span>
+            )}
           </li>
         ))}
       </ol>
 
-      <dl className="tally" data-reveal>
-        <div>
-          <dt className="lbl">Foco</dt>
-          <dd>{hm(focus)}</dd>
-        </div>
-        <div>
-          <dt className="lbl">Descanso</dt>
-          <dd>{hm(total - focus)}</dd>
-        </div>
-        <div>
-          <dt className="lbl">Ciclo completo</dt>
-          <dd>{hm(total)}</dd>
-        </div>
-        <div>
-          <dt className="lbl">Y además</dt>
-          <dd className="tally__note">+5 min, saltar fase, o que la siguiente espere a que la empieces tú.</dd>
-        </div>
-      </dl>
+      <p className="cycle__sum" data-reveal>
+        Si empiezas ahora, terminas {atClock(clock(now, total))}. <em>{hm(focus)} de foco y {hm(total - focus)} de descanso.</em>
+      </p>
     </section>
   )
 }

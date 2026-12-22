@@ -11,75 +11,90 @@
 }
 .keys {
   display: grid;
-  gap: var(--s2);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 460px);
+  gap: clamp(40px, 5.5vw, 104px);
+  align-items: end;
 }
-/* no keyboard on a touch screen: no invitation to press one */
-@media (pointer: coarse) {
-  .keys__hint {
-    display: none;
-  }
-}
-.keys__grid {
+.board {
+  --k: 8px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  background: var(--rule);
-  border: 1px solid var(--rule);
+  gap: var(--k);
 }
-/* seven keys leave the last one alone in its row, in three columns, two or one: it takes the whole row */
-.keycell:last-child {
-  grid-column: 1 / -1;
-}
-.keycell {
+.board__row {
   display: flex;
-  align-items: center;
-  gap: var(--s3);
-  padding: var(--s3);
-  background: var(--bg);
-  transition: background 0.25s;
+  gap: var(--k);
 }
-.keycell dd {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--muted);
-  transition: color 0.25s;
+/* each row steps in a little, as on a real one */
+.board__row:nth-child(2) {
+  padding: 0 5% 0 2.5%;
 }
-.key {
-  flex: none;
+.board__row:nth-child(3) {
+  padding: 0 1.6% 0 6%;
+}
+.board__row:nth-child(4) {
+  padding: 0 20%;
+}
+.bkey {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(52px, 4.2vw, 76px);
   display: grid;
   place-items: center;
-  min-width: 48px;
-  height: 48px;
-  padding: 0 var(--s2);
-  border: 1px solid #3a3a3a;
-  border-bottom-width: 3px;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 700;
+  padding: 0;
+  border: 1px solid #1d1d1c;
+  background: none;
+  font: inherit;
+  font-size: clamp(15px, 1.2vw, 20px);
+  font-weight: 600;
+  color: #343431;
+  user-select: none;
+}
+.bkey--on {
+  border-color: #5a5954;
+  background: #131312;
   color: var(--fg);
-  background: #111;
+  cursor: pointer;
   transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.12s;
 }
-.key--wide {
-  min-width: 110px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.keycell.is-lit {
-  background: #141414;
-}
-.keycell.is-lit dd {
-  color: var(--fg);
-}
-.keycell.is-lit .key {
-  background: var(--fg);
+.bkey--on.is-lit {
   border-color: var(--fg);
+  background: var(--fg);
   color: #0a0a0a;
+}
+.bkey--on:active {
   transform: translateY(2px);
-  border-bottom-width: 1px;
+}
+/* as tall for every key, so that nothing moves from one to the next */
+.keys__what {
+  display: grid;
+  grid-template-rows: auto minmax(3em, auto) auto;
+}
+.keys__name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(38px, 3.5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.keys__does {
+  margin: var(--s2) 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.keys__hint {
+  margin: var(--s3) 0 0;
+  font-size: 14px;
+  color: #85847d;
+}
+.keys__hint::before {
+  content: 'Pulsa en tu teclado una tecla iluminada.';
+}
+@media (pointer: coarse) {
+  .keys__hint::before {
+    content: 'Toca una tecla iluminada.';
+  }
 }
 .notes {
   display: grid;

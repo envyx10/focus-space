@@ -5,8 +5,8 @@
     display: none;
   }
   .notes,
-  .keys__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .keys {
+    grid-template-columns: minmax(0, 1fr);
   }
   .footer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -21,14 +21,28 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .rhythm__head,
-  .faq {
-    grid-template-columns: minmax(0, 1fr);
+  /* no room beside them: each answer opens under its question */
+  .faq__list {
+    display: block;
   }
-  .faq__head {
-    position: static;
+  .faq__q {
+    width: 100%;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 20px;
   }
-  .tally {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .faq__a {
+    display: none;
+    margin: 0;
+    padding: 0 0 28px;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  .faq__a.is-open {
+    display: block;
   }
 }
 
@@ -36,8 +50,8 @@
   :root {
     --rail: 0px;
   }
-  .rail,
-  .hero__hint {
+  /* the cover's hint is hidden below 1000px in hero.css */
+  .rail {
     display: none;
   }
   .chrome {
@@ -50,6 +64,15 @@
   .hero__copy {
     bottom: 96px;
     gap: var(--s3);
+  }
+  .hero__copy .body {
+    width: auto;
+    text-align-last: center;
+    hyphens: auto;
+  }
+  /* the two of them fit in a row */
+  .hero__actions .box {
+    padding: 0 16px;
   }
   .hero__title {
     font-size: 16vw;
@@ -68,8 +91,7 @@
     font-size: 12.4vw;
   }
   .notes,
-  .why,
-  .keys__grid {
+  .why {
     grid-template-columns: minmax(0, 1fr);
   }
   .rhythm,
@@ -77,27 +99,36 @@
   .faq {
     padding: 14vh var(--gutter) 4vh;
   }
-  /* the cycle stands up on a phone: eight blocks read top to bottom */
+  .board {
+    --k: 4px;
+  }
+  .bkey {
+    height: 44px;
+  }
+  /* still one line on a phone: smaller figures, and the last label keeps to the edge */
   .cycle {
-    flex-direction: column;
-    min-height: 0;
+    --figure: 32px;
+    --gap: 12px;
   }
-  .cycle__b {
-    flex: none !important;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    gap: var(--s2);
-    padding: 10px 14px;
+  .cycle__b--short .cycle__min {
+    font-size: 12px;
   }
-  .cycle__min {
-    font-size: 34px;
+  .cycle__bar {
+    height: 6px;
+  }
+  .cycle__at {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .cycle__b--long {
+    min-width: 52px; /* its own name, or it would leave the screen */
+  }
+  .cycle__b--long .cycle__kind {
+    white-space: normal;
   }
   .breathe {
     min-height: 0;
     padding-top: 50vh;
-  }
-  .qa .body {
-    padding-left: var(--s3);
   }
   .footer {
     grid-template-columns: minmax(0, 1fr);
@@ -115,6 +146,9 @@
   .room,
   .fz--sound {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .room {
+    grid-template-areas: 'head' 'timer' 'tasks' 'side' 'sound';
   }
   .room__side {
     gap: var(--s5);

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ACCENTS } from '@/features/prefs/accent'
 import { ACCENT_NAMES, setAccent, useAccent } from '~/accent'
-import { APP_URL } from '~/config'
+import { APP_URL, DESKTOP, OFFER } from '~/config'
 import { gsap, MOTION } from '~/motion/gsap'
 
 export default function Hero() {
@@ -33,16 +33,24 @@ export default function Hero() {
             para tu <em>atención.</em>
           </span>
         </h1>
-        <div className="hero__row">
         <p className="body" data-in>
-          Focus/Space pone tareas, un Pomodoro, sonidos ambientales y radio lofi en una sola pantalla, en una pestaña del navegador. Sin cuenta, sin configurar nada.
+          Focus/Space pone tareas, un Pomodoro, sonidos ambientales y radio lofi en una sola pantalla: en una pestaña{DESKTOP ? ' del navegador o como app en tu escritorio' : ', en el ordenador o en el móvil'}. Sin cuenta, sin configurar nada.
         </p>
         <div className="hero__actions" data-in>
           <a className="box box--solid" href={APP_URL}>
             Abrir la app ↗
           </a>
+          {OFFER && (
+            <a className="box" href={OFFER.url}>
+              Descargar para {OFFER.system}
+            </a>
+          )}
         </div>
-        </div>
+        {OFFER && (
+          <p className="lbl hero__fine" data-in>
+            {OFFER.fine}
+          </p>
+        )}
       </div>
 
       <div className="hero__controls" data-in>
