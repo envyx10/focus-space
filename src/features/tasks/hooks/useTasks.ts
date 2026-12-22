@@ -18,8 +18,8 @@ export function useTasks(repo: TaskRepo) {
   const error = failing === repo
   const setError = useCallback((on: boolean) => setFailing(on ? repo : null), [repo])
   // The browser itself refused to store (not a network failure): what's on screen is the only copy until a retry works.
-  const [notStored, setLocalError] = useState(false)
-  const localError = error && notStored
+  const [notStored, setNotStored] = useState<TaskRepo | null>(null)
+  const localError = error && notStored === repo
   // Tasks changed in memory whose last write failed: written again with the next change or retry.
   const unsaved = useRef(new Set<string>())
   // Always the list on screen: show() sets it with every change, so callbacks never act on a stale copy.
@@ -60,13 +60,13 @@ export function useTasks(repo: TaskRepo) {
         ids.forEach((id) => unsaved.current.delete(id))
         if (!unsaved.current.size && !repo.unsent?.()) {
           setError(false)
-          setLocalError(false)
+          setNotStored(null)
         }
       } catch (e) {
         setError(true)
         if (e instanceof LocalSaveError) {
           ids.forEach((id) => unsaved.current.add(id))
-          setLocalError(true)
+          setNotStored(repo)
           return
         }
         if (!repo.unsent?.()) await reload().catch(() => {})

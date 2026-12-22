@@ -29,7 +29,9 @@ export function useAmbient() {
   const taken = useRef<Prefs | null>(null)
   const fromTab = useRef<string | null>(null)
   useEffect(() => {
-    if (prefs !== taken.current) savePrefs(prefs)
+    if (prefs === taken.current) return
+    fromTab.current = null
+    savePrefs(prefs)
   }, [prefs])
   // Changed in another tab: taken in, or this one's next change would write over it. What sounds stays each tab's own.
   useEffect(() => {

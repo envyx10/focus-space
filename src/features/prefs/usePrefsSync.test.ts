@@ -210,6 +210,27 @@ describe('usePrefsSync after the first time', () => {
     expect(stored).toMatchObject({ accent: '#3b82f6' })
   })
 
+  it('a mix made offline survives another device changing something else meanwhile', async () => {
+    localStorage.setItem('focus-space:prefs-synced', '"u1"')
+    let down = false
+    let stored: unknown = DEFAULT_PREFS
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      if (down) throw new TypeError('offline')
+      if (init?.method === 'PUT') stored = JSON.parse(String(init.body))
+      return new Response(JSON.stringify({ prefs: stored }))
+    })
+    const h = renderHook(({ p }) => usePrefsSync('u1', p, vi.fn()), { initialProps: { p: DEFAULT_PREFS as Prefs } })
+    await new Promise((r) => setTimeout(r, 20))
+    down = true
+    const mine: Prefs = { ...DEFAULT_PREFS, scenes: [scene('mía')] }
+    h.rerender({ p: mine })
+    h.unmount()
+    down = false
+    stored = { ...DEFAULT_PREFS, accent: '#3b82f6' }
+    renderHook(() => usePrefsSync('u1', mine, vi.fn()))
+    await waitFor(() => expect(stored).toMatchObject({ accent: '#3b82f6', scenes: [{ name: 'mía' }] }))
+  })
+
   it("leaves another tab's change for that tab to send", async () => {
     const puts = server(DEFAULT_PREFS)
     localStorage.setItem('focus-space:prefs-synced', '"u1"')
