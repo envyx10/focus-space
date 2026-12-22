@@ -1,18 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { MAX_DESC } from '@/features/tasks/constants'
 import type { Task } from '@/features/tasks/types'
 import { useI18n } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import { openPage } from './board'
-import type { BoardHandle, BoardStatus } from './BoardCanvas'
+import type { BoardHandle, BoardStatus, CanvasProps } from './BoardCanvas'
+import type { Owner } from './boardStore'
 import './board.css'
-
-// Excalidraw is the heaviest thing in the app: it loads when a board is opened, never before.
-const BoardCanvas = lazy(() => import('./BoardCanvas'))
 
 type Props = {
   task: Task
+  /** Whose task it is (see boardStore). */
+  owner: Owner
   describe: (id: string, description: string) => Promise<void>
   onClose: () => void
   /** The session goes on while drawing: its clock and its sound stay at hand. */
@@ -27,7 +27,7 @@ type Props = {
 }
 
 /** A task's whiteboard, full screen over either shell. Escape is Excalidraw's (it drops the tool): the board closes with its button. */
-export default function BoardView({ task, describe, onClose, clock, running, muted, onMute, radio, onRadio, style }: Props) {
+export default function BoardView({ task, owner, describe, onClose, clock, running, muted, onMute, radio, onRadio, style }: Props) {
   const { t, lang } = useI18n()
   const [status, setStatus] = useState<BoardStatus>('loading')
   const [note, setNote] = useState('')
@@ -36,6 +36,20 @@ export default function BoardView({ task, describe, onClose, clock, running, mut
   const handleRef = useRef<BoardHandle | null>(null)
   const onStatus = useCallback((s: BoardStatus) => setStatus(s), [])
   const accent = style?.['--accent']
+
+  // Excalidraw is the heaviest thing in the app: it loads when a board is opened, never before. By hand and not with
+  // React.lazy, whose failure (offline, or a tab older than the last deploy) would take the whole app down.
+  const [Canvas, setCanvas] = useState<ComponentType<CanvasProps> | null>(null)
+  useEffect(() => {
+    let gone = false
+    import('./BoardCanvas').then(
+      (m) => gone || setCanvas(() => m.default),
+      () => gone || setStatus('failed'),
+    )
+    return () => {
+      gone = true
+    }
+  }, [])
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
@@ -119,9 +133,7 @@ export default function BoardView({ task, describe, onClose, clock, running, mut
             {t('board.failed')}
           </p>
         ) : (
-          <Suspense fallback={null}>
-            <BoardCanvas taskId={task.id} lang={lang} onStatus={onStatus} handleRef={handleRef} />
-          </Suspense>
+          Canvas && <Canvas taskId={task.id} owner={owner} lang={lang} onStatus={onStatus} handleRef={handleRef} />
         )}
       </div>
     </div>,

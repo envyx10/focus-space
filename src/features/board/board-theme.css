@@ -9,7 +9,14 @@
   --color-on-primary-container: #ecebe6;
 }
 
-/* Left out of the board: web embeds (the CSP only frames a few sites) and Mermaid (mermaidOff.ts). They share this id. */
+/* The shape library is left out: nothing keeps it, so what is added would be lost. The tabs only switch to it. */
+.excalidraw .default-sidebar-trigger,
+.excalidraw .sidebar-triggers,
+.excalidraw [data-testid='addToLibrary'] {
+  display: none;
+}
+
+/* Also out: web embeds (the CSP only frames a few sites) and Mermaid (mermaidOff.ts). They share this id. */
 .excalidraw [data-testid='toolbar-embeddable'],
 .excalidraw .dropdown-menu-container > div[style*='font-weight: 600'] {
   display: none;

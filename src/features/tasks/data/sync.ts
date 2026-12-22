@@ -1,5 +1,5 @@
 import type { Task, TaskRepo } from '@/features/tasks/types'
-import { mergeTasks } from './merge'
+import { mergeTasks, twinOf } from './merge'
 import { forgetMovedElsewhere, readPending, writePending } from './pending'
 
 const idsIn = async (repo: TaskRepo) => new Set((await repo.list()).map((t) => t.id))
@@ -11,9 +11,10 @@ const idsIn = async (repo: TaskRepo) => new Set((await repo.list()).map((t) => t
  * removed only after the account holds it, and the loop picks up tasks added while a pass was uploading. Marks are
  * settled task by task as each leaves the browser, so a failure on a later pass can't leave a mark for a task the
  * account already holds; whatever is still in the browser keeps its mark for the next try. `remote` must fail on an
- * ended session (serverRepo's `fail`): a task it didn't take must stay in the browser.
+ * ended session (serverRepo's `fail`): a task it didn't take must stay in the browser. `onTwin`: a local task was
+ * dropped for one the account already had; what this browser keeps under its id (its whiteboard) goes to that one.
  */
-export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, userId: string): Promise<void> {
+export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, userId: string, onTwin?: (from: string, to: string) => Promise<void>): Promise<void> {
   const { saved, removed } = readPending(userId)
   const here = await idsIn(local)
   for (const id of [...removed, ...saved.filter((id) => !here.has(id))]) await remote.remove(id)
@@ -38,7 +39,11 @@ export async function moveLocalIntoRemote(local: TaskRepo, remote: TaskRepo, use
       current.filter((t) => !ours.has(t.id)),
     )
     for (const t of merged) if (before.get(t.id) !== t) await remote.save(t)
-    for (const t of browser) await local.remove(t.id)
+    for (const t of browser) {
+      const twin = ours.has(t.id) ? undefined : twinOf(t, merged)
+      if (twin) await onTwin?.(t.id, twin.id).catch(() => {}) // a board that can't be moved must not stop the tasks
+      await local.remove(t.id)
+    }
     await settle(browser)
   }
 }

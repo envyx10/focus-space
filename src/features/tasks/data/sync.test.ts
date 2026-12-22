@@ -42,6 +42,21 @@ describe('moveLocalIntoRemote', () => {
     expect(await localRepo.list()).toEqual([])
   })
 
+  it('says which account task took the place of a duplicate, before the local one goes', async () => {
+    await localRepo.save(t('mine', ' Portada '))
+    await localRepo.save(t('other', 'Otra'))
+    const moved: string[][] = []
+    const onTwin = async (from: string, to: string) => {
+      moved.push([from, to, String((await localRepo.list()).some((x) => x.id === from))])
+      throw new Error('no IndexedDB') // a board that can't be moved doesn't stop the tasks
+    }
+    const remote = memoryRepo([t('theirs', 'portada')])
+    await moveLocalIntoRemote(localRepo, remote, 'u1', onTwin)
+    expect(moved).toEqual([['mine', 'theirs', 'true']])
+    expect(remote.all.map((x) => x.id).sort()).toEqual(['other', 'theirs'])
+    expect(await localRepo.list()).toEqual([])
+  })
+
   it('a failed remote save keeps every local task', async () => {
     await localRepo.save(t('a'))
     const remote = memoryRepo([], async () => {

@@ -7,7 +7,10 @@
 export type Board = { elements: readonly unknown[]; files: Record<string, unknown>; background?: string }
 
 const DB = 'focus-space-boards'
-const STORE = 'boards'
+const BOARDS = 'boards'
+/** Whose each board is: an account's id, or null when drawn signed out. Apart from the boards, which can be big. */
+const OWNERS = 'owners'
+export type Owner = string | null
 
 let connection: Promise<IDBDatabase> | null = null
 
@@ -15,7 +18,10 @@ let connection: Promise<IDBDatabase> | null = null
 function open(): Promise<IDBDatabase> {
   connection ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1)
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE)
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore(BOARDS)
+      req.result.createObjectStore(OWNERS)
+    }
     req.onsuccess = () => {
       req.result.onclose = () => (connection = null)
       // Another tab with a newer version, or the user clearing the site's data: let go, and open again if needed.
@@ -33,13 +39,14 @@ function open(): Promise<IDBDatabase> {
   return connection
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+/** One transaction over both stores; `work` returns the request whose result is wanted, if any. */
+async function run<T>(mode: IDBTransactionMode, work: (boards: IDBObjectStore, owners: IDBObjectStore) => IDBRequest<T> | void): Promise<T> {
   const db = await open()
   return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(STORE, mode)
-    const req = fn(tx.objectStore(STORE))
+    const tx = db.transaction([BOARDS, OWNERS], mode)
+    const req = work(tx.objectStore(BOARDS), tx.objectStore(OWNERS))
     // "complete", not the request's success: a full disk fails the transaction after the request went well.
-    tx.oncomplete = () => resolve(req.result)
+    tx.oncomplete = () => resolve(req?.result as T)
     tx.onabort = () => reject(tx.error)
     tx.onerror = () => reject(tx.error)
   })
@@ -47,21 +54,45 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 
 /** The task's board, or null if it never had one. */
 export async function loadBoard(taskId: string): Promise<Board | null> {
-  return (await run<Board | undefined>('readonly', (s) => s.get(taskId))) ?? null
+  return (await run<Board | undefined>('readonly', (boards) => boards.get(taskId))) ?? null
 }
 
 /** Stores the board; one with nothing drawn is taken out instead. */
-export async function saveBoard(taskId: string, board: Board): Promise<void> {
-  if (board.elements.length) await run('readwrite', (s) => s.put(board, taskId))
-  else await run('readwrite', (s) => s.delete(taskId))
+export function saveBoard(taskId: string, board: Board, owner: Owner = null): Promise<void> {
+  return run<void>('readwrite', (boards, owners) => {
+    if (board.elements.length) {
+      boards.put(board, taskId)
+      owners.put(owner, taskId)
+    } else {
+      boards.delete(taskId)
+      owners.delete(taskId)
+    }
+  })
 }
 
-/** Deletes the boards of tasks that no longer exist. `mentioned`: other stored text that may still name a task. */
-export async function pruneBoards(taskIds: string[], mentioned: string[] = []): Promise<void> {
+/** Gives a task's board to another task, unless that one has its own. */
+export async function moveBoard(from: string, to: string): Promise<void> {
+  const board = await loadBoard(from)
+  if (!board || (await loadBoard(to))) return
+  await saveBoard(to, board)
+  await saveBoard(from, { elements: [], files: {} })
+}
+
+/**
+ * Deletes the boards of tasks that no longer exist, given the complete list of `owner`'s tasks. Boards are only in
+ * this browser, so another account's are left alone, and one drawn signed out becomes the owner's when its task is in
+ * the list. `mentioned`: other stored text that may still name a task.
+ */
+export async function pruneBoards(taskIds: string[], owner: Owner = null, mentioned: string[] = []): Promise<void> {
   const used = new Set(taskIds)
-  const keys = await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())
+  const keys = await run<IDBValidKey[]>('readonly', (boards) => boards.getAllKeys())
   for (const key of keys) {
-    if (typeof key !== 'string' || used.has(key) || mentioned.some((text) => text.includes(key))) continue
-    await run('readwrite', (s) => s.delete(key))
+    if (typeof key !== 'string') continue
+    const whose = (await run<Owner | undefined>('readonly', (_, owners) => owners.get(key))) ?? null
+    if (used.has(key)) {
+      if (whose !== owner) await run('readwrite', (_, owners) => void owners.put(owner, key))
+    } else if ((whose === null || whose === owner) && !mentioned.some((text) => text.includes(key))) {
+      await saveBoard(key, { elements: [], files: {} })
+    }
   }
 }

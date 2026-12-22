@@ -2,6 +2,10 @@ import type { Task } from '@/features/tasks/types'
 
 const norm = (s: string) => s.trim().toLowerCase()
 
+/** The task in `merged` that took the place of a local one dropped as a duplicate, if it was. */
+export const twinOf = (local: Task, merged: Task[]): Task | undefined =>
+  merged.some((t) => t.id === local.id) ? undefined : merged.find((t) => norm(t.text) === norm(local.text))
+
 /**
  * Folds the browser-only tasks into the account's tasks on first sign-in. Remote always wins conflicts, but a local
  * task dropped as a duplicate (same text) hands its notes to the account's copy when that one has none, so they
