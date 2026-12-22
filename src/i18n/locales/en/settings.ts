@@ -172,4 +172,5 @@ export const settings = {
   'settings.aboutNote': 'Source-available under FSL-1.1-MIT: free to use, modify and self-host, not to resell as a competing product. Each version becomes MIT after two years. The name and logo are not licensed.',
   'settings.aboutLicenses': 'Licenses →',
   'settings.aboutSource': 'Source code →',
+  'settings.star': 'Like it? Give it a star on GitHub',
 }

@@ -17,7 +17,29 @@
       href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700;800&family=JetBrains+Mono:wght@700&display=swap"
       rel="stylesheet"
     />
-    <title>Focus/Space</title>
+    <!-- Same text as 'app.title' in src/i18n/locales/es/focus.ts: the app sets it again once it loads. -->
+    <title>Focus/Space: Pomodoro, ruido blanco y lofi para concentrarte</title>
+    <meta
+      name="description"
+      content="Temporizador Pomodoro, ruido blanco, lluvia y otros sonidos para concentrarse, radio lofi y tareas en una sola pantalla. Gratis, sin cuenta y sin instalar nada."
+    />
+    <!-- The same build is served on more than one host: search engines should only list this one. -->
+    <link rel="canonical" href="https://focuspace.es/" />
+
+    <!-- Link cards (LinkedIn, Slack, WhatsApp, X). The image needs an absolute URL. No og:url on purpose: a shared
+         mix (/?mix=…) must keep its own address. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Focus/Space" />
+    <meta property="og:title" content="Focus/Space: una sala tranquila para concentrarte" />
+    <meta property="og:description" content="Pomodoro, tareas, sonidos ambientales y radio lofi en una sola pantalla. Abres la pestaña y empiezas." />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://focuspace.es/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Focus/Space: un Pomodoro en marcha sobre la esfera de partículas, con el mezclador de sonidos y la radio debajo" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

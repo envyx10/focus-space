@@ -8,7 +8,7 @@ import FeedbackCard from '@/features/notices/FeedbackCard'
 import { FEEDBACK_ON } from '@/features/notices/survey'
 import { ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES } from '@/features/prefs/prefs'
-import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from '@/features/settings/options'
+import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from '@/features/settings/options'
 import ShortcutList from '@/features/settings/ShortcutList'
 import { useNotifyToggle } from '@/features/settings/useNotifyToggle'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
@@ -175,6 +175,13 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
 
         <Group title={t('settings.shortcuts')} className="m-only-keyboard">
           <ShortcutList className="m-keys" />
+        </Group>
+
+        <Group title={t('settings.about')}>
+          <a className="m-rowset m-link" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            {t('settings.star')}
+            <Icon name="star" />
+          </a>
         </Group>
 
         <p className="m-foot-note">Focus/Space</p>
