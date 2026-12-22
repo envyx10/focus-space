@@ -14,7 +14,7 @@ import { LANGS, useI18n } from '@/i18n'
 import { useDismiss } from '@/shared/hooks/useDismiss'
 import Icon from '@/shared/ui/Icon'
 import MixerSlots from './MixerSlots'
-import { isCustomized, MIN, presetIndex, PRESETS, SCALE_LABEL } from './options'
+import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from './options'
 import { Group, Minutes, Segmented, Switch } from './SettingsControls'
 import ShortcutList from './ShortcutList'
 import { useNotifyToggle } from './useNotifyToggle'
@@ -272,8 +272,11 @@ export default function SettingsMenu(p: Props) {
             <a className="set-act" href="/licenses.txt" target="_blank" rel="noopener">
               {t('settings.aboutLicenses')}
             </a>
-            <a className="set-act" href="https://github.com/envyx10/focus-space" target="_blank" rel="noopener noreferrer">
+            <a className="set-act" href={REPO_URL} target="_blank" rel="noopener noreferrer">
               {t('settings.aboutSource')}
+            </a>
+            <a className="set-act" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              {t('settings.star')} →
             </a>
           </Group>
         </div>

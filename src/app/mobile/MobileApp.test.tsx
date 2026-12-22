@@ -213,6 +213,14 @@ describe('mobile shell', () => {
     expect(screen.queryByText(/Se apaga en/)).not.toBeInTheDocument()
   })
 
+  it('links to the repo for a star at the end of Settings', async () => {
+    phone()
+    await renderPhone()
+    await userEvent.click(tab('Ajustes'))
+    const link = within(view('settings') as HTMLElement).getByRole('link', { name: /dale una estrella/i })
+    expect(link).toHaveAttribute('href', 'https://github.com/envyx10/focus-space')
+  })
+
   it('the text size setting scales the phone UI', async () => {
     phone()
     const { container } = await renderPhone()

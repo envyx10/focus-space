@@ -16,11 +16,26 @@ const PORT = Number(process.env.PORT ?? 8080)
 const DIST = resolve(process.env.DIST_DIR ?? 'dist')
 const DATABASE_PATH = process.env.DATABASE_PATH ?? 'data/feedback.db'
 
+// ETags by content, so a deploy that leaves a sound as it was does not make anyone download it again (its mtime does
+// change). Each file is hashed once, on its first request. Weak: the proxy may gzip the body.
+const etags = new Map<string, Promise<string>>()
+function etagOf(full: string, version: string): Promise<string> {
+  const key = `${full}:${version}`
+  let etag = etags.get(key)
+  if (!etag) {
+    etag = Bun.file(full).bytes().then((bytes) => `W/"${Bun.hash(bytes).toString(36)}"`)
+    etag.catch(() => etags.delete(key)) // a failed read is tried again
+    etags.set(key, etag)
+  }
+  return etag
+}
+
 const files: Files = async (path) => {
   const full = resolve(DIST, `.${path}`)
   if (!full.startsWith(DIST + sep)) return null // ../ out of dist/
-  const isFile = await stat(full).then((s) => s.isFile(), () => false)
-  return isFile ? new Response(Bun.file(full)) : null
+  const info = await stat(full).catch(() => null)
+  if (!info?.isFile()) return null
+  return new Response(Bun.file(full), { headers: { etag: await etagOf(full, `${info.mtimeMs}-${info.size}`) } })
 }
 
 const store = openStore(DATABASE_PATH)
