@@ -1,7 +1,7 @@
 # Despliegue con Docker (Coolify)
 
 > ¿Solo quieres tu propia copia? Con el `docker-compose.yml` de la raíz basta (ver «Autoalojar» en el README). Usa la
-> imagen `ghcr.io/envyx10/focus-space`, que `.github/workflows/docker.yml` publica con cada tag `v*` para
+> imagen `ghcr.io/envyx10/focus-space`, que `.github/workflows/docker.yml` publica con cada tag `vX.Y.Z` para
 > `linux/amd64` y `linux/arm64`, con las etiquetas `X.Y.Z`, `X.Y` y `latest`. Este documento cuenta el despliegue
 > propio, que construye la imagen desde el repo.
 
@@ -106,7 +106,7 @@ curl -s https://<dominio>/api/health      # {"ok":true}
 curl -sI https://<dominio>/tasks | grep -i content-security-policy
 ```
 
-Y en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
+Con `SURVEY=1`, en el navegador `/?survey`: enviar una idea y verla con `bun run feedback`.
 
 ## Leer las ideas
 
