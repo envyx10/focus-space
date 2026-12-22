@@ -173,7 +173,8 @@
     grid-template-areas:
       'top top'
       'title controls'
-      'station vol';
+      'station vol'
+      'groups groups';
     column-gap: 20px;
     align-items: center;
   }
@@ -190,6 +191,11 @@
 
   .m-radio-station {
     grid-area: station;
+  }
+
+  /* both columns: the left one alone is too narrow for the two names on small phones */
+  .m-radio-groups {
+    grid-area: groups;
   }
 
   .m-radio-controls {
@@ -266,7 +272,7 @@
     margin-right: -6px;
   }
 
-  .m-bar-end {
+  .m-tool.m-bar-end {
     right: 10px;
   }
 }
