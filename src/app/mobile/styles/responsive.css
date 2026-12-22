@@ -174,7 +174,6 @@
       'top top'
       'title controls'
       'station vol'
-      'video video'
       'groups groups';
     column-gap: 20px;
     align-items: center;
@@ -197,10 +196,6 @@
   /* both columns: the left one alone is too narrow for the two names on small phones */
   .m-radio-groups {
     grid-area: groups;
-  }
-
-  .m-radio > .radio-video {
-    grid-area: video;
   }
 
   .m-radio-controls {
