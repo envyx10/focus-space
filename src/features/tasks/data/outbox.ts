@@ -67,8 +67,10 @@ export function forgetOutbox(userId: string): void {
 }
 
 /** `list` with this account's unsent changes applied. */
-export function withOutbox(userId: string, list: Task[]): Task[] {
-  const changes = readOutbox(userId)
+export const withOutbox = (userId: string, list: Task[]): Task[] => withChanges(list, readOutbox(userId))
+
+/** `list` with these changes, by task, applied. */
+export function withChanges(list: Task[], changes: Record<string, Change>): Task[] {
   const out = list.filter((t) => !(changes[t.id] && 'removed' in changes[t.id]!)).map((t) => {
     const c = changes[t.id]
     if (!c || 'removed' in c) return t

@@ -185,6 +185,82 @@ describe('two tabs of one account', () => {
   })
 })
 
+describe('changing one\'s mind', () => {
+  it('ticking and unticking quickly ends as it is on screen', async () => {
+    account.set('t', task('t'))
+    const h = await open()
+    let release = () => {}
+    gate = new Promise((r) => (release = r))
+    const both = [h.result.current.toggle('t'), h.result.current.toggle('t')]
+    release()
+    gate = null
+    await act(() => Promise.all(both))
+    expect(h.result.current.tasks[0]!.done).toBe(false)
+    expect(account.get('t')!.done).toBe(false)
+  })
+
+  it('offline too', async () => {
+    account.set('t', task('t', { text: 'original' }))
+    const h = await open()
+    down = 'offline'
+    await act(() => h.result.current.edit('t', 'mistake'))
+    await act(() => h.result.current.edit('t', 'original'))
+    down = false
+    await act(() => h.result.current.reload())
+    expect(account.get('t')!.text).toBe('original')
+  })
+})
+
+it('a list read while changes are still arriving has every one of them', async () => {
+  for (const id of ['old', 'gone']) account.set(id, task(id))
+  const repo = serverRepo('ana')
+  await repo.list()
+  // The answer was made before any of these got there, and comes back after all of them did.
+  let release = () => {}
+  gate = new Promise((r) => (release = r))
+  const reading = repo.list()
+  await wait(5)
+  gate = null
+  await repo.save(task('new'))
+  await repo.save(task('new', { description: 'twice' }))
+  await repo.save(task('old', { done: true }))
+  await repo.remove('gone')
+  release()
+  expect((await reading).map((t) => [t.id, t.done, t.description])).toEqual([
+    ['old', true, undefined],
+    ['new', false, 'twice'],
+  ])
+})
+
+it('keeps warning while a change that failed is being tried again', async () => {
+  account.set('t', task('t'))
+  const repo = serverRepo('ana')
+  await repo.list()
+  down = 'offline'
+  await repo.save(task('t', { done: true })).catch(() => {})
+  expect(repo.unsent!()).toBe(true)
+  down = false
+  gate = new Promise(() => {})
+  void repo.save(task('t', { done: true, description: 'more' }))
+  await wait(5)
+  expect(repo.unsent!()).toBe(true)
+})
+
+it('a first read that fails is never taken for the whole list, even after sending something', async () => {
+  for (const id of ['a', 'b', 'c']) account.set(id, task(id))
+  const first = serverRepo('ana')
+  await first.list()
+  down = 'offline'
+  await first.save(task('a', { done: true })).catch(() => {})
+  down = false
+  const real = fetch
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (!init?.method) throw new TypeError('Failed to fetch')
+    return real(url, init)
+  })
+  await expect(serverRepo('ana').list()).rejects.toThrow()
+})
+
 it('thousands of tasks at once get there, a few requests at a time', async () => {
   let now = 0
   let most = 0
