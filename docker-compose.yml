@@ -1,0 +1,17 @@
+# Focus/Space on your own machine: `docker compose up -d`, then http://localhost:8080
+services:
+  focus-space:
+    image: ghcr.io/envyx10/focus-space:latest
+    ports:
+      - '8080:8080'
+    volumes:
+      - focus-space-data:/data
+    restart: unless-stopped
+    # Everything is optional. Without accounts, tasks and settings stay in each browser. See docs/SETUP.md.
+    # environment:
+    #   BETTER_AUTH_SECRET: <openssl rand -base64 32>
+    #   BETTER_AUTH_URL: http://localhost:8080 # the address people open the app at
+    #   SURVEY: '1' # ask your visitors for ideas and keep the answers in /data
+
+volumes:
+  focus-space-data:

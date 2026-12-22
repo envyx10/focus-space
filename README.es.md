@@ -16,6 +16,7 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 [![Licencia: FSL-1.1-MIT](https://img.shields.io/badge/c%C3%B3digo-FSL--1.1--MIT-ff4b1f?style=flat-square)](#créditos-y-licencias)
 [![Sonidos: CC0](https://img.shields.io/badge/sonidos-CC0-ff4b1f?style=flat-square)](public/sounds/CREDITS.md)
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tecnologías)
+[![Imagen Docker en GHCR](https://img.shields.io/badge/docker-ghcr.io%2Fenvyx10%2Ffocus--space-ff4b1f?style=flat-square&logo=docker&logoColor=white)](https://github.com/envyx10/focus-space/pkgs/container/focus-space)
 [![Español e inglés](https://img.shields.io/badge/ES%20%C2%B7%20EN-biling%C3%BCe-0b0b0b?style=flat-square)](#los-detalles)
 
 <a href="https://focuspace.es"><img src="https://img.shields.io/badge/Pru%C3%A9balo_ya-focuspace.es-a78bfa?style=for-the-badge" alt="Pruébalo ya en focuspace.es" /></a>
@@ -24,7 +25,7 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 [English](README.md) · **Español**
 
-<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Alternativas](#alternativas) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
+<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Alternativas](#alternativas) · [Autoalojar](#autoalojar) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
 
 <br />
 
@@ -222,7 +223,7 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 
 **Siempre la última versión.** La app se queda abierta días, así que comprueba de vez en cuando si hay un despliegue nuevo. Si lo hay, aparece un aviso **Nueva versión** en la cabecera (una franja sobre las pestañas en el móvil): una pulsación recarga, y tus tareas y ajustes se quedan.
 
-**Dinos qué construir.** La versión autoalojada pregunta una vez qué te gustaría ver (justo tras la actualización si ya usabas la app, tras un día de uso si eres nuevo); después el formulario está en Ajustes. Las respuestas son anónimas: solo se guarda lo que escribes.
+**Dinos qué construir.** Si el servidor tiene la encuesta activada (`SURVEY=1`), la app pregunta una vez qué te gustaría ver (justo tras la actualización si ya usabas la app, tras un día de uso si eres nuevo); después el formulario está en Ajustes. Las respuestas son anónimas: solo se guarda lo que escribes.
 
 **Accesible desde el diseño.** Cada control tiene rol y etiqueta reales, los deslizadores funcionan con teclado y el temporizador es legible por lectores de pantalla.
 
@@ -274,6 +275,19 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 
 </div>
 
+## Autoalojar
+
+Con Docker, en amd64 o arm64:
+
+```bash
+curl -O https://raw.githubusercontent.com/envyx10/focus-space/main/docker-compose.yml
+docker compose up -d
+```
+
+Abre <http://localhost:8080>. Las tareas y los ajustes viven en cada navegador; para sincronizarlos entre dispositivos, activa las cuentas con `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL` ([docs/SETUP.md](docs/SETUP.md)). Lo que guarda el servidor está en el volumen `focus-space-data`, así que sobrevive a una actualización: `docker compose pull && docker compose up -d`.
+
+Todas las variables, y cómo construir tú la imagen: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Inicio rápido
 
 Necesitas una versión reciente de [Bun](https://bun.sh).
@@ -309,8 +323,8 @@ El build de Netlify (`bun run build`) no tiene servidor, así que nunca muestra 
 | Comando | Qué hace |
 |---|---|
 | `bun run dev` | Servidor de desarrollo con recarga en caliente |
-| `bun run build` | Comprueba tipos y compila a `dist/` (sin encuesta: el build de Netlify) |
-| `bun run build:server` | Igual, con la encuesta de ideas: el build autoalojado (`Dockerfile`) |
+| `bun run build` | Comprueba tipos y compila a `dist/` (sin cuentas: el build de Netlify) |
+| `bun run build:server` | Igual, con las cuentas disponibles: el build autoalojado (`Dockerfile`) |
 | `bun run preview` | Sirve la compilación de producción en local |
 | `bun run test` | Ejecuta las pruebas (Vitest + Testing Library, y `bun test` para el almacén SQLite) |
 | `bun run lint` | Analiza con oxlint |
