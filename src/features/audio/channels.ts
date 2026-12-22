@@ -1,6 +1,6 @@
 import { SYNTH_PREFIX } from './synth'
 
-export type ChannelId = 'rain' | 'fire' | 'cafe' | 'wind' | 'keys' | 'water' | 'night' | 'birds' | 'thunder' | 'noise' | 'travel' | 'drone' | 'paper' | 'asmr' | 'migraine' | 'tones' | 'spatial' | 'zen'
+export type ChannelId = 'rain' | 'fire' | 'cafe' | 'wind' | 'keys' | 'water' | 'night' | 'birds' | 'thunder' | 'noise' | 'travel' | 'drone' | 'paper' | 'asmr' | 'migraine' | 'tones' | 'spatial' | 'zen' | 'city' | 'things'
 /** Display names live in the i18n dictionaries: `channel.<id>` and `variant.<channel>.<id>`. */
 export type Variant = { id: string; src: string }
 export type Channel = { id: ChannelId; variants: Variant[] }
@@ -17,17 +17,17 @@ const synthOf = (id: ChannelId, variantIds: string[]): Channel => ({
 })
 
 export const CHANNELS: Channel[] = [
-  channelOf('rain', ['suave', 'ventana', 'tormenta', 'tienda']),
+  channelOf('rain', ['suave', 'ventana', 'tormenta', 'tienda', 'chapa']),
   channelOf('fire', ['hoguera', 'chimenea']),
-  channelOf('cafe', ['cafeteria', 'biblioteca']),
+  channelOf('cafe', ['cafeteria', 'biblioteca', 'oficina', 'cowork', 'terraza']),
   channelOf('wind', ['suave', 'bosque']),
   channelOf('keys', ['azul', 'azul2', 'marron', 'marron2', 'rojo']),
-  channelOf('water', ['olas', 'arroyo', 'rio', 'fuente']),
-  channelOf('night', ['grillos', 'selva']),
+  channelOf('water', ['olas', 'arroyo', 'rio', 'fuente', 'cascada']),
+  channelOf('night', ['grillos', 'selva', 'buhos', 'ranas']),
   channelOf('birds', ['amanecer', 'primavera']),
   channelOf('thunder', ['lejano']),
   channelOf('noise', ['blanco', 'rosa', 'marron']),
-  channelOf('travel', ['tren', 'avion']),
+  channelOf('travel', ['tren', 'avion', 'coche', 'barco', 'metro']),
   channelOf('drone', ['cuenco', 'espacio']),
   channelOf('paper', ['lapiz', 'paginas']),
   channelOf('asmr', ['tapping', 'cepillo', 'plastico', 'ronroneo']),
@@ -36,6 +36,8 @@ export const CHANNELS: Channel[] = [
   synthOf('spatial', ['orbita', 'campanas', 'vaiven']),
   // The bowl is the drone channel's recording, offered here too: that channel keeps it, so saved mixes don't change.
   { id: 'zen', variants: [{ id: 'cuenco', src: '/sounds/drone-cuenco.mp3' }, ...synthOf('zen', ['gong', 'tingsha', 'campanitas']).variants] },
+  channelOf('city', ['noche', 'trafico']),
+  channelOf('things', ['reloj', 'ventilador', 'lavadora', 'maquina']),
 ]
 
 export const CHANNEL_IDS = CHANNELS.map((c) => c.id)

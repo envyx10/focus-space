@@ -114,7 +114,7 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
 
 ## Tu propio fondo, mezclado a mano
 
-Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 18 (naturaleza, lugares, ruido, frecuencias, meditación y más), casi todos con varias grabaciones reales. Pulsa el nombre de un canal para cambiarlo. A su lado, una radio con volumen propio.
+Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 20 (naturaleza, lugares, ciudad, objetos, ruido, frecuencias, meditación y más), casi todos con varias grabaciones reales. Pulsa el nombre de un canal para cambiarlo. A su lado, una radio con volumen propio.
 
 <div align="center">
 <img src="docs/media/mixer-es.webp" alt="La pantalla completa con el selector de canales del mezclador abierto sobre el primer cuadrado: lluvia, fuego, café, viento, teclado, agua, noche, pájaros, truenos, ruido, viaje, drone, papel, ASMR, migraña, frecuencias y espacial" width="100%" />
@@ -127,8 +127,9 @@ Cinco cuadrados que puedes superponer, cada uno con el canal que elijas entre 18
     <td width="50%" valign="top">
       <b>Mezclador de ambientes</b>
       <ul>
-        <li><b>Lluvia</b> (suave, ventana, tormenta, tienda), <b>fuego</b> (hoguera, chimenea), <b>café</b> (cafetería, biblioteca), <b>viento</b> (suave, bosque) y <b>teclado</b> grabado con interruptores Cherry MX Blue, Brown y Red.</li>
+        <li><b>Lluvia</b> (suave, ventana, tormenta, tienda, tejado de chapa), <b>fuego</b> (hoguera, chimenea), <b>café</b> (cafetería, biblioteca, oficina, cowork, terraza), <b>viento</b> (suave, bosque) y <b>teclado</b> grabado con interruptores Cherry MX Blue, Brown y Red.</li>
         <li><b>Generados en el navegador</b>: sonidos suaves y oscuros para la migraña (ruido profundo, oleaje lento, zumbido cálido), <b>frecuencias</b> (binaurales alfa, theta, delta y beta, 432 y 528 Hz) y sonidos <b>espaciales</b> que se mueven a tu alrededor (órbita, campanas, vaivén). Los binaurales y los espaciales necesitan auriculares. Son para estar más cómodo, no un tratamiento médico.</li>
+        <li><b>De un sitio a otro</b>: una cascada, búhos y ranas, el coche, el barco o el metro, la <b>ciudad</b> de noche y <b>objetos</b> como un reloj de pared, un ventilador, una lavadora o una máquina de escribir.</li>
         <li><b>Meditación</b>: un cuenco tibetano grabado, y gong, tingsha y campanitas generados en el navegador, que suenan de vez en cuando con silencio entre golpes.</li>
         <li>Mezcla con un clic, arrastrando, con la rueda del ratón o con las flechas.</li>
         <li><b>Guarda mezclas</b> con nombre y cambia entre ellas desde la estrella junto al mezclador, o <b>comparte una con un enlace</b>: quien lo abra puede aplicarla o guardarla.</li>
@@ -246,7 +247,7 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 |---|---|---|---|---|
 | **Precio** | Gratis | Plan gratuito (1,5 horas al día) y planes de pago | Gratis | Plan gratuito y uno de pago |
 | **Código** | Código visible (FSL-1.1-MIT), se puede alojar | – | Código abierto (MIT), se puede alojar | – |
-| **Sonidos ambientales** | 18 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
+| **Sonidos ambientales** | 20 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
 | **Temporizador** | Pomodoro y cuenta atrás | Sí | Pomodoro y cuenta atrás | Pomodoro, cuenta atrás y cronómetro |
 | **Tareas** | Sí, con notas enriquecidas | Solo editor de texto | Lista de tareas y bloc de notas | Sí, hasta 3 a la vez en el plan gratuito |
 | **Música** | Radio lofi en directo, o tu enlace de YouTube, Spotify o Apple Podcasts | Listas de ruidos | – | Listas; tus propios servicios en el plan de pago |
