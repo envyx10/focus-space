@@ -13,7 +13,7 @@ All on one screen. No account, no setup.
 
 <br />
 
-[![License: FSL-1.1-MIT](https://img.shields.io/badge/code-FSL--1.1--MIT-ff4b1f?style=flat-square)](#credits-and-licenses)
+[![License: AGPL-3.0](https://img.shields.io/badge/code-AGPL--3.0-ff4b1f?style=flat-square)](#credits-and-licenses)
 [![Sounds: CC0](https://img.shields.io/badge/sounds-CC0-ff4b1f?style=flat-square)](public/sounds/CREDITS.md)
 [![React 19 · Three.js](https://img.shields.io/badge/React%2019%20%C2%B7%20Three.js-0b0b0b?style=flat-square&logo=threedotjs&logoColor=white)](#tech-stack)
 [![Docker image on GHCR](https://img.shields.io/badge/docker-ghcr.io%2Fenvyx10%2Ffocus--space-ff4b1f?style=flat-square&logo=docker&logoColor=white)](https://github.com/envyx10/focus-space/pkgs/container/focus-space)
@@ -247,14 +247,14 @@ Looking for a Noisli, Moodist or Flocus alternative? They are good at different 
 | | Focus/Space | [Noisli](https://www.noisli.com) | [Moodist](https://moodist.mvze.net) | [Flocus](https://flocus.com) |
 |---|---|---|---|---|
 | **Price** | Free | Free plan (1.5 hours a day) and paid plans | Free | Free plan and a paid one |
-| **Code** | Source-available (FSL-1.1-MIT), can be self-hosted | – | Open source (MIT), can be self-hosted | – |
+| **Code** | Open source (AGPL-3.0), can be self-hosted | – | Open source (MIT), can be self-hosted | – |
 | **Ambient sounds** | 20 channels, most with several sounds | 28 (16 on the free plan) | 84 | Yes, a few on the free plan |
 | **Timer** | Pomodoro and countdown | Yes | Pomodoro and countdown | Pomodoro, countdown and stopwatch |
 | **Tasks** | Yes, with rich notes | Text editor only | To-do list and notepad | Yes, up to 3 at a time on the free plan |
 | **Music** | Live lofi radio, or your own YouTube, Spotify or Apple Podcasts link | Noise playlists | – | Playlists; your own services on the paid plan |
 | **Beyond the browser tab** | Installable web app | Chrome extension, iOS and Android apps | Installable web app, works offline | – |
 
-- **Pick Moodist** for the largest free sound library, or if you need an open source licence.
+- **Pick Moodist** for the largest free sound library, or if you need a permissive licence.
 - **Pick Noisli** for phone apps or a browser extension.
 - **Pick Flocus** for a dashboard you decorate with themes.
 - **Pick Focus/Space** to have the timer, the tasks, the mix and the radio on one quiet screen.
@@ -387,7 +387,7 @@ It's a small project and contributions are welcome: ambient sounds, typefaces, t
 
 Adding a language means copying `src/i18n/locales/en/`, translating it and registering it in `src/i18n/translate.ts`. New sounds must be **CC0** (or otherwise free to redistribute) and listed in [public/sounds/CREDITS.md](public/sounds/CREDITS.md).
 
-By opening a pull request you agree to the terms in [CONTRIBUTING.md](CONTRIBUTING.md): your code is released under FSL-1.1-MIT, the author may relicense it, and your commits are signed off (`git commit -s`).
+By opening a pull request you agree to the terms in [CONTRIBUTING.md](CONTRIBUTING.md): your code is released under AGPL-3.0, the author may relicense it, and your commits are signed off (`git commit -s`).
 
 Ideas or bugs? [Open an issue](https://github.com/envyx10/focus-space/issues).
 
@@ -397,10 +397,10 @@ Everything in this repository is free to read and use, but not everything is und
 
 | What | License | Details |
 |---|---|---|
-| **Source code** | [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Use it, modify it and self-host it for any purpose except a **competing commercial product or service**. Each version turns into plain MIT two years after the date it was published. Versions published before commit `f79c394` (3 November 2026) remain under MIT. |
-| **Logo and icons** | **All rights reserved**, not under FSL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`, plus the link cards that show them (`public/og.png` and `docs/media/social-preview.png`). See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
+| **Source code** | [AGPL-3.0](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Use it, modify it, self-host it and even sell it. If you distribute it, or let people use your modified version over a network, you must offer them its source under the same license. Earlier versions keep the license they came with (see below). |
+| **Logo and icons** | **All rights reserved**, not under the AGPL | `docs/media/logo.svg`, `public/favicon.svg` and `public/icon-512.png`, plus the link cards that show them (`public/og.png` and `docs/media/social-preview.png`). See [TRADEMARK.md](TRADEMARK.md). Replace them in your fork. |
 | **Ambient and keyboard sounds**, chime | **CC0 1.0** (public domain) | Real recordings by [Freesound](https://freesound.org) authors. No attribution is required, but every file and author is listed in [public/sounds/CREDITS.md](public/sounds/CREDITS.md). The keyboard clips are trimmed, looped and level-matched. |
-| **Screenshots** (`docs/media`) | FSL-1.1-MIT, like the code | Captures of this app, taken for this README. |
+| **Screenshots** (`docs/media`) | AGPL-3.0, like the code | Captures of this app, taken for this README. |
 | **Clock typefaces** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono and Unbounded, loaded from [Google Fonts](https://fonts.google.com) at run time. They are not bundled here. |
 | **Dependencies** | MIT (84), ISC (1), BSD-3-Clause (1) and 0BSD (1) in the shipped bundle | React, Three.js, Supabase's client and the Markdown renderer, among others. Their full license texts are served at `/licenses.txt`. Full list with versions in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). |
 | **Lofi radio** | Not part of this repository | An official YouTube embed. The streams belong to their owners and YouTube's terms apply. Focus/Space does not download, record or redistribute them. |
@@ -409,19 +409,17 @@ Everything in this repository is free to read and use, but not everything is und
 
 ### Licensing questions
 
-**What is a "version"?** Every commit counts as a version, and its two years start on the commit's date. The code of any commit older than two years is plain MIT. The repository has no tags, so use `git log` for the date.
+**Can I use it, self-host it or change it?** Yes, for yourself, your team or your company, commercially or not. If you only use it, or change it for yourself, you owe nothing.
 
-**Can I use it, self-host it or change it?** Yes, for yourself, your team or your company, including inside a commercial setting that is not a product built on it.
+**What do I have to share?** If you give a copy to someone, or run a modified version that other people use over a network, you must offer those people the source of your version under AGPL-3.0. Running it unmodified needs nothing more, as long as the source link in Settings stays where people can find it.
 
-**Can I fork it and publish it for free?** Yes, if it is non-commercial and you follow the rules: keep the license and copyright notices, and use your own name and logo.
+**Can I fork it and publish it?** Yes. Keep the license and copyright notices, use your own name and logo, and offer the source of your version: change the link in Settings (`REPO_URL` in `src/features/settings/options.ts`) and in `licenses-plugin.ts` so they lead to it.
 
-**Can I sell it, put ads on it, or offer it as a paid or hosted service?** Not while it is under FSL. A commercial product or service that does the same as Focus/Space is a "Competing Use". Write to me first if you want a licence for that.
-
-**Can I learn from it, or use pieces in something different?** Yes. Using parts of it in a product that does something else is allowed.
+**Can I sell it or offer it as a paid service?** Yes, under the same terms: whoever uses your version can get its source. If you need to keep your changes closed, write to me about a separate licence.
 
 **What about someone who rebuilds it without using this code?** The license covers the code, not the idea or how it looks. That is why the name, the logo and the visual identity are protected separately.
 
-**What did I get under MIT before?** The versions published before commit `f79c394` (3 November 2026) stay under MIT. That grant cannot be withdrawn.
+**What license do earlier versions have?** The one they were published with. Before the commit "Relicense future versions from MIT to FSL-1.1-MIT" (3 November 2026) it is MIT. From that commit until the change to AGPL-3.0 (December 2026) it is FSL-1.1-MIT, and each of those versions also becomes MIT two years after its date. Those grants cannot be withdrawn.
 
 This section is a summary to help you read the license. If they differ, the [LICENSE](LICENSE) text prevails. It is not legal advice.
 

@@ -25,8 +25,8 @@ describe('licenses.txt', () => {
 
   it('carries our license and every dependency notice', () => {
     const text = buildLicensesText(root)
-    expect(text).toContain('Functional Source License')
+    expect(text).toContain('GNU AFFERO GENERAL PUBLIC LICENSE')
     for (const pkg of RUNTIME_PACKAGES) expect(text).toContain(pkg)
-    expect(text).toMatch(/Copyright/i)
+    expect(text).toContain('Copyright 2026 Pablo Gil Diaz')
   })
 })
