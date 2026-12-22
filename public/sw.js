@@ -1,13 +1,24 @@
 // Network first, cache as fallback: always fresh online, the last-seen app still opens offline.
-// v2: v1 also kept the account's answers (session, tasks, settings), so it is deleted.
+// v2: v1 also kept the account's answers (session, tasks, settings), so only the rest moves on.
 const CACHE = 'focus-space-v2'
+
+// The app itself moves to the new cache: without it, it would not open offline until the next visit online.
+async function moveOn(name) {
+  const [old, now] = await Promise.all([caches.open(name), caches.open(CACHE)])
+  for (const req of await old.keys()) {
+    if (new URL(req.url).pathname.startsWith('/api/')) continue
+    const res = await old.match(req)
+    if (res && !(await now.match(req))) await now.put(req, res)
+  }
+  await caches.delete(name)
+}
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map(moveOn)))
       .then(() => self.clients.claim()),
   ),
 )

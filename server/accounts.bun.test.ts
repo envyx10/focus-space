@@ -1,7 +1,7 @@
 // Runs under `bun test` (better-auth on bun:sqlite): sign-up, sign-in and the account's data, end to end.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import type { Database } from 'bun:sqlite'
-import { claimEmail, openAccounts, sweep } from './accounts'
+import { claimEmail, MAX_SESSIONS, openAccounts, sweep, unlinkOldClaims } from './accounts'
 import { AUTH_MAX, createApp, rateLimiter } from './app'
 import { openStore } from './store'
 import { MAX_TASK_BYTES, openUserData, type UserData } from './userData'
@@ -294,6 +294,74 @@ describe('limits', () => {
     claimEmail(db, data, 'race@example.test')
     const cookie = (await entering).headers.getSetCookie().map((c) => c.split(';')[0]).join('; ')
     expect((await call('/api/account/tasks', { cookie })).status).toBe(401)
+  })
+
+  it('nor a change of password that was under way', async () => {
+    for (const ms of [0, 20, 60]) {
+      const email = `change${ms}@example.test`
+      const cookie = await signUp(email)
+      const changing = call('/api/auth/change-password', {
+        method: 'POST',
+        cookie,
+        body: { currentPassword: 'correct horse', newPassword: 'another horse', revokeOtherSessions: true },
+      })
+      await Bun.sleep(ms)
+      claimEmail(db, data, email)
+      const after = (await changing).headers.getSetCookie().map((c) => c.split(';')[0]).join('; ')
+      expect((await call('/api/account/tasks', { cookie: after || cookie })).status).toBe(401)
+    }
+  })
+
+  it('refuses a change whose session ended while its body was arriving', async () => {
+    const cookie = await signUp('held@example.test')
+    let finish = () => {}
+    const body = new ReadableStream({
+      start(c) {
+        const text = new TextEncoder().encode(JSON.stringify(task('planted')))
+        c.enqueue(text.slice(0, 10))
+        finish = () => (c.enqueue(text.slice(10)), c.close())
+      },
+    })
+    const sending = app(new Request(`${ORIGIN}/api/account/tasks/planted`, { method: 'PUT', headers: { origin: ORIGIN, cookie, 'x-real-ip': '10.8.0.1' }, body }))
+    await Bun.sleep(20)
+    claimEmail(db, data, 'held@example.test')
+    finish()
+    expect((await sending).status).toBe(401)
+    const { id } = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('held@example.test')!
+    expect(data.tasks(id)).toEqual([])
+  })
+
+  it('keeps the newest sessions of an account, and only the start of a browser’s name', async () => {
+    await signUp('many@example.test')
+    const { id } = db.query<{ id: string }, [string]>('SELECT id FROM "user" WHERE email = ?').get('many@example.test')!
+    for (let i = 0; i < MAX_SESSIONS + 5; i++)
+      db.run('INSERT INTO "session" (id, token, userId, userAgent, expiresAt, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)', [`m${i}`, `m${i}`, id, '', new Date(Date.now() + 60_000).toISOString(), new Date(i).toISOString(), ''])
+    const res = await app(
+      new Request(`${ORIGIN}/api/auth/sign-in/email`, {
+        method: 'POST',
+        headers: { origin: ORIGIN, 'content-type': 'application/json', 'x-real-ip': '10.8.0.2', 'user-agent': 'x'.repeat(5000) },
+        body: JSON.stringify({ email: 'many@example.test', password: 'correct horse' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(db.query('SELECT 1 FROM "session" WHERE userId = ?').all(id)).toHaveLength(MAX_SESSIONS)
+    expect(db.query<{ n: number }, [string]>('SELECT MAX(length(userAgent)) AS n FROM "session" WHERE userId = ?').get(id)!.n).toBe(300)
+  })
+
+  it('once, unlinks the accounts an earlier version may have handed over with a stranger still linked', async () => {
+    const { db: old } = openStore(':memory:')
+    await openAccounts(old, { BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-1234', BETTER_AUTH_URL: ORIGIN })
+    const link = (userId: string, providerId: string) =>
+      old.run('INSERT INTO "account" (id, accountId, providerId, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)', [userId + providerId, 'x', providerId, userId, '', ''])
+    for (const id of ['one', 'two']) old.run('INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt) VALUES (?, ?, ?, 1, ?, ?)', [id, id, id, '', ''])
+    link('one', 'google')
+    link('two', 'google')
+    link('two', 'github')
+    unlinkOldClaims(old) // already done when the accounts opened
+    expect(old.query('SELECT 1 FROM "account"').all()).toHaveLength(3)
+    old.run('PRAGMA user_version = 0')
+    unlinkOldClaims(old)
+    expect(old.query('SELECT userId FROM "account"').all()).toEqual([{ userId: 'one' }])
   })
 
   it('refuses a sign-in request that is too big before any of it is stored', async () => {

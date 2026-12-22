@@ -11,7 +11,11 @@ function worker(names: string[] = []) {
     open: async (name: string) => {
       const cache = stored.get(name) ?? new Map<string, Response>()
       stored.set(name, cache)
-      return { put: async (req: Request, res: Response) => void cache.set(new URL(req.url).pathname, res) }
+      return {
+        put: async (req: Request, res: Response) => void cache.set(new URL(req.url).pathname, res),
+        keys: async () => [...cache.keys()].map((path) => new Request(`https://focus.example${path}`)),
+        match: async (req: Request) => cache.get(new URL(req.url).pathname),
+      }
     },
     match: async (req: Request | string) => {
       const path = typeof req === 'string' ? req : new URL(req.url).pathname
@@ -54,9 +58,15 @@ describe('service worker', () => {
     expect(await sw.get('/')).toBeDefined()
   })
 
-  it('deletes what earlier versions stored', async () => {
+  it("after an update, forgets the account's answers an earlier version kept but still opens offline", async () => {
     const sw = worker(['focus-space-v1'])
+    const old = sw.stored.get('focus-space-v1')!
+    old.set('/', new Response('app'))
+    old.set('/api/account/tasks', new Response('private'))
     await sw.activate()
-    expect([...sw.stored.keys()]).toEqual([])
+    expect([...sw.stored.keys()]).toEqual(['focus-space-v2'])
+    expect([...sw.stored.get('focus-space-v2')!.keys()]).toEqual(['/'])
+    sw.fetch.mockRejectedValue(new TypeError('offline'))
+    expect(await sw.get('/')).toBe('app')
   })
 })

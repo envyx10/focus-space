@@ -144,12 +144,17 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
   if (!userId) return json(401, { error: 'signed-out' })
   if (!(writes ? limits.writes : limits.reads).take(userId)) return json(429, { error: 'rate' })
   const { data } = accounts
+  // A body can be held open for as long as the sender likes: the session must still be theirs once it is all here.
+  const readOwn = async (max: number) => {
+    const read = await readJson(req, max)
+    return (await accounts.userId(req)) === userId ? read : json(401, { error: 'signed-out' })
+  }
   const path = url.pathname.slice('/api/account/'.length)
 
   if (path === 'prefs') {
     if (req.method === 'GET') return json(200, { prefs: data.prefs(userId) })
     if (req.method !== 'PUT') return json(405, { error: 'method' })
-    const read = await readJson(req, PREFS_MAX)
+    const read = await readOwn(PREFS_MAX)
     if (read instanceof Response) return read
     if (!isObject(read.body)) return json(400, { error: 'invalid' })
     if (!data.savePrefs(userId, read.body)) return json(507, { error: 'full' })
@@ -159,7 +164,7 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
   if (path === 'claim') {
     if (req.method === 'GET') return json(200, { pending: data.claimPending(userId) })
     if (req.method !== 'POST') return json(405, { error: 'method' })
-    const read = await readJson(req, 1000)
+    const read = await readOwn(1000)
     if (read instanceof Response) return read
     if (!isObject(read.body) || typeof read.body.discard !== 'boolean') return json(400, { error: 'invalid' })
     data.resolveClaim(userId, read.body.discard)
@@ -184,7 +189,7 @@ async function accountData(req: Request, url: URL, accounts: Accounts, limits: A
       return json(200, { ok: true })
     }
     if (req.method !== 'PUT') return json(405, { error: 'method' })
-    const read = await readJson(req, TASK_MAX)
+    const read = await readOwn(TASK_MAX)
     if (read instanceof Response) return read
     if (!isTask(read.body, id)) return json(400, { error: 'invalid' })
     if (!data.saveTask(userId, id, read.body)) return json(507, { error: 'full' })

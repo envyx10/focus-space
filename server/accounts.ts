@@ -67,7 +67,36 @@ export function sweep(db: Database, now = new Date()): void {
 }
 const SWEEP_MS = 60 * 60_000
 
+/** Sessions one account keeps, the newest first: far above real use, it only stops a script from piling them up. */
+export const MAX_SESSIONS = 50
+/** What is kept of the browser's name in a session: as it comes, it could be thousands of characters. */
+const AGENT_MAX = 300
+
+/** The requests that open a session by knowing the password. */
+const BY_PASSWORD = new Set<string | undefined>(['/sign-in/email', '/change-password'])
+
+/**
+ * Once per database: until this version, claimEmail left a provider's link made with an unproved address in place, and
+ * nothing tells those from two links made by the owner. Accounts with more than one lose them and their sessions; a
+ * provider that vouches for the address is linked again the next time its owner comes in with it.
+ */
+export function unlinkOldClaims(db: Database): void {
+  const { user_version } = db.query<{ user_version: number }, []>('PRAGMA user_version').get()!
+  if (user_version >= 1) return
+  db.transaction(() => {
+    const twice = db
+      .query<{ userId: string }, []>(`SELECT userId FROM "account" WHERE providerId <> 'credential' GROUP BY userId HAVING COUNT(*) > 1`)
+      .all()
+    for (const { userId } of twice) {
+      db.run(`DELETE FROM "account" WHERE userId = ? AND providerId <> 'credential'`, [userId])
+      db.run('DELETE FROM "session" WHERE userId = ?', [userId])
+    }
+    db.run('PRAGMA user_version = 1')
+  })()
+}
+
 export function authOptions(db: Database, data: UserData, env: Env) {
+  const hasPassword = (userId: string) => db.query(`SELECT 1 FROM "account" WHERE userId = ? AND providerId = 'credential'`).get(userId) !== null
   const baseURL = (env.BETTER_AUTH_URL || 'http://localhost:8080').replace(/\/+$/, '')
   return {
     database: db,
@@ -90,10 +119,19 @@ export function authOptions(db: Database, data: UserData, env: Env) {
       },
       session: {
         create: {
-          // claimEmail may have removed the password while it was being checked: that sign-in must not get in after it.
-          before: async (session, ctx) =>
-            ctx?.path !== '/sign-in/email' ||
-            db.query(`SELECT 1 FROM "account" WHERE userId = ? AND providerId = 'credential'`).get(session.userId) !== null,
+          // claimEmail may remove the password while it is being checked, or right before the session is written: looked
+          // at again on both sides, so whoever knew it does not get in after the account changed hands.
+          before: async (session, ctx) => {
+            if (BY_PASSWORD.has(ctx?.path) && !hasPassword(session.userId)) return false
+            return { data: { userAgent: session.userAgent?.slice(0, AGENT_MAX) } }
+          },
+          after: async (session, ctx) => {
+            if (BY_PASSWORD.has(ctx?.path) && !hasPassword(session.userId)) db.run('DELETE FROM "session" WHERE id = ?', [session.id])
+            db.run('DELETE FROM "session" WHERE userId = ?1 AND id NOT IN (SELECT id FROM "session" WHERE userId = ?1 ORDER BY createdAt DESC, rowid DESC LIMIT ?2)', [
+              session.userId,
+              MAX_SESSIONS,
+            ])
+          },
         },
       },
     },
@@ -120,6 +158,7 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
   await runMigrations()
   // Tokens stored by earlier versions.
   db.run('UPDATE "account" SET accessToken = NULL, refreshToken = NULL, idToken = NULL')
+  unlinkOldClaims(db)
   sweep(db)
   setInterval(() => sweep(db), SWEEP_MS).unref()
   const auth = betterAuth(options)
