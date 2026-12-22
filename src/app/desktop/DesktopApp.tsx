@@ -6,7 +6,6 @@ import SleepMenu from '@/features/audio/SleepMenu'
 import AccountMenu from '@/features/auth/AccountMenu'
 import BreakCorner from '@/features/break/BreakCorner'
 import LofiBlock from '@/features/lofi/LofiBlock'
-import RadioVideo from '@/features/lofi/RadioVideo'
 import { FEEDBACK_ON } from '@/features/notices/survey'
 import SurveyEntry from '@/features/notices/SurveyEntry'
 import UpdateBadge from '@/features/notices/UpdateBadge'
@@ -193,7 +192,6 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           header bar, so the button sits where the player opens. Focus mode only keeps an open card. */}
       <div className="side-rail" data-snow="top">
         {immersive.immersive && <FocusTasks tasks={tasks.tasks} />}
-        <RadioVideo lofi={lofi} />
         {(podcastOpen || !immersive.immersive) && (
           <section className="pod-card" aria-label={t('podcast.label')}>
             <button

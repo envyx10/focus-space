@@ -39,7 +39,6 @@ function Radio() {
           </span>
         </span>
       </div>
-      <div className="radio__main">
       <p className="radio__title" aria-live="polite">
         {st.title.split('\n').map((line, k) => (
           <span key={line}>
@@ -48,8 +47,6 @@ function Radio() {
           </span>
         ))}
       </p>
-      <p className="radio__note">Su vídeo de YouTube queda a la vista mientras suena.</p>
-      </div>
       <div className="radio__vol">
         <span>Vol 60</span>
         <i>

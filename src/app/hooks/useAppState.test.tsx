@@ -1,4 +1,4 @@
-import { act, renderHook as render } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setGuidedSession } from '@/features/break/guided'
 import { PREFS_KEY } from '@/features/prefs/prefs'
@@ -7,13 +7,6 @@ import { useAppState } from './useAppState'
 const MIN = 60_000
 const PLAYING = 1
 const PAUSED = 2
-
-/** With a place for the video, as both shells give it. */
-const renderHook: typeof render = (callback, options) => {
-  const hook = render(callback, options)
-  act(() => (hook.result.current as { lofi: { slot: (el: HTMLElement) => void } }).lofi.slot(document.body.appendChild(document.createElement('div'))))
-  return hook
-}
 
 let calls: (string | number)[]
 /** How long the stream takes to start after play, as a live one does. */
