@@ -1,4 +1,4 @@
-// GSAP's license is not an open-source one: THIRD_PARTY_LICENSES.md has the AGPL section 7 permission to combine them.
+// GSAP has its own license: see THIRD_PARTY_LICENSES.md.
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 

@@ -254,16 +254,14 @@ export function licenseText(root: string, pkg: string): string | undefined {
 
 const NOTICE = `Copyright 2026 Pablo Gil Diaz (envyx10)
 
-Focus/Space is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
-License, version 3, as published by the Free Software Foundation. It comes WITHOUT ANY WARRANTY; without even the implied
-warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The name and logo are not covered: see TRADEMARK.md.
+The code is public but not open source: you may run it for noncommercial purposes, and not sell, change or distribute it.
+The name and logo are not covered: see TRADEMARK.md.
 Source code: https://github.com/envyx10/focus-space`
 
 export function buildLicensesText(root: string): string {
   const rule = '='.repeat(72)
   const parts = [
     'Focus/Space. Licenses of the code and of what it contains.\nFocus/Space. Licencias del código y de lo que contiene.',
-    // The AGPL's own text names no author, so the notice goes above it.
     `${rule}\nFocus/Space (source code)\n${rule}\n\n${NOTICE}\n\n${readFileSync(join(root, 'LICENSE'), 'utf8').trim()}`,
   ]
   for (const pkg of RUNTIME_PACKAGES) {

@@ -1,7 +1,7 @@
 {
   "name": "focus-space",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Pablo Gil Diaz (https://github.com/envyx10)",
   "repository": {
     "type": "git",
@@ -9,7 +9,7 @@
   },
   "homepage": "https://github.com/envyx10/focus-space#readme",
   "bugs": "https://github.com/envyx10/focus-space/issues",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -2,6 +2,11 @@
 
 What changes for the people who use Focus/Space or run their own copy. Versions follow [semver](https://semver.org).
 
+## 1.2.1 · 2026-12-22
+
+- New license: from this version the code is under PolyForm Strict 1.0.0. It stays public and you may run your own copy for noncommercial use, but not sell, change or distribute it. Up to 1.2.0, each version keeps the license it came with.
+- The project no longer takes code from outside. Bugs and ideas are welcome in the issues.
+
 ## 1.2.0 · 2026-12-22
 
 **New**
@@ -23,7 +28,7 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 - Time with the computer asleep no longer counts as focus.
 
 **If you run your own copy**
-- The code is now under the AGPL-3.0. Earlier versions keep the license they came with.
+- The code of this version is under the AGPL-3.0. Earlier versions keep the license they came with.
 - Supabase is gone: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` do nothing. Accounts are set up with `BETTER_AUTH_SECRET` (see `docs/SETUP.md`).
 - New variables: `SURVEY` (off unless it is `1`), `BACKUP_DAYS` and `TRUST_PROXY` (see `docs/DEPLOY.md`).
 

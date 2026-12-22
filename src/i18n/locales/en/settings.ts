@@ -177,7 +177,7 @@ export const settings = {
 
   // about
   'settings.about': 'About',
-  'settings.aboutNote': 'Open source under AGPL-3.0: free to use, modify and self-host. If you offer others a modified version, you must share its source. The name and logo are not licensed.',
+  'settings.aboutNote': 'The code is public but not open source (PolyForm Strict 1.0.0): you may run your own copy for noncommercial use, not sell, change or distribute it. The name and logo are not licensed.',
   'settings.landing': 'What Focus/Space is (in Spanish)',
   'settings.aboutLicenses': 'Licenses →',
   'settings.aboutSource': 'Source code →',

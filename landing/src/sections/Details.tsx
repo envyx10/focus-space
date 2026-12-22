@@ -18,7 +18,7 @@ const NOTES = [
   ['65.536 partículas', 'Detrás del reloj (32.400 en móviles y en equipos de 4 núcleos o menos), simuladas en la GPU. Siguen cada sonido de tu mezcla.'],
   ['Sin cuenta, sin rastro', 'Funciona al momento y guarda en tu navegador; la cuenta solo añade sincronización. Sin seguimiento y sin más cookie propia que la de tu sesión, si entras; las visitas solo se cuentan de forma anónima.'],
   ['Accesible', 'Roles y etiquetas reales, deslizadores con teclado y un temporizador legible por lectores de pantalla.'],
-  ['Español e inglés', 'Empieza en el idioma de tu navegador y lo recuerda. Código abierto AGPL-3.0, sonidos CC0.'],
+  ['Español e inglés', 'Empieza en el idioma de tu navegador y lo recuerda. Código a la vista en GitHub, sonidos CC0.'],
 ]
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)

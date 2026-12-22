@@ -177,7 +177,7 @@ export const settings = {
 
   // about
   'settings.about': 'Acerca de',
-  'settings.aboutNote': 'Código abierto bajo AGPL-3.0: libre para usar, modificar y alojar tú mismo. Si ofreces a otros una versión modificada, tienes que compartir su código. El nombre y el logo no están licenciados.',
+  'settings.aboutNote': 'El código es público, pero no es código abierto (PolyForm Strict 1.0.0): puedes tener tu propia copia para uso no comercial, sin venderla, modificarla ni distribuirla. El nombre y el logo no están licenciados.',
   'settings.landing': 'Qué es Focus/Space',
   'settings.aboutLicenses': 'Licencias →',
   'settings.aboutSource': 'Código fuente →',
