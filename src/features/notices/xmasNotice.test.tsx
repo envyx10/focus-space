@@ -73,6 +73,13 @@ describe('XmasNotice', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('says that calm mode hides the decorations, whatever the switch says', () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    render(<XmasNotice xmas onXmas={onXmas} calm />)
+    expect(screen.getByText(/el modo calma la oculta/i)).toBeInTheDocument()
+    expect(screen.getByRole('switch')).toBeChecked()
+  })
+
   it('on the phone it only promises the snow', () => {
     vi.setSystemTime(new Date(2026, 11, 20))
     render(<XmasNotice xmas onXmas={onXmas} phone />)

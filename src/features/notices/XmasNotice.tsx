@@ -21,6 +21,8 @@ type Props = {
   /** The Christmas decorations setting: switched right here, so nobody has to go and look for it. */
   xmas: boolean
   onXmas: (on: boolean) => void
+  /** Calm mode hides the decorations whatever the switch says: the greeting has to say so. */
+  calm?: boolean
   /** The phone shell only has the snow. */
   phone?: boolean
   style?: CSSProperties
@@ -30,7 +32,7 @@ type Props = {
  * A one-time Christmas greeting each season: the decorations, with their own switch, and the Christmas radio. It lives
  * in document.body, so it gets the shell's theme variables as `style`.
  */
-export default function XmasNotice({ xmas, onXmas, phone = false, style }: Props) {
+export default function XmasNotice({ xmas, onXmas, calm = false, phone = false, style }: Props) {
   const t = useT()
   const [open, setOpen] = useState(pending)
   const [year] = useState(seasonYear)
@@ -73,7 +75,7 @@ export default function XmasNotice({ xmas, onXmas, phone = false, style }: Props
         </header>
 
         {/* The same winter scene as the task column, standing on the dialog's own line. */}
-        <div className="xn-scene" data-off={!xmas || undefined}>
+        <div className="xn-scene" data-off={!xmas || calm || undefined}>
           <div>
             <h2 className="xn-title" id="xn-title">
               {t('notice.xmasTitle')}
@@ -90,7 +92,7 @@ export default function XmasNotice({ xmas, onXmas, phone = false, style }: Props
           <span className="xn-text">
             <span className="xn-h">{t('settings.xmas')}</span>
             <span className="xn-p" id="xn-deco">
-              {t(phone ? 'notice.xmasDecoSnow' : HAS_XMAS_RADIO ? 'notice.xmasDecoHat' : 'notice.xmasDecoText')} {t('notice.xmasDecoOff')}
+              {t(phone ? 'notice.xmasDecoSnow' : HAS_XMAS_RADIO ? 'notice.xmasDecoHat' : 'notice.xmasDecoText')} {t(calm ? 'notice.xmasDecoCalm' : 'notice.xmasDecoOff')}
             </span>
           </span>
           <input

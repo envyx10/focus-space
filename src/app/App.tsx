@@ -111,7 +111,7 @@ export default function App() {
       )}
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={noticeStyle} />
-      <XmasNotice xmas={prefs.xmas} onXmas={ambient.setXmas} phone={mobile} style={noticeStyle} />
+      <XmasNotice xmas={prefs.xmas} onXmas={ambient.setXmas} calm={prefs.calm} phone={mobile} style={noticeStyle} />
       <SharedMixNotice
         onApply={(mix) => {
           ambient.applyMix(mix)
