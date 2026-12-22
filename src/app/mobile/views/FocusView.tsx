@@ -5,6 +5,7 @@ import TaskPickerSheet from '@/app/mobile/components/TaskPickerSheet'
 import { phaseName as nameOf } from '@/app/mobile/labels'
 import { haptic } from '@/app/mobile/platform'
 import BreakCorner from '@/features/break/BreakCorner'
+import type { BreathSetup } from '@/features/break/setup'
 import { FEEDBACK_ON } from '@/features/notices/survey'
 import SurveyEntry from '@/features/notices/SurveyEntry'
 import type { Task } from '@/features/tasks/types'
@@ -35,6 +36,8 @@ type Props = {
   scene: ReactNode
   /** Settings › "breathing in the breaks": the invite takes the task line's place during a Pomodoro break. */
   breakGame: boolean
+  /** The breathing guide's settings. */
+  breath?: BreathSetup
   muted: boolean
   onMute: () => void
   immersive: boolean
@@ -46,7 +49,7 @@ type Props = {
   onOpenTasks: () => void
 }
 
-export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, onOpenTasks }: Props) {
+export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, breath, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, onOpenTasks }: Props) {
   const { t, lang, setLang } = useI18n()
   const { state, running, status, remainingMs } = timer
   const mode = state.mode
@@ -192,7 +195,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
           <div className="m-focus-foot" inert={immersive}>
             <div className="m-task-line">
               {breakGame ? (
-                <BreakCorner inBreak={timer.inBreak} breakId={`${timer.sessionNumber}-${state.phase}`} remaining={formatCountdown(remainingMs)} fallback={chip} />
+                <BreakCorner inBreak={timer.inBreak} breakId={`${timer.sessionNumber}-${state.phase}`} remaining={formatCountdown(remainingMs)} setup={breath} fallback={chip} />
               ) : (
                 chip
               )}
@@ -226,7 +229,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
         <div className="m-breath-host">
           <Suspense fallback={null}>
             {/* No zen button in the guide's foot: the top bar already has focus mode, and the foot has no room. */}
-            <BreathGame mode onClose={() => setBreathe(false)} />
+            <BreathGame mode setup={breath} onClose={() => setBreathe(false)} />
           </Suspense>
         </div>
       )}

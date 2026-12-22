@@ -4,10 +4,11 @@ import { useSleepTimer } from '@/features/audio/useSleepTimer'
 import { useClaimGate } from '@/features/auth/useClaim'
 import { useSession } from '@/features/auth/useSession'
 import { onGuidedSession } from '@/features/break/guided'
+import type { BreathSetup } from '@/features/break/setup'
 import { STATIONS, useYouTubeLofi } from '@/features/lofi/useYouTubeLofi'
 import { onAccent } from '@/features/prefs/accent'
 import { usePrefsSync } from '@/features/prefs/usePrefsSync'
-import { addFocus, loadStats, saveStats } from '@/features/stats/stats'
+import { addBreath, addFocus, loadStats, saveStats } from '@/features/stats/stats'
 import { accountUsedHere, useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
@@ -18,6 +19,9 @@ import { useWeather } from '@/features/weather/useWeather'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { useImmersive } from './useImmersive'
 import { useNow } from './useNow'
+
+/** How much of the mix and the radio is left while the breathing guide's tone plays. */
+const DUCK = 0.5
 
 /**
  * Everything both layouts share: preferences and sound, the timer, tasks, the account and the clock. The desktop grid
@@ -41,9 +45,12 @@ export function useAppState() {
   // The end is the same as "Mute all": the mix stays as it was, and unmuting brings everything back.
   const { setMuted, setFade } = ambient
   const sleep = useSleepTimer(() => setMuted(true))
-  useEffect(() => setFade(sleep.gain), [setFade, sleep.gain])
+  // One level for everything that turns the sound down for a while: the sleep timer and the breathing guide's tone.
+  const [ducked, setDucked] = useState(false)
+  const level = sleep.gain * (ducked ? DUCK : 1)
+  useEffect(() => setFade(level), [setFade, level])
   // The radio is YouTube's player, outside our Web Audio graph: the fade goes through its own volume.
-  const player = useYouTubeLofi(prefs.lofiVolume * sleep.gain, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
+  const player = useYouTubeLofi(prefs.lofiVolume * level, prefs.lofiStation, prefs.muted, ambient.setLofiStation)
   // A guided meditation's voice and the radio don't mix: the radio pauses for the session and comes back after, only
   // if it was the session that paused it. Playing the radio by hand meanwhile hands it back to the user.
   const radio = useLatest(player)
@@ -104,6 +111,16 @@ export function useAppState() {
   // can't be read (cross-origin), so while it plays the sphere keeps its idle breathing instead of a fake beat.
   const { getLevels } = ambient
 
+  const addBreathTime = useCallback((ms: number) => setStats((s) => addBreath(s, todayKey(), ms)), [])
+  const breath: BreathSetup = {
+    prefs: prefs.breath,
+    onChange: ambient.setBreath,
+    muted: prefs.muted,
+    audio: ambient.audio,
+    onDuck: setDucked,
+    onTime: addBreathTime,
+  }
+
   const selectStation = (i: number) => {
     lofi.select(i)
     ambient.setLofiStation(((i % STATIONS.length) + STATIONS.length) % STATIONS.length)
@@ -122,6 +139,7 @@ export function useAppState() {
     timer,
     lofi,
     sleep,
+    breath,
     selectStation,
     session,
     claim,

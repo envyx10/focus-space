@@ -1,4 +1,5 @@
 import { channel, CHANNEL_IDS, CHANNELS, type ChannelId } from '@/features/audio/channels'
+import { DEFAULT_BREATH, parseBreath, type BreathPrefs } from '@/features/break/setup'
 import { CHIMES, type Chime } from '@/features/timer/alerts'
 import { TYPEFACES } from '@/features/visual/typefaces'
 import { parsePodcastUrl } from '@/features/podcast/podcastUrl'
@@ -55,6 +56,8 @@ export type Prefs = {
   notify: boolean
   /** Offers the breathing game during Pomodoro breaks. */
   breakGame: boolean
+  /** The breathing guide: technique, length, tone and vibration. */
+  breath: BreathPrefs
   /** Hides the particle sphere and the grain for a quieter screen. */
   calm: boolean
   /** Christmas decorations (snow, tree, hat) in season; the Christmas radio is not affected. */
@@ -82,6 +85,7 @@ export const DEFAULT_PREFS: Prefs = {
   chimeSound: 'campana',
   notify: false,
   breakGame: true,
+  breath: DEFAULT_BREATH,
   calm: false,
   xmas: true,
   muted: false,
@@ -152,6 +156,7 @@ export function parsePrefs(raw: unknown): Prefs {
     chimeSound: CHIMES.includes(r.chimeSound as Chime) ? (r.chimeSound as Chime) : DEFAULT_PREFS.chimeSound,
     notify: r.notify === true,
     breakGame: r.breakGame !== false,
+    breath: parseBreath(r.breath),
     calm: r.calm === true,
     xmas: r.xmas !== false,
     muted: r.muted === true,

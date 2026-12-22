@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFocus, formatDuration, loadStats, rangeMs, saveStats, STATS_KEY, streak } from './stats'
+import { addBreath, addFocus, formatDuration, loadStats, rangeMs, saveStats, STATS_KEY, streak } from './stats'
 
 const MIN = 60_000
 const d = (n: number) => ({ focusMs: n * MIN, sessions: 1 })
@@ -35,5 +35,19 @@ describe('stats', () => {
   it('formats durations', () => {
     expect(formatDuration(25 * MIN)).toBe('25 min')
     expect(formatDuration(85 * MIN)).toBe('1 h 25')
+  })
+
+  it('keeps the breathing time next to the focus, on its own day and through a reload', () => {
+    let s = addBreath({}, '2026-10-30', 3 * MIN)
+    s = addFocus(s, '2026-10-30', 25 * MIN, 1)
+    s = addBreath(s, '2026-10-30', 2 * MIN)
+    expect(s['2026-10-30']).toEqual({ focusMs: 25 * MIN, sessions: 1, breathMs: 5 * MIN })
+    expect(addBreath(s, '2026-10-30', 0)).toBe(s)
+    s = addBreath(s, '2026-10-31', MIN)
+    saveStats(s)
+    expect(loadStats()).toEqual(s)
+    expect(rangeMs(s, '2026-10-31', 7, 'breathMs')).toBe(6 * MIN)
+    // a day with breathing only is not a day of focus
+    expect(streak(s, '2026-10-31')).toBe(1)
   })
 })

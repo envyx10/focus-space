@@ -238,3 +238,36 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+
+/* The guide's options: thumb-sized, in their sheet. */
+.m-app .br-set-btn {
+  min-height: 44px;
+  margin-block: -10px;
+  font-size: var(--fs-b);
+}
+
+.br-set-sheet {
+  padding-top: 4px;
+}
+
+.br-set-sheet .br-tech {
+  min-height: 56px;
+  padding: 9px 12px;
+  align-content: center;
+  font-size: var(--fs-b);
+}
+
+.br-set-sheet .br-tech-for,
+.br-set-sheet .br-set-toggle small {
+  font-size: var(--fs-s);
+}
+
+.br-set-sheet .br-lens button {
+  min-height: 44px;
+  font-size: var(--fs-s);
+}
+
+.br-set-sheet .br-set-toggle {
+  min-height: 56px;
+  font-size: var(--fs-b);
+}

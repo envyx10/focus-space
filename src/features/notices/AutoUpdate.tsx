@@ -17,8 +17,8 @@ function typing(): boolean {
 
 // Any open dialog or panel, modal or not (Settings and the account menu are plain role="dialog" panels).
 const dialogOpen = () => !!document.querySelector('[role="dialog"], .m-sheet-root')
-// The breathing guide and a guided meditation are followed without touching anything, and neither survives a reload.
-const breathing = () => !!document.querySelector('.br-head, .br-voice')
+// The breathing guide of a break, a session with an end or with sound, and a guided meditation are followed without touching anything, and none survives a reload.
+const breathing = () => !!document.querySelector('.br-head, .br-voice, .br[data-session]')
 
 /**
  * A podcast or video in the link card that may be playing. A YouTube embed tells us (its pause shield is up while

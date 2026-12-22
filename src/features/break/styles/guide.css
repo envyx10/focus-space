@@ -162,3 +162,129 @@
     align-items: flex-start;
   }
 }
+
+/* The technique and length in use, as the foot's lead line: it opens the options. */
+.br-set-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.br-set-btn .ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  opacity: 0.6;
+}
+
+.br-set-btn[aria-expanded='true'],
+.br-set-btn:active {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .br-set-btn:hover {
+    color: var(--accent);
+  }
+}
+
+/* The options share the explanation's panel, on their button's side. */
+.br-why.br-set {
+  right: auto;
+  left: 20px;
+  width: min(400px, calc(100% - 40px));
+}
+
+.br-techs {
+  border: 1px solid var(--line-strong, #3a3a3a);
+}
+
+.br-tech {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+  width: 100%;
+  padding: 7px 12px;
+  text-align: left;
+}
+
+.br-tech + .br-tech {
+  border-top: 1px solid var(--line);
+}
+
+.br-tech-name {
+  font-weight: 500;
+}
+
+.br-tech-rhythm {
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.br-tech-for {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.br-lens {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 12px 0 4px;
+  border: 1px solid var(--line-strong, #3a3a3a);
+}
+
+.br-lens button {
+  min-height: 36px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.br-lens button + button {
+  border-left: 1px solid var(--line-strong, #3a3a3a);
+}
+
+.br-tech[aria-pressed='true'],
+.br-lens button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .br-tech[aria-pressed='false']:hover,
+  .br-lens button[aria-pressed='false']:hover {
+    color: var(--accent);
+  }
+}
+
+.br-set-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.br-set-toggle small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.6;
+}
+
+.br-end-sum {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  opacity: 0.6;
+}
