@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { I18nContext } from '@/i18n/context'
+import { translate } from '@/i18n'
 import XmasNotice from './XmasNotice'
 
-const show = () => render(<XmasNotice />)
+const onXmas = vi.fn()
+const show = () => render(<XmasNotice xmas onXmas={onXmas} />)
 
 describe('XmasNotice', () => {
   beforeEach(() => {
@@ -45,6 +48,48 @@ describe('XmasNotice', () => {
     }
   })
 
+  it('switches the decorations right there, and stays open', async () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    show()
+    await userEvent.click(screen.getByRole('switch', { name: /decoración navideña/i }))
+    expect(onXmas).toHaveBeenCalledWith(false)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('is modal: Tab goes round its own controls, both ways, and Esc closes it', async () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    show()
+    const ok = screen.getByRole('button', { name: /entendido/i })
+    expect(ok).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /cerrar/i })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('switch')).toHaveFocus()
+    await userEvent.tab()
+    expect(ok).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    expect(screen.getByRole('switch')).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('on the phone it only promises the snow', () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    render(<XmasNotice xmas onXmas={onXmas} phone />)
+    expect(screen.getByText(/nieve que cae/i)).toBeInTheDocument()
+    expect(screen.queryByText(/gorro de papá noel/i)).toBeNull()
+  })
+
+  it('speaks English to an English browser', () => {
+    vi.setSystemTime(new Date(2026, 11, 20))
+    render(
+      <I18nContext.Provider value={{ lang: 'en', setLang: () => {}, t: (k, v) => translate('en', k, v) }}>
+        <XmasNotice xmas onXmas={onXmas} />
+      </I18nContext.Provider>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Merry Christmas!' })).toHaveTextContent(/Until 6 January.*Santa hat.*Carols.*Got it/)
+  })
+
   it('stays away out of season', () => {
     vi.setSystemTime(new Date(2026, 5, 20))
     show()
@@ -66,7 +111,7 @@ describe('XmasNotice', () => {
       vi.doMock('@/features/lofi/useYouTubeLofi', () => ({ STATIONS: [{ id: 'a', name: 'A', title: 'a', ...(radio && { xmas: true }) }] }))
       const { default: Notice } = await import('./XmasNotice')
       vi.setSystemTime(new Date(2026, 11, 20))
-      render(<Notice />)
+      render(<Notice xmas onXmas={onXmas} />)
       expect(screen.queryByRole('heading', { name: /radio de navidad/i }) !== null).toBe(radio)
       expect(screen.queryByText(/gorro de papá noel/i) !== null).toBe(radio)
     })
