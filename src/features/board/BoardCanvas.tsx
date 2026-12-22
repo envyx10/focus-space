@@ -5,7 +5,7 @@ import './board-theme.css'
 import type { ExcalidrawImperativeAPI, ExcalidrawInitialDataState, ExcalidrawProps } from '@excalidraw/excalidraw/types'
 import { saveImage } from '@/features/tasks/editor/imageStore'
 import { useT, type Lang } from '@/i18n'
-import { loadBoard, saveBoard, type Board } from './boardStore'
+import { loadBoard, saveBoard, type Board, type Owner } from './boardStore'
 
 // The typefaces come from the app, not from Excalidraw's CDN (board-fonts-plugin.ts).
 declare global {
@@ -25,12 +25,12 @@ export type BoardHandle = {
   picture: () => Promise<string | null>
 }
 
-type Props = { taskId: string; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
+export type CanvasProps = { taskId: string; owner: Owner; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
 
 const UI: ExcalidrawProps['UIOptions'] = { canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } }
 
 /** Excalidraw on a task's stored board. Its own chunk: nothing here loads until a board is opened. */
-function BoardCanvas({ taskId, lang, onStatus, handleRef }: Props) {
+function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) {
   const t = useT()
   const [initial, setInitial] = useState<ExcalidrawInitialDataState | null>(null)
   const api = useRef<ExcalidrawImperativeAPI | null>(null)
@@ -69,7 +69,7 @@ function BoardCanvas({ taskId, lang, onStatus, handleRef }: Props) {
       const board = latest.current
       if (!board) return
       latest.current = null
-      saveBoard(taskId, board).then(
+      saveBoard(taskId, board, owner).then(
         () => latest.current || onStatus('saved'),
         () => {
           latest.current ??= board // kept, so the next change or closing tries again
@@ -86,7 +86,7 @@ function BoardCanvas({ taskId, lang, onStatus, handleRef }: Props) {
       document.removeEventListener('visibilitychange', onHide)
       now()
     }
-  }, [taskId, onStatus])
+  }, [taskId, owner, onStatus])
 
   const onChange: ExcalidrawProps['onChange'] = (elements, appState, files) => {
     // Called for selections and scrolling too: only a different drawing counts.
@@ -143,7 +143,6 @@ function BoardCanvas({ taskId, lang, onStatus, handleRef }: Props) {
     >
       <MainMenu>
         <MainMenu.DefaultItems.SaveAsImage />
-        <MainMenu.DefaultItems.SearchMenu />
         <MainMenu.DefaultItems.Help />
         <MainMenu.DefaultItems.ClearCanvas />
         <MainMenu.Separator />

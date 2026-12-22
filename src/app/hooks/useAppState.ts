@@ -96,7 +96,9 @@ export function useAppState() {
   // so never before the session is known, nor from the browser's own list where an account's tasks have been.
   const complete = tasks.loaded && session.ready && (synced || !accountUsedHere())
   usePruneImages(tasks.tasks, complete)
-  usePruneBoards(tasks.tasks, complete)
+  /** Whose tasks are on screen: an account's, or null for the browser's own. */
+  const owner = synced ? (syncUser?.id ?? null) : null
+  usePruneBoards(tasks.tasks, complete, owner)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.
@@ -148,6 +150,7 @@ export function useAppState() {
     claim,
     tasks,
     synced,
+    owner,
     immersive,
     getLevels,
     toggleSignal,

@@ -53,6 +53,11 @@ export default function App() {
   const closeLogin = login.close
   const boardId = useOpenBoard()
   const boardTask = app.tasks.tasks.find((k) => k.id === boardId)
+  // Its task was deleted elsewhere (another tab, another device): the board is closed, not just out of sight.
+  const boardGone = boardId !== null && app.tasks.loaded && !boardTask
+  useEffect(() => {
+    if (boardGone) closeBoard()
+  }, [boardGone])
   const showLogin = login.open && app.session.available && !user
   // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
   useEffect(() => {
@@ -125,6 +130,7 @@ export default function App() {
         <BoardView
           key={boardTask.id}
           task={boardTask}
+          owner={app.owner}
           describe={app.tasks.describe}
           onClose={closeBoard}
           clock={timer.running || timer.status === 'paused' || timer.status === 'waiting' ? formatCountdown(timer.remainingMs) : formatTime(app.now)}

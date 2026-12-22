@@ -22,7 +22,7 @@ vi.mock('./BoardCanvas', () => ({
 const task: Task = { id: 't1', text: 'Portada', done: false, active: false, createdAt: '2026-12-22T00:00:00.000Z', description: 'Notas' }
 const setup = async (over: Partial<Parameters<typeof BoardView>[0]> = {}) => {
   const fns = { describe: vi.fn().mockResolvedValue(undefined), onClose: vi.fn(), onMute: vi.fn(), onRadio: vi.fn() }
-  render(<BoardView task={task} clock="24:59" running muted={false} radio={false} {...fns} {...over} />)
+  render(<BoardView task={task} owner={null} clock="24:59" running muted={false} radio={false} {...fns} {...over} />)
   await screen.findByRole('dialog', { name: 'Pizarra de Portada' })
   return fns
 }

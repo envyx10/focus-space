@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadBoard, pruneBoards, saveBoard, type Board } from './boardStore'
+import { loadBoard, moveBoard, pruneBoards, saveBoard, type Board } from './boardStore'
 
 const board = (id: string): Board => ({ elements: [{ id, type: 'rectangle' }], files: {}, background: '#ffffff' })
 const A = '5532cf2d-0e37-4e7b-8743-6372b1f54738'
 const B = '0b1c2d3e-4f50-4617-8899-aabbccddeeff'
 
 beforeEach(async () => {
-  await pruneBoards([])
+  for (const owner of [null, 'ana', 'leo']) await pruneBoards([], owner)
 })
 
 describe('whiteboards in IndexedDB', () => {
@@ -36,7 +36,33 @@ describe('whiteboards in IndexedDB', () => {
 
   it('keeps the board of a task that other stored text still names (a rescue copy)', async () => {
     await saveBoard(B, board('y'))
-    await pruneBoards([A], [`[{"id":"${B}"}]`])
+    await pruneBoards([A], null, [`[{"id":"${B}"}]`])
     expect(await loadBoard(B)).toEqual(board('y'))
+  })
+
+  it("leaves another account's boards alone: they are nowhere else", async () => {
+    await saveBoard(A, board('x'), 'ana')
+    await pruneBoards([B], 'leo')
+    await pruneBoards([B], null)
+    expect(await loadBoard(A)).toEqual(board('x'))
+    await pruneBoards([B], 'ana')
+    expect(await loadBoard(A)).toBeNull()
+  })
+
+  it('a board drawn signed out becomes the account\'s once its task is there', async () => {
+    await saveBoard(A, board('x'))
+    await pruneBoards([A], 'ana')
+    await pruneBoards([B], 'leo')
+    expect(await loadBoard(A)).toEqual(board('x'))
+  })
+
+  it('moves a board to the task that replaces its own, never over one already drawn', async () => {
+    await saveBoard(A, board('x'))
+    await moveBoard(A, B)
+    expect(await loadBoard(A)).toBeNull()
+    expect(await loadBoard(B)).toEqual(board('x'))
+    await saveBoard(A, board('z'))
+    await moveBoard(A, B)
+    expect(await loadBoard(B)).toEqual(board('x'))
   })
 })
