@@ -3,6 +3,8 @@ import { useT } from '@/i18n'
 import Icon from '@/shared/ui/Icon'
 import Picker from '@/shared/ui/Picker'
 import { channel, CHANNEL_IDS, nextVariant, type Channel, type ChannelId } from './channels'
+import { playing } from './mixLink'
+import { useShareMix } from './useShareMix'
 import { replaceSlot, type Prefs } from '@/features/prefs/prefs'
 import './mixer.css'
 import { pad2 } from '@/shared/lib/format'
@@ -106,6 +108,9 @@ function Strip({ ch, volume, variant, onSwap, onVolume, onVariant }: StripProps)
 }
 
 export default function MixerBar({ prefs, onVolume, onVariant, onSlots }: Props) {
+  const t = useT()
+  const { share, message } = useShareMix()
+  const silent = playing(prefs).length === 0
   // A saved mix may play a channel that has no square; it shows up at the end so it can still be turned down.
   const shown = [...prefs.slots, ...CHANNEL_IDS.filter((id) => !prefs.slots.includes(id) && prefs.volumes[id] > 0)].map(channel)
   return (
@@ -122,6 +127,14 @@ export default function MixerBar({ prefs, onVolume, onVariant, onSlots }: Props)
             onVariant={onVariant}
           />
         ))}
+      </div>
+      <div className="mx-share">
+        <button disabled={silent} aria-label={t('mix.share')} title={silent ? t('mix.shareEmpty') : t('mix.share')} onClick={() => void share(prefs)}>
+          <Icon name="share" />
+        </button>
+        <span className="mx-share-msg" role="status">
+          {message}
+        </span>
       </div>
     </div>
   )

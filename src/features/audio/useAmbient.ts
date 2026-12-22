@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadPrefs, MAX_SCENES, savePrefs, type Prefs, type Scene, type TextScale } from '@/features/prefs/prefs'
+import { loadPrefs, MAX_SCENES, savePrefs, SCENE_NAME_MAX, type Prefs, type Scene, type TextScale } from '@/features/prefs/prefs'
 import type { Chime } from '@/features/timer/alerts'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { CHANNEL_IDS, type ChannelId } from './channels'
 import { createEngine, type Engine } from './engine'
 import { bandLevels } from './levels'
+import { freeName, type Mix } from './mixLink'
 
 /**
  * iOS plays Web Audio as 'ambient' sound by default: silenced by the ring/silent switch, and only audible once a
@@ -85,7 +86,7 @@ export function useAmbient() {
   const setFade = useCallback((level: number) => engineRef.current?.setFade(level), [])
 
   const saveScene = useCallback((name: string) => {
-    const clean = name.trim().slice(0, 24)
+    const clean = name.trim().slice(0, SCENE_NAME_MAX)
     if (!clean) return
     setPrefs((p) => {
       const scene: Scene = { name: clean, volumes: p.volumes, variants: p.variants }
@@ -94,26 +95,42 @@ export function useAmbient() {
     })
   }, [])
 
-  const applyScene = useCallback((name: string) => {
-    const { scenes } = prefsRef.current
-    const scene = scenes.find((s) => s.name === name)
-    if (!scene) return
-    if (CHANNEL_IDS.some((id) => scene.volumes[id] > 0)) playback()
+  /** Saves a mix that came from a link. Unlike saveScene it never replaces or drops one: false when there is no room. */
+  const addScene = useCallback(
+    (name: string, { volumes, variants }: Mix): boolean => {
+      if (prefsRef.current.scenes.length >= MAX_SCENES) return false
+      setPrefs((p) => ({ ...p, scenes: [...p.scenes, { name: freeName(name, p.scenes), volumes, variants }] }))
+      return true
+    },
+    [prefsRef],
+  )
+
+  const applyMix = useCallback(({ volumes, variants }: Mix) => {
+    if (CHANNEL_IDS.some((id) => volumes[id] > 0)) playback()
     for (const id of CHANNEL_IDS) {
-      engineRef.current?.setVariant(id, scene.variants[id])
-      engineRef.current?.setVolume(id, scene.volumes[id])
+      engineRef.current?.setVariant(id, variants[id])
+      engineRef.current?.setVolume(id, volumes[id])
     }
-    setPrefs((p) => ({ ...p, volumes: scene.volumes, variants: scene.variants }))
-  }, [prefsRef])
+    setPrefs((p) => ({ ...p, volumes, variants }))
+  }, [])
+
+  const applyScene = useCallback(
+    (name: string) => {
+      const scene = prefsRef.current.scenes.find((s) => s.name === name)
+      if (scene) applyMix(scene)
+    },
+    [prefsRef, applyMix],
+  )
 
   const deleteScene = useCallback((name: string) => setPrefs((p) => ({ ...p, scenes: p.scenes.filter((s) => s.name !== name) })), [])
 
   /** Prefs that came from the account; the live sound (volumes, variants, mute) stays as this device has it. */
   const adoptPrefs = useCallback(
     (next: Prefs) => {
-      // A channel playing here that the account's mixer doesn't show would play on with no slider: it fades out.
-      const { volumes } = prefsRef.current
-      const gone = CHANNEL_IDS.filter((id) => !next.slots.includes(id) && volumes[id] > 0)
+      // A channel that loses its square fades out, as in setSlots. One playing without a square (from a saved or shared
+      // mix) plays on: both shells list it after the squares.
+      const { slots, volumes } = prefsRef.current
+      const gone = slots.filter((id) => !next.slots.includes(id) && volumes[id] > 0)
       for (const id of gone) engineRef.current?.setVolume(id, 0)
       setPrefs((p) => ({
         ...next,
@@ -156,6 +173,8 @@ export function useAmbient() {
     setFade,
     saveScene,
     applyScene,
+    applyMix,
+    addScene,
     deleteScene,
     setLofiVolume,
     setFont,

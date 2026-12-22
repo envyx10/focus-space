@@ -128,7 +128,7 @@ Five squares you can layer, each holding the channel you pick from 17 (nature, p
         <li><b>Rain</b> (soft, window, storm, tent), <b>fire</b> (campfire, fireplace), <b>café</b> (coffee shop, library), <b>wind</b> (soft, forest) and <b>keyboard</b> typing recorded on Cherry MX Blue, Brown and Red switches.</li>
         <li><b>Generated in the browser</b>: soft, dark sounds for headaches (deep noise, slow swell, warm hum), <b>frequencies</b> (alpha, theta, delta and beta binaural beats, 432 and 528 Hz) and <b>spatial</b> sounds that move around your head (orbit, chimes, sway). Binaural and spatial sounds need headphones. They are for comfort, not a medical treatment.</li>
         <li>Mix with a click, a drag, the mouse wheel or the arrow keys.</li>
-        <li><b>Save mixes</b> by name and switch between them.</li>
+        <li><b>Save mixes</b> by name and switch between them, or <b>share one with a link</b>: whoever opens it can apply it or save it.</li>
         <li><b>Mute everything</b> with <kbd>M</kbd>. The header shows when sound is off.</li>
         <li><b>Sleep timer</b>: after 15 to 90 minutes, the ambient sounds and the radio fade to silence. Your mix stays as it was.</li>
       </ul>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import SharedMixNotice from '@/features/audio/SharedMixNotice'
 import AuthPage from '@/features/auth/AuthPage'
 import { useLoginRoute } from '@/features/auth/loginRoute'
 import AutoUpdate from '@/features/notices/AutoUpdate'
@@ -111,6 +112,15 @@ export default function App() {
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={noticeStyle} />
       <XmasNotice style={noticeStyle} />
+      <SharedMixNotice
+        onApply={(mix) => {
+          ambient.applyMix(mix)
+          // Applying it means wanting to hear it, also where the sound was left muted.
+          ambient.setMuted(false)
+        }}
+        onSave={ambient.addScene}
+        style={noticeStyle}
+      />
       <ClaimNotice claim={app.claim} style={noticeStyle} />
     </>
   )

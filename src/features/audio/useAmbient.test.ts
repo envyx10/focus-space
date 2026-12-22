@@ -11,6 +11,7 @@ const engine = {
 vi.mock('./engine', () => ({ createEngine: () => engine }))
 
 const { useAmbient } = await import('./useAmbient')
+const { DEFAULT_PREFS } = await import('@/features/prefs/prefs')
 
 type Nav = Navigator & { audioSession?: { type: string } }
 
@@ -53,4 +54,14 @@ describe('useAmbient on phones', () => {
     renderHook(() => useAmbient())
     expect((navigator as Nav).audioSession?.type).toBe('playback')
   })
+})
+
+it('prefs from the account silence a channel that loses its square, not one a mix plays without a square', () => {
+  localStorage.clear()
+  const { result } = renderHook(() => useAmbient())
+  const [lost, ...rest] = DEFAULT_PREFS.slots
+  expect(DEFAULT_PREFS.slots).not.toContain('night')
+  act(() => result.current.applyMix({ volumes: { ...DEFAULT_PREFS.volumes, [lost]: 0.4, night: 0.35 }, variants: DEFAULT_PREFS.variants }))
+  act(() => result.current.adoptPrefs({ ...DEFAULT_PREFS, slots: [...rest, 'asmr'] }))
+  expect(result.current.prefs.volumes).toMatchObject({ [lost]: 0, night: 0.35 })
 })
