@@ -5,7 +5,7 @@
 The code is under [FSL-1.1-MIT](LICENSE). The following are **not** part of that license and are all rights reserved by the author, Pablo Gil Diaz (envyx10):
 
 - the name **Focus/Space**;
-- the logo and icons: `docs/media/logo.svg`, `public/favicon.svg`, `public/icon-512.png`;
+- the logo and icons: `docs/media/logo.svg`, `public/favicon.svg`, `public/icon-512.png`, plus the link cards that show them, `public/og.png` and `docs/media/social-preview.png`;
 - the visual identity: the particle sphere's look as a brand, the accent colour and the overall art direction.
 
 They are in the repository only so that the app builds and the README renders. The license's trademark clause already says you get no right to our names or marks beyond identifying where the software comes from.
@@ -20,7 +20,7 @@ They are in the repository only so that the app builds and the README renders. T
 - publish a fork under the name Focus/Space or a confusingly similar one (Focus Space, FocusSpace, Focus-Space…);
 - ship the logo or icons in your fork. Replace them with your own before you publish it.
 
-Screenshots in `docs/media` show the app and are under the same license as the code. They may be reused to document the project, not to present a derivative as the original.
+The other images in `docs/media` are screenshots that show the app and are under the same license as the code. They may be reused to document the project, not to present a derivative as the original.
 
 Need permission for something not covered here? [Open an issue](https://github.com/envyx10/focus-space/issues).
 
@@ -31,7 +31,7 @@ Need permission for something not covered here? [Open an issue](https://github.c
 El código está bajo [FSL-1.1-MIT](LICENSE). Lo siguiente **no** forma parte de esa licencia y el autor, Pablo Gil Diaz (envyx10), se reserva todos los derechos:
 
 - el nombre **Focus/Space**;
-- el logo y los iconos: `docs/media/logo.svg`, `public/favicon.svg`, `public/icon-512.png`;
+- el logo y los iconos: `docs/media/logo.svg`, `public/favicon.svg`, `public/icon-512.png`, y las tarjetas de enlace que los muestran, `public/og.png` y `docs/media/social-preview.png`;
 - la identidad visual: el aspecto de la esfera de partículas como marca, el color de acento y la dirección de arte en conjunto.
 
 Están en el repositorio solo para que la app compile y el README se vea bien. La cláusula de marcas de la licencia ya dice que no tienes derecho sobre nuestros nombres ni marcas más allá de indicar de dónde viene el software.
@@ -46,6 +46,6 @@ Están en el repositorio solo para que la app compile y el README se vea bien. L
 - publicar un fork con el nombre Focus/Space o uno que se preste a confusión (Focus Space, FocusSpace, Focus-Space…);
 - incluir el logo o los iconos en tu fork. Sustitúyelos por los tuyos antes de publicarlo.
 
-Las capturas de `docs/media` muestran la app y tienen la misma licencia que el código. Puedes reutilizarlas para documentar el proyecto, no para presentar un derivado como el original.
+Las demás imágenes de `docs/media` son capturas que muestran la app y tienen la misma licencia que el código. Puedes reutilizarlas para documentar el proyecto, no para presentar un derivado como el original.
 
 ¿Necesitas permiso para algo que no cubre este documento? [Abre una issue](https://github.com/envyx10/focus-space/issues).

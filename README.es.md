@@ -24,7 +24,7 @@ Todo en una sola pantalla. Sin cuenta, sin configurar nada.
 
 [English](README.md) · **Español**
 
-<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
+<sub>[La idea](#la-idea) · [Funciones](#funciones) · [Alternativas](#alternativas) · [Inicio rápido](#inicio-rápido) · [Cómo funciona](#cómo-funciona) · [Contribuir](#contribuir)</sub>
 
 <br />
 
@@ -238,6 +238,29 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 
 <br />
 
+## Alternativas
+
+¿Buscas una alternativa a Noisli, Moodist o Flocus? Cada una es buena en algo distinto, y puede que otra te encaje mejor.
+
+| | Focus/Space | [Noisli](https://www.noisli.com) | [Moodist](https://moodist.mvze.net) | [Flocus](https://flocus.com) |
+|---|---|---|---|---|
+| **Precio** | Gratis | Plan gratuito (1,5 horas al día) y planes de pago | Gratis | Plan gratuito y uno de pago |
+| **Código** | Código visible (FSL-1.1-MIT), se puede alojar | – | Código abierto (MIT), se puede alojar | – |
+| **Sonidos ambientales** | 18 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
+| **Temporizador** | Pomodoro y cuenta atrás | Sí | Pomodoro y cuenta atrás | Pomodoro, cuenta atrás y cronómetro |
+| **Tareas** | Sí, con notas enriquecidas | Solo editor de texto | Lista de tareas y bloc de notas | Sí, hasta 3 a la vez en el plan gratuito |
+| **Música** | Radio lofi en directo, o tu enlace de YouTube, Spotify o Apple Podcasts | Listas de ruidos | – | Listas; tus propios servicios en el plan de pago |
+| **Fuera de la pestaña** | Web instalable | Extensión de Chrome, apps para iOS y Android | Web instalable, funciona sin conexión | – |
+
+- **Elige Moodist** por la mayor biblioteca de sonidos gratuita, o si necesitas una licencia de código abierto.
+- **Elige Noisli** por sus apps de móvil o su extensión de navegador.
+- **Elige Flocus** por un panel que decoras con temas.
+- **Elige Focus/Space** para tener el temporizador, las tareas, la mezcla y la radio en una sola pantalla tranquila.
+
+<sub>Datos de la web de cada producto en diciembre de 2026; «–» significa que su web no lo menciona. ¿Algo ha cambiado? [Abre una issue](https://github.com/envyx10/focus-space/issues).</sub>
+
+<br />
+
 ---
 
 <br />
@@ -360,7 +383,7 @@ Todo lo que hay en este repositorio es libre de leer y usar, pero no todo tiene 
 | Qué | Licencia | Detalles |
 |---|---|---|
 | **Código fuente** | [FSL-1.1-MIT](LICENSE), © 2026 Pablo Gil Diaz (envyx10) | Úsalo, modifícalo y alójalo tú mismo para cualquier fin salvo un **producto o servicio comercial que compita**. Cada versión pasa a MIT dos años después de la fecha en que se publicó. Las versiones publicadas antes del commit `f79c394` (3 de noviembre de 2026) siguen bajo MIT. |
-| **Logo e iconos** | **Todos los derechos reservados**, fuera de FSL | `docs/media/logo.svg`, `public/favicon.svg` y `public/icon-512.png`. Ver [TRADEMARK.md](TRADEMARK.md). Sustitúyelos en tu fork. |
+| **Logo e iconos** | **Todos los derechos reservados**, fuera de FSL | `docs/media/logo.svg`, `public/favicon.svg` y `public/icon-512.png`, y las tarjetas de enlace que los muestran (`public/og.png` y `docs/media/social-preview.png`). Ver [TRADEMARK.md](TRADEMARK.md). Sustitúyelos en tu fork. |
 | **Sonidos ambientales y de teclado**, campanilla | **CC0 1.0** (dominio público) | Grabaciones reales de autores de [Freesound](https://freesound.org). No exigen atribución, pero cada archivo y autor figura en [public/sounds/CREDITS.md](public/sounds/CREDITS.md). Los clips de teclado están recortados, en bucle y con el volumen igualado. |
 | **Capturas** (`docs/media`) | FSL-1.1-MIT, como el código | Capturas de esta app, hechas para este README. |
 | **Tipografías del reloj** | [SIL Open Font License 1.1](https://openfontlicense.org) | Inter Tight, Space Grotesk, Syne, JetBrains Mono y Unbounded, cargadas desde [Google Fonts](https://fonts.google.com) en tiempo de ejecución. No se incluyen en este repositorio. |
