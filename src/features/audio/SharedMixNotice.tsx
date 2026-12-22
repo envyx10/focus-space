@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import { MAX_SCENES } from '@/features/prefs/prefs'
@@ -23,6 +23,11 @@ export default function SharedMixNotice({ onApply, onSave, style }: Props) {
   const [mix, setMix] = useState(receivedMix)
   const [applied, setApplied] = useState(false)
   const [saved, setSaved] = useState<'yes' | 'full' | null>(null)
+  const card = useRef<HTMLDivElement>(null)
+  const kept = saved === 'yes'
+  // The card takes the focus, not Apply: Space must go on starting the timer, not swap the mix. And again when the
+  // pressed button goes away, so Escape and Tab still work from here.
+  useEffect(() => card.current?.focus({ preventScroll: true }), [applied, kept])
   if (!mix) return null
 
   const close = () => {
@@ -31,7 +36,7 @@ export default function SharedMixNotice({ onApply, onSave, style }: Props) {
   }
   const apply = () => {
     onApply(mix)
-    if (saved === 'yes') close()
+    if (kept) close()
     else {
       setApplied(true)
       setSaved(null)
@@ -48,7 +53,9 @@ export default function SharedMixNotice({ onApply, onSave, style }: Props) {
 
   return createPortal(
     <div
+      ref={card}
       className="smx"
+      tabIndex={-1}
       role="dialog"
       aria-labelledby="smx-title"
       aria-describedby="smx-sounds"
@@ -71,11 +78,11 @@ export default function SharedMixNotice({ onApply, onSave, style }: Props) {
       </div>
       <div className="smx-acts">
         {!applied && (
-          <button type="button" className="sv-btn sv-send" autoFocus onClick={apply}>
+          <button type="button" className="sv-btn sv-send" onClick={apply}>
             {t('mix.apply')}
           </button>
         )}
-        {saved !== 'yes' && (
+        {!kept && (
           <button type="button" className="sv-btn sv-ghost" onClick={save}>
             {t('mix.save')}
           </button>
@@ -85,7 +92,7 @@ export default function SharedMixNotice({ onApply, onSave, style }: Props) {
         <Icon name="close" />
       </button>
       <p className="smx-status" role="status">
-        {saved === 'full' ? t('mix.full', { n: MAX_SCENES }) : saved === 'yes' ? t('mix.saved') : applied ? t('mix.applied') : ''}
+        {saved === 'full' ? t('mix.full', { n: MAX_SCENES }) : kept ? t('mix.saved') : applied ? t('mix.applied') : ''}
       </p>
     </div>,
     document.body,

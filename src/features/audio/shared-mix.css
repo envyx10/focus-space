@@ -18,6 +18,7 @@
   background: var(--bg);
   color: var(--fg);
   text-align: left;
+  outline: none; /* it takes the focus only so the keyboard starts from here */
   transform: translateX(-50%);
   animation: smx-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

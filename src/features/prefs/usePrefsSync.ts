@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { sessionEnded } from '@/features/auth/api'
+import { freeName } from '@/features/audio/mixLink'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { isRecord, readJSON, writeJSON } from '@/shared/lib/storage'
-import { accountPrefs, DEFAULT_PREFS, mergeScenes, parsePrefs, type Prefs } from './prefs'
+import { accountPrefs, DEFAULT_PREFS, MAX_SCENES, mergeScenes, parsePrefs, type Prefs } from './prefs'
 
 const URL_PREFS = '/api/account/prefs'
 /** The last account this browser's prefs were folded into: after that first time, the account's prefs win as they are. */
@@ -21,7 +22,8 @@ const put = (body: string, keepalive = false) =>
  *
  * On the first sign-in in this browser: an account with no prefs yet takes this browser's. An account that has them
  * wins, except that this browser's saved mixes it lacks are added, so none is lost. Later loads take the account's
- * as they are (a mix deleted on another device stays deleted). Every change is uploaded. The live sound (volumes,
+ * as they are (a mix deleted on another device stays deleted), plus any mix saved here while they were on their way,
+ * like the one of a shared link. Every change is uploaded. The live sound (volumes,
  * variants, mute) is never part of it: see DEVICE_ONLY.
  */
 export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Prefs) => void): void {
@@ -47,6 +49,7 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
   useEffect(() => {
     if (!userId) return
     let cancelled = false
+    const before = prefsRef.current.scenes
     ;(async () => {
       const res = await fetch(URL_PREFS)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -58,7 +61,11 @@ export function usePrefsSync(userId: string | null, prefs: Prefs, adopt: (p: Pre
       let changed = true
       if (isRecord(stored)) {
         const account = parsePrefs(stored)
-        next = first ? { ...account, scenes: mergeScenes(account.scenes, local.scenes) } : account
+        let scenes = first ? mergeScenes(account.scenes, local.scenes.filter((s) => before.includes(s))) : account.scenes
+        for (const s of local.scenes) {
+          if (!before.includes(s) && scenes.length < MAX_SCENES) scenes = [...scenes, { ...s, name: freeName(s.name, scenes) }]
+        }
+        next = { ...account, scenes }
         changed = next.scenes.length !== account.scenes.length
         adoptRef.current(next)
       }
