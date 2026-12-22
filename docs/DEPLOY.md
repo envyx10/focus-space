@@ -145,7 +145,8 @@ momento, sin desplegar ni reiniciar. Mientras se sube uno, el anterior sigue dis
 borrar su archivo.
 
 La landing se entera por una etiqueta que el servidor añade a su página,
-`<meta name="focus-space-downloads" content="focus-space-setup.exe 28032028, …">`: qué instaladores hay y cuántos bytes ocupan.
+`<meta name="focus-space-downloads" content="focus-space-setup.exe 28032028, …">`: qué instaladores hay y cuántos bytes ocupan. Con ella
+enseña los botones de los que estén, con su tamaño; sin ninguno, dice que la app llegará pronto.
 
 ## Copias
 
