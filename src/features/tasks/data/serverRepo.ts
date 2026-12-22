@@ -2,14 +2,12 @@ import { sessionEnded } from '@/features/auth/api'
 import type { Task, TaskRepo } from '@/features/tasks/types'
 import { withLock } from '@/shared/lib/lock'
 import { isTask } from './localRepo'
-import { getChange, pick, setChange, waitingIds, withOutbox, type Change } from './outbox'
+import { getChange, pick, setChange, waitingIds, withChanges, withOutbox, type Change } from './outbox'
 
 const BASE = '/api/account/tasks'
-/** Reads again when something was written meanwhile, this many times at most. */
-const REREADS = 3
 /** Requests on their way at once: an import would otherwise start thousands. */
 const AT_ONCE = 6
-/** A request that hangs would hold up everything behind it, other tabs included. */
+/** A write that hangs would hold up everything behind it, other tabs included. Reading a long list may well take longer. */
 const TIMEOUT_MS = 20_000
 /** How long reading waits for what is on its way; the rest is shown over what comes back. */
 const FLUSH_MS = 3000
@@ -35,11 +33,14 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
   let listed = false
   // One request at a time per task, or an older text could arrive after a newer one.
   const queues = new Map<string, Promise<void>>()
-  let writes = 0
+  // Those whose last try failed: still so while they are tried again.
+  const failed = new Set<string>()
+  // What was delivered while each list was being read: the answer may be from before.
+  const readers = new Set<[string, Change][]>()
   let changedElsewhere = () => {}
 
   const send = async (url: string, init: RequestInit = {}) => {
-    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'content-type': 'application/json', 'x-account': userId } })
+    const res = await fetch(url, { ...init, signal: init.method ? AbortSignal.timeout(TIMEOUT_MS) : undefined, headers: { 'content-type': 'application/json', 'x-account': userId } })
     // The session ended, or someone else signed in from another tab: whoever it is now, this tab has to find out.
     if (res.status === 401 || res.status === 409) sessionEnded()
     return res
@@ -68,7 +69,7 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
     // Deleted on another device: that wins. Only when the server says just that: any proxy can answer 404.
     const gone = res.status === 404 && !removed && ((await res.json().catch(() => null)) as { error?: string } | null)?.error === 'no-task'
     if (!gone) ok(res)
-    writes++
+    for (const delivered of readers) delivered.push([id, gone ? { n: change.n, removed: true } : change])
     if (removed || gone) known.delete(id)
     else known.set(id, { ...known.get(id), ...change.task })
     // Changed again while this was on its way: that one is next in the queue.
@@ -96,11 +97,14 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
     queues.set(id, turn)
     const done = () => void (queues.get(id) === turn && queues.delete(id))
     turn.then(done, done)
+    turn.then(
+      () => failed.delete(id),
+      () => failed.add(id),
+    )
     return turn
   }
 
   const change = (id: string, c: Omit<Change, 'n'>) => {
-    writes++
     // Written before anything is awaited: a page that is closing gets no further than this.
     setChange(userId, id, { ...c, n: crypto.randomUUID() } as Change)
     return enqueue(id)
@@ -128,21 +132,21 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
   return {
     async list() {
       await Promise.race([Promise.all(waitingIds(userId).map((id) => enqueue(id).catch(() => {}))), new Promise((r) => setTimeout(r, FLUSH_MS))])
+      const delivered: [string, Change][] = []
+      readers.add(delivered)
       let list: Task[]
-      let before: number
-      let tries = 0
-      // A list asked for before a save would show the task as it was.
       try {
-        do {
-          before = writes
-          list = await read()
-        } while (before !== writes && tries++ < REREADS)
+        list = await read()
       } catch (e) {
         // Out of reach: what was last seen, with what is waiting, another tab's included.
         // Never before a whole list was read: a few tasks taken for all of them would cost the others their boards.
         if (!listed) throw e
         return show([...known.values()])
+      } finally {
+        readers.delete(delivered)
       }
+      // One by one and in order: a task may have changed more than once.
+      for (const [id, change] of delivered) list = withChanges(list, { [id]: change })
       known.clear()
       for (const t of list) known.set(t.id, t)
       listed = true
@@ -166,7 +170,7 @@ export function serverRepo(userId: string, onEnded: OnEnded = 'keep'): TaskRepo 
     },
     remove: (id) => change(id, { removed: true }),
     // On their way right now is not "couldn't be saved".
-    unsent: () => waitingIds(userId).some((id) => !queues.has(id)),
+    unsent: () => waitingIds(userId).some((id) => failed.has(id) || !queues.has(id)),
     // Another device may have changed the tasks: read them again whenever this tab comes back to the front, or online.
     subscribe(onChange) {
       changedElsewhere = onChange

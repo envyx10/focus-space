@@ -211,6 +211,41 @@ describe('changing one\'s mind', () => {
   })
 })
 
+it('a list read while changes are still arriving has every one of them', async () => {
+  for (const id of ['old', 'gone']) account.set(id, task(id))
+  const repo = serverRepo('ana')
+  await repo.list()
+  // The answer was made before any of these got there, and comes back after all of them did.
+  let release = () => {}
+  gate = new Promise((r) => (release = r))
+  const reading = repo.list()
+  await wait(5)
+  gate = null
+  await repo.save(task('new'))
+  await repo.save(task('new', { description: 'twice' }))
+  await repo.save(task('old', { done: true }))
+  await repo.remove('gone')
+  release()
+  expect((await reading).map((t) => [t.id, t.done, t.description])).toEqual([
+    ['old', true, undefined],
+    ['new', false, 'twice'],
+  ])
+})
+
+it('keeps warning while a change that failed is being tried again', async () => {
+  account.set('t', task('t'))
+  const repo = serverRepo('ana')
+  await repo.list()
+  down = 'offline'
+  await repo.save(task('t', { done: true })).catch(() => {})
+  expect(repo.unsent!()).toBe(true)
+  down = false
+  gate = new Promise(() => {})
+  void repo.save(task('t', { done: true, description: 'more' }))
+  await wait(5)
+  expect(repo.unsent!()).toBe(true)
+})
+
 it('a first read that fails is never taken for the whole list, even after sending something', async () => {
   for (const id of ['a', 'b', 'c']) account.set(id, task(id))
   const first = serverRepo('ana')
