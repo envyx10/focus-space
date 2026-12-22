@@ -247,7 +247,7 @@ Por debajo de 1024&nbsp;px el diseño pasa a una sola columna: reloj, tareas, me
 |---|---|---|---|---|
 | **Precio** | Gratis | Plan gratuito (1,5 horas al día) y planes de pago | Gratis | Plan gratuito y uno de pago |
 | **Código** | Código visible (FSL-1.1-MIT), se puede alojar | – | Código abierto (MIT), se puede alojar | – |
-| **Sonidos ambientales** | 18 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
+| **Sonidos ambientales** | 20 canales, la mayoría con varios sonidos | 28 (16 en el plan gratuito) | 84 | Sí, unos pocos en el plan gratuito |
 | **Temporizador** | Pomodoro y cuenta atrás | Sí | Pomodoro y cuenta atrás | Pomodoro, cuenta atrás y cronómetro |
 | **Tareas** | Sí, con notas enriquecidas | Solo editor de texto | Lista de tareas y bloc de notas | Sí, hasta 3 a la vez en el plan gratuito |
 | **Música** | Radio lofi en directo, o tu enlace de YouTube, Spotify o Apple Podcasts | Listas de ruidos | – | Listas; tus propios servicios en el plan de pago |

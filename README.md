@@ -247,7 +247,7 @@ Looking for a Noisli, Moodist or Flocus alternative? They are good at different 
 |---|---|---|---|---|
 | **Price** | Free | Free plan (1.5 hours a day) and paid plans | Free | Free plan and a paid one |
 | **Code** | Source-available (FSL-1.1-MIT), can be self-hosted | – | Open source (MIT), can be self-hosted | – |
-| **Ambient sounds** | 18 channels, most with several sounds | 28 (16 on the free plan) | 84 | Yes, a few on the free plan |
+| **Ambient sounds** | 20 channels, most with several sounds | 28 (16 on the free plan) | 84 | Yes, a few on the free plan |
 | **Timer** | Pomodoro and countdown | Yes | Pomodoro and countdown | Pomodoro, countdown and stopwatch |
 | **Tasks** | Yes, with rich notes | Text editor only | To-do list and notepad | Yes, up to 3 at a time on the free plan |
 | **Music** | Live lofi radio, or your own YouTube, Spotify or Apple Podcasts link | Noise playlists | – | Playlists; your own services on the paid plan |
