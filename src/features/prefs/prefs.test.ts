@@ -91,4 +91,11 @@ describe('prefs added from the beta feedback', () => {
     }
     expect(p.lofiStation).toBe(17)
   })
+
+  it('breathing: older prefs get the guide as it was, and wrong values fall back one by one', () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2 }))
+    expect(loadPrefs().breath).toEqual({ technique: 'resonance', minutes: 0, sound: false, vibrate: false })
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 2, breath: { technique: 'box', minutes: 4, sound: true, vibrate: 'yes' } }))
+    expect(loadPrefs().breath).toEqual({ technique: 'box', minutes: 0, sound: true, vibrate: false })
+  })
 })

@@ -58,6 +58,7 @@ export default function SettingsMenu(p: Props) {
   const preset = presetIndex(cfg)
   const week = rangeMs(p.stats, p.today, 7)
   const today = p.stats[p.today]
+  const breathWeek = rangeMs(p.stats, p.today, 7, 'breathMs')
   const days = streak(p.stats, p.today)
   const customized = isCustomized(cfg)
 
@@ -242,6 +243,10 @@ export default function SettingsMenu(p: Props) {
               <div>
                 <dt>{t('settings.week')}</dt>
                 <dd>{formatDuration(week)}</dd>
+              </div>
+              <div>
+                <dt>{t('settings.breathing')}</dt>
+                <dd>{t('settings.breathingValue', { today: formatDuration(today?.breathMs ?? 0), week: formatDuration(breathWeek) })}</dd>
               </div>
               <div>
                 <dt>{t('settings.streak')}</dt>
