@@ -1,4 +1,4 @@
-import { download, type Downloads, DOWNLOADS_META, listDownloads } from './downloads'
+import { download, type Downloads, DOWNLOADS_META, listDownloads, WINDOWS_PAGE } from './downloads'
 import { type Feedback, parseFeedback } from './feedback'
 import { SECURITY_HEADERS } from './headers'
 import type { Media } from './media'
@@ -412,11 +412,15 @@ function withSurvey(files: Files): Files {
   }
 }
 
+/** The landing's pages that offer the installers: the landing itself and the one before the Windows installer. */
+const WINDOWS_FILE = '/conoce/descargar.html'
+const LANDING_PAGES = ['/conoce/index.html', WINDOWS_FILE]
+
 /** `files`, with what there is to download in the landing. Asked every time: installers are uploaded with the server on. */
 function withDownloads(files: Files, downloads: Downloads): Files {
   return async (path) => {
     const file = await files(path)
-    if (!file || path !== '/conoce/index.html') return file
+    if (!file || !LANDING_PAGES.includes(path)) return file
     const list = await listDownloads(downloads)
     return list ? withMeta(file, `<meta name="${DOWNLOADS_META}" content="${list}" />`, list.replace(/[^\w.]+/g, '-')) : file
   }
@@ -528,6 +532,11 @@ export function createApp({
       }
     }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not-found' })
+    // Before the Windows installer, the page that says what Windows will warn about; without it, download() redirects.
+    if (downloads && url.pathname === WINDOWS_PAGE && (req.method === 'GET' || req.method === 'HEAD')) {
+      const page = await pages(WINDOWS_FILE)
+      if (page) return sendFile(req, page, 'no-cache')
+    }
     const installer = downloads && (await download(req, url.pathname, downloads))
     return installer || (landingHome && (await home(req, url, pages))) || staticFile(req, url, pages)
   }

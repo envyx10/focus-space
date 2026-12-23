@@ -90,6 +90,19 @@ describe('what the landing is told', () => {
     expect(none.headers.get('etag')).not.toBe(res.headers.get('etag'))
   })
 
+  it('shows the page about Windows\' warning before its installer, with what there is to download', async () => {
+    const paged: Files = async (path) => (path === '/conoce/descargar.html' ? new Response('<head></head>before', { headers: { etag: 'W/"v1"' } }) : files(path))
+    const withPage = createApp({ store, files: paged, downloads })
+    const res = await withPage(new Request('http://focus.example/descargar/windows'))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-cache')
+    expect(await res.text()).toBe('<head><meta name="focus-space-downloads" content="focus-space-setup.exe 10" /></head>before')
+    // The file's own address still downloads it: the page links there.
+    expect(await (await withPage(new Request(`http://focus.example${EXE}`))).text()).toBe('0123456789')
+    // A build without the page keeps the short address working.
+    expect((await get('/descargar/windows')).headers.get('location')).toBe(EXE)
+  })
+
   it('leaves the app as it was', async () => {
     expect(await (await get('/')).text()).toBe('<head></head>/index.html')
   })

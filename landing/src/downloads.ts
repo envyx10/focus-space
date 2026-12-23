@@ -17,13 +17,16 @@ export function parseDownloads(list: string | null | undefined): Desktop | null 
   return Object.keys(desktop).length ? desktop : null
 }
 
+/** Where the Windows download starts: the page that says what Windows will warn about, and offers the web instead. */
+export const WINDOWS_PAGE = '/descargar/windows'
+
 export type Offer = { system: 'Windows' | 'Linux'; url: string; fine: string }
 
 /** The download the cover and the close offer: none on a phone or a Mac, nor for a system with no installer yet. */
 export function offerFor(desktop: Desktop | null, ua: string, lang: 'es' | 'en' = 'es'): Offer | null {
   const free = lang === 'es' ? 'Gratis' : 'Free'
   const and = lang === 'es' ? 'y' : 'and'
-  if (desktop?.windows && /Windows/.test(ua)) return { system: 'Windows', url: desktop.windows.url, fine: `${free} · beta · Windows 10 ${and} 11 · ${desktop.windows.size}` }
+  if (desktop?.windows && /Windows/.test(ua)) return { system: 'Windows', url: WINDOWS_PAGE, fine: `${free} · beta · Windows 10 ${and} 11 · ${desktop.windows.size}` }
   const linux = [desktop?.appimage && 'AppImage', desktop?.deb && '.deb'].filter(Boolean)
   if (linux.length && /Linux/.test(ua) && !/Android/.test(ua)) return { system: 'Linux', url: '#desktop', fine: `${free} · beta · ${linux.join(` ${and} `)}` }
   return null
