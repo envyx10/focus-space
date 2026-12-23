@@ -112,23 +112,155 @@
   outline-offset: 4px;
 }
 
-.install__two {
+/* The browser, drawn in its dark dress: the address bar with the install icon, and the dialog that asks. */
+.brow {
+  background: #202124;
+  color: #e8eaed;
+  min-height: 190px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: 'Segoe UI', var(--font);
+  font-size: 13px;
+  line-height: 1.35;
+  user-select: none;
+}
+.brow p {
+  margin: 0;
+}
+.brow__bar {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #35363a;
+  border-radius: 999px;
+  padding: 6px 12px 6px 16px;
+}
+.brow__url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brow__icon {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.brow__ask {
+  width: min(100%, 300px);
+  background: #2d2e31;
+  border: 1px solid #4a4b4f;
+  border-radius: 10px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+.brow__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.brow__name small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #bdc1c6;
+}
+.brow__btns {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.brow__btn {
+  border: 1px solid #5f6368;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 600;
+  color: #a8c7fa;
+}
+.brow__btn--main {
+  background: #a8c7fa;
+  border-color: #a8c7fa;
+  color: #062e6f;
+}
+
+/* What the two drawings leave out: other browsers, and the way back. */
+.others {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s4) var(--s3);
 }
-.install__two > div {
+.others > div {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+.others dd {
+  margin: 0;
+}
+
+/* The three ways side by side: one row for each thing that differs. */
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.compare :is(th, td) {
+  padding: 14px var(--s3) 14px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+  border-bottom: 1px solid var(--rule);
+}
+.compare :is(th, td):last-child {
+  padding-right: 0;
+}
+.compare thead th {
+  vertical-align: bottom;
+}
+.compare tbody th {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.install__ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4) var(--s3);
+}
+.install__ways > div {
   display: grid;
   gap: var(--s2);
   align-content: start;
   justify-items: start;
 }
-.install__two .box {
+/* The three weigh the same: one outline each, and room for a label that takes two lines. */
+.install__ways .box {
   width: 100%;
   margin: 0;
+  height: auto;
+  min-height: 48px;
+  padding: 10px 16px;
+  text-align: center;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
 }
-.install__two .box[aria-disabled] {
+.install__ways .box[aria-disabled] {
   color: var(--muted);
+  cursor: default;
 }
 
 @media (max-width: 820px) {
@@ -137,11 +269,43 @@
   }
   .steps,
   .why,
-  .install__two {
+  .others,
+  .install__ways {
     grid-template-columns: minmax(0, 1fr);
   }
   .warn {
     min-height: 220px;
+  }
+  .brow {
+    min-height: 0;
+  }
+  /* Each row becomes its own short list: what it is about, then the three ways by name. */
+  .compare,
+  .compare :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .compare thead {
+    display: none;
+  }
+  .compare tr {
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .compare td {
+    margin-top: 10px;
+  }
+  .compare td::before {
+    content: attr(data-way);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--fg);
   }
 }
 
@@ -167,4 +331,11 @@
 }
 .install .lbl {
   font-size: 12px;
+}
+
+/* The two links of the top bar, tall enough for a finger. */
+.install__top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
