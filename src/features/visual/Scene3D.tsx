@@ -253,9 +253,10 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       const still = gentle.matches
       // Breathing guide open: the sphere moves to the centre and swells and shrinks with the breath.
       const b = breath()
+      // A still picture: it only looks, ten times a second, whether the breathing guide opened or motion came back.
       if (still && b === null && rested) {
         last = ms
-        return loop.next()
+        return loop.rest(100)
       }
       // 30 pictures a second are plenty for it. A turned-down frame leaves the clock alone, so the next one covers its time too.
       if (!frameDue(ms - last)) return loop.next()

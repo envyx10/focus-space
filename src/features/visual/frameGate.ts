@@ -24,8 +24,9 @@ export const REST_MS = 20
 
 /**
  * The frames a drawing loop asks for. `frame` runs on an animation frame and says what it wants next by calling
- * `next()` (the very next frame) or `rest()` (it has just drawn: the next one after REST_MS); calling neither ends
- * the loop until `next()` is called from outside. Always through requestAnimationFrame, so a slower limit from
+ * `next()` (the very next frame) or `rest()` (it has just drawn: the next one after REST_MS, or after the time given,
+ * for a loop that only looks whether there is something to do); calling neither ends the loop until `next()` is called
+ * from outside. Always through requestAnimationFrame, so a slower limit from
  * outside still passes untouched.
  */
 export function frameLoop(frame: (ms: number) => void) {
@@ -46,12 +47,12 @@ export function frameLoop(frame: (ms: number) => void) {
       stop()
       raf = requestAnimationFrame(run)
     },
-    rest() {
+    rest(ms = REST_MS) {
       stop()
       timer = setTimeout(() => {
         timer = undefined
         raf = requestAnimationFrame(run)
-      }, REST_MS)
+      }, ms)
     },
     stop,
     /** Whether a frame is on its way. */

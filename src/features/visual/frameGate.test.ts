@@ -120,6 +120,14 @@ describe('frameLoop', () => {
     expect(s.run(1)).toBe(60)
   })
 
+  it('a longer rest for a loop that only looks whether there is something to do', () => {
+    const s = screen(165)
+    const loop = frameLoop(() => loop.rest(100))
+    loop.next()
+    expect(s.run(10) / 10).toBeCloseTo(9.5, 0)
+    loop.stop()
+  })
+
   it('stopped during a rest, nothing comes back', () => {
     const s = screen(60)
     const { loop, count } = drawing()
