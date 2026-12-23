@@ -124,6 +124,8 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           sortByPriority={tasks.sortByPriority}
           clock={
             <span className={`tf-clock${timer.running ? ' is-on' : ''}`} role="timer" aria-label={timer.status === 'idle' ? t('focus.localTime') : `${phaseLabel(t, timer.state.mode, timer.state.phase)} · ${t(`status.${timer.status}`)}`}>
+              {/* which phase the countdown belongs to: a break must not read as focus time */}
+              {timer.status !== 'idle' && <span className="tf-clock-phase">{phaseLabel(t, timer.state.mode, timer.state.phase)}</span>}
               {sessionClock(timer.status, timer.remainingMs, now)}
             </span>
           }

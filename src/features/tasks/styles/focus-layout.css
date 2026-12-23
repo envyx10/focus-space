@@ -287,6 +287,14 @@
   letter-spacing: 0;
 }
 
+.tf-clock-phase {
+  margin-right: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .tf-clock.is-on {
   color: var(--accent);
 }

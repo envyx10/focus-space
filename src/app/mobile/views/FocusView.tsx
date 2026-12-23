@@ -16,6 +16,7 @@ import type { TimerMode } from '@/features/timer/timer'
 import type { Timer } from '@/features/timer/useTimer'
 import { sky, type Now } from '@/features/weather/api'
 import { LANGS, useI18n } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatDay, formatTime, pad2 } from '@/shared/lib/format'
 import Boundary from '@/shared/ui/Boundary'
@@ -92,6 +93,10 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
 
   useSignal(toggleSignal, () => (pauses ? pause() : start()))
 
+  // The phone's Back leaves the breathing view or the full screen, not the app.
+  useBackLayer(breathe, () => setBreathe(false))
+  useBackLayer(immersive, onExitImmersive)
+
   // Escape (a keyboard on a tablet) leaves the breathing view, like its "Done" button.
   useEffect(() => {
     if (!breathe) return
@@ -133,7 +138,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
           {/* (the breathing view hides the big clock: what is left of the phase stays here) */}
           {breathe && inProgress ? (
             <span className={running ? 'acc' : undefined} role="timer" aria-label={t('focus.timer')}>
-              {formatCountdown(remainingMs)}
+              {phaseName} · {formatCountdown(remainingMs)}
             </span>
           ) : !clock ? (
             <span className="m-dim" aria-label={t('focus.localTime')}>

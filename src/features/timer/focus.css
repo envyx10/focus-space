@@ -67,6 +67,19 @@
   font-feature-settings: 'tnum';
 }
 
+/* In the Breathe view: which phase the small countdown belongs to. */
+.mini-clock-phase {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .focus-right {
   display: flex;
   flex-direction: column;

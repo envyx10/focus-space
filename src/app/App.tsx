@@ -91,9 +91,11 @@ export default function App() {
 
   // On the phone shell, single-key shortcuts wait while a sheet (a modal) is open: Space must not start the timer behind it.
   const free = (fn: () => void) => () => (mobile && document.querySelector('.m-sheet-root') ? undefined : fn())
+  // The tasks open full screen cover the page: what would open or take the focus behind them waits too.
+  const uncovered = (fn: () => void) => () => (document.querySelector('.tf') ? undefined : fn())
   useShortcuts({
     toggleTimer: free(app.toggleTimer),
-    newTask: free(() => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus()),
+    newTask: free(uncovered(() => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus())),
     // The task open full screen, else the one marked as now, else the first pending.
     board: free(() => {
       const { tasks } = app.tasks
@@ -103,7 +105,7 @@ export default function App() {
     mute: free(() => ambient.setMuted(!prefs.muted)),
     calm: free(() => ambient.setCalm(!prefs.calm)),
     immersive: free(() => (immersive.immersive ? immersive.exit() : immersive.enter())),
-    settings: () => (mobile ? setMobileTab((tab) => (tab === 'settings' ? 'focus' : 'settings')) : setSettingsOpen((open) => !open)),
+    settings: uncovered(() => (mobile ? setMobileTab((tab) => (tab === 'settings' ? 'focus' : 'settings')) : setSettingsOpen((open) => !open))),
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
   }, prefs.keys)
 

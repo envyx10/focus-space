@@ -94,6 +94,7 @@ export default function FocusPanel(p: Props) {
           {breathe && inProgress ? (
             // The breathing view covers the big clock: what is left of the phase stays in sight.
             <div className="mini-clock" role="timer" aria-label={t('focus.timer')}>
+              <span className="mini-clock-phase">{phaseName}</span>
               {formatCountdown(p.remainingMs)}
             </div>
           ) : !clock ? (

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { boardOpen, closeBoard, openBoard } from '@/features/board/board'
 import { PREFS_KEY } from '@/features/prefs/prefs'
@@ -46,5 +46,22 @@ describe('App', () => {
     await screen.findByText('Uno')
     act(() => openBoard('deleted-elsewhere'))
     await waitFor(() => expect(boardOpen()).toBe(false))
+  })
+
+  it('with the tasks open full screen, "?" opens nothing behind them', async () => {
+    localStorage.setItem('focus-space:tasks:v1', JSON.stringify([{ id: 't1', text: 'Uno', done: false, active: false, createdAt: '2026-12-22T00:00:00.000Z' }]))
+    render(<App />)
+    const row = await screen.findByRole('button', { name: /^Uno/ })
+    // A seasonal notice, when its dates come, holds the keyboard until it is answered.
+    screen.queryByRole('button', { name: 'Entendido' })?.click()
+    await waitFor(() => expect(document.querySelector('[data-block-shortcuts]')).toBeNull())
+    fireEvent.keyDown(document.body, { key: '?' })
+    expect(await screen.findByRole('button', { name: 'Cerrar ajustes' })).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: '?' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cerrar ajustes' })).not.toBeInTheDocument())
+    fireEvent.click(row)
+    const view = await screen.findByRole('dialog', { name: 'Tareas · pantalla completa' })
+    fireEvent.keyDown(view, { key: '?' })
+    expect(screen.queryByRole('button', { name: 'Cerrar ajustes' })).not.toBeInTheDocument()
   })
 })
