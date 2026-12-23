@@ -18,7 +18,7 @@
 
 .set-swatch[aria-pressed='true'],
 .set-color[data-on] {
-  outline: 1px solid var(--fg);
+  outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
 
@@ -84,7 +84,7 @@
 .set-slot-n {
   flex: none !important;
   font-size: 12px;
-  opacity: 0.45;
+  opacity: 0.6;
   font-variant-numeric: tabular-nums;
 }
 

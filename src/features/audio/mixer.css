@@ -99,13 +99,14 @@
 .mx-variant {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 24px;
   padding: 0 4px 0 8px;
   border: 1px solid var(--line-strong, #3a3a3a);
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  /* at 12 px the longest name ("Cherry marrón") only fits its column without the tracking */
+  letter-spacing: 0;
   white-space: nowrap;
   color: var(--muted, #8a8984);
   cursor: pointer;

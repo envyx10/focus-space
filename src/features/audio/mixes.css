@@ -82,6 +82,11 @@
   font: inherit;
 }
 
+.mxs-form input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .mxs-form input:focus-visible {
   outline-offset: -2px;
 }
