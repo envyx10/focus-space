@@ -31,6 +31,11 @@
   z-index: 2;
 }
 
+/* A task just typed is scrolled clear of the tree as well, so the field under it does not cut the tree in two. */
+.app:has(> .xmas-tree) > .region-tasks .tk {
+  scroll-margin-bottom: 190px;
+}
+
 /* Focus mode and calm mode keep the screen clean. */
 .app[data-immersive] > .xmas-tree {
   display: none;
