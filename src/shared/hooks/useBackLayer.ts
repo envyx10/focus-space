@@ -31,23 +31,55 @@ function settle(): void {
   })
 }
 
+/** How many of our entries the browser stands on top of: each one carries its number. */
+const here = (): number => Number((history.state as { layer?: unknown } | null)?.layer) || 0
+
 function onPop(): void {
   if (ours > 0) {
     ours--
     return settle()
   }
-  if (entries === 0) return
-  entries--
-  const top = layers.findLast((l) => !l.leaving)
-  if (!top) return
-  top.leaving = true
-  top.close()
+  const at = here()
+  // Forward, onto the entry of a layer that is closed: there is nothing to show for it, so back again.
+  if (at > entries) {
+    ours++
+    return history.go(entries - at)
+  }
+  // Somebody else's step (the sign-in page closing) that left us where we were: no layer of ours was popped.
+  const closing: Layer[] = []
+  for (; entries > at; entries--) {
+    const top = layers.findLast((l) => !l.leaving)
+    if (!top) continue
+    top.leaving = true
+    closing.push(top)
+  }
+  for (const top of closing) top.close()
+  if (!closing.length) return
   // A layer may refuse to close (a whiteboard that could not be stored asks twice): then it gets its entry back.
   setTimeout(() => {
-    if (!layers.includes(top)) return
-    top.leaving = false
-    settle()
+    const kept = closing.filter((top) => layers.includes(top))
+    for (const top of kept) top.leaving = false
+    if (kept.length) settle()
   })
+}
+
+function listen(): void {
+  if (listening) return
+  listening = true
+  addEventListener('popstate', onPop)
+}
+
+// A reload with layers open comes back on their last entry with none of them open: those entries are stepped out of,
+// or each would be a Back that does nothing. Once the page has loaded: a step asked for before that is ignored.
+function stepOut(): void {
+  if (here() <= entries) return
+  listen()
+  ours++
+  history.go(entries - here())
+}
+if (typeof history !== 'undefined' && here() > 0) {
+  if (document.readyState === 'complete') setTimeout(stepOut)
+  else addEventListener('load', () => setTimeout(stepOut), { once: true })
 }
 
 /**
@@ -58,10 +90,7 @@ export function useBackLayer(isOpen: boolean, onClose: () => void): void {
   const close = useLatest(onClose)
   useEffect(() => {
     if (!isOpen) return
-    if (!listening) {
-      listening = true
-      addEventListener('popstate', onPop)
-    }
+    listen()
     const layer: Layer = { close: () => close.current(), leaving: false }
     layers.push(layer)
     settle()

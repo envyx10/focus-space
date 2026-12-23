@@ -48,11 +48,13 @@ type Props = {
   onExitImmersive: () => void
   /** Bumped by the Space shortcut (iPad with a keyboard): does what the main button does. */
   toggleSignal: number
+  /** Whether this tab is the one on screen: every tab stays mounted. */
+  shown?: boolean
   /** Go to the Tasks tab (from the empty task picker). */
   onOpenTasks: () => void
 }
 
-export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, breath, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, onOpenTasks }: Props) {
+export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, breath, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, shown = true, onOpenTasks }: Props) {
   const { t, lang, setLang } = useI18n()
   const { state, running, status, remainingMs } = timer
   const mode = state.mode
@@ -94,7 +96,8 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
   useSignal(toggleSignal, () => (pauses ? pause() : start()))
 
   // The phone's Back leaves the breathing view or the full screen, not the app.
-  useBackLayer(breathe, () => setBreathe(false))
+  // Not from another tab: Back would close a view nobody is looking at, and seem to do nothing.
+  useBackLayer(breathe && shown, () => setBreathe(false))
   useBackLayer(immersive, onExitImmersive)
 
   // Escape (a keyboard on a tablet) leaves the breathing view, like its "Done" button.
