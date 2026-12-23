@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { frameDue } from './frameGate'
 import {
   BIN,
   type Drift,
@@ -376,6 +377,8 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     let density = quietRef.current ? HUSH : 1
 
     const frame = (now: number) => {
+      // 30 pictures a second, like the sphere: everything below moves by the time gone, so it falls as fast
+      if (!frameDue(now - last)) return void (raf = requestAnimationFrame(frame))
       const dt = Math.min((now - last) / 1000 || 0, 0.05)
       last = now
       t += dt

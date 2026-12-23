@@ -11,14 +11,33 @@ export function fibonacciSphere(n: number): [number, number, number][] {
   })
 }
 
-/** Envelope follower: jumps towards louder levels (beats punch) and eases back down. */
-export function follow(current: number, target: number): number {
-  return current + (target - current) * (target > current ? 0.55 : 0.08)
+/**
+ * The share of the way an easing covers in `frames` frames of a 60 Hz screen, given the share it covers in one. The
+ * sphere is drawn 30 times a second (two frames at a time): with this, what eases moves as fast as it did at 60.
+ */
+export function eased(share: number, frames: number): number {
+  return frames === 1 ? share : 1 - Math.pow(1 - share, frames)
 }
 
-/** Exponential moving average step, so audio spikes don't make the sphere jitter. */
-export function smooth(current: number, target: number): number {
-  return current + (target - current) * EMA
+/** Envelope follower: jumps towards louder levels (beats punch) and eases back down. `frames`: see `eased`. */
+export function follow(current: number, target: number, frames = 1): number {
+  return current + (target - current) * eased(target > current ? 0.55 : 0.08, frames)
+}
+
+/** Exponential moving average step, so audio spikes don't make the sphere jitter. `frames`: see `eased`. */
+export function smooth(current: number, target: number, frames = 1): number {
+  return current + (target - current) * eased(EMA, frames)
+}
+
+/**
+ * How many fixed steps of 1/60 s the simulation takes for a picture: `owed` is the time gone since the last one, in
+ * steps, plus what the pictures before left over. Whole steps, at least one and at most four (a throttled tab does not
+ * catch up), and the rest is carried, so it runs 60 steps a second whatever the screen's rate: drawn on every frame of
+ * a 165 Hz screen it took one step each, and ran almost three times as fast as at 60 Hz.
+ */
+export function stepsFor(owed: number): { steps: number; carry: number } {
+  const steps = Math.max(1, Math.min(4, Math.round(owed)))
+  return { steps, carry: Math.max(-1, Math.min(1, owed - steps)) }
 }
 
 type Vec3 = [number, number, number]
