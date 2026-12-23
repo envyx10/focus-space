@@ -116,8 +116,9 @@
   display: inline-block;
   box-sizing: border-box;
   /* Every tag the same width (the widest word, MEDIA / MEDIUM, fits), the word centred in it. */
-  min-width: 52px;
+  min-width: 65px;
   margin-right: 8px;
+  white-space: nowrap;
   padding: 1px 5px;
   text-align: center;
   border: 1px solid currentColor;
@@ -178,7 +179,7 @@
 /* A fixed-width box for the tag (its width plus the gap after it), so titles start at the same place in a list. */
 .pri-slot {
   flex: none;
-  width: 60px;
+  width: 73px;
 }
 
 .pri-slot .pri {

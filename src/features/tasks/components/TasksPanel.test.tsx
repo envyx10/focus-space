@@ -129,4 +129,24 @@ describe('TasksPanel', () => {
     expect(edit).not.toHaveBeenCalled()
     expect(screen.getByText('Uno')).toBeInTheDocument()
   })
+
+  it('a task typed into the list is scrolled to; one that arrives by itself is not', async () => {
+    const seen: string[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this.textContent ?? '')
+    }
+    const view = render(<TasksPanel tasks={[task('1', 'Uno')]} synced {...actions} />)
+    view.rerender(<TasksPanel tasks={[task('1', 'Uno'), task('2', 'Llegada de otro dispositivo')]} synced {...actions} />)
+    expect(seen).toEqual([])
+    await userEvent.type(screen.getByPlaceholderText('+ Nueva tarea'), 'Tres{Enter}')
+    view.rerender(<TasksPanel tasks={[task('1', 'Uno'), task('2', 'Llegada de otro dispositivo'), task('3', 'Tres')]} synced {...actions} />)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).toContain('Tres')
+  })
+
+  it('editing a name keeps its priority tag in place', async () => {
+    render(<TasksPanel tasks={[task('1', 'Uno', { priority: 'medium' })]} synced {...actions} />)
+    await userEvent.click(screen.getByTitle('Editar'))
+    expect(screen.getByDisplayValue('Uno').parentElement).toHaveTextContent('Media')
+  })
 })

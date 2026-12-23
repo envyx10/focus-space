@@ -222,6 +222,11 @@
   }
 }
 
+/* A row scrolled into view (a task just typed) stops above what is pinned: the field and the undo notice. */
+.tk {
+  scroll-margin-bottom: 76px;
+}
+
 /* A long list scrolls under them: the field for a new task and the undo notice stay at the bottom of the panel. */
 .tk-new,
 .tasks-undo {
@@ -234,6 +239,17 @@
 
 .tasks:has(> .tasks-undo) .tk-new {
   bottom: calc(var(--pin, 0px) + 33px);
+}
+
+.tk-editing {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-editing .pri {
+  flex: none;
 }
 
 .tk-edit,
