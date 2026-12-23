@@ -22,8 +22,11 @@ type Props = {
 
 export default function Scene3D({ getLevels, accent, paused = false }: Props) {
   // Under a view that covers the whole app (the notes, full screen) it rests too.
-  const covered = useSceneCovered()
-  const pausedRef = useLatest(paused || covered)
+  const away = useSceneCovered() || paused
+  const pausedRef = useLatest(away)
+  // Paused, it asks for no frames at all; this starts them again.
+  const wake = useRef<(() => void) | null>(null)
+  useEffect(() => wake.current?.(), [away])
   // Redraws at once when the accent changes, even while paused.
   const redraw = useRef<(() => void) | null>(null)
   useEffect(() => redraw.current?.(), [accent])
@@ -244,10 +247,11 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     }
 
     const frame = (ms: number) => {
+      // Paused: the loop ends here, and `wake` starts it again. Skipping the work was not enough: a callback that
+      // does nothing, on every frame of a 165 Hz screen, still kept 3 % of a processor busy with frames nobody saw.
+      if (pausedRef.current) return void (raf = 0)
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
-      // Paused: skip the work, and restart the clock so the first frame back doesn't jump by the time away.
-      if (pausedRef.current) return void (last = ms)
       const still = gentle.matches
       // Breathing guide open: the sphere moves to the centre and swells and shrinks with the breath.
       const b = breath()
@@ -321,6 +325,12 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     redraw.current = draw
     ready = true
     draw()
+    // Restarts the clock, so the first frame back doesn't jump by the time away.
+    wake.current = () => {
+      if (raf || pausedRef.current) return
+      last = performance.now()
+      raf = requestAnimationFrame(frame)
+    }
     raf = requestAnimationFrame(frame)
 
     return () => {
@@ -328,6 +338,7 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       gentle.removeEventListener('change', onGentle)
       breathing.sphere = false
       redraw.current = null
+      wake.current = null
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove)
       removeEventListener('pointerdown', onMove)

@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
-// A view drawn over the whole app (the notes, full screen) says so here, and the sphere under it rests: nobody sees it.
-// The whiteboard and the sign-in page are known to App, which pauses it itself.
+// A view drawn over the whole app (the notes full screen, the whiteboard) says so here, and the sphere and the snow under
+// it rest: nobody sees them. App says it for the whiteboard, and pauses the sphere itself under the sign-in page, which
+// has a sphere of its own.
 const bus = new EventTarget()
 let covers = 0
 const change = (by: number) => {

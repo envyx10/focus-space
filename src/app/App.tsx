@@ -13,6 +13,7 @@ import BoardView from '@/features/board/BoardView'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
 import { phaseLabel } from '@/features/timer/labels'
+import { coverScene } from '@/features/visual/cover'
 import { useI18n } from '@/i18n'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useShortcuts } from '@/shared/hooks/useShortcuts'
@@ -64,6 +65,9 @@ export default function App() {
   useEffect(() => {
     if (boardGone) closeBoard()
   }, [boardGone])
+  // The whiteboard covers the whole app: what moves under it (the snow) rests meanwhile.
+  const boardOpen = !!boardTask
+  useEffect(() => (boardOpen ? coverScene() : undefined), [boardOpen])
   const showLogin = login.open && app.session.available && !user
   // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
   useEffect(() => {

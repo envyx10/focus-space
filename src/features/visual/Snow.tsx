@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { useSceneCovered } from './cover'
 import { frameDue } from './frameGate'
 import {
   BIN,
@@ -224,7 +225,8 @@ const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40,
 /**
  * Snow falling in depth behind the content: wind with gusts, flakes that flutter and a pointer that stirs the air. Near
  * flakes break into bouncing crumbs against the clock's digits and the controls, and settle on the lines marked
- * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused while the tab is hidden.
+ * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused
+ * while the tab is hidden or a view covers the whole app (the notes full screen, the whiteboard): it asks for no frames then.
  * `layer` is its z-index: 0 behind the desktop regions (positioned at z 1); the phone shell passes -1 so it also stays
  * under the bars that aren't positioned (tab bar, mini timer), inside the shell's own stacking context.
  * `quiet` (a focus session running) thins the snowfall out gently, and it comes back when the session ends.
@@ -232,6 +234,11 @@ const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40,
 export default function Snow({ layer = 0, quiet = false }: { layer?: number; quiet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const quietRef = useLatest(quiet)
+  // Under a view that covers the whole app nobody sees it: it stops where it is and goes on from there.
+  const covered = useSceneCovered()
+  const coveredRef = useLatest(covered)
+  const wake = useRef<(() => void) | null>(null)
+  useEffect(() => wake.current?.(), [covered])
 
   useEffect(() => {
     const canvas = ref.current
@@ -521,29 +528,31 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
       raf = requestAnimationFrame(frame)
     }
 
+    // Stops the loop, and starts it again if the snow is in sight: the clock restarts so the time away is not one big step.
     const onVisibility = () => {
       cancelAnimationFrame(raf)
-      if (!document.hidden) {
+      if (!document.hidden && !coveredRef.current) {
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
     }
 
     resize()
-    last = performance.now()
-    raf = requestAnimationFrame(frame)
+    wake.current = onVisibility
+    onVisibility()
     addEventListener('resize', resize)
     addEventListener('pointermove', onPointer, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      wake.current = null
       cancelAnimationFrame(raf)
       removeEventListener('resize', resize)
       removeEventListener('pointermove', onPointer)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [quietRef])
+  }, [quietRef, coveredRef])
 
   return (
     <canvas
