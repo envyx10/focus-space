@@ -46,7 +46,10 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
   const [Canvas, setCanvas] = useState<ComponentType<CanvasProps> | null>(null)
   useEffect(() => {
     let gone = false
-    import('./BoardCanvas').then(
+    // On its own: written as `import().then()`, the build wraps the `.then` too, and when the stylesheet fails first
+    // (offline) neither of the two below is ever called: the board waited forever.
+    const canvas = import('./BoardCanvas')
+    canvas.then(
       (m) => gone || setCanvas(() => m.default),
       () => gone || setStatus('failed'),
     )

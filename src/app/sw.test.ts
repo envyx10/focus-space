@@ -1,6 +1,9 @@
 import source from '../../public/sw.js?raw'
 import { describe, expect, it, vi } from 'vitest'
 
+/** Node's, where these tests run: it says when a promise failed with nobody listening, as the worker's did. */
+declare const process: { on(event: 'unhandledRejection', fn: () => void): void; off(event: 'unhandledRejection', fn: () => void): void }
+
 /** Runs public/sw.js in a stand-in for the browser's worker, with `names` already in its cache storage, and room for more or not. */
 function worker(names: string[] = [], full = false) {
   const on: Record<string, (e: unknown) => void> = {}
@@ -14,6 +17,7 @@ function worker(names: string[] = [], full = false) {
       return {
         put: async (req: Request | string, res: Response) => {
           if (full) throw new DOMException('no space', 'QuotaExceededError')
+          if (res.status === 206) throw new TypeError("Failed to execute 'put' on 'Cache': Partial response (status code 206) is unsupported")
           cache.set(new URL(typeof req === 'string' ? req : req.url).pathname, res)
         },
         delete: async (req: Request) => cache.delete(new URL(req.url).pathname),
@@ -50,11 +54,18 @@ function worker(names: string[] = [], full = false) {
       on.install({ waitUntil: (p: Promise<unknown>) => void (done = p) })
       await done
     },
-    /** What the worker answers, or undefined when it leaves the request to the browser. */
-    async get(path: string) {
+    /**
+     * What the worker answers, or undefined when it leaves the request to the browser; 'network error' when it answers
+     * that there is nothing. `open`: the request is a page being opened (an address typed, a link, a reload), not a file
+     * a page asks for.
+     */
+    async get(path: string, { open = false } = {}) {
       let answer: Promise<Response> | undefined
-      on.fetch({ request: new Request(`https://focus.example${path}`), respondWith: (r: Promise<Response>) => void (answer = r) })
-      const text = await (await answer)?.text()
+      const request = new Request(`https://focus.example${path}`)
+      if (open) Object.defineProperty(request, 'mode', { value: 'navigate' }) // a script cannot make one of these
+      on.fetch({ request, respondWith: (r: Promise<Response>) => void (answer = r) })
+      const res = await answer
+      const text = res?.type === 'error' ? 'network error' : await res?.text()
       await new Promise((resolve) => setTimeout(resolve))
       return text
     },
@@ -91,10 +102,46 @@ describe('service worker', () => {
     const cache = sw.stored.get('focus-space-v2')!
     sw.fetch.mockRejectedValue(new TypeError('offline'))
     cache.set('/', new Response('app from before'))
-    expect(await sw.get('/login')).toBe('app from before')
+    expect(await sw.get('/login', { open: true })).toBe('app from before')
     cache.set('/', new Response('landing'))
     cache.set('/app', new Response('app'))
-    expect(await sw.get('/login')).toBe('app')
+    expect(await sw.get('/login', { open: true })).toBe('app')
+  })
+
+  it('offline, a file never seen fails: the page in its place would pass for a script, a stylesheet or a sound', async () => {
+    const sw = worker(['focus-space-v2'])
+    sw.stored.get('focus-space-v2')!.set('/app', new Response('app'))
+    sw.offline()
+    for (const path of ['/assets/RichEditor-abc.js', '/assets/BoardCanvas-abc.css', '/sounds/rain.mp3', '/version.json']) expect(await sw.get(path)).toBe('network error')
+    // and with nothing stored at all, a page being opened fails too
+    const empty = worker()
+    empty.offline()
+    expect(await empty.get('/app', { open: true })).toBe('network error')
+    expect(await empty.get('/assets/index.js')).toBe('network error')
+  })
+
+  it('keeps whole answers only: a part of a sound (206), which cannot be stored, passes untouched', async () => {
+    const sw = worker()
+    const failed = vi.fn()
+    process.on('unhandledRejection', failed)
+    sw.serve({ '/sounds/chime.mp3': new Response('a part', { status: 206 }), '/sounds/rain.mp3': 'all of it', '/empty': new Response(null, { status: 204 }) })
+    expect(await sw.get('/sounds/chime.mp3')).toBe('a part')
+    expect(await sw.get('/sounds/rain.mp3')).toBe('all of it')
+    expect(await sw.get('/empty')).toBe('')
+    await new Promise((resolve) => setTimeout(resolve))
+    process.off('unhandledRejection', failed)
+    expect(failed).not.toHaveBeenCalled()
+    expect(sw.kept()).toEqual(['/sounds/rain.mp3'])
+  })
+
+  it('answers even when there is no room to keep the answer', async () => {
+    const sw = worker([], true)
+    const failed = vi.fn()
+    process.on('unhandledRejection', failed)
+    expect(await sw.get('/assets/index.js')).toBe('fresh')
+    await new Promise((resolve) => setTimeout(resolve))
+    process.off('unhandledRejection', failed)
+    expect(failed).not.toHaveBeenCalled()
   })
 
   describe('on install', () => {
@@ -124,8 +171,17 @@ describe('service worker', () => {
       expect(await sw.get('/assets/index.js')).toBe('script')
       expect(await sw.get('/assets/MobileApp.js')).toBe('phone shell')
       // an address never seen (a shared mix, a shortcut to a tab) gets the app too
-      expect(await sw.get('/app?tab=tasks')).toBe('the app')
-      expect(await sw.get('/login')).toBe('the app')
+      expect(await sw.get('/app?tab=tasks', { open: true })).toBe('the app')
+      expect(await sw.get('/login', { open: true })).toBe('the app')
+      // what was left out of the shell (the whiteboard, the editor) fails, and the app says so
+      expect(await sw.get('/assets/BoardCanvas.js')).toBe('network error')
+    })
+
+    it('does not keep a part of a file, if the server answered with one', async () => {
+      const sw = worker()
+      sw.serve({ ...site, '/favicon.svg': new Response('a part', { status: 206 }) })
+      await sw.install()
+      expect(sw.kept()).toEqual(['/app', '/assets/MobileApp.js', '/assets/index.css', '/assets/index.js'])
     })
 
     it('a file that fails does not stop the rest: a 404, an error, a redirect or a dropped connection', async () => {
