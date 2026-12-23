@@ -62,7 +62,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
-    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root.current && el instanceof HTMLElement && !el.inert)
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root.current && el instanceof HTMLElement && !el.inert && !el.hasAttribute('data-timer-status'))
     behind.forEach((el) => (el.inert = true))
     root.current?.focus()
     return () => {
@@ -122,6 +122,8 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     if (!root.current?.contains(e.target as Node) || isTypingTarget(e.target)) return
     if (handleRef.current?.busy()) return
     e.stopPropagation()
+    // A shape drawn stays selected: this Escape lets go of it, the next one closes.
+    if (handleRef.current?.deselect()) return
     void close()
   })
   useEffect(() => {

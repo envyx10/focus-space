@@ -8,11 +8,11 @@ import type { BoardHandle, BoardStatus } from './BoardCanvas'
 import BoardView from './BoardView'
 
 // Excalidraw needs a real canvas: the header is tested around a stand-in for it.
-const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), save: vi.fn<() => Promise<boolean>>(), busy: vi.fn<() => boolean>(), status: 'saved' as BoardStatus }))
+const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), save: vi.fn<() => Promise<boolean>>(), busy: vi.fn<() => boolean>(), deselect: vi.fn<() => boolean>(), status: 'saved' as BoardStatus }))
 vi.mock('./BoardCanvas', () => ({
   default: function Canvas({ handleRef, onStatus }: { handleRef: { current: BoardHandle | null }; onStatus: (s: BoardStatus) => void }) {
     useEffect(() => {
-      handleRef.current = { picture: canvas.picture, save: canvas.save, busy: canvas.busy }
+      handleRef.current = { picture: canvas.picture, save: canvas.save, busy: canvas.busy, deselect: canvas.deselect }
       onStatus(canvas.status)
     }, [handleRef, onStatus])
     return <div data-testid="canvas" />
@@ -33,6 +33,7 @@ beforeEach(() => {
   canvas.picture.mockReset().mockResolvedValue('fs-img:1')
   canvas.save.mockReset().mockResolvedValue(true)
   canvas.busy.mockReset().mockReturnValue(false)
+  canvas.deselect.mockReset().mockReturnValue(false)
 })
 
 describe('whiteboard', () => {
@@ -102,6 +103,10 @@ describe('whiteboard', () => {
     await userEvent.keyboard('{Escape}')
     expect(f.onClose).not.toHaveBeenCalled()
     canvas.busy.mockReturnValue(false)
+    // a shape still selected: this Escape lets go of it, the next closes
+    canvas.deselect.mockReturnValueOnce(true)
+    await userEvent.keyboard('{Escape}')
+    expect(f.onClose).not.toHaveBeenCalled()
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(f.onClose).toHaveBeenCalledOnce())
   })

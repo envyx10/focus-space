@@ -350,13 +350,15 @@ export function useYouTubeLofi(volume: number, initialStation = 0, muted = false
 
   /** Play, whatever state the mute left it in: for when the sound has just been brought back to hear it. */
   const resume = useCallback(() => {
-    pausedByMute.current = false
     wanted.current = true
+    // Still nothing to hear (its own volume at 0): as in `toggle`, it waits for the sound instead of playing.
+    pausedByMute.current = silentRef.current && !!player.current
+    if (pausedByMute.current) return
     if (player.current) return player.current.playVideo()
     if (status === 'loading') return // on its way already: it plays when ready
     setStatus('loading')
     setAttempt((n) => n + 1)
-  }, [status])
+  }, [silentRef, status])
 
   const select = useCallback((i: number) => {
     const next = ((i % STATIONS.length) + STATIONS.length) % STATIONS.length

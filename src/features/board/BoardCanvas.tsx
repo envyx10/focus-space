@@ -36,6 +36,8 @@ export type BoardHandle = {
   save: () => Promise<boolean>
   /** Whether Escape has something of the canvas's to drop first: a tool, a selection, a text being written, a menu. */
   busy: () => boolean
+  /** Drops the selection, and says whether there was one. */
+  deselect: () => boolean
 }
 
 export type CanvasProps = { taskId: string; owner: Owner; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
@@ -239,7 +241,13 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
         const s = api.current?.getAppState() as Record<string, unknown> | undefined
         if (!s) return false
         const tool = (s.activeTool as { type?: string } | undefined)?.type
-        return (tool !== undefined && tool !== 'selection') || Object.keys((s.selectedElementIds as object | undefined) ?? {}).length > 0 || ESCAPE_TAKERS.some((k) => !!s[k])
+        return (tool !== undefined && tool !== 'selection') || ESCAPE_TAKERS.some((k) => !!s[k])
+      },
+      deselect() {
+        const s = api.current?.getAppState()
+        if (!s || !Object.keys(s.selectedElementIds ?? {}).length) return false
+        api.current?.updateScene({ appState: { selectedElementIds: {}, selectedGroupIds: {} } })
+        return true
       },
       async picture() {
         const elements = api.current?.getSceneElements() ?? []

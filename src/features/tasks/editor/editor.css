@@ -292,7 +292,7 @@
 .rx-slash-hint {
   font-family: ui-monospace, monospace;
   font-size: 12px;
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
