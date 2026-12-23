@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { coverScene } from './cover'
+import { REST_MS } from './frameGate'
 import Snow from './Snow'
 
 describe('Snow', () => {
@@ -12,6 +13,7 @@ describe('Snow', () => {
 
   beforeEach(() => {
     let id = 0
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     frames.clear()
     hidden = false
     vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
@@ -24,20 +26,37 @@ describe('Snow', () => {
     vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden)
   })
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
-  /** The browser paints: the one frame asked for runs. */
-  const paint = (at: number) => {
+  /** The browser paints: the one frame asked for runs, `ms` after the snow started or woke. */
+  const paint = (ms: number) => {
     const [[id, fn]] = [...frames]
     frames.delete(id)
-    fn(at)
+    fn(performance.now() + ms)
   }
 
-  it('falls frame after frame while in sight', () => {
+  it('falls picture after picture while in sight, with a rest after each', () => {
     render(<Snow />)
     expect(frames.size).toBe(1)
-    paint(performance.now() + 40)
+    // too soon for a picture (a fast screen): it waits for the next frame
+    paint(6)
+    expect(frames.size).toBe(1)
+    paint(40)
+    expect(frames.size).toBe(0)
+    vi.advanceTimersByTime(REST_MS)
+    expect(frames.size).toBe(1)
+  })
+
+  it('covered during the rest after a picture, it does not come back when the rest ends', () => {
+    render(<Snow />)
+    paint(40)
+    let uncover = () => {}
+    act(() => void (uncover = coverScene()))
+    vi.advanceTimersByTime(REST_MS * 5)
+    expect(frames.size).toBe(0)
+    act(() => uncover())
     expect(frames.size).toBe(1)
   })
 
@@ -48,7 +67,8 @@ describe('Snow', () => {
     expect(frames.size).toBe(0)
     act(() => uncover())
     expect(frames.size).toBe(1)
-    paint(performance.now() + 40)
+    paint(40)
+    vi.advanceTimersByTime(REST_MS)
     expect(frames.size).toBe(1)
   })
 

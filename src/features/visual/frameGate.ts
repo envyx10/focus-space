@@ -14,3 +14,49 @@ const SLACK_MS = 4
 export function frameDue(sinceLastMs: number, fps = DRAW_FPS): boolean {
   return sinceLastMs >= 1000 / fps - SLACK_MS
 }
+
+/**
+ * After a picture, no frame is asked for during this long: none that came would be drawn (the next is due 29 ms after
+ * the last), and a frame asked for costs even when its callback does nothing. A 165 Hz screen ran five and a half
+ * callbacks for each picture. Short enough to be in time for the frame that is due, on any screen, with a late timer.
+ */
+export const REST_MS = 20
+
+/**
+ * The frames a drawing loop asks for. `frame` runs on an animation frame and says what it wants next by calling
+ * `next()` (the very next frame) or `rest()` (it has just drawn: the next one after REST_MS); calling neither ends
+ * the loop until `next()` is called from outside. Always through requestAnimationFrame, so a slower limit from
+ * outside still passes untouched.
+ */
+export function frameLoop(frame: (ms: number) => void) {
+  let raf = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const run = (ms: number) => {
+    raf = 0
+    frame(ms)
+  }
+  const stop = () => {
+    cancelAnimationFrame(raf)
+    clearTimeout(timer)
+    raf = 0
+    timer = undefined
+  }
+  return {
+    next() {
+      stop()
+      raf = requestAnimationFrame(run)
+    },
+    rest() {
+      stop()
+      timer = setTimeout(() => {
+        timer = undefined
+        raf = requestAnimationFrame(run)
+      }, REST_MS)
+    },
+    stop,
+    /** Whether a frame is on its way. */
+    get asked() {
+      return raf !== 0 || timer !== undefined
+    },
+  }
+}

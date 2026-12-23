@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { frameDue } from './frameGate'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { frameDue, frameLoop, REST_MS } from './frameGate'
 
 /** Frames drawn per second by a loop gated like the sphere's, on animation frames `hz` times a second, each up to `jitter` ms early or late. */
 function drawn(hz: number, jitter = 0.5, seconds = 20) {
@@ -38,5 +38,97 @@ describe('frameDue', () => {
     expect(drawn(60, 0.5, 20)).toBeGreaterThan(drawn(10))
     expect(frameDue(16.7, 60)).toBe(true)
     expect(frameDue(16.7, 30)).toBe(false)
+  })
+})
+
+describe('frameLoop', () => {
+  /** A screen: its animation frames come `hz` times a second, and timers run in between. */
+  function screen(hz: number) {
+    let asked: FrameRequestCallback | null = null
+    let now = 0
+    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => ((asked = fn), 1))
+    vi.stubGlobal('cancelAnimationFrame', () => void (asked = null))
+    return {
+      /** Runs for so many seconds; returns how many callbacks ran. */
+      run(seconds: number) {
+        let ran = 0
+        for (let i = 0; i < hz * seconds; i++) {
+          vi.advanceTimersByTime(1000 / hz)
+          now += 1000 / hz
+          const fn = asked
+          asked = null
+          if (fn) ran++
+          fn?.(now)
+        }
+        return ran
+      },
+    }
+  }
+  /** A loop like the sphere's: a picture when one is due, then a rest. */
+  function drawing() {
+    const count = { pictures: 0 }
+    let last = 0
+    const loop = frameLoop((ms) => {
+      if (!frameDue(ms - last)) return loop.next()
+      last = ms
+      count.pictures++
+      loop.rest()
+    })
+    return { loop, count }
+  }
+
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }))
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('draws as often as before on any screen, with one to three frames asked for per picture, not one per frame of the screen', () => {
+    for (const [hz, pictures, callbacks] of [[60, 30, 30], [120, 30, 60], [144, 28.8, 86.4], [165, 33, 66], [30, 30, 30]]) {
+      const s = screen(hz)
+      const { loop, count } = drawing()
+      loop.next()
+      expect(s.run(10) / 10).toBeCloseTo(callbacks, 0)
+      expect(count.pictures / 10).toBeCloseTo(pictures, 0)
+      loop.stop()
+    }
+  })
+
+  it('the rest is over before a picture can be due (29 ms after the last), even with a timer 9 ms late', () => {
+    expect(frameDue(REST_MS + 9)).toBe(false)
+  })
+
+  it('ends when the frame asks for nothing, and starts again from outside', () => {
+    const s = screen(60)
+    let paused = false
+    let ran = 0
+    const loop = frameLoop(() => {
+      if (paused) return
+      ran++
+      loop.next()
+    })
+    expect(loop.asked).toBe(false)
+    loop.next()
+    expect(loop.asked).toBe(true)
+    s.run(1)
+    expect(ran).toBe(60)
+    paused = true
+    expect(s.run(1)).toBe(1) // the one that found it paused
+    expect(loop.asked).toBe(false)
+    paused = false
+    loop.next()
+    expect(s.run(1)).toBe(60)
+  })
+
+  it('stopped during a rest, nothing comes back', () => {
+    const s = screen(60)
+    const { loop, count } = drawing()
+    loop.next()
+    s.run(0.1)
+    const before = count.pictures
+    loop.stop()
+    expect(loop.asked).toBe(false)
+    expect(s.run(1)).toBe(0)
+    expect(count.pictures).toBe(before)
   })
 })

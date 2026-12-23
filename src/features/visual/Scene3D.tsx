@@ -7,7 +7,7 @@ import { particleFragment, particleVertex } from '@/features/visual/shaders/part
 import { positionShader, velocityShader } from '@/features/visual/shaders/simulation'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { useSceneCovered } from './cover'
-import { frameDue } from './frameGate'
+import { frameDue, frameLoop } from './frameGate'
 import { BREATH_Y, CAMERA_Z, COUNT, FOV, SIDE, SPHERE_SPAN, STEP, scattered, sphereTexture } from './particles'
 import { eased, follow, rayHit, smooth, stepsFor } from './sphereMath'
 
@@ -222,7 +222,6 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     const lv: Levels = { bass: 0, high: 0 }
     const tilt = { x: 0, y: 0 }
     let spin = 0
-    let raf = 0
     let last = performance.now()
     // Nothing is easing towards anywhere: with reduced motion, the picture on screen is the one to keep.
     let rested = true
@@ -246,18 +245,20 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       renderer.render(three, camera)
     }
 
-    const frame = (ms: number) => {
+    const loop = frameLoop((ms) => {
       // Paused: the loop ends here, and `wake` starts it again. Skipping the work was not enough: a callback that
       // does nothing, on every frame of a 165 Hz screen, still kept 3 % of a processor busy with frames nobody saw.
-      if (pausedRef.current) return void (raf = 0)
-      raf = requestAnimationFrame(frame)
-      if (document.hidden) return
+      if (pausedRef.current) return
+      if (document.hidden) return loop.next()
       const still = gentle.matches
       // Breathing guide open: the sphere moves to the centre and swells and shrinks with the breath.
       const b = breath()
-      if (still && b === null && rested) return void (last = ms)
+      if (still && b === null && rested) {
+        last = ms
+        return loop.next()
+      }
       // 30 pictures a second are plenty for it. A turned-down frame leaves the clock alone, so the next one covers its time too.
-      if (!frameDue(ms - last)) return
+      if (!frameDue(ms - last)) return loop.next()
       const elapsed = Math.min(0.25, (ms - last) / 1000)
       last = ms
       const t = ms / 1000
@@ -304,7 +305,8 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       // Back from the breathing guide (or from a hand in the water) and at rest again.
       rested = b === null && !moved && Math.abs(points.scale.x - 1) < 1e-3 && uniforms.uFillMix.value < 1e-3 && sim.uPointerForce.value < 1e-3
       draw()
-    }
+      loop.rest()
+    })
     // Reduced motion turned on with the page open: the picture to keep is the gathered sphere, not one caught mid-flight.
     const onGentle = () => {
       if (!gentle.matches) return
@@ -327,11 +329,11 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
     draw()
     // Restarts the clock, so the first frame back doesn't jump by the time away.
     wake.current = () => {
-      if (raf || pausedRef.current) return
+      if (loop.asked || pausedRef.current) return
       last = performance.now()
-      raf = requestAnimationFrame(frame)
+      loop.next()
     }
-    raf = requestAnimationFrame(frame)
+    loop.next()
 
     return () => {
       canvas.removeEventListener('webglcontextlost', onLost)
@@ -339,7 +341,7 @@ export default function Scene3D({ getLevels, accent, paused = false }: Props) {
       breathing.sphere = false
       redraw.current = null
       wake.current = null
-      cancelAnimationFrame(raf)
+      loop.stop()
       removeEventListener('pointermove', onMove)
       removeEventListener('pointerdown', onMove)
       removeEventListener('pointerup', onGone)

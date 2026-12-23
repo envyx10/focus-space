@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLatest } from '@/shared/hooks/useLatest'
 import { useSceneCovered } from './cover'
-import { frameDue } from './frameGate'
+import { frameDue, frameLoop } from './frameGate'
 import {
   BIN,
   type Drift,
@@ -251,7 +251,6 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     let w = 0
     let h = 0
     let flakes: Flake[] = []
-    let raf = 0
     let last = 0
     let dpr = 1
     let sprite = makeSprites(1)
@@ -383,9 +382,9 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     // how much of the snowfall shows, eased toward HUSH while focusing and back to 1 after
     let density = quietRef.current ? HUSH : 1
 
-    const frame = (now: number) => {
+    const loop = frameLoop((now) => {
       // 30 pictures a second, like the sphere: everything below moves by the time gone, so it falls as fast
-      if (!frameDue(now - last)) return void (raf = requestAnimationFrame(frame))
+      if (!frameDue(now - last)) return loop.next()
       const dt = Math.min((now - last) / 1000 || 0, 0.05)
       last = now
       t += dt
@@ -525,15 +524,15 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
       }
       ctx.globalAlpha = 1
 
-      raf = requestAnimationFrame(frame)
-    }
+      loop.rest()
+    })
 
     // Stops the loop, and starts it again if the snow is in sight: the clock restarts so the time away is not one big step.
     const onVisibility = () => {
-      cancelAnimationFrame(raf)
+      loop.stop()
       if (!document.hidden && !coveredRef.current) {
         last = performance.now()
-        raf = requestAnimationFrame(frame)
+        loop.next()
       }
     }
 
@@ -546,7 +545,7 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       wake.current = null
-      cancelAnimationFrame(raf)
+      loop.stop()
       removeEventListener('resize', resize)
       removeEventListener('pointermove', onPointer)
       document.documentElement.removeEventListener('pointerleave', onLeave)
