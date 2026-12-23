@@ -107,10 +107,10 @@ describe('whiteboard', () => {
   })
 
   it('the browser\'s Back closes it and stays in the app', async () => {
+    // The board of the test before is giving its history entry back, an asynchronous step: this one starts after it.
+    if (history.state) await new Promise((r) => addEventListener('popstate', r, { once: true }))
     const f = await setup()
-    // (the board of the test before gives its history entry back first; that step is asynchronous)
-    await act(() => new Promise((r) => setTimeout(r, 50)))
-    expect(history.state).toEqual({ layer: 1 })
+    await vi.waitFor(() => expect(history.state).toEqual({ layer: 1 }))
     history.back()
     await vi.waitFor(() => expect(f.onClose).toHaveBeenCalledOnce())
   })

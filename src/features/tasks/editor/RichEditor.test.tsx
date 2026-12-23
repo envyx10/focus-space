@@ -43,6 +43,15 @@ describe('RichEditor', () => {
     expect(editor.getText().trim()).toBe('')
   })
 
+  it('the block menu finds a block typed without its accent ("/cod" for "Código")', () => {
+    const { editor, box } = setup('')
+    act(() => void editor.chain().focus().insertContent('/cod').run())
+    act(() => box.focus())
+    const menu = screen.getByRole('listbox', { name: 'Bloques' })
+    expect(menu).toHaveTextContent('Código')
+    expect(menu).not.toHaveTextContent('Cita')
+  })
+
   it('Escape closes the block menu and leaves the text', async () => {
     const { editor, box } = setup('')
     act(() => void editor.chain().focus().insertContent('/x').run())

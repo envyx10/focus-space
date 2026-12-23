@@ -76,6 +76,25 @@ it('the sleep timer turns the radio down step by step, pauses it, and unmuting p
   expect(calls).toContain('play')
 })
 
+it('play on the radio with everything muted brings the sound back and plays, instead of waiting in silence', async () => {
+  const { result } = renderHook(() => useAppState())
+  act(() => result.current.ambient.setMuted(true))
+  // never played before: the player is loaded by this press
+  act(() => result.current.lofi.toggle())
+  await act(() => vi.advanceTimersByTimeAsync(10))
+  expect(result.current.prefs.muted).toBe(false)
+  expect(result.current.lofi.playing).toBe(true)
+
+  // muted while it plays, then play pressed again: the stream the mute paused comes back, once
+  act(() => result.current.ambient.setMuted(true))
+  expect(result.current.lofi.playing).toBe(false)
+  calls.length = 0
+  act(() => result.current.lofi.toggle())
+  expect(result.current.prefs.muted).toBe(false)
+  expect(result.current.lofi.playing).toBe(true)
+  expect(calls).not.toContain('pause')
+})
+
 it('cancelling during the fade puts the radio back at its volume', async () => {
   const { result } = await radioOn()
   act(() => vi.advanceTimersByTime(MIN - 20_000))
