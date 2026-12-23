@@ -275,7 +275,7 @@ export default function SettingsMenu(p: Props) {
           <Group title={t('settings.about')}>
             <p className="set-note">{t('settings.aboutNote')}</p>
             {LANDING_ON && (
-              <a className="set-act" href="/conoce" target="_blank" rel="noopener">
+              <a className="set-act" href="/conoce#top" target="_blank" rel="noopener">
                 {t('settings.landing')}
               </a>
             )}
