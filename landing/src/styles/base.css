@@ -91,7 +91,7 @@ ul {
   color: var(--on-accent);
 }
 :focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 

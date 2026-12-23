@@ -41,7 +41,7 @@
 
 .m-sq-text {
   /* fixed size: the square doesn't grow with A++, its label must still fit */
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;

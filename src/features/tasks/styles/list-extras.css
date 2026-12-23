@@ -24,7 +24,7 @@
 .tasks-tools button {
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent);
 }
 
@@ -101,7 +101,7 @@
 }
 
 .focus-tasks li.dn {
-  opacity: 0.25;
+  opacity: 0.5;
   text-decoration: line-through;
 }
 
@@ -121,7 +121,7 @@
   padding: 1px 5px;
   text-align: center;
   border: 1px solid currentColor;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.06em;
@@ -202,7 +202,7 @@
 }
 
 .pri-low {
-  opacity: 0.45;
+  color: var(--muted);
 }
 
 /* Exportar opened: it stays lit and its formats (Word, Web, JSON) take the accent, so they read as its choices. */

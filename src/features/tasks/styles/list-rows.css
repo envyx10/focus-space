@@ -47,7 +47,7 @@
 }
 
 .tk-box {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.55;
   text-align: left;
 }
@@ -100,7 +100,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -108,7 +108,8 @@
 }
 
 .tk.dn .tk-text {
-  opacity: 0.3;
+  /* dimmed by colour (5.7:1 on the background), not by an opacity that left it unreadable */
+  color: var(--muted);
   text-decoration: line-through;
 }
 
@@ -246,17 +247,17 @@
 }
 
 .tk-new input::placeholder {
-  color: var(--fg);
-  opacity: 0.5;
+  color: var(--muted);
+  opacity: 1;
 }
 
 .tasks-note {
   margin: auto 0 0;
   padding-top: 18px;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.4;
+  color: var(--muted);
 }
 
 .tk-pen {

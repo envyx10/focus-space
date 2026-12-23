@@ -80,7 +80,7 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--line-strong);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }

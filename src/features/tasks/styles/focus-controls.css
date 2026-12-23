@@ -12,7 +12,7 @@
   align-items: center;
   gap: 6px 14px;
   margin: -6px 0 12px;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -82,15 +82,17 @@
   min-width: 34px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
+  /* the ones not chosen: quieter by colour (5.7:1), whatever their own level's tone in the list */
+  color: var(--muted);
+  opacity: 1;
 }
 
 .tf-pri button[aria-pressed='true'] {
-  opacity: 1;
+  color: var(--fg);
   border-color: currentColor;
 }
 

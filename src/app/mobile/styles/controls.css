@@ -54,7 +54,7 @@
 
 .m-seg.is-small button {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 8px;
   font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
 }

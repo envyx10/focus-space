@@ -35,7 +35,7 @@
     min-width: 0;
     justify-content: center;
     padding: 12px 8px;
-    font-size: 11px;
+    font-size: 12px;
     white-space: normal;
   }
 }
@@ -48,7 +48,7 @@
 }
 
 .tf-mode {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   opacity: 0.55;
