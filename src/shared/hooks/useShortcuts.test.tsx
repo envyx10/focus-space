@@ -54,16 +54,44 @@ describe('useShortcuts', () => {
     expect(h.board).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps working after a switch was clicked, and Space only toggles the switch', async () => {
+  it('keeps working after a switch was clicked, and Space is the timer\'s again', async () => {
     const h = fns()
     const { getByLabelText } = render(<Host h={h} />)
     await userEvent.click(getByLabelText('interruptor'))
     await userEvent.keyboard('m')
     expect(h.mute).toHaveBeenCalledTimes(1)
     await userEvent.keyboard(' ')
+    expect(h.toggleTimer).toHaveBeenCalledTimes(1)
+    // the click checked it and the Space left it alone
+    expect(getByLabelText('interruptor')).toBeChecked()
+  })
+
+  it('Space after clicking a button starts the timer and does not press the button again', async () => {
+    const h = fns()
+    const onClick = vi.fn()
+    const { getByText } = render(
+      <>
+        <Host h={h} />
+        <button onClick={onClick}>modo</button>
+      </>,
+    )
+    await userEvent.click(getByText('modo'))
+    await userEvent.keyboard(' ')
+    expect(h.toggleTimer).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('Space on a control reached with Tab is that control\'s, also after the mouse was used', async () => {
+    const h = fns()
+    const { getByLabelText } = render(<Host h={h} />)
+    await userEvent.click(getByLabelText('campo'))
+    await userEvent.tab()
+    expect(document.activeElement).toHaveTextContent('botón')
+    await userEvent.keyboard(' ')
+    await userEvent.tab()
+    await userEvent.keyboard(' ')
     expect(h.toggleTimer).not.toHaveBeenCalled()
-    // the click checked it and the Space unchecked it
-    expect(getByLabelText('interruptor')).not.toBeChecked()
+    expect(getByLabelText('interruptor')).toBeChecked()
   })
 
   it('keeps working after the colour picker was used', async () => {

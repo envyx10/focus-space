@@ -12,7 +12,9 @@ import { LIMITS } from '@/features/timer/timerStore'
 import FeedbackCard from '@/features/notices/FeedbackCard'
 import { FEEDBACK_ON } from '@/features/notices/survey'
 import { LANGS, useI18n } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
 import { useDismiss } from '@/shared/hooks/useDismiss'
+import { useFocusReturn } from '@/shared/hooks/useFocusReturn'
 import Icon from '@/shared/ui/Icon'
 import MixerSlots from './MixerSlots'
 import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from './options'
@@ -55,7 +57,12 @@ export default function SettingsMenu(p: Props) {
   const root = useRef<HTMLDivElement>(null)
   const notify = useNotifyToggle(p.onNotify)
   const { share, message: shareMessage } = useShareMix()
+  const panel = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
   useDismiss(root, open, () => onOpenChange(false))
+  // Opened with "?" the focus is anywhere on the page: it comes into the panel, and goes back when the panel closes.
+  useFocusReturn(panel, open, () => opener.current)
+  useBackLayer(open, () => onOpenChange(false))
 
   const setMin = (key: 'work' | 'short' | 'long', min: number) => p.onConfig({ ...cfg, [key]: min * MIN })
   const preset = presetIndex(cfg)
@@ -67,12 +74,12 @@ export default function SettingsMenu(p: Props) {
 
   return (
     <div className="set" ref={root}>
-      <button className="set-btn" aria-expanded={open} aria-haspopup="dialog" title={t('settings.openHint')} onClick={() => onOpenChange(!open)}>
+      <button ref={opener} className="set-btn" aria-expanded={open} aria-haspopup="dialog" title={t('settings.openHint')} onClick={() => onOpenChange(!open)}>
         {t('settings.open')}
         <Icon name="gear" />
       </button>
       {open && (
-        <div className="set-panel" role="dialog" aria-label={t('settings.title')}>
+        <div ref={panel} className="set-panel" role="dialog" aria-label={t('settings.title')} tabIndex={-1}>
           <header className="set-head">
             <div>
               <div className="num">04</div>

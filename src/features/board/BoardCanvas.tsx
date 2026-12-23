@@ -34,9 +34,14 @@ export type BoardHandle = {
   picture: () => Promise<string | null>
   /** Stores what is pending now; false if the browser refused. */
   save: () => Promise<boolean>
+  /** Whether Escape has something of the canvas's to drop first: a tool, a selection, a text being written, a menu. */
+  busy: () => boolean
 }
 
 export type CanvasProps = { taskId: string; owner: Owner; lang: Lang; onStatus: (s: BoardStatus) => void; handleRef: RefObject<BoardHandle | null> }
+
+// What Excalidraw's own Escape closes or drops, by its name in the app state.
+const ESCAPE_TAKERS = ['editingTextElement', 'newElement', 'multiElement', 'editingLinearElement', 'openDialog', 'openMenu', 'openPopup', 'openSidebar', 'contextMenu', 'showHyperlinkPopup']
 
 const UI: ExcalidrawProps['UIOptions'] = { canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } }
 
@@ -230,6 +235,12 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
   useEffect(() => {
     handleRef.current = {
       save: () => flush.current(),
+      busy() {
+        const s = api.current?.getAppState() as Record<string, unknown> | undefined
+        if (!s) return false
+        const tool = (s.activeTool as { type?: string } | undefined)?.type
+        return (tool !== undefined && tool !== 'selection') || Object.keys((s.selectedElementIds as object | undefined) ?? {}).length > 0 || ESCAPE_TAKERS.some((k) => !!s[k])
+      },
       async picture() {
         const elements = api.current?.getSceneElements() ?? []
         if (!api.current || !elements.length) return null

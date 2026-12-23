@@ -6,6 +6,7 @@ import { IMPORT_ACCEPT, readTasksFile } from '@/features/tasks/export/files'
 import { useDragSort } from '@/features/tasks/hooks/useDragSort'
 import type { Task } from '@/features/tasks/types'
 import { useT } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
 import { pad2 } from '@/shared/lib/format'
 import { openFilePicker, pickingFile } from '@/shared/lib/filePicker'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
@@ -67,6 +68,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
   // Once any task has a priority, every row keeps room for the tag, so the titles line up.
   const tagSlot = tasks.some((k) => k.priority)
   const closeOnExit = useEffectEvent(onClose)
+  useBackLayer(true, onClose)
 
   if (tasks !== seen) {
     setSeen(tasks)
