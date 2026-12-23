@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_ACCENT, hexToRgb, isHex, onAccent } from './accent'
+import { ACCENT_NAMES, ACCENTS, DEFAULT_ACCENT, hexToRgb, isHex, onAccent } from './accent'
 import { loadPrefs, PREFS_KEY } from './prefs'
 
 describe('accent', () => {
+  it('every quick pick has its own name in both languages, by colour and not by position', () => {
+    for (const lang of ['es', 'en'] as const) expect(new Set(ACCENTS.map((c) => ACCENT_NAMES[c][lang])).size).toBe(ACCENTS.length)
+    expect(ACCENT_NAMES[DEFAULT_ACCENT]).toEqual({ es: 'Violeta', en: 'Violet' })
+    expect(ACCENT_NAMES['#ff4b1f'].es).toBe('Naranja')
+  })
+
   it('only accepts #rrggbb', () => {
     expect(isHex('#ff4b1f')).toBe(true)
     expect(isHex('#FF4B1F')).toBe(true)

@@ -221,6 +221,20 @@
   }
 }
 
+/* A long list scrolls under them: the field for a new task and the undo notice stay at the bottom of the panel. */
+.tk-new,
+.tasks-undo {
+  position: sticky;
+  /* --pin: how far below the panel's padding its real edge is (the Christmas tree adds padding there) */
+  bottom: var(--pin, 0px);
+  z-index: 1;
+  background: var(--bg);
+}
+
+.tasks:has(> .tasks-undo) .tk-new {
+  bottom: calc(var(--pin, 0px) + 33px);
+}
+
 .tk-edit,
 .tk-new input {
   width: 100%;

@@ -24,6 +24,7 @@ import { createLowlight } from 'lowlight'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useT, type Key } from '@/i18n'
 import { openFilePicker } from '@/shared/lib/filePicker'
+import { plain } from '@/shared/lib/format'
 import Icon, { type IconName } from '@/shared/ui/Icon'
 import { resolveImage, saveImage } from './imageStore'
 import './editor.css'
@@ -288,8 +289,9 @@ export default function RichEditor({ value, onChange, onBlur, onImageFailed, lab
     }
   }, [menuOpen, editor])
 
-  const q = slash?.query.trim().toLowerCase() ?? ''
-  const items = q ? BLOCKS.filter((b) => `${t(b.label)} ${t(b.desc)}`.toLowerCase().includes(q)) : BLOCKS
+  // "/cod" finds "Código": typed in a hurry, the accents are the first thing left out.
+  const q = plain(slash?.query.trim() ?? '')
+  const items = q ? BLOCKS.filter((b) => plain(`${t(b.label)} ${t(b.desc)}`).includes(q)) : BLOCKS
   const current = Math.min(active, Math.max(0, items.length - 1))
   // The key handler reads the menu through the ref; it is brought up to date after each render.
   useLayoutEffect(() => {

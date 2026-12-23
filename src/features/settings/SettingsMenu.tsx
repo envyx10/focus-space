@@ -3,7 +3,7 @@ import { LANDING_ON } from '@/features/auth/flags'
 import type { ChannelId } from '@/features/audio/channels'
 import { playing } from '@/features/audio/mixLink'
 import { useShareMix } from '@/features/audio/useShareMix'
-import { ACCENTS } from '@/features/prefs/accent'
+import { ACCENT_NAMES, ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES, type Prefs, type TextScale } from '@/features/prefs/prefs'
 import { formatDuration, rangeMs, streak, type Stats } from '@/features/stats/stats'
 import { chime, CHIMES, notificationsAllowed, notificationsSupported, type Chime } from '@/features/timer/alerts'
@@ -186,7 +186,7 @@ export default function SettingsMenu(p: Props) {
               <span>{t('settings.accent')}</span>
               <span className="set-accent" role="group" aria-label={t('settings.accent')}>
                 {ACCENTS.map((c) => (
-                  <button key={c} className="set-swatch" style={{ background: c }} aria-label={c} aria-pressed={prefs.accent === c} onClick={() => p.onAccent(c)} />
+                  <button key={c} className="set-swatch" style={{ background: c }} aria-label={ACCENT_NAMES[c][lang]} title={ACCENT_NAMES[c][lang]} aria-pressed={prefs.accent === c} onClick={() => p.onAccent(c)} />
                 ))}
                 {/* A "+" square, not a colour square: it must not read as one more preset. A custom accent fills it. */}
                 <label className="set-swatch set-color" title={t('settings.accentCustom')} data-on={!ACCENTS.some((c) => c === prefs.accent) || undefined}>
@@ -248,7 +248,7 @@ export default function SettingsMenu(p: Props) {
               <div>
                 <dt>{t('settings.today')}</dt>
                 <dd>
-                  {formatDuration(today?.focusMs ?? 0)} · {t('settings.sessions', { n: today?.sessions ?? 0 })}
+                  {formatDuration(today?.focusMs ?? 0)} · {t(today?.sessions === 1 ? 'settings.session' : 'settings.sessions', { n: today?.sessions ?? 0 })}
                 </dd>
               </div>
               <div>

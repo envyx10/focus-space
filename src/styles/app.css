@@ -191,10 +191,10 @@ button {
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 @media (hover: hover) {
@@ -272,18 +272,33 @@ button {
   inset: -9px -6px -3px;
 }
 
-/* Muted: the header button turns accent, and the sound controls dim so it reads at a glance. */
+/* Muted: the header button turns accent, and the sound controls dim so it reads at a glance. Each control, not the
+   mixer around them: an opacity there would reach the menus that open from it, and the tasks would show through. */
 .app[data-muted] .hd-mute {
   color: var(--accent);
 }
 
-.mixer,
+.mx-slider,
+.mx-variant,
+.mx-name > .pk-trigger,
+.mx-name > span,
+.mx-rail-btn,
 .pl-vol {
   transition: opacity 0.2s;
 }
 
-.app[data-muted] .mixer,
+.app[data-muted] .mx-slider,
+.app[data-muted] .mx-variant,
+.app[data-muted] .mx-name > .pk-trigger,
+.app[data-muted] .mx-name > span,
+.app[data-muted] .mx-rail-btn,
 .app[data-muted] .pl-vol {
   opacity: 0.3;
+}
+
+/* A region with a menu open comes above the others and the seasonal drawing (z 1, later in the page): a menu's own
+   z-index only counts inside its region. */
+.app > section:has([aria-expanded='true']) {
+  z-index: 2;
 }
 

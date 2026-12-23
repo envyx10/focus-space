@@ -91,8 +91,8 @@ describe('SettingsMenu', () => {
 
   it('the accent colour comes from a swatch or the colour input', async () => {
     const f = setup()
-    expect(screen.getByRole('button', { name: '#a78bfa' })).toHaveAttribute('aria-pressed', 'true')
-    await userEvent.click(screen.getByRole('button', { name: '#38bdf8' }))
+    expect(screen.getByRole('button', { name: 'Violeta' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Cielo' }))
     expect(f.onAccent).toHaveBeenCalledWith('#38bdf8')
     fireEvent.change(screen.getByLabelText('Elegir otro color'), { target: { value: '#123ABC' } })
     expect(f.onAccent).toHaveBeenCalledWith('#123abc')
@@ -142,5 +142,10 @@ describe('SettingsMenu', () => {
     expect(screen.getByText('1 h 25 · 3 sesiones')).toBeInTheDocument()
     expect(screen.getByText('1 h 50')).toBeInTheDocument()
     expect(screen.getByText('2 días')).toBeInTheDocument()
+  })
+
+  it('one session is "1 sesión", not "1 sesiones"', () => {
+    setup({ stats: { '2026-10-30': { focusMs: 25 * MIN, sessions: 1 } } })
+    expect(screen.getByText(/· 1 sesión$/)).toBeInTheDocument()
   })
 })

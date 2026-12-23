@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { ACCENTS } from '@/features/prefs/accent'
-import { ACCENT_NAMES, setAccent, useAccent } from '~/accent'
+import { accentName, setAccent, useAccent } from '~/accent'
 import { field, type SceneId } from '~/field/scenes'
 import Sound from './Sound'
 import { tr } from '~/i18n'
@@ -141,8 +141,8 @@ function Accents() {
   const accent = useAccent()
   return (
     <div className="dots" role="radiogroup" aria-label={tr('Color de resalte', 'Accent color')}>
-      {ACCENTS.map((hex, i) => (
-        <button key={hex} type="button" role="radio" aria-checked={accent === hex} aria-label={ACCENT_NAMES[i]} className="dot" style={{ background: hex }} onClick={() => setAccent(hex)} />
+      {ACCENTS.map((hex) => (
+        <button key={hex} type="button" role="radio" aria-checked={accent === hex} aria-label={accentName(hex)} className="dot" style={{ background: hex }} onClick={() => setAccent(hex)} />
       ))}
     </div>
   )

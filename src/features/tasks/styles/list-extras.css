@@ -10,8 +10,12 @@
 .tasks-undo {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  /* the height .tk-new stands on while both are pinned (list-rows.css) */
+  height: 33px;
   margin: 14px 0 0;
-  padding: 8px 0;
+  padding: 0;
   border-top: 1px solid var(--line);
   font-size: 12px;
 }

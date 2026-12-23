@@ -7,7 +7,7 @@ import type { Ambient } from '@/features/audio/useAmbient'
 import type { AuthSession } from '@/features/auth/useSession'
 import FeedbackCard from '@/features/notices/FeedbackCard'
 import { FEEDBACK_ON } from '@/features/notices/survey'
-import { ACCENTS } from '@/features/prefs/accent'
+import { ACCENT_NAMES, ACCENTS } from '@/features/prefs/accent'
 import { TEXT_SCALES } from '@/features/prefs/prefs'
 import { isCustomized, MIN, presetIndex, PRESETS, REPO_URL, SCALE_LABEL } from '@/features/settings/options'
 import ShortcutList from '@/features/settings/ShortcutList'
@@ -73,7 +73,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
             <span className="m-rowset-label">{t('settings.accent')}</span>
             <span className="m-swatches" role="group" aria-label={t('settings.accent')}>
               {ACCENTS.map((c) => (
-                <button key={c} className="m-swatch" style={{ background: c }} aria-label={c} aria-pressed={prefs.accent === c} onClick={() => ambient.setAccent(c)} />
+                <button key={c} className="m-swatch" style={{ background: c }} aria-label={ACCENT_NAMES[c][lang]} aria-pressed={prefs.accent === c} onClick={() => ambient.setAccent(c)} />
               ))}
               <label className="m-swatch is-custom" title={t('settings.accentCustom')}>
                 <input type="color" value={prefs.accent} aria-label={t('settings.accentCustom')} onChange={(e) => ambient.setAccent(e.target.value.toLowerCase())} />
