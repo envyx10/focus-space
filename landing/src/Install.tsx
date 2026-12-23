@@ -109,7 +109,7 @@ const COMPARE: [what: string, tab: string, webApp: string, desktop: string][] = 
   [
     tr('Tus tareas', 'Your tasks'),
     tr('En el navegador. Si borras los datos del sitio, se van', 'In the browser. Clear the site’s data and they are gone'),
-    tr('En el mismo navegador, las mismas que en la pestaña', 'In that same browser, the same ones as in the tab'),
+    tr('En el navegador con el que la instalaste. En Chrome y Edge, las mismas que en la pestaña', 'In the browser you installed it with. In Chrome and Edge, the same ones as in the tab'),
     tr('En tu equipo, aparte de las de la web', 'On your computer, apart from the web’s'),
   ],
   [
@@ -266,8 +266,8 @@ export default function Install() {
             </dt>
             <dd className="body">
               {tr(
-                <>Está también en el menú del navegador (los tres puntos de arriba a la derecha). En Chrome: <b>«Enviar, guardar y compartir»</b> y <b>«Instalar página como aplicación…»</b>. En Edge: <b>«Más herramientas»</b>, <b>«Aplicaciones»</b> e <b>«Instala este sitio como una aplicación»</b>.</>,
-                <>It is also in the browser’s menu (the three dots at the top right). In Chrome: <b>“Cast, save, and share”</b>, then <b>“Install page as app…”</b>. In Edge: <b>“More tools”</b>, <b>“Apps”</b>, then <b>“Install this site as an app”</b>.</>,
+                <>Está también en el menú del navegador (los tres puntos de arriba a la derecha). En Chrome: <b>«Enviar, guardar y compartir»</b> y la opción de instalar, que se llama <b>«Instalar Focus/Space…»</b> o <b>«Instalar página como aplicación…»</b>. En Edge: <b>«Más herramientas»</b>, <b>«Aplicaciones»</b> e <b>«Instala este sitio como una aplicación»</b>.</>,
+                <>It is also in the browser’s menu (the three dots at the top right). In Chrome: <b>“Cast, save, and share”</b>, then the install entry, named <b>“Install Focus/Space…”</b> or <b>“Install page as app…”</b>. In Edge: <b>“More tools”</b>, <b>“Apps”</b>, then <b>“Install this site as an app”</b>.</>,
               )}
             </dd>
           </div>
@@ -277,8 +277,8 @@ export default function Install() {
             </dt>
             <dd className="body">
               {tr(
-                <>Firefox para Windows, desde la versión 143, la añade a la barra de tareas con el icono de apps web de su barra de direcciones. En Android, Chrome la instala desde su menú. En iPhone: Safari, <b>«Compartir»</b> y <b>«Añadir a pantalla de inicio»</b>.</>,
-                <>Firefox for Windows, from version 143, adds it to the taskbar with the web apps icon in its address bar. On Android, Chrome installs it from its menu. On iPhone: Safari, <b>“Share”</b>, then <b>“Add to Home Screen”</b>.</>,
+                <>Firefox para Windows (versión 143 o posterior; 150 si viene de Microsoft Store): con la web abierta, el botón de aplicaciones web de la barra de direcciones la pone en la barra de tareas. En Android, Chrome la instala desde su menú. En iPhone: Safari, <b>«Compartir»</b> y <b>«Añadir a pantalla de inicio»</b>.</>,
+                <>Firefox for Windows (version 143 or later; 150 if it came from the Microsoft Store): with the web open, the web apps button in the address bar puts it on the taskbar. On Android, Chrome installs it from its menu. On iPhone: Safari, <b>“Share”</b>, then <b>“Add to Home Screen”</b>.</>,
               )}
             </dd>
           </div>
