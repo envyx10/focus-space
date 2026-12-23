@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { APP_PATH } from '@/shared/lib/appPath'
 
 /** The sign-in page's address. The server and Netlify answer any path with the app, which shows the page here. */
 export const LOGIN_PATH = '/login'
@@ -38,7 +39,7 @@ export function useLoginRoute(returnError: string | null) {
     // Opened from the app: going back keeps the history tidy. Landed on /login directly: replace it with the app.
     if ((history.state as { login?: boolean } | null)?.login) history.back()
     else {
-      history.replaceState(null, '', '/' + location.search + location.hash)
+      history.replaceState(null, '', APP_PATH + location.search + location.hash)
       setOpen(false)
     }
   }, [])

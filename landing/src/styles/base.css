@@ -153,6 +153,10 @@ ul {
   font-style: normal;
   color: #5e5d58;
 }
+/* the second sentence of a headline goes down whole, not cut after its first word */
+:is(#rhythm-title, #breathe-title) em {
+  display: inline-block;
+}
 .body {
   color: var(--muted);
   font-size: 16px;

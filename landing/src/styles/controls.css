@@ -41,6 +41,19 @@
 .link:hover {
   color: var(--fg);
 }
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.link:hover {
+  color: var(--fg);
+}
 
 .seg {
   display: inline-flex;

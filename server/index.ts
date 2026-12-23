@@ -10,6 +10,7 @@
  *   BACKUP_DAYS    daily copies of the database to keep next to it (7; 0 for none)
  *   TRUST_PROXY    0 when no proxy is in front, so nobody makes up their own address (1)
  *   SURVEY         1 to show the ideas survey and store its answers (off)
+ *   LANDING_HOME   1 to have the landing at / (off: the app is there); the app is at /app either way
  */
 import { stat } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
@@ -62,7 +63,7 @@ const accounts = await open().catch((err: unknown) => {
   return null
 })
 const survey = process.env.SURVEY === '1'
-const app = createApp({ store, files, accounts, survey, downloads: downloadsFrom(DOWNLOADS_DIR), accountsFailed })
+const app = createApp({ store, files, accounts, survey, downloads: downloadsFrom(DOWNLOADS_DIR), landingHome: process.env.LANDING_HOME === '1', accountsFailed })
 if (DATABASE_PATH !== ':memory:') startBackups(DATABASE_PATH, BACKUP_DAYS)
 // Two copies are enough of these, which weigh far more.
 if (media && MEDIA_PATH !== ':memory:') startBackups(MEDIA_PATH, Math.min(BACKUP_DAYS, 2), 'backups-media')

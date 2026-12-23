@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { APP_URL, DESKTOP, OFFER, PRIVACY_URL, REPO_URL } from '~/config'
 import { gsap, MOTION } from '~/motion/gsap'
+import { LANG, setLang, tr } from '~/i18n'
 
 /** The close: the name, set as large and heavy as the screen allows, and the way in. */
 export default function Enter() {
@@ -33,22 +34,23 @@ export default function Enter() {
       <div className="enter__row">
         <div className="stack">
           <p className="lbl" data-reveal>
-            [ 08 ] Entra
+            {tr('[ 08 ] Entra', '[ 08 ] Come in')}
           </p>
           <p className="h-l" data-reveal>
-            Entra en <em>tu espacio.</em>
+            {tr(<>Entra en <em>tu espacio.</em></>, <>Come into <em>your space.</em></>)}
           </p>
           <p className="body" data-reveal>
-            Sin cuenta. En una pestaña, sin instalar nada{DESKTOP && ', o en tu escritorio si la quieres siempre a mano'}.
+            {tr('Sin cuenta. En una pestaña, sin instalar nada', 'No account. In a tab, with nothing to install')}
+            {DESKTOP && tr(', o en tu escritorio si la quieres siempre a mano', ', or on your desktop if you want it always at hand')}.
           </p>
         </div>
         <div className="enter__actions" data-reveal>
           <a className="box box--solid" href={APP_URL}>
-            <span className="tri" aria-hidden="true" /> Abrir Focus/Space
+            <span className="tri" aria-hidden="true" /> {tr('Abrir Focus/Space', 'Open Focus/Space')}
           </a>
           {OFFER && (
             <a className="box" href={OFFER.url}>
-              Descargar para {OFFER.system}
+              {tr('Descargar para', 'Download for')} {OFFER.system}
             </a>
           )}
         </div>
@@ -59,62 +61,70 @@ export default function Enter() {
           <p className="footer__mark">
             FOCUS<span className="accent">/</span>SPACE
           </p>
-          <p className="body">Una sala tranquila para concentrarte, en una pestaña{DESKTOP && ' o en tu escritorio'}. Hecha para sesiones largas.</p>
+          <p className="body">
+            {tr('Una sala tranquila para concentrarte, en una pestaña', 'A quiet room to focus in, right in a tab')}
+            {DESKTOP && tr(' o en tu escritorio', ' or on your desktop')}. {tr('Hecha para sesiones largas.', 'Made for long sessions.')}
+          </p>
         </div>
         <div className="footer__cell">
-          <p className="lbl">[ Entrar ]</p>
+          <p className="lbl">{tr('[ Entrar ]', '[ Come in ]')}</p>
           <ul className="footer__list">
             <li>
               <a className="link" href={APP_URL}>
-                Abrir la app ↗
+                {tr('Abrir la app ↗', 'Open the app ↗')}
               </a>
             </li>
             <li>
               <a className="link" href="#desktop">
-                App de escritorio{!DESKTOP && ' (pronto)'}
+                {tr('App de escritorio', 'Desktop app')}
+                {!DESKTOP && tr(' (pronto)', ' (soon)')}
               </a>
             </li>
             <li>
               <a className="link" href={REPO_URL}>
-                Código en GitHub ↗
+                {tr('Código en GitHub ↗', 'Code on GitHub ↗')}
               </a>
             </li>
             <li>
               <a className="link" href={`${REPO_URL}/issues`}>
-                Ideas y errores ↗
+                {tr('Ideas y errores ↗', 'Ideas and bugs ↗')}
               </a>
             </li>
           </ul>
         </div>
         <div className="footer__cell">
-          <p className="lbl">[ Hecha con ]</p>
+          <p className="lbl">{tr('[ Hecha con ]', '[ Made with ]')}</p>
           <ul className="footer__list">
             <li>React · Three.js + GLSL</li>
             <li>Web Audio API · Tauri</li>
-            <li>Sonidos CC0 de Freesound</li>
+            <li>{tr('Sonidos CC0 de Freesound', 'CC0 sounds from Freesound')}</li>
           </ul>
         </div>
         <div className="footer__cell">
-          <p className="lbl">[ Tus datos ]</p>
+          <p className="lbl">{tr('[ Tus datos ]', '[ Your data ]')}</p>
           <ul className="footer__list">
-            <li>Sin anuncios ni seguimiento</li>
-            <li>Visitas contadas de forma anónima</li>
-            <li>Tus datos, en tu navegador o en tu equipo</li>
+            <li>{tr('Sin anuncios ni seguimiento', 'No ads, no tracking')}</li>
+            <li>{tr('Visitas contadas de forma anónima', 'Visits counted anonymously')}</li>
+            <li>{tr('Tus datos, en tu navegador o en tu equipo', 'Your data, in your browser or on your computer')}</li>
             <li>
               <a className="link" href={PRIVACY_URL}>
-                Privacidad ↗
+                {tr('Privacidad ↗', 'Privacy ↗')}
               </a>
             </li>
-            <li>Español · English</li>
+            <li>
+              <button type="button" className="link footer__lang" lang={tr('en', 'es')} onClick={() => setLang(LANG === 'es' ? 'en' : 'es')}>
+                {tr('View in English', 'Ver en español')}
+              </button>
+            </li>
           </ul>
         </div>
         <div className="footer__base lbl">
           <span>© 2026 Pablo Gil Diaz</span>
           <a className="link" href={`${REPO_URL}/blob/main/LICENSE`}>
-            Licencia del código
+            {tr('Licencia del código', 'Code license')}
           </a>
           <a className="link" href="#top">
-            Volver arriba ↑
+            {tr('Volver arriba ↑', 'Back to the top ↑')}
           </a>
         </div>
       </footer>

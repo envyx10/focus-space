@@ -422,6 +422,20 @@ function withDownloads(files: Files, downloads: Downloads): Files {
   }
 }
 
+/** What an address of the app carries: a shared mix, a shortcut to a tab, the survey, a sign-in that came back refused. */
+const APP_PARAMS = ['mix', 'tab', 'survey', 'account']
+
+/**
+ * GET / when the landing is the home page, or null to answer as always. The app is at /app, and the links to it that
+ * were shared when it was here go on to it.
+ */
+async function home(req: Request, url: URL, files: Files): Promise<Response | null> {
+  if (url.pathname !== '/' || (req.method !== 'GET' && req.method !== 'HEAD')) return null
+  if (APP_PARAMS.some((name) => url.searchParams.has(name))) return new Response(null, { status: 302, headers: { location: `/app${url.search}`, 'cache-control': 'no-cache' } })
+  const landing = await files('/conoce/index.html')
+  return landing && sendFile(req, landing, 'no-cache')
+}
+
 async function staticFile(req: Request, url: URL, files: Files): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
@@ -465,6 +479,7 @@ export function createApp({
   accounts = null,
   survey = false,
   downloads = null,
+  landingHome = false,
   accountsFailed = false,
   limits = {
     reads: rateLimiter(READS_PER_MINUTE, 60_000),
@@ -480,6 +495,8 @@ export function createApp({
   /** Whether to ask for ideas: off unless the server is told so, since a published image is run by other people. */
   survey?: boolean
   downloads?: Downloads | null
+  /** Whether / is the landing: off, it is the app, as in the image other people run. The app is at /app either way. */
+  landingHome?: boolean
   /** Accounts were asked for and could not start: the health check says so, though the app goes on without them. */
   accountsFailed?: boolean
   limits?: AccountLimits
@@ -510,7 +527,7 @@ export function createApp({
     }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not-found' })
     const installer = downloads && (await download(req, url.pathname, downloads))
-    return installer || staticFile(req, url, pages)
+    return installer || (landingHome && (await home(req, url, pages))) || staticFile(req, url, pages)
   }
 
   return async function handle(req: Request, ip = ''): Promise<Response> {

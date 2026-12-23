@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { tr } from '~/i18n'
 
 /** Where a demo timer is: running towards `endsAt`, or stopped with `left` to go. */
 export type Demo = { endsAt: number | null; left: number }
@@ -30,7 +31,7 @@ export default function FloatTimer({ demo, onToggle }: { demo: Demo; onToggle: (
   const running = demo.endsAt !== null
   return (
     <div className="float" data-running={running || undefined}>
-      <button type="button" className="float__play" aria-label={running ? 'Pausar el temporizador de muestra' : 'Iniciar el temporizador de muestra'} onClick={onToggle}>
+      <button type="button" className="float__play" aria-label={running ? tr('Pausar el temporizador de muestra', 'Pause the sample timer') : tr('Iniciar el temporizador de muestra', 'Start the sample timer')} onClick={onToggle}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d={running ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l14 8-14 8z'} />
         </svg>

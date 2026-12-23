@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { CHANNELS } from '@/features/audio/channels'
 import { STATIONS, stationGroup, stepStation } from '@/features/lofi/useYouTubeLofi'
 import { MAX_SCENES } from '@/features/prefs/prefs'
+import { tr } from '~/i18n'
 
 // The mix in the app's own screenshots: rain at the window, fire in the hearth, the blue-switch keyboard.
 const MIX: [string, string, number][] = [
-  ['Lluvia', 'Ventana', 45],
-  ['Fuego', 'Chimenea', 20],
-  ['Café', 'Cafetería', 0],
-  ['Viento', 'Bosque', 0],
-  ['Teclado', 'Cherry azul', 30],
+  [tr('Lluvia', 'Rain'), tr('Ventana', 'Window'), 45],
+  [tr('Fuego', 'Fire'), tr('Chimenea', 'Fireplace'), 20],
+  ['Café', tr('Cafetería', 'Coffee shop'), 0],
+  [tr('Viento', 'Wind'), tr('Bosque', 'Forest'), 0],
+  [tr('Teclado', 'Keyboard'), tr('Cherry azul', 'Cherry blue'), 30],
 ]
 
 const VARIANTS = CHANNELS.reduce((n, c) => n + c.variants.length, 0)
@@ -26,15 +27,15 @@ function Radio() {
   return (
     <div className="radio">
       <div className="radio__row">
-        <span className="radio__live">Radio — en directo</span>
+        <span className="radio__live">{tr('Radio — en directo', 'Radio — live')}</span>
         <span className="radio__state">
-          En pausa
+          {tr('En pausa', 'Paused')}
           <span className="radio__step">
-            <button type="button" aria-label="Emisora anterior" onClick={() => setI(stepStation(i, -1))}>
+            <button type="button" aria-label={tr('Emisora anterior', 'Previous station')} onClick={() => setI(stepStation(i, -1))}>
               ‹
             </button>
-            <button type="button" aria-label={`Cambiar de emisora. Ahora: ${st.name}`} onClick={() => setI(stepStation(i, 1))}>
-              Emisora {pos + 1}/{count} <span aria-hidden="true">›</span>
+            <button type="button" aria-label={`${tr('Cambiar de emisora. Ahora', 'Change station. Now')}: ${st.name}`} onClick={() => setI(stepStation(i, 1))}>
+              {tr('Emisora', 'Station')} {pos + 1}/{count} <span aria-hidden="true">›</span>
             </button>
           </span>
         </span>
@@ -62,12 +63,15 @@ export default function Sound({ state }: { state: string }) {
   return (
         <div className={`fz fz--sound${state}`} data-step="f-sound" data-reveal>
           <div className="mixhead">
-            <p className="lbl">{'>>> Sonido'}</p>
+            <p className="lbl">{tr('>>> Sonido', '>>> Sound')}</p>
             <h3 className="h-s">
-              Tu propio fondo, <em>mezclado a mano.</em>
+              {tr(<>Tu propio fondo, <em>mezclado a mano.</em></>, <>Your own background, <em>mixed by hand.</em></>)}
             </h3>
             <p className="body">
-              {CHANNELS.length} canales, {VARIANTS} variantes. Guarda {MAX_SCENES} mezclas o compártelas con un enlace.
+              {tr(
+                `${CHANNELS.length} canales, ${VARIANTS} variantes. Guarda ${MAX_SCENES} mezclas o compártelas con un enlace.`,
+                `${CHANNELS.length} channels, ${VARIANTS} variants. Save ${MAX_SCENES} mixes or share them with a link.`,
+              )}
             </p>
           </div>
           <ul className="mix">

@@ -10,6 +10,8 @@ What changes for the people who use Focus/Space or run their own copy. Versions 
 - The Santa hat no longer covers the Reset button; small buttons are easier to hit and greys easier to read.
 - The page at `/conoce` is redrawn: the rhythm as a time line with real hours, the shortcuts on a keyboard you can press, questions and answers side by side, and a look at the desktop app on its way.
 - Pressing next twice quickly no longer stops the radio.
+- The page that tells what Focus/Space is, also in English: in the browser's language, or the one picked there or in the app.
+- The app's address is now `/app`. If you run your own copy, it is still at `/` too; with `LANDING_HOME=1`, `/` shows the page that tells what Focus/Space is.
 
 ## 1.2.1 · 2026-12-22
 

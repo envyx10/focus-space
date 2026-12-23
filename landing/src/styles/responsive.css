@@ -1,7 +1,7 @@
 /* ---------- tablet & phone ---------- */
 
 @media (max-width: 1100px) {
-  .chrome__nav .link:not(.chrome__app) {
+  .chrome__nav .link:not(.chrome__app, .chrome__lang) {
     display: none;
   }
   .notes,
