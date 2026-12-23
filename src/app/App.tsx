@@ -17,10 +17,10 @@ import { useI18n } from '@/i18n'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useShortcuts } from '@/shared/hooks/useShortcuts'
 import { formatCountdown, formatTime } from '@/shared/lib/format'
-import { coverScene } from '@/features/visual/cover'
 import Boundary, { Broken } from '@/shared/ui/Boundary'
 import DesktopApp from './desktop/DesktopApp'
 import { useAppState } from './hooks/useAppState'
+import { coverScene } from '@/features/visual/cover'
 import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
 
 // The phone shell is its own chunk: desktop never downloads it, phones fetch it right after the first paint.
