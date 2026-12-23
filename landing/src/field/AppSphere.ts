@@ -3,7 +3,8 @@ import { GPUComputationRenderer } from 'three/examples/jsm/misc/GPUComputationRe
 import { hexToRgb } from '@/features/prefs/accent'
 import { CAMERA_Z, COUNT, FOV, SIDE, STEP, scattered, sphereTexture } from '@/features/visual/particles'
 import { particleFragment as appFragment, particleVertex } from '@/features/visual/shaders/particles'
-import { follow, smooth } from '@/features/visual/sphereMath'
+import { eased, follow, smooth, stepsFor } from '@/features/visual/sphereMath'
+import { frameDue } from '@/features/visual/frameGate'
 import { field, type SceneId } from './scenes'
 import { positionShader, velocityShader } from './sim'
 
@@ -110,7 +111,15 @@ export function mountSphere(host: HTMLElement): (() => void) | null {
 
   const gentle = matchMedia('(prefers-reduced-motion: reduce)')
   const half = { w: 1, h: 1 }
+  // With reduced motion the sphere is a still picture: what the one on screen shows (place, size, colour), so it is
+  // drawn again only when that changes. Empty: draw.
+  let shown = ''
+  // Nothing of it on screen (the chapters that leave the stage to the words), and the canvas already wiped.
+  let blank = false
   const resize = () => {
+    // a canvas loses its picture when its size changes
+    shown = ''
+    blank = false
     const pr = Math.min(devicePixelRatio || 1, 2)
     renderer.setPixelRatio(pr)
     renderer.setSize(innerWidth, innerHeight, false)
@@ -141,21 +150,30 @@ export function mountSphere(host: HTMLElement): (() => void) | null {
   let spin = 0
   let raf = 0
   let last = performance.now()
+  // simulation steps left over from the pictures before (see stepsFor)
+  let owed = 0
 
   const step = (t: number) => {
     sim.uTime.value = t
     gpu.compute()
   }
-  if (gentle.matches) {
+  /** Straight onto the shape, instead of gathering into it. */
+  const settle = () => {
     sim.uStir.value = 0
     for (let i = 0; i < 240; i++) step(i * STEP)
+    uniforms.uIntro.value = 1
   }
 
   const frame = (ms: number) => {
     raf = requestAnimationFrame(frame)
     if (document.hidden) return void (last = ms)
+    // 30 pictures a second, as in the app, whatever the screen's refresh rate
+    if (!frameDue(ms - last)) return
     const dt = Math.min(0.1, (ms - last) / 1000)
     last = ms
+    // what eased a little on every frame of a 60 Hz screen covers the frames this picture stands for
+    const frames = dt * 60
+    // asked on every frame: the setting can change with the page open
     const calm = gentle.matches
     const place = PLACES[field.scene]
 
@@ -176,23 +194,37 @@ export function mountSphere(host: HTMLElement): (() => void) | null {
       where.set = true
     }
     where.vis += ((place ? 1 : 0) - where.vis) * (calm ? 1 : 1 - Math.exp(-dt * 3))
-    if (where.vis < 0.01 && !place) return void renderer.clear()
+    if (where.vis < 0.01 && !place) {
+      // wiped once, then nothing is drawn until a chapter brings it back
+      if (!blank) renderer.clear()
+      blank = true
+      shown = ''
+      return
+    }
+    blank = false
+    // Reduced motion: no current, no turning, no hand in the water. It still changes place and size with the chapter
+    // (at once), and swells with the breathing guide, which is opened on purpose.
+    const picture = calm ? [where.x, where.y, where.r, where.vis].map((n) => n.toFixed(4)).join() + field.accent : ''
+    if (calm && picture === shown) return
+    shown = picture
 
     const t = ms / 1000
-    // no sound on the page: the app's idle breath, a slow swell of the current
-    const goal = { bass: calm ? 0.04 : (0.5 + 0.5 * Math.sin(t * 0.5)) * 0.15, high: 0.04 }
-    lv.bass = follow(lv.bass, goal.bass)
-    lv.high = follow(lv.high, goal.high)
-    sim.uFlow.value = 0.14 + lv.bass * 0.9 + lv.high * 0.3
-    sim.uStir.value *= Math.pow(0.35, dt)
-    sim.uTrail.value += ((place?.trail && !calm ? 1 : 0) - sim.uTrail.value) * 0.05
-    uniforms.uIntro.value = Math.min(1, uniforms.uIntro.value + dt / 2.5)
-
-    if (!calm) {
-      tilt.x = smooth(tilt.x, hand.inside ? hand.x * 0.3 : 0)
-      tilt.y = smooth(tilt.y, hand.inside ? -hand.y * 0.18 : 0)
+    if (calm) {
+      if (uniforms.uIntro.value < 1) settle()
+      sim.uPush.value = 0
+    } else {
+      // no sound on the page: the app's idle breath, a slow swell of the current
+      const goal = { bass: (0.5 + 0.5 * Math.sin(t * 0.5)) * 0.15, high: 0.04 }
+      lv.bass = follow(lv.bass, goal.bass, frames)
+      lv.high = follow(lv.high, goal.high, frames)
+      sim.uFlow.value = 0.14 + lv.bass * 0.9 + lv.high * 0.3
+      sim.uStir.value *= Math.pow(0.35, dt)
+      sim.uTrail.value += ((place?.trail ? 1 : 0) - sim.uTrail.value) * eased(0.05, frames)
+      uniforms.uIntro.value = Math.min(1, uniforms.uIntro.value + dt / 2.5)
+      tilt.x = smooth(tilt.x, hand.inside ? hand.x * 0.3 : 0, frames)
+      tilt.y = smooth(tilt.y, hand.inside ? -hand.y * 0.18 : 0, frames)
+      spin += dt * (0.08 + lv.bass * 0.12)
     }
-    spin += dt * (0.08 + lv.bass * 0.12)
     points.position.set(where.x, where.y, 0)
     points.scale.setScalar(where.r)
     points.rotation.set(0.35 + tilt.y, spin + tilt.x, 0)
@@ -201,16 +233,19 @@ export function mountSphere(host: HTMLElement): (() => void) | null {
     // the trail blows to the right of the screen whatever way the sphere has turned
     sim.uTrailDir.value.set(1, 0.08, 0).transformDirection(inverse)
 
-    const moving = !calm && hand.inside && ms - hand.moved < 700
-    sim.uPush.value += ((moving ? 1 : 0) - sim.uPush.value) * 0.08
-    if (sim.uPush.value > 0.01) {
-      ray.set(hand.x, hand.y, 0.5).unproject(camera).sub(camera.position).normalize()
-      sim.uPointer.value.copy(camera.position).addScaledVector(ray, -camera.position.z / ray.z)
-      points.worldToLocal(sim.uPointer.value)
+    if (!calm) {
+      const moving = hand.inside && ms - hand.moved < 700
+      sim.uPush.value += ((moving ? 1 : 0) - sim.uPush.value) * eased(0.08, frames)
+      if (sim.uPush.value > 0.01) {
+        ray.set(hand.x, hand.y, 0.5).unproject(camera).sub(camera.position).normalize()
+        sim.uPointer.value.copy(camera.position).addScaledVector(ray, -camera.position.z / ray.z)
+        points.worldToLocal(sim.uPointer.value)
+      }
+      // as many fixed steps as the time gone asks for (two per picture at 30 a second): the speed of a 60 Hz screen
+      const { steps, carry } = stepsFor(owed + dt / STEP)
+      owed = carry
+      for (let i = 0; i < steps; i++) step(t)
     }
-
-    const steps = Math.max(1, Math.min(4, Math.round(dt / STEP)))
-    for (let i = 0; i < steps; i++) step(t)
     const pr = Math.min(devicePixelRatio || 1, 2)
     // dots grow with the sphere, as in the app, so it stays as dense at any size
     uniforms.uPixelRatio.value = pr * 1.08 * Math.max(0.7, where.r / 0.72)
