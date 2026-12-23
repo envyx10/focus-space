@@ -38,12 +38,13 @@ export function useShortcuts(handlers: ShortcutHandlers, letters = true): void {
   const lettersRef = useLatest(letters)
 
   useEffect(() => {
-    // Whether the focus is where the keyboard put it (Tab) or where a click left it. Until a pointer is used, the keyboard.
+    // Whether the focus is where the keyboard put it (Tab, an arrow key in a list) or where a click left it: decided
+    // when the focus moves, by what was used last. Until a pointer is used, the keyboard.
     let byKeyboard = true
-    const onPointer = () => (byKeyboard = false)
-    const onTab = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') byKeyboard = true
-    }
+    let pointerLast = false
+    const onPointer = () => (pointerLast = true)
+    const onAnyKey = () => (pointerLast = false)
+    const onFocus = () => (byKeyboard = !pointerLast)
     // Space pressed for the timer on a clicked button: letting the key go must not press that button too.
     const swallow = (e: KeyboardEvent) => {
       if (e.key !== ' ') return
@@ -85,12 +86,14 @@ export function useShortcuts(handlers: ShortcutHandlers, letters = true): void {
       }
     }
     addEventListener('keydown', onKey)
-    addEventListener('keydown', onTab, true)
+    addEventListener('keydown', onAnyKey, true)
     addEventListener('pointerdown', onPointer, true)
+    addEventListener('focusin', onFocus, true)
     return () => {
       removeEventListener('keydown', onKey)
-      removeEventListener('keydown', onTab, true)
+      removeEventListener('keydown', onAnyKey, true)
       removeEventListener('pointerdown', onPointer, true)
+      removeEventListener('focusin', onFocus, true)
       removeEventListener('keyup', swallow, true)
     }
   }, [ref, lettersRef])

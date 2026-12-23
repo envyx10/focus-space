@@ -94,6 +94,25 @@ describe('useShortcuts', () => {
     expect(getByLabelText('interruptor')).toBeChecked()
   })
 
+  it('Space on a button the arrow keys moved the focus to is that button\'s, though a click came first', async () => {
+    const h = fns()
+    const pressed = vi.fn()
+    function List() {
+      useShortcuts(h)
+      return (
+        <div>
+          <input aria-label="campo" onKeyDown={(e) => e.key === 'ArrowUp' && (e.currentTarget.nextElementSibling as HTMLElement).focus()} />
+          <button onClick={pressed}>borrar</button>
+        </div>
+      )
+    }
+    const { getByLabelText } = render(<List />)
+    await userEvent.click(getByLabelText('campo'))
+    await userEvent.keyboard('{ArrowUp} ')
+    expect(pressed).toHaveBeenCalledOnce()
+    expect(h.toggleTimer).not.toHaveBeenCalled()
+  })
+
   it('keeps working after the colour picker was used', async () => {
     const h = fns()
     const { getByLabelText } = render(<Host h={h} />)
