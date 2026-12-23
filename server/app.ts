@@ -318,10 +318,12 @@ const APP_PARAMS = ['mix', 'tab', 'survey', 'account']
 
 /**
  * GET / when the landing is the home page, or null to answer as always. The app is at /app, and the links to it that
- * were shared when it was here go on to it.
+ * were shared when it was here go on to it. The landing has this one address: /conoce, where it was, comes here.
  */
 async function home(req: Request, url: URL, files: Files): Promise<Response | null> {
-  if (url.pathname !== '/' || (req.method !== 'GET' && req.method !== 'HEAD')) return null
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null
+  if (/^\/conoce\/?$/.test(url.pathname)) return new Response(null, { status: 301, headers: { location: `/${url.search}`, 'cache-control': 'no-cache' } })
+  if (url.pathname !== '/') return null
   if (APP_PARAMS.some((name) => url.searchParams.has(name))) return new Response(null, { status: 302, headers: { location: `/app${url.search}`, 'cache-control': 'no-cache' } })
   const landing = await files('/conoce/index.html')
   return landing && sendFile(req, landing, 'no-cache')

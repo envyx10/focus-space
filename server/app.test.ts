@@ -237,7 +237,7 @@ describe('static files', () => {
 
   it('with the landing as the home page, / is the landing and the app is at /app', async () => {
     app = createApp({ store: { save() {}, ping() {} }, files, landingHome: true })
-    for (const path of ['/', '/?utm_source=x', '/conoce']) {
+    for (const path of ['/', '/?utm_source=x']) {
       const res = await get(path)
       expect(await res.text(), path).toBe('<!doctype html>landing')
       expect(res.headers.get('cache-control')).toBe('no-cache')
@@ -245,6 +245,15 @@ describe('static files', () => {
     for (const path of ['/app', '/app/', '/login', '/tasks/42']) expect(await (await get(path)).text(), path).toBe('<!doctype html>app')
     expect(await (await get('/privacy')).text()).toBe('<!doctype html>privacy')
     expect((await get('/', 'DELETE')).status).toBe(405)
+  })
+
+  it('with the landing as the home page, that is its only address: /conoce goes there, and its files stay', async () => {
+    app = createApp({ store: { save() {}, ping() {} }, files, landingHome: true })
+    for (const [path, to] of [['/conoce', '/'], ['/conoce/', '/'], ['/conoce?utm=x', '/?utm=x']]) {
+      const res = await get(path!)
+      expect([res.status, res.headers.get('location')], path).toEqual([301, to])
+    }
+    expect(await (await get('/conoce/assets/index-3c4d.js')).text()).toBe('landing js')
   })
 
   it('with the landing as the home page, the links to the app that were shared before still open it', async () => {

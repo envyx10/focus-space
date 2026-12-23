@@ -4,33 +4,21 @@ import { expect, it, vi } from 'vitest'
 const source = readFileSync('landing/public/entry.js', 'utf8')
 
 /** Where the landing sends the visitor on, or null when it stays. */
-function enter(address: string, { kept = [], installed = false, blocked = false }: { kept?: string[]; installed?: boolean; blocked?: boolean } = {}) {
+function enter(address: string, { installed = false, iphone = false } = {}) {
   const url = new URL(address, 'https://focus.example')
   const replace = vi.fn()
-  const storage = {
-    get length() {
-      if (blocked) throw new DOMException('no', 'SecurityError')
-      return kept.length
-    },
-    key: (i: number) => kept[i],
-  }
-  new Function('location', 'localStorage', 'matchMedia', 'navigator', source)({ pathname: url.pathname, hash: url.hash, search: url.search, replace }, storage, () => ({ matches: installed }), {})
+  new Function('location', 'matchMedia', 'navigator', source)({ pathname: url.pathname, hash: url.hash, search: url.search, replace }, () => ({ matches: installed }), { standalone: iphone })
   return replace.mock.calls[0]?.[0] ?? null
 }
 
-it('takes whoever already uses the app to it, and leaves the rest on the landing', () => {
-  expect(enter('/', { kept: ['other', 'focus-space:prefs'] })).toBe('/app')
-  expect(enter('/?utm=x', { kept: ['focus-space:tasks'] })).toBe('/app?utm=x')
+it('takes an installed app that opens at / to the app', () => {
   expect(enter('/', { installed: true })).toBe('/app')
-  expect(enter('/')).toBeNull()
-  expect(enter('/', { kept: ['other'] })).toBeNull()
-  expect(enter('/', { blocked: true })).toBeNull()
-  // picked on the landing itself
-  expect(enter('/', { kept: ['focus-space:lang'] })).toBeNull()
+  expect(enter('/?utm=x', { iphone: true })).toBe('/app?utm=x')
 })
 
-it('always shows the landing at /conoce, and at an address with a section', () => {
-  for (const address of ['/conoce', '/conoce/', '/#desktop']) expect(enter(address, { kept: ['focus-space:prefs'], installed: true }), address).toBeNull()
+it('is the landing for everyone in a browser, and at an address with a section', () => {
+  expect(enter('/')).toBeNull()
+  for (const address of ['/#top', '/#desktop', '/conoce']) expect(enter(address, { installed: true }), address).toBeNull()
 })
 
 it('runs before the page', () => {

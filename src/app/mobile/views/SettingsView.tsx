@@ -183,7 +183,7 @@ export default function SettingsView({ ambient, config: cfg, onConfig, stats, to
         <Group title={t('settings.about')}>
           <p className="m-rowset m-note">{t('settings.aboutNote')}</p>
           {LANDING_ON && (
-            <a className="m-rowset m-link" href="/conoce" target="_blank" rel="noopener">
+            <a className="m-rowset m-link" href="/conoce#top" target="_blank" rel="noopener">
               {t('settings.landing')}
             </a>
           )}
