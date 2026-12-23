@@ -136,6 +136,18 @@ button {
   color: var(--accent);
 }
 
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Immersion: only the clock and the sphere stay. */
 .app[data-immersive] > .region-header,
 .app[data-immersive] > .region-tasks,

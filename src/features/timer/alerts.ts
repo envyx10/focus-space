@@ -97,12 +97,21 @@ export function notifyPhase(title: string, body: string): void {
 
 const BASE_TITLE = 'Focus/Space'
 
-/** Puts the countdown in the tab title while it runs, so it is visible from any other tab; at rest, the page's full title. */
-export function useTabTitle(running: boolean, remainingMs: number, label: string, waiting: boolean): void {
+/**
+ * Puts the countdown in the tab title while it runs, so it is visible from any other tab, and keeps it there while
+ * paused ("En pausa · 12:30"), which is when one comes back looking for it; at rest, the page's full title.
+ */
+export function useTabTitle(running: boolean, remainingMs: number, label: string, waiting: boolean, paused = false): void {
   const t = useT()
   const clock = formatCountdown(remainingMs)
   useEffect(() => {
-    document.title = running ? `${clock} · ${label} — ${BASE_TITLE}` : waiting ? `● ${t('alert.ready', { phase: label })} — ${BASE_TITLE}` : t('app.title')
-  }, [running, clock, label, waiting, t])
+    document.title = running
+      ? `${clock} · ${label} — ${BASE_TITLE}`
+      : waiting
+        ? `● ${t('alert.ready', { phase: label })} — ${BASE_TITLE}`
+        : paused
+          ? `${t('status.paused')} · ${clock} · ${label} — ${BASE_TITLE}`
+          : t('app.title')
+  }, [running, clock, label, waiting, paused, t])
   useEffect(() => () => void (document.title = BASE_TITLE), [])
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useT } from '@/i18n'
 import { openLogin } from '@/features/auth/loginRoute'
 import Icon from '@/shared/ui/Icon'
@@ -39,6 +39,8 @@ type Props = {
   prioritize?: (id: string, priority: Priority | null) => Promise<void>
   /** Reorders the pending tasks high, medium, low, then none. */
   sortByPriority?: () => Promise<void>
+  /** The session's clock, for the full-screen view, which covers the panel that shows it. */
+  clock?: ReactNode
 }
 
 type Sort = { grip: ReturnType<ReturnType<typeof useDragSort>['handle']>; style?: CSSProperties; dragging: boolean; total: number }
@@ -151,7 +153,7 @@ function Row({ task, index, onDelete, sort, onOpen, tagSlot, ...a }: RowProps) {
   )
 }
 
-export default function TasksPanel({ tasks, synced, canSignIn = false, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, ...actions }: Props) {
+export default function TasksPanel({ tasks, synced, canSignIn = false, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, clock, ...actions }: Props) {
   const t = useT()
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => move?.(id, to))
@@ -328,6 +330,7 @@ export default function TasksPanel({ tasks, synced, canSignIn = false, saveError
           sortByPriority={canSort ? sortByPriority : undefined}
           addMany={addMany}
           initialId={openId}
+          clock={clock}
           onClose={() => setFull(false)}
         />
       )}

@@ -314,3 +314,17 @@
 .seg-row .seg button {
   flex: 1;
 }
+
+/* A break is not the focus clock with another small word: its label is a filled tag and its minutes take the accent. */
+.focus[data-rest] .focus-top .lbl {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.focus[data-rest] .big [data-part='min'] {
+  color: var(--accent);
+}

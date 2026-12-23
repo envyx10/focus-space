@@ -117,7 +117,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
   )
 
   return (
-    <div className={`m-focus${breathe ? ' is-breathing' : ''}`} onClick={() => immersive && setChrome(true)}>
+    <div className={`m-focus${breathe ? ' is-breathing' : ''}`} data-rest={(!clock && !breathe && mode === 'pomodoro' && state.phase !== 'work') || undefined} onClick={() => immersive && setChrome(true)}>
       <div className="m-stage-bg">{scene}</div>
 
       <header className="m-focus-top" inert={immersive}>
@@ -125,15 +125,17 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
           <span className="num">01</span>
           <span className="lbl">{label}</span>
         </div>
-        {/* Not a live region: it holds a running clock. Status changes are announced by the hidden line below. */}
-        <p className="m-sr" role="status">
-          {t(`status.${status}`)}
-        </p>
+        {/* Not a live region: it holds a running clock. Status and phase changes are announced by TimerAnnouncer, in App. */}
         <div className="m-focus-status">
           <span>{t('header.session', { n: pad2(timer.sessionNumber) })}</span>
           <span className={status === 'running' ? 'acc' : 'm-dim'}>{t(`status.${status}`)}</span>
           {/* the other clock: local time over a timer, or the running timer over the local time */}
-          {!clock ? (
+          {/* (the breathing view hides the big clock: what is left of the phase stays here) */}
+          {breathe && inProgress ? (
+            <span className={running ? 'acc' : undefined} role="timer" aria-label={t('focus.timer')}>
+              {formatCountdown(remainingMs)}
+            </span>
+          ) : !clock ? (
             <span className="m-dim" aria-label={t('focus.localTime')}>
               {formatTime(now)}
             </span>

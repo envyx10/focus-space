@@ -23,7 +23,8 @@
 
 .m-focus-top {
   display: grid;
-  grid-template-columns: 1fr auto;
+  /* minmax(0, …): a long phase name ("Descanso largo") wraps in its column instead of pushing the tools off screen */
+  grid-template-columns: minmax(0, 1fr) auto;
   /* the status has the whole width: beside the tools it broke into four lines */
   grid-template-areas: 'id tools' 'status status';
   align-items: center;
@@ -35,6 +36,14 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
+}
+
+/* The narrowest phones: the section number gives its place to the phase's name. */
+@media (max-width: 374px) {
+  .m-focus-id .num {
+    display: none;
+  }
 }
 
 .m-focus-id .lbl {
@@ -264,4 +273,20 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   opacity: 0.5;
+}
+
+/* A break, told apart at a glance: see .focus[data-rest] in features/timer/focus.css. */
+.m-focus[data-rest] .m-focus-id .lbl {
+  /* the fill reaches into the gaps beside it: the row is full, the tag must not take more of it than the word */
+  padding: 3px 6px;
+  margin: 0 -6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.m-focus[data-rest] .m-clock-digits [data-part='min'] {
+  color: var(--accent);
 }

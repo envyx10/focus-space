@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { boardOpen } from '@/features/board/board'
 import { MAX_TEXT } from '@/features/tasks/constants'
@@ -34,13 +34,15 @@ type Props = {
   addMany?: (tasks: Task[]) => Promise<void>
   /** The task to open on (one clicked in the list); otherwise the active one, then the first pending. */
   initialId?: string
+  /** The session goes on while writing: its clock stays in the header, as on the whiteboard. */
+  clock?: ReactNode
 } & Actions
 
 /**
  * Full-screen tasks: same grid as the app (list in the first four columns, the selected task as a page in the other eight),
  * drawn over everything and in the browser's fullscreen, like focus mode.
  */
-export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortByPriority, addMany, initialId, ...actions }: Props) {
+export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortByPriority, addMany, initialId, clock, ...actions }: Props) {
   const t = useT()
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => moveTask?.(id, to))
@@ -137,6 +139,7 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
           </button>
         </span>
         <span className="tf-head-tools">
+          {clock}
           <ExportMenu tasks={tasks} className="tf-close" />
           {addMany && (
             <button className="tf-close" onClick={() => openFilePicker(file.current)} title={t('tasks.focus.importTasksLabel')}>

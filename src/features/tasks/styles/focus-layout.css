@@ -278,3 +278,15 @@
   font-size: 14px;
   opacity: 0.4;
 }
+
+/* The session's clock, as on the whiteboard: the timer goes on behind the notes. */
+.tf-clock {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.tf-clock.is-on {
+  color: var(--accent);
+}
