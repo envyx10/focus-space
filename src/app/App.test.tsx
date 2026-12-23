@@ -1,9 +1,10 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { boardOpen, closeBoard, openBoard } from '@/features/board/board'
 import { PREFS_KEY } from '@/features/prefs/prefs'
 import { useSceneCovered } from '@/features/visual/cover'
 import App from './App'
+import { renderHook } from '@testing-library/react'
 
 // The whiteboard's own code fails to download, as in a tab older than the last deploy.
 vi.mock('@/features/board/BoardCanvas', () => {
