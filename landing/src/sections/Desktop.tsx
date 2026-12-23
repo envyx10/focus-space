@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DESKTOP } from '~/config'
+import { WINDOWS_PAGE } from '~/downloads'
 import FloatTimer, { flip, useClock, type Demo } from '~/ui/FloatTimer'
 import { useDrag } from '~/ui/useDrag'
 import Notes from './Notes'
@@ -162,10 +163,10 @@ export default function Desktop() {
             <h3 className="h-s">{tr('Windows 10 y 11', 'Windows 10 and 11')}</h3>
             {DESKTOP.windows ? (
               <>
-                <a className="box box--solid" href={DESKTOP.windows.url}>
+                <a className="box box--solid" href={WINDOWS_PAGE}>
                   {tr('Descargar', 'Download')} · {DESKTOP.windows.size}
                 </a>
-                <p className="body">{tr('Beta sin firmar: Windows avisará de que no reconoce al editor.', 'Unsigned beta: Windows will warn that it does not know the publisher.')}</p>
+                <p className="body">{tr('Beta sin firmar: Windows avisará al instalarla. Antes de descargar te contamos por qué y cómo seguir.', 'Unsigned beta: Windows will warn when you install it. Before the download, we tell you why and how to go on.')}</p>
               </>
             ) : (
               <p className="body">{tr('Muy pronto.', 'Coming soon.')}</p>

@@ -5,6 +5,8 @@ import { join } from 'node:path'
 export const DOWNLOADS_PATH = '/descargar'
 /** Tells the landing which installers there are and how big: "focus-space-setup.exe 28032028, focus-space.deb …". */
 export const DOWNLOADS_META = 'focus-space-downloads'
+/** What Windows will warn about and how to go on, before the installer: a page of the landing (landing/descargar.html). */
+export const WINDOWS_PAGE = `${DOWNLOADS_PATH}/windows`
 
 /** The installers, under names that stay the same from one version to the next, so links to them never break. */
 export const INSTALLERS = ['focus-space-setup.exe', 'focus-space.AppImage', 'focus-space.deb'] as const
@@ -48,7 +50,8 @@ export async function download(req: Request, path: string, downloads: Downloads)
   if (path !== DOWNLOADS_PATH && !path.startsWith(`${DOWNLOADS_PATH}/`)) return null
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
   const asked = path.slice(DOWNLOADS_PATH.length + 1)
-  // An address to say out loud; the rest of the section says what there is for each system.
+  // An address to say out loud; the rest of the section says what there is for each system. Windows' is a page of
+  // the landing (WINDOWS_PAGE, server/app.ts answers it first); in a build without that page, the installer itself.
   if (asked === 'windows') return new Response(null, { status: 302, headers: { location: `${DOWNLOADS_PATH}/${INSTALLERS[0]}`, 'cache-control': 'no-cache' } })
   if (asked === '' || asked === 'linux') return new Response(null, { status: 302, headers: { location: '/conoce#desktop', 'cache-control': 'no-cache' } })
 

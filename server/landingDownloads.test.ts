@@ -26,7 +26,8 @@ it('reads what the server writes', async () => {
 
 it('offers each visitor the one for their system, and none where there is no app', () => {
   const all = parseDownloads(ALL)
-  expect(offerFor(all, WINDOWS)).toMatchObject({ system: 'Windows', url: '/descargar/focus-space-setup.exe', fine: 'Gratis · beta · Windows 10 y 11 · 28 MB' })
+  // Windows' goes through the page that says what Windows will warn about.
+  expect(offerFor(all, WINDOWS)).toMatchObject({ system: 'Windows', url: '/descargar/windows', fine: 'Gratis · beta · Windows 10 y 11 · 28 MB' })
   expect(offerFor(all, LINUX)).toMatchObject({ system: 'Linux', url: '#desktop', fine: 'Gratis · beta · AppImage y .deb' })
   expect(offerFor(all, WINDOWS, 'en')?.fine).toBe('Free · beta · Windows 10 and 11 · 28 MB')
   expect(offerFor(all, LINUX, 'en')?.fine).toBe('Free · beta · AppImage and .deb')

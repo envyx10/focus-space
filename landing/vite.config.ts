@@ -24,6 +24,8 @@ export default defineConfig({
     assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
     outDir: fileURLToPath(new URL('../dist-landing', import.meta.url)),
     emptyOutDir: true,
+    // Two pages: the landing, and the one before the Windows installer (server/app.ts has it at /descargar/windows).
+    rollupOptions: { input: [fileURLToPath(new URL('./index.html', import.meta.url)), fileURLToPath(new URL('./descargar.html', import.meta.url))] },
     // three.js is the one big chunk, loaded after the first paint.
     chunkSizeWarningLimit: 600,
   },
