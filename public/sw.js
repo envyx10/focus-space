@@ -21,7 +21,31 @@ async function moveOn(name) {
   await caches.delete(name)
 }
 
-self.addEventListener('install', () => self.skipWaiting())
+// The app's shell, stored as the worker installs: on the first visit the page and its files load before the worker is
+// in charge, so nothing of them passes through `fetch` below and the app would not open offline until the second visit.
+// The build writes the list (precache-plugin.ts); the page goes under /app, where the offline fallback looks for it.
+// Each file on its own: one that fails (a 404, the connection gone halfway) leaves the others stored, and the worker
+// installs whatever happens. An answer that is an error or a redirect is not kept.
+async function storeShell() {
+  const cache = await caches.open(CACHE)
+  const list = await fetch(new URL('/precache.json', location.origin).href, { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : []))
+    .catch(() => []) // no list (a deploy from before it, or no connection): the page at least
+  const paths = ['/app', ...(Array.isArray(list) ? list : [])].filter((path) => typeof path === 'string')
+  await Promise.allSettled(
+    [...new Set(paths)].map(async (path) => {
+      const url = new URL(path, location.origin)
+      if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/descargar')) return
+      const res = await fetch(url.href)
+      if (res.ok && !res.redirected) await cache.put(url.href, res)
+    }),
+  )
+}
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting()
+  e.waitUntil(storeShell().catch(() => {}))
+})
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches
