@@ -39,16 +39,25 @@ type Props = {
   placeholder: string
 }
 
-/** A description image: `fs-img:` addresses come from this browser's image store, https ones load as they are. */
+/** A description image: `fs-img:` addresses come from the image store, https ones load as they are. */
 function StoredImage({ node, selected }: NodeViewProps) {
   const t = useT()
   const src = node.attrs.src as string
   const [url, setUrl] = useState<string | null | undefined>(undefined)
   useEffect(() => {
     let live = true
-    void resolveImage(src).then((u) => live && setUrl(u))
+    let found = false
+    const look = () => {
+      if (!found && document.visibilityState !== 'hidden') void resolveImage(src).then((u) => live && ((found = u !== null), setUrl(u)))
+    }
+    look()
+    // Missing: it may be on its way from another device, or the connection be back.
+    addEventListener('online', look)
+    document.addEventListener('visibilitychange', look)
     return () => {
       live = false
+      removeEventListener('online', look)
+      document.removeEventListener('visibilitychange', look)
     }
   }, [src])
   return (

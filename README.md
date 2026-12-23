@@ -106,12 +106,12 @@ A large clock is the centre of the screen. Switch it between three modes with on
   <li><b>Undo</b> a deletion with the button or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
   <li><kbd>Backspace</kbd> in the empty new-task box removes the last task.</li>
   <li>Clear completed tasks, <b>export</b> them as Word, a web page or JSON, and <b>import</b> those or a plain list (one per line; <code>- [x]</code> checkboxes work too).</li>
-  <li>Everything, pasted images included, stays in your browser.</li>
+  <li>Everything, pasted images included, stays in your browser, or in your account if you have one.</li>
 </ul>
 
 <div align="center">
 <img src="docs/media/board-en.webp" alt="A task's whiteboard full screen: three hand-drawn boxes joined by arrows, Landing, Live demo and Sign-up, a dashed arrow with a question, the drawing tools on top and the running clock in the header" width="100%" />
-<br /><sub><b>A whiteboard for each task.</b> Press <kbd>D</kbd> or open it from the task: draw, add shapes, arrows and text with <a href="https://excalidraw.com">Excalidraw</a>, export it as PNG or SVG, or add a picture of it to the task's description. The clock and the sound stay in sight. It is saved in this browser only: it doesn't sync with an account, and exported tasks don't include it.</sub>
+<br /><sub><b>A whiteboard for each task.</b> Press <kbd>D</kbd> or open it from the task: draw, add shapes, arrows and text with <a href="https://excalidraw.com">Excalidraw</a>, export it as PNG or SVG, or add a picture of it to the task's description. The clock and the sound stay in sight. It syncs with your account, if you have one; exported tasks don't include it.</sub>
 </div>
 
 <br />
@@ -352,7 +352,7 @@ src/
 ├── features/       One folder per domain, each with its components, hooks and logic
 │   ├── timer/      Pomodoro and free timer: pure state machine, persistence, alerts
 │   ├── tasks/      Task list: local and server repos, ordering, import and export, the description editor
-│   ├── board/      Each task's whiteboard: Excalidraw in a lazy chunk, stored in IndexedDB
+│   ├── board/      Each task's whiteboard: Excalidraw in a lazy chunk, stored in IndexedDB and synced with the account
 │   ├── notices/    New version notice and the ideas survey
 │   ├── audio/      Web Audio engine, mixer, channels and level analysis
 │   ├── lofi/       YouTube radio player with station fallback
@@ -374,7 +374,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 - **The timer** keeps the wall-clock end time instead of counting ticks, so it stays exact in background tabs, and the whole state is saved so it survives a reload.
 - **The sphere** reads levels from a Web Audio `AnalyserNode` on each ambient channel. YouTube's iframe can't be analysed, so the radio doesn't drive it: with only the radio on, the sphere keeps its slow idle breathing.
 - **Three.js is lazy-loaded** after the first paint, so the clock and tasks show up instantly. So is the description editor, when a task is opened.
-- **Descriptions are Markdown** under a [TipTap](https://tiptap.dev) editor, so sync, import and export read them as before. Pasted images are shrunk and kept in the browser's IndexedDB; the description only holds a reference to them.
+- **Descriptions are Markdown** under a [TipTap](https://tiptap.dev) editor, so sync, import and export read them as before. Pasted images are shrunk and kept in the browser's IndexedDB, and in the account when there is one; the description only holds a reference to them.
 - **Tasks are local-first.** On sign-in your browser's tasks are merged into your account (its copy wins conflicts; true duplicates are dropped). A change the server can't take is kept in the browser and sent again, and only what changed is sent, so two devices don't overwrite each other.
 - **Translations are plain objects.** `src/i18n/locales/es/` is the source; `locales/en/` must have every key (the compiler and a test enforce it).
 
@@ -386,7 +386,7 @@ Imports go through the `@/` alias (`@/features/tasks/...`); only files in the sa
 
 The public instance's policy is at [focuspace.es/privacy](https://focuspace.es/privacy) (`public/privacy.html`).
 
-The app does no tracking across sites and sets no cookies of its own, except the session cookie of an account once you sign in. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you create an account on a server that has them: then your email, your tasks, settings and saved mixes are kept on that server, and each session records the IP address and browser it was opened from (better-auth uses them for sign-in limits). The ideas survey, if you answer it, stores only what you type: no account, no IP. Someone with an account can download or delete everything in it from **Account → Manage account**. Opening the app asks nothing of third parties. Only what you use does: the radio loads an official **YouTube** player the first time you press play, with YouTube's cookies; a link you paste plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too; the guided practices in Breathe come from **SoundCloud** or **UCLA Mindful** when you pick one; and the weather, off until you turn it on, sends your location rounded to about 1 km to **Open-Meteo**.
+The app does no tracking across sites and sets no cookies of its own, except the session cookie of an account once you sign in. The public instance counts visits anonymously at its hosting, to know how many people use it (country, browser and page, never shared with anyone); this code collects none, so a self-hosted copy keeps no visit statistics. Everything else stays in your browser, pasted images included, unless you create an account on a server that has them: then your email, your tasks with their images and whiteboards, your settings and saved mixes are kept on that server, and each session records the IP address and browser it was opened from (better-auth uses them for sign-in limits). The ideas survey, if you answer it, stores only what you type: no account, no IP. Someone with an account can download or delete everything in it from **Account → Manage account**. Opening the app asks nothing of third parties. Only what you use does: the radio loads an official **YouTube** player the first time you press play, with YouTube's cookies; a link you paste plays in that service's own player (**YouTube**, **Spotify** or **Apple Podcasts**), with its cookies too; the guided practices in Breathe come from **SoundCloud** or **UCLA Mindful** when you pick one; and the weather, off until you turn it on, sends your location rounded to about 1 km to **Open-Meteo**.
 
 ## Feedback
 

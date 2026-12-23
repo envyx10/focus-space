@@ -13,6 +13,7 @@ import { useStats } from '@/features/stats/useStats'
 import { accountUsedHere, useTaskRepo } from '@/features/tasks/hooks/useTaskRepo'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { usePruneImages } from '@/features/tasks/editor/usePruneImages'
+import { useMediaSync } from '@/features/tasks/editor/useMediaSync'
 import { todayKey } from '@/features/timer/timerStore'
 import { useTimer } from '@/features/timer/useTimer'
 import { useTypeface } from '@/features/visual/useTypeface'
@@ -98,6 +99,7 @@ export function useAppState() {
   const owner = synced ? (syncUser?.id ?? null) : null
   usePruneImages(tasks.tasks, complete && tasks.read, owner)
   usePruneBoards(tasks.tasks, complete && tasks.read, owner)
+  useMediaSync(owner, tasks.tasks, complete && tasks.read)
   const immersive = useImmersive()
   const displayFont = useTypeface(prefs.font)
   // Bumped by the Space shortcut: the clock panel does what its main button does.

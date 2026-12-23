@@ -36,7 +36,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
   const handleRef = useRef<BoardHandle | null>(null)
   const warned = useRef(false)
   const onStatus = useCallback((s: BoardStatus) => {
-    if (s === 'saved') warned.current = false
+    if (s !== 'unsaved' && s !== 'saving') warned.current = false
     setStatus(s)
   }, [])
   const accent = style?.['--accent']
@@ -108,7 +108,18 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     }
   }
 
-  const state = { loading: t('board.loading'), failed: '', saved: t('board.saved'), saving: t('tasks.focus.saving'), unsaved: t('board.unsaved') }[status]
+  const state = {
+    loading: t('board.loading'),
+    failed: '',
+    saved: t('board.saved'),
+    synced: t('board.synced'),
+    waiting: t('board.waiting'),
+    size: t('board.tooBig'),
+    'account-full': t('board.accountFull'),
+    full: t('board.full'),
+    saving: t('tasks.focus.saving'),
+    unsaved: t('board.unsaved'),
+  }[status]
 
   return createPortal(
     <div ref={root} className="wb" role="dialog" aria-modal="true" aria-label={t('board.label', { text: task.text })} tabIndex={-1} data-block-shortcuts style={style}>
@@ -117,7 +128,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
           <span className="wb-kind">{t('board.title')}</span>
           <span className="wb-task">{task.text}</span>
         </span>
-        <span className={`wb-status${status === 'unsaved' ? ' is-bad' : ''}`} role="status">
+        <span className={`wb-status${['unsaved', 'size', 'account-full', 'full'].includes(status) ? ' is-bad' : ''}`} role="status">
           {note || state}
         </span>
         <span className="wb-tools">

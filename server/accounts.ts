@@ -12,6 +12,8 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { github, google, type GithubOptions, type GoogleOptions } from 'better-auth/social-providers'
 import type { Accounts, Provider } from './app'
+import { openMedia, type Media } from './media'
+import { inUse } from './mediaRules'
 import { openUserData, type UserData } from './userData'
 
 type Env = Record<string, string | undefined>
@@ -66,6 +68,7 @@ export function sweep(db: Database, now = new Date()): void {
   db.run('DELETE FROM "session" WHERE expiresAt < ?', [now.toISOString()])
 }
 const SWEEP_MS = 60 * 60_000
+const MEDIA_SWEEP_MS = 6 * 60 * 60_000
 
 /** Sessions one account keeps, the newest first: far above real use, it only stops a script from piling them up. */
 export const MAX_SESSIONS = 50
@@ -158,10 +161,31 @@ export function deleteAccount(db: Database, data: Pick<UserData, 'deleteAll'>, u
   })()
 }
 
+/**
+ * Deletes the images and boards no task has used for a week, account by account so as not to hold up anyone, and says so
+ * when the room they all share is running out.
+ */
+export async function sweepMedia(data: UserData, media: Media): Promise<void> {
+  for (const userId of media.users()) {
+    media.sweep(userId, inUse(data, userId))
+    await Bun.sleep(20)
+  }
+  const fill = media.fill()
+  if (fill > 0.8) console.warn(`media: ${Math.round(fill * 100)}% of the room for images and whiteboards is taken`)
+}
+
 /** Accounts, or null when BETTER_AUTH_SECRET is not set (the server then runs as before, local-only). */
-export async function openAccounts(db: Database, env: Env = process.env): Promise<Accounts | null> {
+export async function openAccounts(db: Database, env: Env = process.env, media: Media = openMedia(':memory:')): Promise<Accounts | null> {
   if (!env.BETTER_AUTH_SECRET) return null
-  const data = openUserData(db)
+  const stored = openUserData(db)
+  const data: UserData = {
+    ...stored,
+    markClaimed(userId) {
+      // Whoever had the account before may have left images or boards of no task, which nobody would be asked about.
+      media.sweep(userId, inUse(stored, userId), 0)
+      stored.markClaimed(userId)
+    },
+  }
   const options = authOptions(db, data, env)
   // Creates (or extends) better-auth's tables on start: there is no separate migration step to run.
   const { runMigrations } = await getMigrations(options)
@@ -171,6 +195,9 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
   unlinkOldClaims(db)
   sweep(db)
   setInterval(() => sweep(db), SWEEP_MS).unref()
+  const tidy = () => void sweepMedia(data, media).catch((err: unknown) => console.error('media: could not be cleared', err))
+  tidy()
+  setInterval(tidy, MEDIA_SWEEP_MS).unref()
   const auth = betterAuth(options)
   return {
     origin: new URL(options.baseURL).origin,
@@ -182,7 +209,12 @@ export async function openAccounts(db: Database, env: Env = process.env): Promis
     },
     profile: (userId) =>
       db.query<{ email: string; name: string; createdAt: string }, [string]>('SELECT email, name, createdAt FROM "user" WHERE id = ?').get(userId),
-    delete: (userId) => deleteAccount(db, data, userId),
+    delete(userId) {
+      // First: if it failed, the account would still be there to try again.
+      media.deleteAll(userId)
+      deleteAccount(db, data, userId)
+    },
     data,
+    media,
   }
 }

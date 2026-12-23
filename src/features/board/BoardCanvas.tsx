@@ -5,7 +5,9 @@ import './board-theme.css'
 import type { ExcalidrawImperativeAPI, ExcalidrawInitialDataState, ExcalidrawProps } from '@excalidraw/excalidraw/types'
 import { saveImage } from '@/features/tasks/editor/imageStore'
 import { useT, type Lang } from '@/i18n'
+import { outlive, takeIn } from './boardMerge'
 import { loadBoard, saveBoard, type Board, type Owner } from './boardStore'
+import { BOARD_CHANNEL, pullBoard, pushBoard } from './boardSync'
 
 // The typefaces come from the app, not from Excalidraw's CDN (board-fonts-plugin.ts).
 declare global {
@@ -16,11 +18,16 @@ declare global {
 window.EXCALIDRAW_ASSET_PATH = '/assets/board/'
 
 const SAVE_MS = 600
-/** Tells the app's other tabs which board was just stored, so that none draws over an old copy of it. */
-const CHANNEL = 'focus-space:boards'
+/** After the last change, an account's board goes to the server. */
+const SEND_MS = 1500
+/** With the board open and in sight, how often to look for what another device drew. */
+const LOOK_MS = 15_000
+/** How long opening waits for the account's copy; after that it opens with this browser's, and joins the other when it comes. */
+const OPEN_MS = 4000
 const BACKGROUND = '#ffffff' // Excalidraw's dark theme inverts the canvas: white is its near-black
 
-export type BoardStatus = 'loading' | 'failed' | 'saved' | 'saving' | 'unsaved'
+/** 'saved' is in this browser; 'synced', in the account too. The rest after it are why it isn't there. */
+export type BoardStatus = 'loading' | 'failed' | 'saved' | 'saving' | 'unsaved' | 'synced' | 'waiting' | 'size' | 'account-full' | 'full'
 /** What the header around the canvas can ask of it. */
 export type BoardHandle = {
   /** Stores a picture of the board and returns its address for a description, or null with nothing drawn. */
@@ -43,29 +50,63 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
   // The drawing changes with every pointer move: it lives here, not in state.
   const latest = useRef<Board | null>(null)
   const seen = useRef<string | null>(null)
+  // An account's board: the elements on the canvas the last time, and those deleted from it, each at its version. Some
+  // go without being marked deleted (a drawing dropped in replaces all of it).
+  const scene = useRef(new Map<string, number>())
+  const gone = useRef<Record<string, number>>({})
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  // Sends an account's board (see below).
+  const send = useRef(() => Promise.resolve())
+  const sending = useRef<ReturnType<typeof setTimeout>>(undefined)
+
   useEffect(() => {
-    let gone = false
+    let left = false
     onStatus('loading')
-    loadBoard(taskId).then(
+    // The account's copy first: whoever draws over an old one sees the other device's drawing come in later.
+    const fresh = owner === null ? Promise.resolve() : Promise.race([pullBoard(taskId, owner).catch(() => {}), new Promise<void>((r) => setTimeout(r, OPEN_MS))])
+    fresh.then(() => loadBoard(taskId)).then(
       (board) => {
-        if (gone) return
+        if (left) return
+        gone.current = { ...board?.gone }
         setInitial({
           elements: (board?.elements ?? []) as ExcalidrawInitialDataState['elements'],
           files: (board?.files ?? {}) as ExcalidrawInitialDataState['files'],
           appState: { viewBackgroundColor: board?.background ?? BACKGROUND },
           scrollToContent: true,
         })
-        onStatus('saved')
+        if (owner === null) onStatus('saved')
+        else void send.current()
       },
       // Never an empty canvas instead: drawing on it would replace the board that couldn't be read.
-      () => !gone && onStatus('failed'),
+      () => !left && onStatus('failed'),
     )
     return () => {
-      gone = true
+      left = true
     }
-  }, [taskId, onStatus])
+  }, [taskId, owner, onStatus])
+
+  // Sends an account's board and says how it went. The drawing goes on meanwhile: a newer change has its own turn.
+  useEffect(() => {
+    if (owner === null) return
+    let left = false
+    send.current = async () => {
+      clearTimeout(sending.current)
+      const result = await pushBoard(taskId, owner).catch(() => 'waiting' as const)
+      if (!left && !latest.current) onStatus(result)
+    }
+    const look = setInterval(() => {
+      if (document.visibilityState === 'visible' && !latest.current) void pullBoard(taskId, owner).then(() => send.current(), () => send.current())
+    }, LOOK_MS)
+    const back = () => void send.current()
+    addEventListener('online', back)
+    return () => {
+      left = true
+      clearInterval(look)
+      clearTimeout(sending.current)
+      removeEventListener('online', back)
+    }
+  }, [taskId, owner, onStatus])
 
   // Saves what is pending, at once: also when the page hides or the board closes, where the timer would never run.
   const flush = useRef(() => Promise.resolve(true))
@@ -73,12 +114,27 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
   const saving = useRef(Promise.resolve(true))
   const channel = useRef<BroadcastChannel | null>(null)
 
-  // Another tab stored this board: show its version, unless something here is still to be saved.
+  // Another tab, or the account's copy from another device, changed the stored board: show it.
   useEffect(() => {
-    const tabs = new BroadcastChannel(CHANNEL)
+    const tabs = new BroadcastChannel(BOARD_CHANNEL)
     channel.current = tabs
+    const join = async () => {
+      // An account's is put together with what is on screen, whatever was still to be saved included.
+      const board = await loadBoard(taskId).catch(() => null)
+      if (!board || !api.current) return
+      const elements = takeIn(api.current.getSceneElementsIncludingDeleted(), board, gone.current) as ReturnType<ExcalidrawImperativeAPI['getSceneElements']> | null
+      for (const [id, v] of Object.entries(board.gone ?? {})) gone.current[id] = Math.max(gone.current[id] ?? 0, v)
+      const background = board.background ?? BACKGROUND
+      if (!elements && (latest.current || api.current.getAppState().viewBackgroundColor === background)) return
+      const shown = elements ?? api.current.getSceneElementsIncludingDeleted()
+      if (!latest.current) seen.current = versionOf(shown, background)
+      api.current.addFiles(Object.values(board.files) as Parameters<ExcalidrawImperativeAPI['addFiles']>[0])
+      api.current.updateScene({ elements: shown, ...(!latest.current && { appState: { viewBackgroundColor: background } }), captureUpdate: CaptureUpdateAction.NEVER })
+    }
     tabs.onmessage = async (e) => {
-      if (e.data !== taskId || latest.current) return
+      if (e.data !== taskId) return
+      if (owner !== null) return join()
+      if (latest.current) return
       const board = await loadBoard(taskId).catch(() => undefined)
       if (board === undefined || latest.current || !api.current) return
       const elements = (board?.elements ?? []) as ReturnType<ExcalidrawImperativeAPI['getSceneElements']>
@@ -91,7 +147,7 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       channel.current = null
       tabs.close()
     }
-  }, [taskId])
+  }, [taskId, owner])
   useEffect(() => {
     flush.current = () => {
       clearTimeout(timer.current)
@@ -101,7 +157,12 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       saving.current = saveBoard(taskId, board, owner).then(
         () => {
           channel.current?.postMessage(taskId)
-          if (!latest.current) onStatus('saved')
+          if (owner === null) {
+            if (!latest.current) onStatus('saved')
+          } else {
+            clearTimeout(sending.current)
+            sending.current = setTimeout(() => send.current(), SEND_MS)
+          }
           return true
         },
         () => {
@@ -112,7 +173,11 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       )
       return saving.current
     }
-    const now = () => void flush.current()
+    // Leaving: what was just drawn is sent at once. If there is no time, it is the first thing the next visit does.
+    const now = () => {
+      const stored = flush.current()
+      if (owner !== null) void stored.then(() => pushBoard(taskId, owner)).catch(() => {})
+    }
     const onHide = () => document.visibilityState === 'hidden' && now()
     addEventListener('pagehide', now)
     document.addEventListener('visibilitychange', onHide)
@@ -123,7 +188,26 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
     }
   }, [taskId, owner, onStatus])
 
+  /** Notes what left the canvas. False if something is back at a version it was deleted in: raised, it comes again. */
+  const follow = (elements: Parameters<NonNullable<ExcalidrawProps['onChange']>>[0]): boolean => {
+    const now = new Map(elements.map((el) => [el.id as string, el.version]))
+    for (const [id, version] of scene.current) if (!now.has(id)) gone.current[id] = Math.max(gone.current[id] ?? 0, version)
+    scene.current = now
+    const raised = outlive(elements, gone.current) as typeof elements
+    if (raised.some((el, i) => el !== elements[i])) {
+      // Not from inside Excalidraw's own update.
+      queueMicrotask(() => api.current?.updateScene({ elements: raised, captureUpdate: CaptureUpdateAction.NEVER }))
+      return false
+    }
+    for (const el of elements) {
+      if (el.isDeleted) gone.current[el.id] = Math.max(gone.current[el.id] ?? 0, el.version)
+      else delete gone.current[el.id]
+    }
+    return true
+  }
+
   const onChange: ExcalidrawProps['onChange'] = (elements, appState, files) => {
+    if (owner !== null && !follow(elements)) return
     // Called for selections and scrolling too: only a different drawing counts.
     const version = versionOf(elements, appState.viewBackgroundColor)
     if (seen.current === version) return
@@ -136,6 +220,7 @@ function BoardCanvas({ taskId, owner, lang, onStatus, handleRef }: CanvasProps) 
       elements: kept,
       files: Object.fromEntries(Object.entries(files).filter(([id]) => used.has(id as never))),
       background: appState.viewBackgroundColor,
+      ...(owner !== null && { gone: { ...gone.current } }),
     }
     onStatus('saving')
     clearTimeout(timer.current)

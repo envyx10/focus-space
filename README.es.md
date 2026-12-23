@@ -106,12 +106,12 @@ Un reloj grande ocupa el centro de la pantalla. Cambia entre sus tres modos con 
   <li><b>Deshaz</b> un borrado con el botón o con <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd>.</li>
   <li><kbd>Retroceso</kbd> en la caja vacía de nueva tarea borra la última.</li>
   <li>Limpia las completadas, <b>exporta</b> a Word, página web o JSON, e <b>importa</b> esos formatos o una lista de texto (una por línea; sirven los <code>- [x]</code>).</li>
-  <li>Todo, también las imágenes pegadas, se queda en tu navegador.</li>
+  <li>Todo, también las imágenes pegadas, se queda en tu navegador, o en tu cuenta si tienes una.</li>
 </ul>
 
 <div align="center">
 <img src="docs/media/board-es.webp" alt="La pizarra de una tarea a pantalla completa: tres cajas dibujadas a mano unidas con flechas, Portada, Demo en vivo y Registro, una flecha discontinua con una pregunta, las herramientas de dibujo arriba y el reloj en marcha en la cabecera" width="100%" />
-<br /><sub><b>Una pizarra por tarea.</b> Pulsa <kbd>D</kbd> o ábrela desde la tarea: dibuja, pon formas, flechas y texto con <a href="https://excalidraw.com">Excalidraw</a>, expórtala en PNG o SVG, o añade una imagen suya a la descripción de la tarea. El reloj y el sonido siguen a la vista. Se guarda solo en este navegador: no se sincroniza con la cuenta y no va en las tareas exportadas.</sub>
+<br /><sub><b>Una pizarra por tarea.</b> Pulsa <kbd>D</kbd> o ábrela desde la tarea: dibuja, pon formas, flechas y texto con <a href="https://excalidraw.com">Excalidraw</a>, expórtala en PNG o SVG, o añade una imagen suya a la descripción de la tarea. El reloj y el sonido siguen a la vista. Se sincroniza con tu cuenta, si tienes una; no va en las tareas exportadas.</sub>
 </div>
 
 <br />
@@ -352,7 +352,7 @@ src/
 ├── features/       Una carpeta por dominio, cada una con sus componentes, hooks y lógica
 │   ├── timer/      Pomodoro y temporizador libre: máquina de estados pura, persistencia, avisos
 │   ├── tasks/      Lista de tareas: repos local y del servidor, orden, importar y exportar, el editor de descripciones
-│   ├── board/      La pizarra de cada tarea: Excalidraw en un trozo diferido, guardada en IndexedDB
+│   ├── board/      La pizarra de cada tarea: Excalidraw en un trozo diferido, guardada en IndexedDB y sincronizada con la cuenta
 │   ├── notices/    Aviso de versión nueva y la encuesta de ideas
 │   ├── audio/      Motor Web Audio, mezclador, canales y análisis de niveles
 │   ├── lofi/       Reproductor de radio de YouTube con cambio de emisora
@@ -374,7 +374,7 @@ Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la
 - **El temporizador** guarda la hora de fin en lugar de contar ticks, así que es exacto en pestañas en segundo plano, y todo su estado se guarda para sobrevivir a una recarga.
 - **La esfera** lee niveles de un `AnalyserNode` de Web Audio en cada canal ambiental. El iframe de YouTube no se puede analizar, así que la radio no mueve la esfera: con ella sola, la esfera mantiene su respiración lenta.
 - **Three.js se carga en diferido** tras el primer pintado, para que el reloj y las tareas aparezcan al instante. Lo mismo el editor de descripciones, al abrir una tarea.
-- **Las descripciones son Markdown** bajo un editor [TipTap](https://tiptap.dev), así que la sincronización, la importación y la exportación las leen como antes. Las imágenes pegadas se reducen y se guardan en el IndexedDB del navegador; la descripción solo guarda una referencia.
+- **Las descripciones son Markdown** bajo un editor [TipTap](https://tiptap.dev), así que la sincronización, la importación y la exportación las leen como antes. Las imágenes pegadas se reducen y se guardan en el IndexedDB del navegador, y en la cuenta si la hay; la descripción solo guarda una referencia.
 - **Las tareas son primero locales.** Al iniciar sesión, las tareas del navegador se fusionan con tu cuenta (en un conflicto gana la de la cuenta y los duplicados de verdad se descartan). Un cambio que el servidor no puede guardar se queda en el navegador y se reenvía, y solo se envía lo que ha cambiado, así que dos dispositivos no se pisan.
 - **Las traducciones son objetos simples.** `src/i18n/locales/es/` es la fuente; `locales/en/` debe tener todas las claves (lo exigen el compilador y una prueba).
 
@@ -386,7 +386,7 @@ Los imports usan el alias `@/` (`@/features/tasks/...`); solo los archivos de la
 
 La política de la instancia pública está en [focuspace.es/privacy](https://focuspace.es/privacy) (`public/privacy.html`).
 
-La app no te sigue entre webs ni pone cookies propias, salvo la cookie de sesión de una cuenta cuando entras. La instancia pública cuenta las visitas de forma anónima en su alojamiento, para saber cuánta gente la usa (país, navegador y página, sin compartirlas con nadie); este código no recoge ninguna, así que una copia alojada por tu cuenta no guarda estadísticas de visitas. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que crees una cuenta en un servidor que las tenga: entonces tu email, tus tareas, ajustes y mezclas guardadas se guardan en ese servidor, y cada sesión anota la IP y el navegador desde los que se abrió (better-auth los usa para limitar intentos). La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Quien tiene cuenta puede descargar o borrar todo lo que hay en ella desde **Cuenta → Gestionar cuenta**. Al abrir la app no se pide nada a terceros. Solo lo que usas: la radio carga un reproductor oficial de **YouTube** la primera vez que le das al play, con las cookies de YouTube; un enlace que pegues suena en el reproductor de ese servicio (**YouTube**, **Spotify** o **Apple Podcasts**), también con sus cookies; las prácticas guiadas de Respirar llegan de **SoundCloud** o **UCLA Mindful** cuando eliges una; y el tiempo, apagado hasta que lo activas, envía tu ubicación redondeada a 1 km a **Open-Meteo**.
+La app no te sigue entre webs ni pone cookies propias, salvo la cookie de sesión de una cuenta cuando entras. La instancia pública cuenta las visitas de forma anónima en su alojamiento, para saber cuánta gente la usa (país, navegador y página, sin compartirlas con nadie); este código no recoge ninguna, así que una copia alojada por tu cuenta no guarda estadísticas de visitas. Todo lo demás se queda en tu navegador, también las imágenes pegadas, salvo que crees una cuenta en un servidor que las tenga: entonces tu email, tus tareas con sus imágenes y pizarras, tus ajustes y mezclas guardadas se guardan en ese servidor, y cada sesión anota la IP y el navegador desde los que se abrió (better-auth los usa para limitar intentos). La encuesta de ideas, si la respondes, guarda solo lo que escribes: sin cuenta y sin IP. Quien tiene cuenta puede descargar o borrar todo lo que hay en ella desde **Cuenta → Gestionar cuenta**. Al abrir la app no se pide nada a terceros. Solo lo que usas: la radio carga un reproductor oficial de **YouTube** la primera vez que le das al play, con las cookies de YouTube; un enlace que pegues suena en el reproductor de ese servicio (**YouTube**, **Spotify** o **Apple Podcasts**), también con sus cookies; las prácticas guiadas de Respirar llegan de **SoundCloud** o **UCLA Mindful** cuando eliges una; y el tiempo, apagado hasta que lo activas, envía tu ubicación redondeada a 1 km a **Open-Meteo**.
 
 ## Opiniones
 
