@@ -126,7 +126,7 @@ const COMPARE: [what: string, tab: string, webApp: string, desktop: string][] = 
   ],
   [
     tr('Sin conexión', 'Offline'),
-    tr('Se abre a partir de la segunda visita con conexión; de los sonidos grabados, solo los que ya hayas escuchado', 'It opens from your second visit online; of the recorded sounds, only the ones you have already played'),
+    tr('Se abre una vez la has visitado con conexión; de los sonidos grabados, solo los que ya hayas escuchado', 'It opens once you have visited it online; of the recorded sounds, only the ones you have already played'),
     tr('Igual que la pestaña', 'Same as the tab'),
     tr('Se abre siempre, con todos los sonidos', 'It always opens, with every sound'),
   ],
