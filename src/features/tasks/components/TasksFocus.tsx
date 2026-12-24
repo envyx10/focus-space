@@ -11,6 +11,7 @@ import { pad2 } from '@/shared/lib/format'
 import { openFilePicker, pickingFile } from '@/shared/lib/filePicker'
 import { readJSON, writeJSON } from '@/shared/lib/storage'
 import Icon from '@/shared/ui/Icon'
+import { coverScene } from '@/features/visual/cover'
 import ExportMenu from './ExportMenu'
 import PriorityTag from './PriorityTag'
 import TaskDetail, { type TaskActions } from './TaskDetail'
@@ -105,6 +106,9 @@ export default function TasksFocus({ tasks, onClose, add, move: moveTask, sortBy
       prev?.focus?.()
     }
   }, [])
+
+  // The view covers the whole app: the sphere under it rests meanwhile.
+  useEffect(() => coverScene(), [])
 
   const move = (by: number) => {
     const next = tasks[Math.min(tasks.length - 1, Math.max(0, index + by))]

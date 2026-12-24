@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "licenses-plugin.ts", "board-fonts-plugin.ts", "licenses-plugin.test.ts"]
+  "include": ["vite.config.ts", "licenses-plugin.ts", "board-fonts-plugin.ts", "licenses-plugin.test.ts", "precache-plugin.ts", "precache-plugin.test.ts"]
 }

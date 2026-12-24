@@ -20,6 +20,7 @@ import { useShortcuts } from '@/shared/hooks/useShortcuts'
 import Boundary, { Broken } from '@/shared/ui/Boundary'
 import DesktopApp from './desktop/DesktopApp'
 import { useAppState } from './hooks/useAppState'
+import { coverScene } from '@/features/visual/cover'
 import { MOBILE_QUERY, MOBILE_TABS, type MobileTab } from './mobile/tabs'
 
 // The phone shell is its own chunk: desktop never downloads it, phones fetch it right after the first paint.
@@ -64,6 +65,9 @@ export default function App() {
   useEffect(() => {
     if (boardGone) closeBoard()
   }, [boardGone])
+  // The whiteboard covers the whole app: what moves under it (the snow) rests meanwhile.
+  const boardOpen = !!boardTask
+  useEffect(() => (boardOpen ? coverScene() : undefined), [boardOpen])
   const showLogin = login.open && app.session.available && !user
   // Signed in (by email here, or back from GitHub/Google): the sign-in page has done its job.
   useEffect(() => {

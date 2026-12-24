@@ -4,6 +4,7 @@ import type { Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { boardFontsPlugin } from './board-fonts-plugin.ts'
 import { licensesPlugin } from './licenses-plugin.ts'
+import { precachePlugin } from './precache-plugin.ts'
 
 // One id per build: baked into the bundle and written to /version.json, so an open tab can tell a newer deploy exists.
 const BUILD_ID = Date.now().toString(36)
@@ -18,7 +19,7 @@ const versionPlugin = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [react(), licensesPlugin(), versionPlugin(), boardFontsPlugin()],
+  plugins: [react(), licensesPlugin(), versionPlugin(), boardFontsPlugin(), precachePlugin()],
   // Dev has no version.json, so the update check stays off there.
   define: { __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : '') },
   resolve: {

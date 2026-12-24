@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLatest } from '@/shared/hooks/useLatest'
+import { useSceneCovered } from './cover'
+import { frameDue, frameLoop } from './frameGate'
 import {
   BIN,
   type Drift,
@@ -223,7 +225,8 @@ const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40,
 /**
  * Snow falling in depth behind the content: wind with gusts, flakes that flutter and a pointer that stirs the air. Near
  * flakes break into bouncing crumbs against the clock's digits and the controls, and settle on the lines marked
- * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused while the tab is hidden.
+ * `data-snow` (along their top), where they heap up, slide off when too steep and slowly melt. Pointer-transparent, paused
+ * while the tab is hidden or a view covers the whole app (the notes full screen, the whiteboard): it asks for no frames then.
  * `layer` is its z-index: 0 behind the desktop regions (positioned at z 1); the phone shell passes -1 so it also stays
  * under the bars that aren't positioned (tab bar, mini timer), inside the shell's own stacking context.
  * `quiet` (a focus session running) thins the snowfall out gently, and it comes back when the session ends.
@@ -231,6 +234,11 @@ const countFor = (w: number, h: number) => Math.round(Math.min(140, Math.max(40,
 export default function Snow({ layer = 0, quiet = false }: { layer?: number; quiet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const quietRef = useLatest(quiet)
+  // Under a view that covers the whole app nobody sees it: it stops where it is and goes on from there.
+  const covered = useSceneCovered()
+  const coveredRef = useLatest(covered)
+  const wake = useRef<(() => void) | null>(null)
+  useEffect(() => wake.current?.(), [covered])
 
   useEffect(() => {
     const canvas = ref.current
@@ -243,7 +251,6 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     let w = 0
     let h = 0
     let flakes: Flake[] = []
-    let raf = 0
     let last = 0
     let dpr = 1
     let sprite = makeSprites(1)
@@ -375,7 +382,9 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
     // how much of the snowfall shows, eased toward HUSH while focusing and back to 1 after
     let density = quietRef.current ? HUSH : 1
 
-    const frame = (now: number) => {
+    const loop = frameLoop((now) => {
+      // 30 pictures a second, like the sphere: everything below moves by the time gone, so it falls as fast
+      if (!frameDue(now - last)) return loop.next()
       const dt = Math.min((now - last) / 1000 || 0, 0.05)
       last = now
       t += dt
@@ -515,32 +524,34 @@ export default function Snow({ layer = 0, quiet = false }: { layer?: number; qui
       }
       ctx.globalAlpha = 1
 
-      raf = requestAnimationFrame(frame)
-    }
+      loop.rest()
+    })
 
+    // Stops the loop, and starts it again if the snow is in sight: the clock restarts so the time away is not one big step.
     const onVisibility = () => {
-      cancelAnimationFrame(raf)
-      if (!document.hidden) {
+      loop.stop()
+      if (!document.hidden && !coveredRef.current) {
         last = performance.now()
-        raf = requestAnimationFrame(frame)
+        loop.next()
       }
     }
 
     resize()
-    last = performance.now()
-    raf = requestAnimationFrame(frame)
+    wake.current = onVisibility
+    onVisibility()
     addEventListener('resize', resize)
     addEventListener('pointermove', onPointer, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
-      cancelAnimationFrame(raf)
+      wake.current = null
+      loop.stop()
       removeEventListener('resize', resize)
       removeEventListener('pointermove', onPointer)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [quietRef])
+  }, [quietRef, coveredRef])
 
   return (
     <canvas
