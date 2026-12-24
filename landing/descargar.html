@@ -4,12 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Antes de instalar — Focus/Space</title>
-    <meta name="description" content="Qué aviso muestra Windows al instalar Focus/Space, por qué sale y cómo seguir. O usa la web, sin instalar nada." />
+    <meta name="description" content="Qué aviso muestra Windows al instalar Focus/Space, por qué sale y cómo seguir. O instala la web como app, sin instalador, o úsala en una pestaña." />
     <!-- A step on the way to a file, not a page to find in a search. -->
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0b0b0b" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The app's own manifest (the server has it at the root): from here too, the browser can install the web app. -->
+    <link rel="manifest" href="/manifest.webmanifest" vite-ignore />
   </head>
   <body>
     <noscript>
