@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
+import { focusIfLost } from '@/shared/hooks/useFocusReturn'
 import Boundary from '@/shared/ui/Boundary'
 import Icon from '@/shared/ui/Icon'
 import BreathFailed from './BreathFailed'
@@ -30,7 +31,14 @@ export default function BreakCorner({ inBreak, breakId, remaining, setup, fallba
   // The open game, drawn on the whole clock panel (the task line it lives in is too small to hold it).
   const [panel, setPanel] = useState<Element | 'inline' | null>(null)
   const open = panel !== null
-  const close = () => setPanel(null)
+  // The panel the invite lives in: where the focus goes when the invite or the guide it opened is gone.
+  const host = useRef<Element | null>(null)
+  const refocus = () =>
+    requestAnimationFrame(() => focusIfLost(host.current?.querySelector<HTMLElement>('.br-invite-go') ?? host.current?.querySelector<HTMLElement>('.btn.primary, .m-primary')))
+  const close = () => {
+    setPanel(null)
+    refocus()
+  }
 
   // Break over while playing: say so, then close on its own.
   useEffect(() => {
@@ -53,11 +61,25 @@ export default function BreakCorner({ inBreak, breakId, remaining, setup, fallba
   if (!inBreak || dismissed === breakId) return fallback
   return (
     <div className="br-invite" role="status">
-      <button className="br-invite-go" onClick={(e) => setPanel(e.currentTarget.closest('.focus, .m-focus') ?? 'inline')}>
+      <button
+        className="br-invite-go"
+        onClick={(e) => {
+          host.current = e.currentTarget.closest('.focus, .m-focus')
+          setPanel(host.current ?? 'inline')
+        }}
+      >
         <span className="br-dot" aria-hidden />
         {t('break.invite')}
       </button>
-      <button className="br-invite-x" aria-label={t('break.dismiss')} onClick={() => setDismissed(breakId)}>
+      <button
+        className="br-invite-x"
+        aria-label={t('break.dismiss')}
+        onClick={(e) => {
+          host.current = e.currentTarget.closest('.focus, .m-focus')
+          setDismissed(breakId)
+          refocus()
+        }}
+      >
         <Icon name="close" />
       </button>
     </div>

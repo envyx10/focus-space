@@ -6,7 +6,7 @@
 .acct-btn {
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Signed out: a filled pill in the accent, the only filled control in the bar. */

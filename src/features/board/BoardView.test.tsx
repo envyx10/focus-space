@@ -8,11 +8,11 @@ import type { BoardHandle, BoardStatus } from './BoardCanvas'
 import BoardView from './BoardView'
 
 // Excalidraw needs a real canvas: the header is tested around a stand-in for it.
-const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), save: vi.fn<() => Promise<boolean>>(), status: 'saved' as BoardStatus }))
+const canvas = vi.hoisted(() => ({ picture: vi.fn<() => Promise<string | null>>(), save: vi.fn<() => Promise<boolean>>(), busy: vi.fn<() => boolean>(), deselect: vi.fn<() => boolean>(), status: 'saved' as BoardStatus }))
 vi.mock('./BoardCanvas', () => ({
   default: function Canvas({ handleRef, onStatus }: { handleRef: { current: BoardHandle | null }; onStatus: (s: BoardStatus) => void }) {
     useEffect(() => {
-      handleRef.current = { picture: canvas.picture, save: canvas.save }
+      handleRef.current = { picture: canvas.picture, save: canvas.save, busy: canvas.busy, deselect: canvas.deselect }
       onStatus(canvas.status)
     }, [handleRef, onStatus])
     return <div data-testid="canvas" />
@@ -32,6 +32,8 @@ beforeEach(() => {
   canvas.status = 'saved'
   canvas.picture.mockReset().mockResolvedValue('fs-img:1')
   canvas.save.mockReset().mockResolvedValue(true)
+  canvas.busy.mockReset().mockReturnValue(false)
+  canvas.deselect.mockReset().mockReturnValue(false)
 })
 
 describe('whiteboard', () => {
@@ -92,6 +94,30 @@ describe('whiteboard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('perderás')
     await userEvent.click(close)
     expect(f.onClose).toHaveBeenCalledOnce()
+  })
+
+  it('Escape closes it, unless the canvas has something of its own to drop first', async () => {
+    const f = await setup()
+    await screen.findByTestId('canvas')
+    canvas.busy.mockReturnValue(true)
+    await userEvent.keyboard('{Escape}')
+    expect(f.onClose).not.toHaveBeenCalled()
+    canvas.busy.mockReturnValue(false)
+    // a shape still selected: this Escape lets go of it, the next closes
+    canvas.deselect.mockReturnValueOnce(true)
+    await userEvent.keyboard('{Escape}')
+    expect(f.onClose).not.toHaveBeenCalled()
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(f.onClose).toHaveBeenCalledOnce())
+  })
+
+  it('the browser\'s Back closes it and stays in the app', async () => {
+    // The board of the test before is giving its history entry back, an asynchronous step: this one starts after it.
+    if (history.state) await new Promise((r) => addEventListener('popstate', r, { once: true }))
+    const f = await setup()
+    await vi.waitFor(() => expect(history.state).toEqual({ layer: 1 }))
+    history.back()
+    await vi.waitFor(() => expect(f.onClose).toHaveBeenCalledOnce())
   })
 
   it('opens and closes from anywhere', () => {

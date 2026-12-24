@@ -31,7 +31,7 @@
   justify-content: space-between;
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -114,13 +114,13 @@
 
 .tf-item {
   position: relative;
-  opacity: 0.5;
+  opacity: 0.6;
   transition: opacity 0.15s;
 }
 
 .tf-n {
-  font-size: 11px;
-  opacity: 0.7;
+  font-size: 12px;
+  opacity: 0.85;
 }
 
 .tf-item-text {
@@ -150,7 +150,7 @@
 
 .tf-item.dn .tf-item-text {
   text-decoration: line-through;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 @media (hover: hover) {
@@ -174,8 +174,8 @@
 }
 
 .tf-new input::placeholder {
-  color: var(--fg);
-  opacity: 0.35;
+  color: var(--muted);
+  opacity: 1;
 }
 
 /* Right: the task as a page. With the list folded away, the whole width. */
@@ -248,8 +248,8 @@
 }
 
 .tf-desc::placeholder {
-  color: var(--fg);
-  opacity: 0.3;
+  color: var(--muted);
+  opacity: 1;
 }
 
 .tf-foot {
@@ -277,4 +277,24 @@
   padding: 28px clamp(24px, 4vw, 64px);
   font-size: 14px;
   opacity: 0.4;
+}
+
+/* The session's clock, as on the whiteboard: the timer goes on behind the notes. */
+.tf-clock {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.tf-clock-phase {
+  margin-right: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tf-clock.is-on {
+  color: var(--accent);
 }

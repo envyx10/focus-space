@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useT } from '@/i18n'
 import { openLogin } from '@/features/auth/loginRoute'
 import Icon from '@/shared/ui/Icon'
@@ -39,6 +39,8 @@ type Props = {
   prioritize?: (id: string, priority: Priority | null) => Promise<void>
   /** Reorders the pending tasks high, medium, low, then none. */
   sortByPriority?: () => Promise<void>
+  /** The session's clock, for the full-screen view, which covers the panel that shows it. */
+  clock?: ReactNode
 }
 
 type Sort = { grip: ReturnType<ReturnType<typeof useDragSort>['handle']>; style?: CSSProperties; dragging: boolean; total: number }
@@ -77,24 +79,28 @@ function Row({ task, index, onDelete, sort, onOpen, tagSlot, ...a }: RowProps) {
         {pad2(index + 1)}
       </button>
       {editing ? (
-        <input
-          className="tk-edit"
-          autoFocus
-          maxLength={MAX_TEXT}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => {
-            setEditing(false)
-            if (draft.trim() && draft !== task.text) a.edit(task.id, draft)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur()
-            if (e.key === 'Escape') {
-              setDraft(task.text)
+        // The tag stays where it was, so the words do not jump sideways under the cursor.
+        <span className="tk-editing">
+          <PriorityTag priority={task.priority} slot={tagSlot} />
+          <input
+            className="tk-edit"
+            autoFocus
+            maxLength={MAX_TEXT}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => {
               setEditing(false)
-            }
-          }}
-        />
+              if (draft.trim() && draft !== task.text) a.edit(task.id, draft)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur()
+              if (e.key === 'Escape') {
+                setDraft(task.text)
+                setEditing(false)
+              }
+            }}
+          />
+        </span>
       ) : onOpen ? (
         // A click on the task opens it, description included (editing the name is the pencil's job).
         <button className="tk-text tk-open" title={t('tasks.openHint')} onClick={onOpen}>
@@ -151,7 +157,7 @@ function Row({ task, index, onDelete, sort, onOpen, tagSlot, ...a }: RowProps) {
   )
 }
 
-export default function TasksPanel({ tasks, synced, canSignIn = false, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, ...actions }: Props) {
+export default function TasksPanel({ tasks, synced, canSignIn = false, saveError, localError, add, restore, clearDone, addMany, describe, move, prioritize, sortByPriority, clock, ...actions }: Props) {
   const t = useT()
   const listRef = useRef<HTMLUListElement>(null)
   const sorter = useDragSort(() => listRef.current, (id, to) => move?.(id, to))
@@ -168,6 +174,17 @@ export default function TasksPanel({ tasks, synced, canSignIn = false, saveError
   const done = tasks.length - pending
   // Once any task has a priority, every row keeps room for the tag, so the titles line up.
   const tagSlot = tasks.some((k) => k.priority)
+
+  // A task typed into a long list is scrolled to: it lands above the pinned field, often out of sight.
+  const typed = useRef(false)
+  const known = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    const fresh = known.current ? tasks.findIndex((k) => !known.current!.has(k.id)) : -1
+    known.current = new Set(tasks.map((k) => k.id))
+    if (fresh < 0 || !typed.current) return
+    typed.current = false
+    listRef.current?.children[fresh]?.scrollIntoView?.({ block: 'nearest' })
+  }, [tasks])
 
   useEffect(() => {
     if (!undo) return
@@ -272,6 +289,7 @@ export default function TasksPanel({ tasks, synced, canSignIn = false, saveError
               // Backspace on an empty box deletes the whole last task; a held key never chains deletes (undo only keeps one).
               if (e.key === 'Backspace' && !e.repeat && !draft && tasks.length) del(tasks[tasks.length - 1])
               if (e.key === 'Enter' && draft.trim()) {
+                typed.current = true
                 add(draft)
                 setDraft('')
               }
@@ -328,6 +346,7 @@ export default function TasksPanel({ tasks, synced, canSignIn = false, saveError
           sortByPriority={canSort ? sortByPriority : undefined}
           addMany={addMany}
           initialId={openId}
+          clock={clock}
           onClose={() => setFull(false)}
         />
       )}

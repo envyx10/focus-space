@@ -6,6 +6,19 @@ export const DEFAULT_ACCENT = '#a78bfa'
 export const OLD_DEFAULT_ACCENT = '#ff4b1f'
 export const ACCENTS = [DEFAULT_ACCENT, OLD_DEFAULT_ACCENT, '#ffb000', '#a3e635', '#22d3a6', '#38bdf8', '#f472b6'] as const
 
+type Accent = (typeof ACCENTS)[number]
+
+/** What each quick pick is called, for whoever cannot see it. By colour, never by its place in the row. */
+export const ACCENT_NAMES: Record<Accent, { es: string; en: string }> = {
+  '#a78bfa': { es: 'Violeta', en: 'Violet' },
+  '#ff4b1f': { es: 'Naranja', en: 'Orange' },
+  '#ffb000': { es: 'Ámbar', en: 'Amber' },
+  '#a3e635': { es: 'Lima', en: 'Lime' },
+  '#22d3a6': { es: 'Turquesa', en: 'Turquoise' },
+  '#38bdf8': { es: 'Cielo', en: 'Sky' },
+  '#f472b6': { es: 'Rosa', en: 'Pink' },
+}
+
 export const isHex = (x: unknown): x is string => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)
 
 /** Channels in 0..1, in the form the shader wants. */

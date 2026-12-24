@@ -83,6 +83,7 @@ export default function MobileApp({ app, tab, onTab, sceneAway = false }: Props)
           <section key={id} className={`m-view m-view-${id}`} data-view={id} data-active={tab === id || undefined} inert={tab !== id} aria-label={t(TAB_LABEL[id])}>
             {id === 'focus' && (
               <FocusView
+                shown={tab === 'focus'}
                 timer={timer}
                 now={app.now}
                 weather={app.weather}

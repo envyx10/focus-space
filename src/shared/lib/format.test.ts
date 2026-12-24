@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCountdown, formatDateKey, formatTime, pad2 } from './format'
+import { formatCountdown, formatDateKey, formatTime, pad2, plain } from './format'
 
 describe('format', () => {
   it('pads to two digits', () => {
@@ -18,4 +18,10 @@ describe('format', () => {
     expect(formatTime(d)).toBe('09:03')
     expect(formatDateKey(d)).toBe('2026-01-05')
   })
+})
+
+it('compares without accents or capitals, so "/cod" finds "Código"', () => {
+  expect(plain('Código')).toBe('codigo')
+  expect(plain('Título 1')).toContain(plain('TIT'))
+  expect(plain('ñandú')).toBe('nandu')
 })

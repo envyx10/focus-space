@@ -34,7 +34,7 @@ export default function AccountDialog({ session, onClose, style }: { session: Se
   const layer = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
-    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== layer.current && el instanceof HTMLElement && !el.inert)
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== layer.current && el instanceof HTMLElement && !el.inert && !el.hasAttribute('data-timer-status'))
     behind.forEach((el) => (el.inert = true))
     layer.current?.querySelector<HTMLElement>('.sv-close')?.focus()
     return () => {

@@ -54,7 +54,7 @@
   .m-tab {
     min-height: 0;
     gap: 4px;
-    font-size: calc(9px * var(--m-ts));
+    font-size: max(12px, calc(9px * var(--m-ts)));
   }
 
   /* the marker turns with the bar: a 2 px accent line on the content side */
@@ -260,7 +260,7 @@
     min-width: 40px;
     padding: 0 6px;
     /* fixed, like the label at the row's other end: with A++ "Terminar" would push the last tool off the screen */
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.03em;
   }
 

@@ -10,8 +10,12 @@
 .tasks-undo {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  /* the height .tk-new stands on while both are pinned (list-rows.css) */
+  height: 33px;
   margin: 14px 0 0;
-  padding: 8px 0;
+  padding: 0;
   border-top: 1px solid var(--line);
   font-size: 12px;
 }
@@ -20,7 +24,7 @@
 .tasks-tools button {
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent);
 }
 
@@ -97,7 +101,7 @@
 }
 
 .focus-tasks li.dn {
-  opacity: 0.25;
+  opacity: 0.5;
   text-decoration: line-through;
 }
 
@@ -112,12 +116,13 @@
   display: inline-block;
   box-sizing: border-box;
   /* Every tag the same width (the widest word, MEDIA / MEDIUM, fits), the word centred in it. */
-  min-width: 52px;
+  min-width: 65px;
   margin-right: 8px;
+  white-space: nowrap;
   padding: 1px 5px;
   text-align: center;
   border: 1px solid currentColor;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.06em;
@@ -174,7 +179,7 @@
 /* A fixed-width box for the tag (its width plus the gap after it), so titles start at the same place in a list. */
 .pri-slot {
   flex: none;
-  width: 60px;
+  width: 73px;
 }
 
 .pri-slot .pri {
@@ -197,8 +202,13 @@
   opacity: 0.75;
 }
 
+/* A finished row is already in the muted grey: dimmed again, the tag fell to 3.6:1. */
+.tk.dn .pri-medium {
+  opacity: 1;
+}
+
 .pri-low {
-  opacity: 0.45;
+  color: var(--muted);
 }
 
 /* Exportar opened: it stays lit and its formats (Word, Web, JSON) take the accent, so they read as its choices. */

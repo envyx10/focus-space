@@ -16,6 +16,7 @@ import type { TimerMode } from '@/features/timer/timer'
 import type { Timer } from '@/features/timer/useTimer'
 import { sky, type Now } from '@/features/weather/api'
 import { LANGS, useI18n } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatDay, formatTime, pad2 } from '@/shared/lib/format'
 import Boundary from '@/shared/ui/Boundary'
@@ -47,11 +48,13 @@ type Props = {
   onExitImmersive: () => void
   /** Bumped by the Space shortcut (iPad with a keyboard): does what the main button does. */
   toggleSignal: number
+  /** Whether this tab is the one on screen: every tab stays mounted. */
+  shown?: boolean
   /** Go to the Tasks tab (from the empty task picker). */
   onOpenTasks: () => void
 }
 
-export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, breath, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, onOpenTasks }: Props) {
+export default function FocusView({ timer, now, weather = null, tasks, setActive, scene, breakGame, breath, muted, onMute, immersive, onImmersive, onExitImmersive, toggleSignal, shown = true, onOpenTasks }: Props) {
   const { t, lang, setLang } = useI18n()
   const { state, running, status, remainingMs } = timer
   const mode = state.mode
@@ -92,6 +95,11 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
 
   useSignal(toggleSignal, () => (pauses ? pause() : start()))
 
+  // The phone's Back leaves the breathing view or the full screen, not the app.
+  // Not from another tab: Back would close a view nobody is looking at, and seem to do nothing.
+  useBackLayer(breathe && shown, () => setBreathe(false))
+  useBackLayer(immersive, onExitImmersive)
+
   // Escape (a keyboard on a tablet) leaves the breathing view, like its "Done" button.
   useEffect(() => {
     if (!breathe) return
@@ -117,7 +125,7 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
   )
 
   return (
-    <div className={`m-focus${breathe ? ' is-breathing' : ''}`} onClick={() => immersive && setChrome(true)}>
+    <div className={`m-focus${breathe ? ' is-breathing' : ''}`} data-rest={(!clock && !breathe && mode === 'pomodoro' && state.phase !== 'work') || undefined} onClick={() => immersive && setChrome(true)}>
       <div className="m-stage-bg">{scene}</div>
 
       <header className="m-focus-top" inert={immersive}>
@@ -125,15 +133,17 @@ export default function FocusView({ timer, now, weather = null, tasks, setActive
           <span className="num">01</span>
           <span className="lbl">{label}</span>
         </div>
-        {/* Not a live region: it holds a running clock. Status changes are announced by the hidden line below. */}
-        <p className="m-sr" role="status">
-          {t(`status.${status}`)}
-        </p>
+        {/* Not a live region: it holds a running clock. Status and phase changes are announced by TimerAnnouncer, in App. */}
         <div className="m-focus-status">
           <span>{t('header.session', { n: pad2(timer.sessionNumber) })}</span>
           <span className={status === 'running' ? 'acc' : 'm-dim'}>{t(`status.${status}`)}</span>
           {/* the other clock: local time over a timer, or the running timer over the local time */}
-          {!clock ? (
+          {/* (the breathing view hides the big clock: what is left of the phase stays here) */}
+          {breathe && inProgress ? (
+            <span className={running ? 'acc' : undefined} role="timer" aria-label={t('focus.timer')}>
+              {phaseName} · {formatCountdown(remainingMs)}
+            </span>
+          ) : !clock ? (
             <span className="m-dim" aria-label={t('focus.localTime')}>
               {formatTime(now)}
             </span>

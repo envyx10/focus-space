@@ -5,7 +5,7 @@
 .set-btn {
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Fixed under the header so it works from any column and never gets clipped by the grid. */
@@ -28,6 +28,8 @@
   text-transform: none;
   letter-spacing: 0;
   font-size: 13px;
+  /* it takes the focus when it opens, so Tab starts inside it: no ring around the whole panel */
+  outline: none;
   animation: set-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -68,7 +70,7 @@
 .set-act,
 .set-scene button,
 .set-scene-item button {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -91,7 +93,7 @@
 
 .set-group h3 {
   margin: 0 0 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -117,6 +119,6 @@
 .set-row small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.5;
 }

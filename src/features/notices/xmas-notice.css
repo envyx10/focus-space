@@ -41,7 +41,7 @@
 .xn-kicker {
   margin: 0;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -123,7 +123,7 @@ label.xn-row {
 
 .xn-num {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }

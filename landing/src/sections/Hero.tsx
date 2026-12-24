@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ACCENTS } from '@/features/prefs/accent'
-import { ACCENT_NAMES, setAccent, useAccent } from '~/accent'
+import { accentName, setAccent, useAccent } from '~/accent'
 import { APP_URL, DESKTOP, OFFER } from '~/config'
 import { gsap, MOTION } from '~/motion/gsap'
 import { tr } from '~/i18n'
@@ -62,8 +62,8 @@ export default function Hero() {
         <div className="ctl">
           <span className="lbl">{tr('Luz', 'Light')}</span>
           <div className="dots" role="radiogroup" aria-label={tr('Color de resalte', 'Accent color')}>
-            {ACCENTS.map((hex, i) => (
-              <button key={hex} type="button" role="radio" aria-checked={accent === hex} aria-label={ACCENT_NAMES[i]} className="dot" style={{ background: hex }} onClick={() => setAccent(hex)} />
+            {ACCENTS.map((hex) => (
+              <button key={hex} type="button" role="radio" aria-checked={accent === hex} aria-label={accentName(hex)} className="dot" style={{ background: hex }} onClick={() => setAccent(hex)} />
             ))}
           </div>
         </div>

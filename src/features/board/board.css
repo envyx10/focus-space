@@ -4,6 +4,8 @@
   inset: 0;
   z-index: 80;
   display: grid;
+  /* minmax(0, …): a long task name must not widen the column past the screen */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   background: var(--bg);
   color: var(--fg);
@@ -43,6 +45,10 @@
 }
 
 .wb-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
 }
 
@@ -78,7 +84,7 @@
 }
 
 .wb-tools button:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: -4px;
 }
 
@@ -109,23 +115,48 @@
   padding: 24px 16px;
 }
 
-/* Phones: two lines, the task and its state above the tools. */
+/* Phones: the task and its state on two short lines with Close beside them, always in reach; the tools below. */
 @media (max-width: 1023px) {
   .wb-head {
-    flex-wrap: wrap;
-    gap: 0 12px;
-    padding-top: calc(env(safe-area-inset-top) + 10px);
+    display: grid;
+    grid-template-columns: auto 44px 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name name name close'
+      'status status status status close'
+      'clock mute radio attach attach';
+    gap: 0 6px;
+    padding-top: calc(env(safe-area-inset-top) + 8px);
   }
 
+  .wb-name {
+    grid-area: name;
+  }
+
+  .wb-status {
+    grid-area: status;
+  }
+
+  /* Its buttons take their own places in the header's grid. */
   .wb-tools {
-    width: 100%;
+    display: contents;
   }
 
   .wb-tools button {
     min-width: 44px;
   }
 
+  .wb-clock {
+    grid-area: clock;
+    align-self: center;
+  }
+
   .wb-tools .wb-attach {
-    margin-left: auto;
+    grid-area: attach;
+    justify-self: end;
+  }
+
+  .wb-tools .wb-close {
+    grid-area: close;
+    align-self: center;
   }
 }

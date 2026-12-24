@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
 import Icon from '@/shared/ui/Icon'
 
 type Props = {
@@ -35,6 +36,9 @@ export default function Sheet({ open, onClose, title, kicker, actions, full = fa
   const panel = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; t: number; dy: number } | null>(null)
   const titleId = useId()
+
+  // The phone's Back closes the sheet on top, not the app.
+  useBackLayer(open, onClose)
 
   // Opening mounts it at once; closing hides it first and unmounts after the exit animation.
   if (open && !mounted) setMounted(true)

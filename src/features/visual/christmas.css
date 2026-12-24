@@ -25,6 +25,15 @@
 /* Room at the end of the task list, so its last rows can scroll clear of the tree. */
 .app:has(> .xmas-tree) > .region-tasks {
   padding-bottom: 114px;
+  /* what is pinned to the bottom of the list (list-rows.css) stays at the panel's edge, beside the tree */
+  --pin: -114px;
+  /* in front of the tree: the pinned field covers its foot instead of being covered, so what is typed can be read */
+  z-index: 2;
+}
+
+/* A task just typed is scrolled clear of the tree as well, so the field under it does not cut the tree in two. */
+.app:has(> .xmas-tree) > .region-tasks .tk {
+  scroll-margin-bottom: 190px;
 }
 
 /* Focus mode and calm mode keep the screen clean. */
@@ -67,4 +76,10 @@
   .xmas-star {
     animation: none;
   }
+}
+
+/* The undo notice pinned at the bottom shares the corner with the tree: its button moves out from under it. */
+.app:has(> .xmas-tree) .tasks-undo {
+  justify-content: flex-start;
+  gap: 16px;
 }

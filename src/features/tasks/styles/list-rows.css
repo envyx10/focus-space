@@ -47,7 +47,7 @@
 }
 
 .tk-box {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.55;
   text-align: left;
 }
@@ -100,7 +100,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -108,7 +108,8 @@
 }
 
 .tk.dn .tk-text {
-  opacity: 0.3;
+  /* dimmed by colour (5.7:1 on the background), not by an opacity that left it unreadable */
+  color: var(--muted);
   text-decoration: line-through;
 }
 
@@ -221,6 +222,36 @@
   }
 }
 
+/* A row scrolled into view (a task just typed) stops above what is pinned: the field and the undo notice. */
+.tk {
+  scroll-margin-bottom: 76px;
+}
+
+/* A long list scrolls under them: the field for a new task and the undo notice stay at the bottom of the panel. */
+.tk-new,
+.tasks-undo {
+  position: sticky;
+  /* --pin: how far below the panel's padding its real edge is (the Christmas tree adds padding there) */
+  bottom: var(--pin, 0px);
+  z-index: 1;
+  background: var(--bg);
+}
+
+.tasks:has(> .tasks-undo) .tk-new {
+  bottom: calc(var(--pin, 0px) + 33px);
+}
+
+.tk-editing {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-editing .pri {
+  flex: none;
+}
+
 .tk-edit,
 .tk-new input {
   width: 100%;
@@ -232,17 +263,17 @@
 }
 
 .tk-new input::placeholder {
-  color: var(--fg);
-  opacity: 0.5;
+  color: var(--muted);
+  opacity: 1;
 }
 
 .tasks-note {
   margin: auto 0 0;
   padding-top: 18px;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.4;
+  color: var(--muted);
 }
 
 .tk-pen {

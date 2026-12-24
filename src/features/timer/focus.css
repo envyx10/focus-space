@@ -67,6 +67,19 @@
   font-feature-settings: 'tnum';
 }
 
+/* In the Breathe view: which phase the small countdown belongs to. */
+.mini-clock-phase {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .focus-right {
   display: flex;
   flex-direction: column;
@@ -80,7 +93,7 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--line-strong);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -313,4 +326,18 @@
 
 .seg-row .seg button {
   flex: 1;
+}
+
+/* A break is not the focus clock with another small word: its label is a filled tag and its minutes take the accent. */
+.focus[data-rest] .focus-top .lbl {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.focus[data-rest] .big [data-part='min'] {
+  color: var(--accent);
 }

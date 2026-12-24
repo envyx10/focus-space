@@ -81,10 +81,23 @@ export function useAppState() {
       }),
     [radio],
   )
+  // Play pressed with everything muted would wait in silence, looking broken: it asks for sound, so the sound comes back
+  // first. The radio starts once it has (a stream the mute had paused resumes by itself; any other is started here).
+  const mutedNow = useLatest(prefs.muted)
+  const playOnUnmute = useRef(false)
   const toggleRadio = useCallback(() => {
     byHand.current = true
+    if (mutedNow.current && !radio.current.playing) {
+      playOnUnmute.current = true
+      return setMuted(false)
+    }
     radio.current.toggle()
-  }, [radio])
+  }, [radio, mutedNow, setMuted])
+  useEffect(() => {
+    if (prefs.muted || !playOnUnmute.current) return
+    playOnUnmute.current = false
+    radio.current.resume()
+  }, [prefs.muted, radio])
   const lofi = { ...player, toggle: toggleRadio }
   const session = useSession()
   // The account only syncs once there's no question about its data pending (useClaim).

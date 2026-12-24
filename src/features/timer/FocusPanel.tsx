@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import BreathFailed from '@/features/break/BreathFailed'
 import type { BreathSetup } from '@/features/break/setup'
 import { useT } from '@/i18n'
+import { focusIfLost } from '@/shared/hooks/useFocusReturn'
 import { useSignal } from '@/shared/hooks/useSignal'
 import { formatCountdown, formatTime } from '@/shared/lib/format'
 import Boundary from '@/shared/ui/Boundary'
@@ -58,6 +59,14 @@ export default function FocusPanel(p: Props) {
   const label = breathe ? t('break.title') : clock ? t('focus.localTime') : phaseName
   // A phase with time already spent is worth a second thought before it is thrown away.
   const inProgress = p.running || p.status === 'paused'
+  // A break on the big clock: told apart from focus at a glance, not by one small word.
+  const resting = !clock && !breathe && p.mode === 'pomodoro' && p.phase !== 'work'
+  const breatheBtn = useRef<HTMLButtonElement>(null)
+  // Escape inside the guide removes what had the focus: it goes back to the button that opened the view.
+  const leaveBreathe = () => {
+    setBreathe(false)
+    requestAnimationFrame(() => focusIfLost(breatheBtn.current))
+  }
   const sure = (ask: string) => !inProgress || window.confirm(t('focus.confirmLoss', { ask }))
   const pick = (m: TimerMode) => {
     if (m !== p.mode && !sure(t('focus.confirmMode'))) return
@@ -73,7 +82,7 @@ export default function FocusPanel(p: Props) {
   useSignal(p.toggleSignal, () => (p.running && !clock ? p.onPause() : start()))
 
   return (
-    <div className="focus">
+    <div className="focus" data-rest={resting || undefined}>
       <div className="focus-bg">{p.children}</div>
 
       <div className="focus-top">
@@ -82,7 +91,13 @@ export default function FocusPanel(p: Props) {
           <div className="lbl">{label}</div>
           {p.dateSlot && <div className="focus-date">{p.dateSlot}</div>}
           {/* the other clock, small: local time over a timer, or a running timer over the time */}
-          {!clock ? (
+          {breathe && inProgress ? (
+            // The breathing view covers the big clock: what is left of the phase stays in sight.
+            <div className="mini-clock" role="timer" aria-label={t('focus.timer')}>
+              <span className="mini-clock-phase">{phaseName}</span>
+              {formatCountdown(p.remainingMs)}
+            </div>
+          ) : !clock ? (
             <div className="mini-clock" aria-label={t('focus.localTime')}>
               {formatTime(p.now)}
             </div>
@@ -111,7 +126,7 @@ export default function FocusPanel(p: Props) {
               <button aria-pressed={!breathe && !clock && p.mode === 'free'} onClick={() => pick('free')}>
                 {t('focus.modeFree')}
               </button>
-              <button aria-pressed={breathe} onClick={() => setBreathe(true)}>
+              <button ref={breatheBtn} aria-pressed={breathe} onClick={() => setBreathe(true)}>
                 {t('focus.modeBreathe')}
               </button>
             </div>
@@ -157,7 +172,7 @@ export default function FocusPanel(p: Props) {
       {breathe && (
         <Boundary fallback={<BreathFailed onClose={() => setBreathe(false)} />}>
           <Suspense fallback={null}>
-            <BreathGame mode zen={p.zen} onZen={p.onZen} setup={p.breath} onClose={() => setBreathe(false)} />
+            <BreathGame mode zen={p.zen} onZen={p.onZen} setup={p.breath} onClose={leaveBreathe} />
           </Suspense>
         </Boundary>
       )}

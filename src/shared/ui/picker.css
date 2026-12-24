@@ -75,8 +75,8 @@
 }
 
 .pk-list:focus-visible .pk-opt.is-active {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 /* The chosen sound carries the same accent square as the clock's colon. */

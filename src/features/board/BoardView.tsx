@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { MAX_DESC } from '@/features/tasks/constants'
 import type { Task } from '@/features/tasks/types'
 import { useI18n } from '@/i18n'
+import { useBackLayer } from '@/shared/hooks/useBackLayer'
+import { isTypingTarget } from '@/shared/hooks/useShortcuts'
 import Icon from '@/shared/ui/Icon'
 import { openPage } from './board'
 import type { BoardHandle, BoardStatus, CanvasProps } from './BoardCanvas'
@@ -26,7 +28,10 @@ type Props = {
   style?: CSSProperties & { '--accent'?: string }
 }
 
-/** A task's whiteboard, full screen over either shell. Escape is Excalidraw's (it drops the tool): the board closes with its button. */
+/**
+ * A task's whiteboard, full screen over either shell. Escape is Excalidraw's first (it drops the tool, the selection, a
+ * menu); with nothing of its own to drop, it closes the board, like its button and the browser's Back.
+ */
 export default function BoardView({ task, owner, describe, onClose, clock, running, muted, onMute, radio, onRadio, style }: Props) {
   const { t, lang } = useI18n()
   const [status, setStatus] = useState<BoardStatus>('loading')
@@ -57,7 +62,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
-    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root.current && el instanceof HTMLElement && !el.inert)
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root.current && el instanceof HTMLElement && !el.inert && !el.hasAttribute('data-timer-status'))
     behind.forEach((el) => (el.inert = true))
     root.current?.focus()
     return () => {
@@ -108,6 +113,24 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
     }
   }
 
+  useBackLayer(true, () => void close())
+
+  // Before Excalidraw's own listeners, which is the only moment its state still says what this Escape is for.
+  const onEscape = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented) return
+    // In one of Excalidraw's dialogs (drawn in document.body), or typing: not ours.
+    if (!root.current?.contains(e.target as Node) || isTypingTarget(e.target)) return
+    if (handleRef.current?.busy()) return
+    e.stopPropagation()
+    // A shape drawn stays selected: this Escape lets go of it, the next one closes.
+    if (handleRef.current?.deselect()) return
+    void close()
+  })
+  useEffect(() => {
+    addEventListener('keydown', onEscape, true)
+    return () => removeEventListener('keydown', onEscape, true)
+  }, [])
+
   const state = {
     loading: t('board.loading'),
     failed: '',
@@ -144,7 +167,7 @@ export default function BoardView({ task, owner, describe, onClose, clock, runni
           <button className="wb-word wb-attach" title={t('board.attachHint')} onClick={attach} disabled={adding || status === 'loading' || status === 'failed'}>
             {t('board.attach')}
           </button>
-          <button className="wb-word" onClick={close}>
+          <button className="wb-word wb-close" onClick={close}>
             {t('board.close')}
             <Icon name="close" />
           </button>

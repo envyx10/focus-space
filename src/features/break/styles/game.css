@@ -72,7 +72,7 @@
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -252,7 +252,7 @@
 }
 
 .br-guided-min {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   opacity: 0.5;
 }
@@ -354,14 +354,14 @@
 }
 
 .br-scrub input:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
 .br-scrub-times {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   opacity: 0.55;
 }
@@ -411,8 +411,8 @@
 }
 
 .br-voice-credit {
-  font-size: 11px;
-  opacity: 0.45;
+  font-size: 12px;
+  opacity: 0.6;
 }
 
 .br-voice-credit a {

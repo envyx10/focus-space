@@ -12,11 +12,11 @@ import { closeBoard, openBoard, useOpenBoard } from '@/features/board/board'
 import BoardView from '@/features/board/BoardView'
 import { TEXT_ZOOM } from '@/features/prefs/prefs'
 import { useTabTitle } from '@/features/timer/alerts'
-import { phaseLabel } from '@/features/timer/labels'
+import { phaseLabel, sessionClock } from '@/features/timer/labels'
+import TimerAnnouncer from '@/features/timer/TimerAnnouncer'
 import { useI18n } from '@/i18n'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useShortcuts } from '@/shared/hooks/useShortcuts'
-import { formatCountdown, formatTime } from '@/shared/lib/format'
 import Boundary, { Broken } from '@/shared/ui/Boundary'
 import DesktopApp from './desktop/DesktopApp'
 import { useAppState } from './hooks/useAppState'
@@ -87,13 +87,15 @@ export default function App() {
     immersive.immersive ||
     timer.running || timer.status === 'waiting' || app.lofi.playing || (!prefs.muted && Object.values(prefs.volumes).some((v) => v > 0))
 
-  useTabTitle(timer.running, timer.remainingMs, phaseLabel(t, timer.state.mode, timer.state.phase), timer.status === 'waiting')
+  useTabTitle(timer.running, timer.remainingMs, phaseLabel(t, timer.state.mode, timer.state.phase), timer.status === 'waiting', timer.status === 'paused')
 
   // On the phone shell, single-key shortcuts wait while a sheet (a modal) is open: Space must not start the timer behind it.
   const free = (fn: () => void) => () => (mobile && document.querySelector('.m-sheet-root') ? undefined : fn())
+  // The tasks open full screen cover the page: what would open or take the focus behind them waits too.
+  const uncovered = (fn: () => void) => () => (document.querySelector('.tf') ? undefined : fn())
   useShortcuts({
     toggleTimer: free(app.toggleTimer),
-    newTask: free(() => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus()),
+    newTask: free(uncovered(() => document.querySelector<HTMLInputElement>('[data-new-task]')?.focus())),
     // The task open full screen, else the one marked as now, else the first pending.
     board: free(() => {
       const { tasks } = app.tasks
@@ -103,7 +105,7 @@ export default function App() {
     mute: free(() => ambient.setMuted(!prefs.muted)),
     calm: free(() => ambient.setCalm(!prefs.calm)),
     immersive: free(() => (immersive.immersive ? immersive.exit() : immersive.enter())),
-    settings: () => (mobile ? setMobileTab((tab) => (tab === 'settings' ? 'focus' : 'settings')) : setSettingsOpen((open) => !open)),
+    settings: uncovered(() => (mobile ? setMobileTab((tab) => (tab === 'settings' ? 'focus' : 'settings')) : setSettingsOpen((open) => !open))),
     escape: () => (immersive.immersive ? immersive.exit() : setSettingsOpen(false)),
   }, prefs.keys)
 
@@ -145,7 +147,7 @@ export default function App() {
           owner={app.owner}
           describe={app.tasks.describe}
           onClose={closeBoard}
-          clock={timer.running || timer.status === 'paused' || timer.status === 'waiting' ? formatCountdown(timer.remainingMs) : formatTime(app.now)}
+          clock={sessionClock(timer.status, timer.remainingMs, app.now)}
           running={timer.running}
           muted={prefs.muted}
           onMute={() => ambient.setMuted(!prefs.muted)}
@@ -154,6 +156,7 @@ export default function App() {
           style={noticeStyle}
         />
       )}
+      <TimerAnnouncer timer={timer} />
       <AutoUpdate busy={busy} />
       <SurveyHost themeStyle={noticeStyle} />
       <XmasNotice xmas={prefs.xmas} onXmas={ambient.setXmas} calm={prefs.calm} phone={mobile} style={noticeStyle} />

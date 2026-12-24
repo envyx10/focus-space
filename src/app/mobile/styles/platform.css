@@ -19,8 +19,9 @@ html[data-shell='mobile'] body {
   --m-safe-b: env(safe-area-inset-bottom, 0px);
   --m-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --m-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --fs-xs: calc(10px * var(--m-ts));
-  --fs-s: calc(11px * var(--m-ts));
+  /* never under 12 px, and no larger than before at the bigger text sizes, whose rows are already full */
+  --fs-xs: max(12px, calc(10px * var(--m-ts)));
+  --fs-s: max(12px, calc(11px * var(--m-ts)));
   --fs-m: calc(13px * var(--m-ts));
   --fs-b: calc(15px * var(--m-ts));
   --fs-l: calc(16px * var(--m-ts));

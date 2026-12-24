@@ -21,3 +21,6 @@ export function formatDay(d: Date, lang: 'es' | 'en' = 'es'): string {
   const wd = fmt.format(d).replace('.', '')
   return `${wd[0].toUpperCase()}${wd.slice(1)} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`
 }
+
+/** Lower case and without accents, to compare what was typed with a label ("cod" finds "Código"). */
+export const plain = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

@@ -30,8 +30,7 @@
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: var(--fg);
-  opacity: 0.3;
+  color: var(--muted);
   pointer-events: none;
 }
 
@@ -85,7 +84,7 @@
 }
 
 .rx ul[data-type='taskList'] li[data-checked='true'] > div {
-  opacity: 0.45;
+  opacity: 0.5;
   text-decoration: line-through;
 }
 
@@ -292,8 +291,8 @@
 /* The Markdown shortcut that makes the same block while typing: a quiet reminder, no box around it. */
 .rx-slash-hint {
   font-family: ui-monospace, monospace;
-  font-size: 11px;
-  opacity: 0.45;
+  font-size: 12px;
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: no-preference) {

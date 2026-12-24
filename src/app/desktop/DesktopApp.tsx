@@ -15,6 +15,7 @@ import SettingsMenu from '@/features/settings/SettingsMenu'
 import FocusTasks from '@/features/tasks/components/FocusTasks'
 import TasksPanel from '@/features/tasks/components/TasksPanel'
 import FocusPanel from '@/features/timer/FocusPanel'
+import { phaseLabel, sessionClock } from '@/features/timer/labels'
 import Grain from '@/features/visual/Grain'
 import ChristmasTree from '@/features/visual/ChristmasTree'
 import Snow from '@/features/visual/Snow'
@@ -121,6 +122,13 @@ export default function DesktopApp({ app, settingsOpen, onSettingsOpen, sceneAwa
           addMany={tasks.addMany}
           prioritize={tasks.prioritize}
           sortByPriority={tasks.sortByPriority}
+          clock={
+            <span className={`tf-clock${timer.running ? ' is-on' : ''}`} role="timer" aria-label={timer.status === 'idle' ? t('focus.localTime') : `${phaseLabel(t, timer.state.mode, timer.state.phase)} · ${t(`status.${timer.status}`)}`}>
+              {/* which phase the countdown belongs to: a break must not read as focus time */}
+              {timer.status !== 'idle' && <span className="tf-clock-phase">{phaseLabel(t, timer.state.mode, timer.state.phase)}</span>}
+              {sessionClock(timer.status, timer.remainingMs, now)}
+            </span>
+          }
         />
       </section>
 
