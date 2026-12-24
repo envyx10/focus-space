@@ -202,6 +202,11 @@
   opacity: 0.75;
 }
 
+/* A finished row is already in the muted grey: dimmed again, the tag fell to 3.6:1. */
+.tk.dn .pri-medium {
+  opacity: 1;
+}
+
 .pri-low {
   color: var(--muted);
 }
