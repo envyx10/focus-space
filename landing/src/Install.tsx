@@ -133,7 +133,9 @@ const COMPARE: [what: string, tab: string, webApp: string, desktop: string][] = 
 ]
 
 /** What the browser says about installing the web app; in the app's own window, it is installed. */
-const install = watchInstall(window, matchMedia('(display-mode: standalone)').matches)
+// Installed from the button here, the browser moves this page into the app's new window: it goes on to the app, which
+// is what that window is for, instead of staying on "Before you install".
+const install = watchInstall(window, matchMedia('(display-mode: standalone)').matches, () => location.assign(APP_URL))
 
 /**
  * What comes between "Download for Windows" and the installer: the warning Windows will show, why, how to go on, and
@@ -266,8 +268,8 @@ export default function Install() {
             </dt>
             <dd className="body">
               {tr(
-                <>Está también en el menú del navegador (los tres puntos de arriba a la derecha). En Chrome: <b>«Enviar, guardar y compartir»</b> y la opción de instalar, que se llama <b>«Instalar Focus/Space…»</b> o <b>«Instalar página como aplicación…»</b>. En Edge: <b>«Más herramientas»</b>, <b>«Aplicaciones»</b> e <b>«Instala este sitio como una aplicación»</b>.</>,
-                <>It is also in the browser’s menu (the three dots at the top right). In Chrome: <b>“Cast, save, and share”</b>, then the install entry, named <b>“Install Focus/Space…”</b> or <b>“Install page as app…”</b>. In Edge: <b>“More tools”</b>, <b>“Apps”</b>, then <b>“Install this site as an app”</b>.</>,
+                <>Está también en el menú del navegador (los tres puntos de arriba a la derecha). En Chrome: <b>«Enviar, guardar y compartir»</b> y la opción de instalar, que se llama <b>«Instalar Focus/Space…»</b> o <b>«Instalar página como aplicación…»</b>. En Edge: <b>«Más herramientas»</b>, <b>«Aplicaciones»</b> e <b>«Instala este sitio como una aplicación»</b>. Si ya la tienes instalada, el icono es otro: el de abrirla.</>,
+                <>It is also in the browser’s menu (the three dots at the top right). In Chrome: <b>“Cast, save, and share”</b>, then the install entry, named <b>“Install Focus/Space…”</b> or <b>“Install page as app…”</b>. In Edge: <b>“More tools”</b>, <b>“Apps”</b>, then <b>“Install this site as an app”</b>. If it is already installed, the icon is a different one: the one that opens it.</>,
               )}
             </dd>
           </div>
@@ -350,22 +352,27 @@ export default function Install() {
             <p className="body">{tr('La app de escritorio: temporizador flotante, atajo desde cualquier programa y bandeja. Con el aviso de Windows, sin cuenta y sin actualizarse sola.', 'The desktop app: floating timer, a shortcut from any program and the tray. With Windows’ warning, no account, and no updates on its own.')}</p>
           </div>
           <div>
-            {canInstall === 'ready' ? (
-              <button type="button" className="box" onClick={() => void install.ask()}>
-                {tr('Instalar la web como app', 'Install the web as an app')}
-              </button>
-            ) : canInstall === 'installed' ? (
-              <a className="box" href={APP_URL}>
-                {tr('Ya está instalada: abrirla', 'Already installed: open it')}
-              </a>
-            ) : (
-              <a className="box" href="#web-app">
-                {tr('Instalar la web como app', 'Install the web as an app')}
-              </a>
-            )}
+            {/* One element whatever the browser says: swapped for another, the keyboard's focus would be lost with it. */}
+            <a
+              className="box"
+              href={canInstall === 'installed' ? APP_URL : '#web-app'}
+              onClick={
+                canInstall === 'ready'
+                  ? (e) => {
+                      e.preventDefault()
+                      void install.ask()
+                    }
+                  : undefined
+              }
+            >
+              {canInstall === 'installed'
+                ? tr('Ya está instalada: abrirla', 'Already installed: open it')
+                : canInstall === 'ready'
+                  ? tr('Instalar la web como app', 'Install the web as an app')
+                  : tr('Ver cómo instalar la web como app', 'See how to install the web as an app')}
+            </a>
             <p className="body">
               {tr('Ventana e icono propios, sin archivo y sin aviso, siempre al día. Sin temporizador flotante, atajo global ni bandeja.', 'A window and an icon of its own, no file and no warning, always up to date. No floating timer, global shortcut or tray.')}
-              {canInstall === 'no' && tr(' El botón te lleva a los pasos.', ' The button takes you to the steps.')}
             </p>
           </div>
           <div>

@@ -31,6 +31,25 @@ it('asks with the browser\'s own dialog, once', async () => {
   expect(seen).toHaveBeenCalledTimes(2)
 })
 
+it('while the dialog is open the page still offers it, and an install asked for here is told apart from one made in the browser\'s menu', async () => {
+  const window = new EventTarget()
+  const here = vi.fn()
+  const install = watchInstall(window, false, here)
+  // from the browser's own menu: nothing to do here
+  window.dispatchEvent(new Event('appinstalled'))
+  expect(here).not.toHaveBeenCalled()
+  let answer = () => {}
+  const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: vi.fn(() => new Promise<void>((done) => (answer = done))) })
+  window.dispatchEvent(event)
+  const asking = install.ask()
+  expect(install.get()).toBe('ready')
+  window.dispatchEvent(new Event('appinstalled'))
+  answer()
+  await asking
+  expect(install.get()).toBe('installed')
+  expect(here).toHaveBeenCalledOnce()
+})
+
 it('knows when it is installed, now or from before', () => {
   const window = new EventTarget()
   const install = watchInstall(window)

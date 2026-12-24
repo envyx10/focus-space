@@ -7,9 +7,11 @@ export type InstallState = 'no' | 'ready' | 'installed'
 /**
  * Whether the web app can be installed from a button of ours, as the browser says so on `target` (the window).
  * Browsers that never say it (Firefox, Safari) stay at 'no', and so does one where the app is installed already.
+ * `onInstalled` runs when an install asked for here goes through, not one made from the browser's own menu.
  */
-export function watchInstall(target: EventTarget, installed = false) {
+export function watchInstall(target: EventTarget, installed = false, onInstalled?: () => void) {
   let event: InstallEvent | null = null
+  let asked = false
   let state: InstallState = installed ? 'installed' : 'no'
   const listeners = new Set<() => void>()
   const set = (next: InstallState) => {
@@ -24,6 +26,8 @@ export function watchInstall(target: EventTarget, installed = false) {
   target.addEventListener('appinstalled', () => {
     event = null
     set('installed')
+    if (asked) onInstalled?.()
+    asked = false
   })
   return {
     get: () => state,
@@ -31,13 +35,17 @@ export function watchInstall(target: EventTarget, installed = false) {
       listeners.add(listener)
       return () => void listeners.delete(listener)
     },
-    /** The browser's dialog. An event asks only once: after a "no", the way left is the browser's menu. */
+    /**
+     * The browser's dialog. An event asks only once: after a "no", the way left is the browser's menu. The state moves
+     * on once the dialog is answered, not while it is open: the page behind it would already say something else.
+     */
     async ask() {
-      const asked = event
-      if (!asked) return
+      const offer = event
+      if (!offer) return
       event = null
-      set('no')
-      await asked.prompt().catch(() => {})
+      asked = true
+      await offer.prompt().catch(() => {})
+      if (state === 'ready') set('no')
     },
   }
 }
