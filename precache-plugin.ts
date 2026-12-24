@@ -5,8 +5,11 @@ export type Built =
   | { type: 'chunk'; fileName: string; isEntry: boolean; facadeModuleId: string | null; imports: string[]; viteMetadata?: { importedCss: Set<string> } }
   | { type: 'asset'; fileName: string; originalFileNames: string[] }
 
-/** In public/, not in the bundle: what the page's <head> and an installed app ask for. */
-const PUBLIC = ['/favicon.svg', '/manifest.webmanifest', '/icon-512.png']
+/**
+ * In public/, not in the bundle: what the page's <head> and an installed app ask for, and the bell (60 kB). The timer
+ * asks for it only when a phase ends: without it here, a Pomodoro run offline after a single visit ended in silence.
+ */
+const PUBLIC = ['/favicon.svg', '/manifest.webmanifest', '/icon-512.png', '/sounds/chime.mp3']
 /**
  * The lazy chunks the first screen needs although index.html does not name them: the phone shell (without it a phone
  * would open on a blank page) and the sphere. three.js comes with the sphere and is half the list's weight, but nearly
@@ -25,7 +28,7 @@ const FONTSOURCE = 'node_modules/@fontsource/'
  * - PUBLIC.
  *
  * Left out, stored as before once they are used with the worker in charge: the whiteboard (Excalidraw, over 1 MB), the
- * description editor (TipTap), the sounds, the typefaces' other alphabets and the languages of the whiteboard.
+ * description editor (TipTap), the ambient sounds, the typefaces' other alphabets and the languages of the whiteboard.
  */
 export function precacheList(bundle: Record<string, Built>): string[] {
   const files = Object.values(bundle)

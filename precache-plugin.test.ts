@@ -43,6 +43,11 @@ describe('precache.json', () => {
     for (const file of ['index-a.js', 'index-a.css', 'MobileApp-b.js', 'MobileApp-b.css', 'Sheet-c.js', 'Scene3D-d.js']) expect(list).toContain(`/assets/${file}`)
   })
 
+  it('has the bell: a phase that ends offline still rings', () => {
+    expect(list).toContain('/sounds/chime.mp3')
+    expect(list.filter((file) => file.startsWith('/sounds/'))).toHaveLength(1)
+  })
+
   it('has the typefaces in the Latin alphabet, woff2 only, and the icons and manifest', () => {
     for (const file of ['/assets/700-e.js', '/assets/700-e.css', '/assets/syne-latin-700-normal-f.woff2', '/favicon.svg', '/manifest.webmanifest', '/icon-512.png']) expect(list).toContain(file)
     expect(list.filter((file) => /woff/.test(file))).toHaveLength(1)
@@ -50,7 +55,7 @@ describe('precache.json', () => {
 
   it('leaves out the whiteboard, the editor and anything else loaded on demand', () => {
     expect(list.filter((file) => /Board|RichEditor|Assistant|version/.test(file))).toEqual([])
-    expect(list).toHaveLength(13)
+    expect(list).toHaveLength(14)
     expect(new Set(list).size).toBe(list.length)
   })
 })
